@@ -13,6 +13,7 @@ import { createRequire } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
 import icaDemo from "../../../apps/item-demos/src/lib/content/image-cloze-association-default";
 import selectTextDemo from "../../../apps/item-demos/src/lib/content/select-text-default";
+import { DND_DRAGGABLE } from "../../../test-support/dnd-draggable";
 
 // The version demo-ui installs, which the demo pages load under esm: the ESM
 // loader refuses `@latest`.
@@ -93,7 +94,7 @@ function srcOf(markup: string): string {
 
 async function dragResponse(page: Page, response: string, areaIndex: number) {
 	const draggable = page
-		.locator(`${ICA_ELEMENT} [aria-roledescription="draggable"]`, {
+		.locator(`${ICA_ELEMENT} ${DND_DRAGGABLE}`, {
 			has: page.locator(`img[src="${srcOf(response)}"]`),
 		})
 		.first();
@@ -135,7 +136,7 @@ test.describe("item-player model images", () => {
 			{ waitUntil: "domcontentloaded" },
 		);
 		await expect(
-			page.locator(`${ICA_ELEMENT} [aria-roledescription="draggable"]`),
+			page.locator(`${ICA_ELEMENT} ${DND_DRAGGABLE}`),
 		).toHaveCount(2, { timeout: 30_000 });
 		await recordSessions(page, "pie-item-player");
 

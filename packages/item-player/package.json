@@ -55,7 +55,7 @@
 		"@pie-players/pie-theme": "workspace:*",
 		"@playwright/test": "^1.65.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
-		"@types/node": "^26.6.6",
+		"@types/node": "^26.6.11",
 		"rollup": "^4.65.0",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",

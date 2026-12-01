@@ -286,8 +286,9 @@ test.describe("section player preloaded version drift", () => {
 		).toHaveCount(0);
 		const pane = page.locator("pie-section-player-splitpane");
 		await expect(pane.getByText(LOADING_SECTION)).toHaveCount(0);
+		// Both panes end their loading on the failed warmup.
 		await expect(
 			pane.getByText("Section content could not be loaded."),
-		).toBeVisible();
+		).toHaveCount(2);
 	});
 });

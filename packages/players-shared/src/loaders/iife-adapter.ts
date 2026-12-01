@@ -672,14 +672,18 @@ type InspectionScope = {
  * A 2xx without a hash to check is not read. Nothing is learned when the
  * answer is unreadable (no `fetch`, a network failure or timeout, a host
  * without CORS headers), which leaves the retry as it was.
+ *
+ * A document without a window is read only to check a hash, through the
+ * global scope.
  */
 async function inspectFailedBundle(
 	url: string,
 	integrity: string | undefined,
 	scope: InspectionScope | null | undefined,
 ): Promise<FailedBundleInspection> {
-	const resolvedScope = scope ?? (globalThis as InspectionScope);
-	if (typeof resolvedScope.fetch !== "function") return {};
+	const resolvedScope =
+		scope ?? (integrity ? (globalThis as InspectionScope) : undefined);
+	if (typeof resolvedScope?.fetch !== "function") return {};
 	const controller =
 		typeof AbortController === "function" ? new AbortController() : undefined;
 	const timer = controller

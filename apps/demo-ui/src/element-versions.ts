@@ -27,6 +27,12 @@ import placementOrdering from "@pie-element/placement-ordering/package.json";
 import rubric from "@pie-element/rubric/package.json";
 import selectText from "@pie-element/select-text/package.json";
 
+import {
+	applyElementVersionOverridesPreserveTags,
+	type ElementOverrides,
+} from "@pie-players/pie-players-shared/pie";
+import type { AssessmentSection } from "@pie-players/pie-players-shared/types";
+
 /**
  * The pie-elements-ng packages the demos install, and the versions they load
  * under the `esm` and `preloaded` strategies.
@@ -74,6 +80,22 @@ export const ESM_DEMO_ELEMENT_VERSIONS: Readonly<Record<string, string>> =
 		Object.fromEntries(MANIFESTS.map(({ name, version }) => [name, version])),
 	);
 
+/** The element loading strategies a demo's `?player` param selects. */
+export const DEMO_STRATEGIES = ["iife", "esm", "preloaded"] as const;
+export type DemoStrategy = (typeof DEMO_STRATEGIES)[number];
+
+/**
+ * The strategy a demo loads elements with when `?player` names none. `iife`
+ * builds its bundles on the production bundle service, so a demo asks for it
+ * only to exercise that strategy.
+ */
+export const DEFAULT_DEMO_STRATEGY: DemoStrategy = "esm";
+
+export function demoStrategy(value: string | null | undefined): DemoStrategy {
+	return DEMO_STRATEGIES.find((strategy) => strategy === value) ??
+		DEFAULT_DEMO_STRATEGY;
+}
+
 /**
  * The element version overrides demo content takes for a player strategy: the
  * installed versions under `esm`, none otherwise. The `preloaded` strategy
@@ -83,5 +105,76 @@ export const ESM_DEMO_ELEMENT_VERSIONS: Readonly<Record<string, string>> =
 export function strategyElementVersions(
 	strategy: string | null | undefined,
 ): Record<string, string> {
-	return strategy === "esm" ? { ...ESM_DEMO_ELEMENT_VERSIONS } : {};
+	return demoStrategy(strategy) === "esm" ? { ...ESM_DEMO_ELEMENT_VERSIONS } : {};
+}
+
+/**
+ * Deep-clone a section and apply element version overrides to every nested
+ * item and passage config via `applyElementVersionOverridesPreserveTags`.
+ *
+ * Custom-element tag names are preserved intact (required by the PIE element
+ * versioning contract); only the `config.elements[*]` package spec values are
+ * bumped to the override version.
+ *
+ * When no overrides are set the original section reference is returned.
+ */
+export function applyOverridesToSection(
+	section: AssessmentSection | null | undefined,
+	overrides: ElementOverrides,
+): AssessmentSection | null {
+	if (!section) return null;
+	if (!overrides || Object.keys(overrides).length === 0) {
+		return section;
+	}
+
+	const walk = (current: AssessmentSection): AssessmentSection => {
+		const next: AssessmentSection = { ...current };
+
+		if (Array.isArray(current.assessmentItemRefs)) {
+			next.assessmentItemRefs = current.assessmentItemRefs.map((ref) => {
+				const itemConfig = (ref?.item as any)?.config;
+				if (!itemConfig) return ref;
+				const overriddenConfig = applyElementVersionOverridesPreserveTags(
+					itemConfig,
+					overrides,
+				);
+				if (overriddenConfig === itemConfig) return ref;
+				return {
+					...ref,
+					item: {
+						...(ref.item as any),
+						config: overriddenConfig,
+					},
+				};
+			});
+		}
+
+		if (Array.isArray(current.rubricBlocks)) {
+			next.rubricBlocks = current.rubricBlocks.map((rb) => {
+				const passage = (rb as any)?.passage;
+				const passageConfig = passage?.config;
+				if (!passage || !passageConfig) return rb;
+				const overriddenConfig = applyElementVersionOverridesPreserveTags(
+					passageConfig,
+					overrides,
+				);
+				if (overriddenConfig === passageConfig) return rb;
+				return {
+					...rb,
+					passage: {
+						...passage,
+						config: overriddenConfig,
+					},
+				};
+			});
+		}
+
+		if (Array.isArray(current.sections)) {
+			next.sections = current.sections.map(walk);
+		}
+
+		return next;
+	};
+
+	return walk(section);
 }

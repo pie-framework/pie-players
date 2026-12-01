@@ -298,18 +298,93 @@ test("an image carrying only a spoken card is read", async () => {
 	impl.finish();
 });
 
-test("content with nothing to read closes the panel and says so", async () => {
+const notice = (element: Element) =>
+	element.shadowRoot
+		?.querySelector(".pie-tool-tts-inline__notice")
+		?.textContent?.trim();
+
+test("content with nothing to read says so on screen, in place of the controls", async () => {
 	const { service, impl } = await readyService();
 	const element = mount(service, "<p>   </p>");
 
 	await play(element);
 
 	expect(impl.speakCalls).toEqual([]);
-	expect(panelOpen(element)).toBe(false);
+	expect(panelOpen(element)).toBe(true);
+	expect(notice(element)).toBe("Nothing to read aloud here");
 	expect(status(element)).toBe("Nothing to read aloud here");
+	expect(
+		element.shadowRoot?.querySelector("[data-pie-tts-control]"),
+	).toBeNull();
+
+	// The trigger closes the notice, and reads again when pressed once more.
+	await play(element);
+	expect(panelOpen(element)).toBe(false);
+	expect(notice(element)).toBeUndefined();
 
 	await play(element);
-	expect(status(element)).toBe("Nothing to read aloud here");
+	expect(notice(element)).toBe("Nothing to read aloud here");
+});
+
+test("focus on a control the notice replaces moves to the trigger", async () => {
+	const { service } = await readyService();
+	const speak = service.speak.bind(service);
+	let release: () => void = () => {};
+	const held = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	service.speak = async (target, options) => {
+		await held;
+		return speak(target, options);
+	};
+	const element = mount(service, "<p>   </p>");
+
+	await play(element);
+	const stop = element.shadowRoot?.querySelector<HTMLElement>(
+		"[data-pie-tts-stop]",
+	);
+	expect(stop).toBeTruthy();
+	stop?.focus();
+	expect(element.shadowRoot?.activeElement).toBe(stop);
+
+	release();
+	await settle();
+
+	expect(notice(element)).toBe("Nothing to read aloud here");
+	const active = element.shadowRoot?.activeElement as Node | null;
+	expect(active && trigger(element).contains(active)).toBe(true);
+});
+
+test("the nothing-to-read notice closes on its own", async () => {
+	// Held rather than waited out: the notice's timer is the one of 4 seconds.
+	const held: Array<() => void> = [];
+	const realSetTimeout = globalThis.setTimeout;
+	const timers = spyOn(globalThis, "setTimeout").mockImplementation(((
+		handler: () => void,
+		delay?: number,
+		...rest: unknown[]
+	) => {
+		if (delay === 4000) {
+			held.push(handler);
+			return 0;
+		}
+		return realSetTimeout(handler, delay, ...rest);
+	}) as unknown as typeof setTimeout);
+	try {
+		const { service } = await readyService();
+		const element = mount(service, "<p>   </p>");
+		await play(element);
+		expect(notice(element)).toBe("Nothing to read aloud here");
+		expect(held).toHaveLength(1);
+
+		held[0]();
+		await settle();
+
+		expect(panelOpen(element)).toBe(false);
+		expect(notice(element)).toBeUndefined();
+	} finally {
+		timers.mockRestore();
+	}
 });
 
 test("a readiness failure announces that text-to-speech could not initialize", async () => {

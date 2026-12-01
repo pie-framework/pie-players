@@ -9,6 +9,7 @@
  */
 
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { DND_DRAGGABLE } from "../../../test-support/dnd-draggable";
 
 const PATH = "/preloaded-npm-elements";
 const LAYOUTS = ["splitpane", "vertical"] as const;
@@ -265,13 +266,13 @@ async function drag(page: Page, source: Locator, target: Locator) {
 	await page.mouse.up();
 }
 
-const draggables = (element: Locator) => element.locator('[aria-roledescription="draggable"]');
+const draggables = (element: Locator) => element.locator(DND_DRAGGABLE);
 // A button that is not a draggable, or, in builds that group their drop zones
 // instead, a categorize category's group or an image-cloze response area: a
 // labelled group holding no draggable, which leaves the choice bank out.
 const dropTargets = (element: Locator) =>
 	element.locator(
-		'[role="button"]:not([aria-roledescription="draggable"]), [data-category-id] > [role="group"], [role="group"][aria-label]:not(:has([aria-roledescription="draggable"]))',
+		`[role="button"]:not(${DND_DRAGGABLE}), [data-category-id] > [role="group"], [role="group"][aria-label]:not(:has(${DND_DRAGGABLE}))`,
 	);
 
 /** Click a choice, then wait for the element's re-render to check it. */

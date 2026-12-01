@@ -664,7 +664,7 @@ Content controls tools through two data attributes:
 - Content authors control tool behavior per element
 - Clear contract between content and tools
 
-Tools otherwise read the content itself. Relevance checks read the item's authored config: `hasMathContent`, `hasReadableText` and `hasScienceContent` scan its markup and model text, and `elementSupports` reads the AfA PNP 3.0 supports each element's class declares as `static pieSupports`, re-checked when a lazily loaded element is defined. The annotation toolbar works on the rendered selection, highlighting it through the CSS Custom Highlight API and reading it aloud. The answer eliminator takes its choices from each element declaring `answer-masking`, through `pieSupportTargets('answer-masking')`; adapters for legacy multiple-choice and EBSR markup cover elements that declare nothing.
+Tools otherwise read the content itself. Relevance checks read the item's authored config: `hasMathContent`, `hasReadableText` and `hasScienceContent` scan its markup and model text, `hasSpokenContent` finds the text read-aloud would speak, leaving out ids, settings and what assistive technology does not read, and `elementSupports` reads the AfA PNP 3.0 supports each element's class declares as `static pieSupports`, re-checked when a lazily loaded element is defined. The annotation toolbar works on the rendered selection, highlighting it through the CSS Custom Highlight API and reading it aloud. The answer eliminator takes its choices from each element declaring `answer-masking`, through `pieSupportTargets('answer-masking')`; adapters for legacy multiple-choice and EBSR markup cover elements that declare nothing.
 
 ---
 

@@ -1,13 +1,16 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { strategyElementVersions } from '@pie-players/demo-ui/element-versions';
+	import {
+		applyOverridesToSection,
+		strategyElementVersions,
+	} from '@pie-players/demo-ui/element-versions';
 	import { ToolkitCoordinator } from '@pie-players/pie-assessment-toolkit';
 	import '@pie-players/pie-section-player/components/section-player-splitpane-element';
-	import { applyOverridesToSection } from '#lib/content/apply-overrides.js';
 	import { createSectionDemoToolRegistry } from '#lib/demo-runtime/default-tool-registry.js';
 	import {
 		DEMO_ASSESSMENT_ID,
 		getUrlEnumParam,
+		DEFAULT_PLAYER,
 		PLAYER_OPTIONS
 	} from '#lib/demo-runtime/demo-page-helpers.js';
 	import { withDemoLoaderOptions } from '#lib/demo-runtime/demo-player-config.js';
@@ -38,7 +41,7 @@
 
 	let { data }: { data: PageData } = $props();
 
-	const playerType = getUrlEnumParam('player', PLAYER_OPTIONS, 'iife');
+	const playerType = getUrlEnumParam('player', PLAYER_OPTIONS, DEFAULT_PLAYER);
 	// Which of `section-id` and `section` the host sets first. Angular applies
 	// property bindings before attribute bindings, so `[section]` with
 	// `[attr.section-id]` lands as `section` first.

@@ -133,7 +133,8 @@ export function createTTSToolRegistration(
 		/**
 		 * Pass 2: Determine if TTS is relevant in this context
 		 *
-		 * TTS is relevant when the context holds readable text or a catalog idref.
+		 * TTS is relevant when the context holds text it would speak (what a
+		 * screen reader would say, ids and settings aside) or a catalog idref.
 		 */
 		isVisibleInContext(context: ToolContext): boolean {
 			return hasSpokenContent(context);

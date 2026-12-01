@@ -280,4 +280,174 @@ describe("tool-context helpers", () => {
 			),
 		).toBe(true);
 	});
+
+	// Every model holds ids, enum values and URLs; none of them is read aloud.
+	test("finds nothing to read in an item of a picture and its settings", () => {
+		const context: ToolContext = {
+			level: "item",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item: {
+				config: {
+					markup:
+						'<picture-choice id="b3cf8331-0651-478a-b013-ba1d3e7a79d2"></picture-choice>',
+					elements: { "picture-choice": "@pie-element/picture-choice@latest" },
+					models: [
+						{
+							id: "b3cf8331-0651-478a-b013-ba1d3e7a79d2",
+							element: "picture-choice",
+							layoutProfile: "audio_blank_only",
+							audioUrl: "https://assets.example.com/audio/a2068b44.mp3",
+							locale: "en_US",
+							prompt: '<img src="cycle.png" alt="">',
+							template: "<p>{{blank}}</p>",
+						},
+					],
+				},
+			} as any,
+		};
+
+		expect(hasReadableText(context)).toBe(true);
+		expect(hasSpokenContent(context)).toBe(false);
+	});
+
+	// One word with no markup is an id or a setting, except in a field that
+	// holds shown text: a choice labelled "cat" reads "cat".
+	test("reads one-word choices on an item with no prompt", () => {
+		const withChoices = (choices: Record<string, string>[]): ToolContext => ({
+			level: "item",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item: {
+				config: {
+					models: [
+						{
+							id: "m1",
+							element: "multiple-choice",
+							choiceMode: "radio",
+							choices,
+						},
+					],
+				},
+			} as any,
+		});
+
+		expect(
+			hasSpokenContent(
+				withChoices([
+					{ value: "a", label: "cat" },
+					{ value: "b", label: "dog" },
+				]),
+			),
+		).toBe(true);
+		expect(
+			hasSpokenContent(
+				withChoices([
+					{ value: "a", imageUrl: "cat.png" },
+					{ value: "b", imageUrl: "dog.png" },
+				]),
+			),
+		).toBe(false);
+	});
+
+	// An EBSR keeps its prompts and choices in part models, below the model.
+	test("reads the parts an EBSR nests", () => {
+		const part = (prompt: string, labels: string[]) => ({
+			choiceMode: "checkbox",
+			choicePrefix: "numbers",
+			promptEnabled: true,
+			prompt,
+			choices: labels.map((label) => ({ value: label.toLowerCase(), label })),
+		});
+		const config = {
+			markup: '<ebsr-element id="1"></ebsr-element>',
+			elements: { "ebsr-element": "@pie-element/ebsr@latest" },
+			models: [
+				{
+					id: "1",
+					element: "ebsr-element",
+					partA: part("What color is the sky?", ["Yellow", "Blue"]),
+					partB: part("", ["Orange", "Purple"]),
+				},
+			],
+		};
+		const item = { config } as any;
+		const itemContext: ToolContext = {
+			level: "item",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item,
+		};
+		const elementContext: ToolContext = {
+			level: "element",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item,
+			elementId: "1",
+		};
+
+		expect(hasSpokenContent(itemContext)).toBe(true);
+		expect(hasSpokenContent(elementContext)).toBe(true);
+
+		// The part's choices alone are read too.
+		config.models[0].partA = part("", ["Yellow", "Blue"]);
+		expect(hasSpokenContent(itemContext)).toBe(true);
+
+		// Settings alone, in parts or not, are not.
+		config.models[0].partA = part("", []);
+		config.models[0].partB = part("", []);
+		expect(hasSpokenContent(itemContext)).toBe(false);
+	});
+
+	// A rubric shown to students keeps its text deep, some in arrays of strings.
+	test("reads a rubric's traits and score points", () => {
+		const withModel = (model: Record<string, unknown>): ToolContext => ({
+			level: "item",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item: { config: { models: [{ id: "1", ...model }] } } as any,
+		});
+
+		expect(
+			hasSpokenContent(
+				withModel({
+					element: "multi-trait-rubric",
+					visibleToStudent: true,
+					scales: [
+						{
+							maxPoints: 4,
+							traits: [
+								{
+									name: "<div>Ideas</div>",
+									scorePointsDescriptors: [],
+								},
+							],
+						},
+					],
+				}),
+			),
+		).toBe(true);
+		expect(
+			hasSpokenContent(
+				withModel({
+					element: "rubric-element",
+					points: ["nothing right", "mostly right"],
+					maxPoints: 3,
+				}),
+			),
+		).toBe(true);
+	});
+
+	test("reads around a response placeholder, and reads math's template", () => {
+		const withPrompt = (prompt: string): ToolContext => ({
+			level: "item",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item: { config: { models: [{ id: "m1", prompt }] } } as any,
+		});
+
+		expect(hasSpokenContent(withPrompt("<p>{{0}} {{1}}</p>"))).toBe(false);
+		expect(hasSpokenContent(withPrompt("<p>The {{0}} is red.</p>"))).toBe(true);
+		expect(hasSpokenContent(withPrompt("<p>${{x}}</p>"))).toBe(true);
+	});
 });

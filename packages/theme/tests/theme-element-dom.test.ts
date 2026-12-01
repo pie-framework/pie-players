@@ -321,10 +321,19 @@ describe("pie-theme DOM contract", () => {
 	test("leaves color-scheme alone when the host never declared one", () => {
 		const element = pieThemeElement({
 			scope: "document",
-			theme: "dark",
+			theme: "light",
 			provider: "none",
 		});
 		document.body.append(element);
+		expect(
+			document.documentElement.style.getPropertyValue("color-scheme"),
+		).toBe("");
+
+		element.setAttribute("theme", "dark");
+		expect(
+			document.documentElement.style.getPropertyValue("color-scheme"),
+		).toBe("dark");
+		element.setAttribute("theme", "light");
 		expect(
 			document.documentElement.style.getPropertyValue("color-scheme"),
 		).toBe("");
@@ -442,7 +451,16 @@ describe("pie-theme DOM contract", () => {
 		} as MutableMediaQueryList;
 		Object.defineProperty(window, "matchMedia", {
 			configurable: true,
-			value: () => media,
+			value: (query: string) =>
+				query === media.media
+					? media
+					: {
+							...media,
+							matches: false,
+							media: query,
+							addEventListener() {},
+							removeEventListener() {},
+						},
 		});
 
 		try {

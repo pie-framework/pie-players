@@ -9,10 +9,18 @@
  * `pie-table-scroll` reflow wrappers, in the rendered DOM.
  */
 
+import { createRequire } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
 import icaDemo from "../../../apps/item-demos/src/lib/content/image-cloze-association-default";
 import selectTextDemo from "../../../apps/item-demos/src/lib/content/select-text-default";
+import { DND_DRAGGABLE } from "../../../test-support/dnd-draggable";
 
+// The version demo-ui installs, which the demo pages load under esm: the ESM
+// loader refuses `@latest`.
+const { version: SELECT_TEXT_VERSION } = createRequire(
+	new URL("../../../apps/demo-ui/package.json", import.meta.url),
+)("@pie-element/select-text/package.json") as { version: string };
+const SELECT_TEXT = `@pie-element/select-text@${SELECT_TEXT_VERSION}`;
 const ICA_MODEL = icaDemo.item.config.models[0] as Record<string, any>;
 const ICA_ELEMENT = 'pie-item-player [id="1"]';
 const RESPONSE_AREAS = ICA_MODEL.response_containers as Array<{
@@ -86,7 +94,7 @@ function srcOf(markup: string): string {
 
 async function dragResponse(page: Page, response: string, areaIndex: number) {
 	const draggable = page
-		.locator(`${ICA_ELEMENT} [aria-roledescription="draggable"]`, {
+		.locator(`${ICA_ELEMENT} ${DND_DRAGGABLE}`, {
 			has: page.locator(`img[src="${srcOf(response)}"]`),
 		})
 		.first();
@@ -124,11 +132,11 @@ test.describe("item-player model images", () => {
 		page,
 	}) => {
 		await page.goto(
-			"/demo/image-cloze-association-default/delivery?mode=gather&role=student&player=iife",
+			"/demo/image-cloze-association-default/delivery?mode=gather&role=student",
 			{ waitUntil: "domcontentloaded" },
 		);
 		await expect(
-			page.locator(`${ICA_ELEMENT} [aria-roledescription="draggable"]`),
+			page.locator(`${ICA_ELEMENT} ${DND_DRAGGABLE}`),
 		).toHaveCount(2, { timeout: 30_000 });
 		await recordSessions(page, "pie-item-player");
 
@@ -179,7 +187,7 @@ test.describe("item-player model images", () => {
 		}) => {
 			await serveImages(page);
 			await page.goto(
-				"/demo/select-text-default/delivery?mode=gather&role=student&player=iife",
+				"/demo/select-text-default/delivery?mode=gather&role=student",
 				{ waitUntil: "domcontentloaded" },
 			);
 			await expect(page.locator(`pie-item-player [id="1"] ${TOKEN}`).first()).toBeVisible({
@@ -208,8 +216,7 @@ test.describe("item-player model images", () => {
 					const player = document.createElement("pie-item-player") as any;
 					player.id = id;
 					document.body.appendChild(player);
-					player.strategy = "iife";
-					player.loaderOptions = { bundleHost: "https://proxy.pie-api.com/bundles/" };
+					player.strategy = "esm";
 					player.env = { mode: "gather", role: "student" };
 					player.session = { id: `${id}-session`, data: [] };
 					player.config = config;
@@ -219,7 +226,7 @@ test.describe("item-player model images", () => {
 					config: {
 						id: PROBE_ID,
 						markup: `<select-text id="${PROBE_MODEL_ID}"></select-text>`,
-						elements: { "select-text": "@pie-element/select-text@latest" },
+						elements: { "select-text": SELECT_TEXT },
 						models: [model],
 					},
 				},

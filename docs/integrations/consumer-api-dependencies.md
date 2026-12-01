@@ -1052,6 +1052,21 @@ other two found no content carrying a binding warning, so the volume is its fail
 loads. Host R receives them through the provider it hands the section player in
 `runtime.player.loaderConfig`. Row verification dates are unchanged.
 
+On 2026-11-24 browser ESM loads began refusing element specs without an exact
+version unless the host passes its own `elementPackagePolicy`: every `esm` loader
+config, the item player's `esm`
+strategy, `<pie-print>` and the item list's pinned summaries. The same change gave
+both players `loaderOptions.integrity` and `requireIntegrity` and added the
+`pie-bundle-integrity-failed` and `pie-bundle-integrity-unchecked` events. A targeted lookup of the eight checkouts the
+same day found Host R the only host on the `esm` strategy or `<pie-print>`, and no
+host setting `elementPackagePolicy`, the integrity options or the events. Host M's
+checkout holds only a build, so its row's `preloaded` strategy stands. Host R pins
+each tagged or range spec to the version it names before a player or `<pie-print>`
+sees the config, and passes no `elementPackagePolicy`; when that lookup fails or
+times out it keeps the spec as stored, and such a load now fails with
+`ElementPackagePolicyError` where it loaded before. Its range specs and authoring
+pages went unpinned until 2026-11-28. Row verification dates are unchanged.
+
 ## Consumer profiles
 
 The control-sizing repair removes automatic zoom compensation from section
@@ -1508,6 +1523,24 @@ places the `theme` tool at section level, so a learner can apply a color scheme.
 Its stylesheet keys its scheme overrides on `data-color-scheme` on the root
 element, which `<pie-theme>` writes there, so that attribute name and its
 placement on `<html>` are API to it; see theme tokens below.
+
+On 2026-11-23 `<pie-theme>` gained a forced-colors layer above `variables`:
+while `(forced-colors: active)` matches it writes `Highlight`, `CanvasText` or
+`GrayText` for the focus-outline, border and disabled tokens listed in the theme
+README, and `tokens.css` carries the same map in an `@media` block. Outside
+forced colors no host sees a difference. Under forced colors the browser already
+repaints these properties, so the visible change is focus and selection drawn in
+`Highlight`, disabled controls in `GrayText`, and system colors inside any
+`forced-color-adjust: none` block. Host A declares `--pie-border` and
+`--pie-button-border` as `transparent` on `pie-section-player-splitpane`, a
+descendant of `<pie-theme>`, so inside the splitpane its values beat the
+inherited map. Host M's provider supplies four border tokens, which the map replaces. Host S's
+`inherit` on `--pie-border` and `--pie-button-border` now inherits the mapped
+value. Host R's chrome aliases `--pie-border` under a scheme and so takes
+`CanvasText`, and its contrast inspector reads system-color keywords for `--pie-border`,
+`--pie-border-dark`, `--pie-button-border` and `--pie-button-focus-outline`.
+Hosts V and C set none of the mapped tokens. Row verification dates are
+unchanged.
 
 ### Internal layout CEs as style selectors (Hosts A, S)
 
@@ -2096,6 +2129,19 @@ rows pairing against it report a measured ratio where they previously reported a
 unmeasurable one. Its own comment naming `--pie-background` as the reason for the
 backdrop is stale.
 
+On 2026-11-23 the five annotation highlight fills became registry entries,
+`--pie-annotation-yellow-highlight` and its green, blue, pink and orange
+siblings, set by both base themes and every built-in scheme. No checkout sets or
+reads any of them. Host R's inspector lists them under the `annotation` category
+with no edit on its side, and none is in its contrast-pair list. Hosts R and S,
+the two placing `annotationToolbar`, see the fills follow the active scheme: a
+dark scheme paints dark fills whatever the operating system prefers, each swatch
+paints the paler fill it applies, and a learner who asks the system for more
+contrast no longer gets saturated fills. Under Host R's dark DaisyUI themes
+(`dracula`, `synthwave`, `night`) the adapter picks the dark fills from the
+page's polarity. A host-registered scheme that leaves the fills unset gets the
+set matching its page in the same way; no checkout registers one.
+
 Host M sets thirteen, all `canonical-semantic`, through its provider adapter, so
 they land as values on its `<pie-theme>` element rather than through a
 stylesheet. Eleven are read from the shell's palette properties —
@@ -2642,6 +2688,9 @@ its entries are re-derived rather than remembered. Host C's are from 2026-10-13.
   missing, so the resolver signature, the `url` field and `module` as the flag
   for a plain module import are API there; `dist/print-player.js` as a CDN
   filename too
+- The element specs browser ESM loads admit without a host policy: Host R's
+  print routes and `esm` strategy load a tagged or range spec only once its pin
+  makes it exact
 - The dictionary lookup wire contract. It breaks a host-served *endpoint*, so no
   typecheck spans the boundary; the shape is now importable, though —
   `DictionaryLookupRequest` / `DictionaryLookupResult` reach consumers from

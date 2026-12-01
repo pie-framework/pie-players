@@ -1,7 +1,9 @@
 import {
 	assertCanonicalThemeDefinitions,
 	getBaseThemeVariables,
+	getForcedColorsVariables,
 	listBuiltInColorSchemeDefinitions,
+	resolvePaletteColorScheme,
 } from "./theme-definitions.js";
 import type { ThemeVariables } from "./theme-types.js";
 
@@ -18,8 +20,10 @@ function renderDeclarations(variables: Readonly<ThemeVariables>): string {
 function renderRule(
 	selectors: readonly string[],
 	variables: Readonly<ThemeVariables>,
+	colorScheme: "light" | "dark" | null = null,
 ): string {
-	return `${selectors.join(",\n")} {\n${renderDeclarations(variables)}\n}`;
+	const polarity = colorScheme ? `\tcolor-scheme: ${colorScheme};\n` : "";
+	return `${selectors.join(",\n")} {\n${polarity}${renderDeclarations(variables)}\n}`;
 }
 
 /*
@@ -31,6 +35,25 @@ function renderRule(
 const selfScopedThemeElement = (theme: "light" | "dark") =>
 	`:where(pie-theme[theme="${theme}"]:not([scope="document"]))`;
 
+/*
+ * The map has to win on every element a generated rule declares tokens on. It
+ * follows the Base Theme rules in this file, and its scheme selector is doubled
+ * to outrank the `[data-color-scheme]` rules in `color-schemes.css`, which load
+ * after this file. A host rule still competes through the normal cascade.
+ */
+function renderForcedColorsRule(): string {
+	const rule = renderRule(
+		[
+			":root",
+			"[data-theme]",
+			"[data-color-scheme][data-color-scheme]",
+			':where(pie-theme[theme]:not([scope="document"]))',
+		],
+		getForcedColorsVariables(),
+	);
+	return `@media (forced-colors: active) {\n${rule.replace(/^/gm, "\t")}\n}`;
+}
+
 function renderTokensCss(): string {
 	return `${GENERATED_HEADER}\n\n${renderRule(
 		[":root", '[data-theme="light"]', selfScopedThemeElement("light")],
@@ -38,12 +61,25 @@ function renderTokensCss(): string {
 	)}\n\n${renderRule(
 		['[data-theme="dark"]', selfScopedThemeElement("dark")],
 		getBaseThemeVariables("dark"),
-	)}\n`;
+		// The dark Base Theme states its polarity, as the resolver does. The light
+		// rule does not: it matches `:root`, and a keyword there would override a
+		// host's own `color-scheme`.
+		resolvePaletteColorScheme(getBaseThemeVariables("dark")),
+	)}\n\n${renderForcedColorsRule()}\n`;
 }
 
+/*
+ * Each scheme carries the polarity `<pie-theme>` writes inline when it resolves
+ * the scheme, so a page that applies `data-color-scheme` without the element
+ * paints UA controls and `light-dark()` values the same way.
+ */
 function renderColorSchemesCss(): string {
 	const rules = listBuiltInColorSchemeDefinitions().map((scheme) =>
-		renderRule([`[data-color-scheme="${scheme.id}"]`], scheme.variables),
+		renderRule(
+			[`[data-color-scheme="${scheme.id}"]`],
+			scheme.variables,
+			resolvePaletteColorScheme(scheme.variables),
+		),
 	);
 	return `${GENERATED_HEADER}\n\n${rules.join("\n\n")}\n`;
 }

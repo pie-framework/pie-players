@@ -58,19 +58,14 @@ const SOURCE_USAGE_ROOTS = ["packages"];
  * prose. A bare accent colour does not.
  */
 const PACKAGE_PRIVATE_SOURCE_TOKENS = new Set([
-	"--pie-annotation-blue-highlight",
-	"--pie-annotation-green-highlight",
-	"--pie-annotation-orange-highlight",
-	"--pie-annotation-pink-highlight",
-	"--pie-annotation-yellow-highlight",
 	"--pie-answer-eliminator-image-strike-casing-color",
 	"--pie-answer-eliminator-strike-paint",
 	"--pie-calculator-button-color",
 	"--pie-calculator-button-size",
 	"--pie-calculator-button-size-lg",
 	"--pie-calculator-button-size-sm",
-	"--pie-calculator-surface",
 	"--pie-calculator-surface-raised",
+	"--pie-content-image-backing",
 	"--pie-font-family",
 	"--pie-header-text",
 	"--pie-loading-accent",

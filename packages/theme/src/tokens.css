@@ -3,8 +3,13 @@
 :root,
 [data-theme="light"],
 :where(pie-theme[theme="light"]:not([scope="document"])) {
+	--pie-annotation-blue-highlight: #d3f0fb;
+	--pie-annotation-green-highlight: #d3f0e2;
+	--pie-annotation-orange-highlight: #ffd280;
+	--pie-annotation-pink-highlight: #ffcfd7;
 	--pie-annotation-underline: #4221d5;
 	--pie-annotation-underline-dark: #9c89ec;
+	--pie-annotation-yellow-highlight: #fef4ca;
 	--pie-background: #ffffff;
 	--pie-background-dark: #ecedf1;
 	--pie-black: #000000;
@@ -49,6 +54,7 @@
 	--pie-primary: #3f51b5;
 	--pie-primary-dark: #283593;
 	--pie-primary-light: #9fa8da;
+	--pie-scrim: rgba(0, 0, 0, 0.3);
 	--pie-secondary: #f50057;
 	--pie-secondary-background: rgba(241, 241, 241, 1);
 	--pie-secondary-dark: #880e4f;
@@ -63,8 +69,14 @@
 
 [data-theme="dark"],
 :where(pie-theme[theme="dark"]:not([scope="document"])) {
+	color-scheme: dark;
+	--pie-annotation-blue-highlight: #003d66;
+	--pie-annotation-green-highlight: #1b3726;
+	--pie-annotation-orange-highlight: #5c3b00;
+	--pie-annotation-pink-highlight: #531f2c;
 	--pie-annotation-underline: #9c89ec;
 	--pie-annotation-underline-dark: #9c89ec;
+	--pie-annotation-yellow-highlight: #534600;
 	--pie-background: #000000;
 	--pie-background-dark: #1a1a1a;
 	--pie-black: #ffffff;
@@ -109,6 +121,7 @@
 	--pie-primary: #ffff00;
 	--pie-primary-dark: #cccc00;
 	--pie-primary-light: #ffff99;
+	--pie-scrim: rgba(0, 0, 0, 0.3);
 	--pie-secondary: #ff00ff;
 	--pie-secondary-background: #222222;
 	--pie-secondary-dark: #cc00cc;
@@ -119,4 +132,27 @@
 	--pie-text: #ffffff;
 	--pie-tool-annotation-toolbar-border: #949494;
 	--pie-white: #000000;
+}
+
+@media (forced-colors: active) {
+	:root,
+	[data-theme],
+	[data-color-scheme][data-color-scheme],
+	:where(pie-theme[theme]:not([scope="document"])) {
+		--pie-annotation-underline: CanvasText;
+		--pie-annotation-underline-dark: CanvasText;
+		--pie-border: CanvasText;
+		--pie-border-dark: CanvasText;
+		--pie-border-gray: CanvasText;
+		--pie-border-light: CanvasText;
+		--pie-button-border: CanvasText;
+		--pie-button-focus-outline: Highlight;
+		--pie-button-hover-border: CanvasText;
+		--pie-disabled: GrayText;
+		--pie-disabled-secondary: GrayText;
+		--pie-focus-checked-border: Highlight;
+		--pie-focus-keyboard-outline: Highlight;
+		--pie-focus-unchecked-border: CanvasText;
+		--pie-tool-annotation-toolbar-border: CanvasText;
+	}
 }

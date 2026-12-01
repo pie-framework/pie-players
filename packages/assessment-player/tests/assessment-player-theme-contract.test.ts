@@ -16,8 +16,10 @@ describe("assessment-player theme token contract", () => {
 	test("the Back and Next buttons draw from the button tokens", () => {
 		// Painted from the page's surface and ink, they rendered as a plain box
 		// that ignored a host's or a scheme's button palette.
+		const escapeRegExp = (text: string) =>
+			text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 		const rule = (selector: string) =>
-			source.match(new RegExp(`${selector.replace(/[.:()]/g, "\\$&")} \\{[^}]*\\}`))?.[0] ?? "";
+			source.match(new RegExp(`${escapeRegExp(selector)} \\{[^}]*\\}`))?.[0] ?? "";
 		const resting = rule(".pie-assessment-player-nav-btn");
 		expect(resting).toContain("border: 1px solid var(--pie-button-border,");
 		expect(resting).toContain("background: var(--pie-button-bg,");

@@ -7,6 +7,11 @@ name: A11y Media
 on:
   workflow_dispatch: {}
 
+# Both jobs only read the repository. The cache and artifact actions use the runner's own
+# token, and the Playwright image is public.
+permissions:
+  contents: read
+
 concurrency:
   group: a11y-media-${{ github.ref }}
   cancel-in-progress: true

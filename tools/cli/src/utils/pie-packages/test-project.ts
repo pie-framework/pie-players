@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import { join, resolve } from "node:path";
 
@@ -79,9 +79,10 @@ export async function generatePreloadedStaticTestProject(
 			throw new Error(`Expected dist/ in static package dir: ${pkgDir}`);
 		}
 
+		// fs.cp, not a `cp` shell string, which broke on a quote in the path.
 		const distDest = join(projectDir, "static-package");
 		await mkdir(distDest, { recursive: true });
-		execSync(`cp -R "${distSrc}/" "${distDest}/"`, { stdio: "inherit" });
+		await cp(distSrc, distDest, { recursive: true });
 		importUrlOrPath = "./static-package/index.js";
 	}
 

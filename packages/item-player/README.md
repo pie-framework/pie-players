@@ -422,10 +422,12 @@ A backend method rejects its promise on failure and dispatches no
   `<pie-item-scope>` relays it to its toolkit.
 - `bundle-retry-status`:
   `{ state, url, attempt, elapsedMs, timeoutMs, retryDelayMs?, reason? }`, with
-  `state` one of `"retrying"`, `"completed"`, `"timeout"` or `"cancelled"`. The
-  IIFE adapter is retrying a bundle the bundle host is still building, under
-  `loader-config`'s `iifeBundleRetry`; the player shows a "still building"
-  message meanwhile.
+  `state` one of `"retrying"`, `"completed"`, `"timeout"`, `"failed"` or
+  `"cancelled"`. The IIFE adapter is retrying a bundle the bundle host is still
+  building, under `loader-config`'s `iifeBundleRetry`; the player shows a
+  "still building" message meanwhile. `failed` ends the retries early: the
+  bundle host answered with a client error or a failed compile, and `reason`
+  carries its message.
 - `model-updated`: `{ update, reset }`, author mode. A configure element changed
   its model; `update` is that model, with its `id`. The player applies it to
   its own copy of the config and leaves the host's object as it was: a host

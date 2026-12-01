@@ -67,6 +67,12 @@ export type SectionPlayerLayoutContext = {
 	 * pending and its error card once it failed.
 	 */
 	elementsWarmup: SectionPlayerPaneWarmup;
+	/**
+	 * `elementsWarmup === "loaded"`. Kept for a pane from a copy of this
+	 * package that predates `elementsWarmup`: the context key is global so
+	 * that copies can share it.
+	 */
+	elementsLoaded: boolean;
 	/** The pane of each kind that renders. */
 	activePanes: Readonly<Record<SectionPlayerPaneKind, Element | null>>;
 	/** Returns the unregister. */

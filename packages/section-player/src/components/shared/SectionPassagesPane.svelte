@@ -46,7 +46,11 @@ Passages pane of a section player: renders the passage cards of the current sect
 	// The one passages pane of this section player that renders.
 	const active = $derived(layout?.activePanes.passages === paneHost);
 	const passages = $derived(layout?.passages ?? NO_PASSAGES);
-	const elementsWarmup = $derived(layout?.elementsWarmup ?? "pending");
+	// A kernel from a copy that predates `elementsWarmup` publishes only
+	// `elementsLoaded`.
+	const elementsWarmup = $derived(
+		layout?.elementsWarmup ?? (layout?.elementsLoaded ? "loaded" : "pending"),
+	);
 	const resolvedPlayerEnv = $derived(layout?.resolvedPlayerEnv ?? NO_ENTRIES);
 	const resolvedPlayerAttributes = $derived(
 		layout?.resolvedPlayerAttributes ?? NO_ENTRIES,

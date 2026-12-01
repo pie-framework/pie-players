@@ -503,7 +503,9 @@ the context.
 The context carries the composition, the pre-warm inputs (renderables, their
 signature, `preloadEnabled`), the resolved player env, attributes, props and
 strategy, the heading level, the tool registry, toolbar tools and host buttons,
-`elementsLoaded`, the active pane of each kind, and the panes' `register` and
+`elementsWarmup` (`pending`, `loaded` or `failed`) with `elementsLoaded` beside
+it for panes from a copy that predates it, the active pane of each kind, and
+the panes' `register` and
 `report*` callbacks. The panes take no props: no value a pane renders differs by
 placement.
 
@@ -514,8 +516,8 @@ and the first is active. The kernel accepts `reportWarmup` and the
 pre-warm retry and error reports from the active items pane only, so readiness
 follows exactly one pane and a pane that renders nothing cannot hold or release
 `interactive`. A duplicate idles and takes over when the active pane disconnects.
-The passages pane takes no part in readiness; it shows its loading card until
-`elementsLoaded`.
+The passages pane takes no part in readiness; it shows its loading card while
+`elementsWarmup` is `pending` and its error card once it is `failed`.
 
 Misplaced panes are reported through `console.warn`, once per section player: the
 channel the toolkit, `pie-item-scope` and the item toolbar use for an element

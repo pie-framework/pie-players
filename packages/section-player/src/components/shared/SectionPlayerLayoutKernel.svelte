@@ -301,6 +301,7 @@
 			itemHostButtons,
 			passageHostButtons,
 			elementsWarmup: paneWarmup,
+			elementsLoaded: paneElementsLoaded,
 			activePanes,
 			registerPane: paneRegistry.register,
 			reportWarmup: handleItemsPaneWarmup,

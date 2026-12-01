@@ -89,6 +89,7 @@ export {
 	MATHJAX_NO_ASSET_ROOT_EVENT,
 	MATHJAX_VERSION_CONFLICT_EVENT,
 	type MathAssetOptions,
+	type MissingBrowserEsm,
 	type PreloadedController,
 	type PreloadedElement,
 	type PreloadedElementSpecs,

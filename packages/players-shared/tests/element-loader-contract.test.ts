@@ -2001,14 +2001,48 @@ describe("ESM adapter — contract", () => {
 			);
 
 		expect(error).toBeInstanceOf(AdapterFailure);
-		const reason = error?.reasons.get(tag);
-		expect(reason?.kind).toBe("module-load-failed");
-		if (reason?.kind === "module-load-failed") {
-			expect(reason.cause).toMatch(
-				/does not publish browser ESM export \.\/browser\/delivery/,
-			);
-		}
+		expect(error?.reasons.get(tag)).toEqual({
+			kind: "no-browser-esm",
+			tag,
+			packageVersion: "@pie-element/math-inline@12.1.0",
+			missingExport: "./browser/delivery",
+			browserExports: [],
+		});
 		expect(importerCalls).toBe(0);
+	});
+
+	test("a package without browser ESM fails registration with a message naming the package, the missing build and the remedy", async () => {
+		const backend = createEsmBackend({
+			kind: "esm",
+			cdnBaseUrl: "https://cdn.jsdelivr.net/npm",
+			view: "delivery",
+		});
+		const seams = (backend as unknown as { __seams: EsmBackendTestSeams })
+			.__seams;
+		seams.replacePackageMetadataLoader(async () => ({
+			exports: { ".": "./lib/index.js", "./controller": "./controller/lib/index.js" },
+		}));
+		const originalError = console.error;
+		console.error = () => {};
+		let error: unknown;
+		try {
+			await ensureRegistered(
+				{
+					"multiple-choice-element--version-13-4-3":
+						"@pie-element/multiple-choice@13.4.3",
+				},
+				{ backend, doc: createMockDocument(), whenDefinedTimeoutMs: 25 },
+			);
+		} catch (err) {
+			error = err;
+		} finally {
+			console.error = originalError;
+		}
+
+		expect(error).toBeInstanceOf(ElementLoaderError);
+		expect((error as Error).message).toBe(
+			"Element registration failed: @pie-element/multiple-choice@13.4.3 has no browser ESM build (its package exports publish no ./browser/* entry); load it with the IIFE or preloaded strategy, or use a version that publishes browser ESM (missing tags: multiple-choice-element--version-13-4-3)",
+		);
 	});
 
 	test("a package missing the view's browser export fails alone, reported as a missing export", async () => {
@@ -2076,19 +2110,18 @@ describe("ESM adapter — contract", () => {
 			expect([...(error?.unregisteredTags ?? [])]).toEqual([
 				"pie-match-list--version-7-1-2-config",
 			]);
-			const reason = error?.reasons.get("pie-match-list--version-7-1-2-config");
-			expect(reason?.kind).toBe("module-load-failed");
-			if (reason?.kind === "module-load-failed") {
-				expect(reason.cause).toBe(
-					"@pie-element/match-list@7.1.2 does not publish browser ESM export ./browser/author; use IIFE/preloaded mode or publish browser ESM artifacts first",
-				);
-			}
+			const missing =
+				"@pie-element/match-list@7.1.2 has no browser ESM build for ./browser/author (its package exports publish only ./browser/delivery, ./browser/controller); load it with the IIFE or preloaded strategy, or use a version that publishes ./browser/author";
+			expect(error?.reasons.get("pie-match-list--version-7-1-2-config")?.kind).toBe(
+				"no-browser-esm",
+			);
+			expect(error?.message).toBe(
+				`Element registration failed: ${missing} (missing tags: pie-match-list--version-7-1-2-config)`,
+			);
 			expect(
 				g.customElements?.get("pie-mc--version-13-4-0-config"),
 			).toBeDefined();
-			expect(logged).toEqual([
-				"[pie-esm] @pie-element/match-list@7.1.2 does not publish browser ESM export ./browser/author; use IIFE/preloaded mode or publish browser ESM artifacts first",
-			]);
+			expect(logged).toEqual([`[pie-esm] ${missing}`]);
 			expect(trackedErrors).toEqual([]);
 		} finally {
 			console.error = originalError;

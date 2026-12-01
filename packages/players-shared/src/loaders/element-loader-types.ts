@@ -43,7 +43,21 @@ export type RegistrationFailureReason =
 	| ({ kind: "integrity-failed"; tag: ElementTag } & BundleIntegrityFailure)
 	| { kind: "define-failed"; tag: ElementTag; cause: string }
 	| { kind: "backend-rejected"; tag: ElementTag; cause: string }
-	| { kind: "no-element-class"; tag: ElementTag; packageName: string };
+	| { kind: "no-element-class"; tag: ElementTag; packageName: string }
+	| ({ kind: "no-browser-esm"; tag: ElementTag } & MissingBrowserEsm);
+
+/**
+ * A package whose `exports` lack a `./browser/*` entry the ESM view needs, so
+ * it cannot load as browser ESM.
+ */
+export type MissingBrowserEsm = {
+	/** The package spec, `name@version`. */
+	packageVersion: string;
+	/** The first required `./browser/*` export the package does not publish. */
+	missingExport: string;
+	/** The `./browser/*` exports the package does publish. */
+	browserExports: string[];
+};
 
 /**
  * Thrown by an adapter when it has structured, per-tag knowledge of which

@@ -280,4 +280,86 @@ describe("tool-context helpers", () => {
 			),
 		).toBe(true);
 	});
+
+	// Every model holds ids, enum values and URLs; none of them is read aloud.
+	test("finds nothing to read in an item of a picture and its settings", () => {
+		const context: ToolContext = {
+			level: "item",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item: {
+				config: {
+					markup:
+						'<picture-choice id="b3cf8331-0651-478a-b013-ba1d3e7a79d2"></picture-choice>',
+					elements: { "picture-choice": "@pie-element/picture-choice@latest" },
+					models: [
+						{
+							id: "b3cf8331-0651-478a-b013-ba1d3e7a79d2",
+							element: "picture-choice",
+							layoutProfile: "audio_blank_only",
+							audioUrl: "https://assets.example.com/audio/a2068b44.mp3",
+							locale: "en_US",
+							prompt: '<img src="cycle.png" alt="">',
+							template: "<p>{{blank}}</p>",
+						},
+					],
+				},
+			} as any,
+		};
+
+		expect(hasReadableText(context)).toBe(true);
+		expect(hasSpokenContent(context)).toBe(false);
+	});
+
+	// One word with no markup is an id or a setting, except in a field that
+	// holds shown text: a choice labelled "cat" reads "cat".
+	test("reads one-word choices on an item with no prompt", () => {
+		const withChoices = (choices: Record<string, string>[]): ToolContext => ({
+			level: "item",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item: {
+				config: {
+					models: [
+						{
+							id: "m1",
+							element: "multiple-choice",
+							choiceMode: "radio",
+							choices,
+						},
+					],
+				},
+			} as any,
+		});
+
+		expect(
+			hasSpokenContent(
+				withChoices([
+					{ value: "a", label: "cat" },
+					{ value: "b", label: "dog" },
+				]),
+			),
+		).toBe(true);
+		expect(
+			hasSpokenContent(
+				withChoices([
+					{ value: "a", imageUrl: "cat.png" },
+					{ value: "b", imageUrl: "dog.png" },
+				]),
+			),
+		).toBe(false);
+	});
+
+	test("reads around a response placeholder, and reads math's template", () => {
+		const withPrompt = (prompt: string): ToolContext => ({
+			level: "item",
+			assessment: {} as any,
+			itemRef: {} as any,
+			item: { config: { models: [{ id: "m1", prompt }] } } as any,
+		});
+
+		expect(hasSpokenContent(withPrompt("<p>{{0}} {{1}}</p>"))).toBe(false);
+		expect(hasSpokenContent(withPrompt("<p>The {{0}} is red.</p>"))).toBe(true);
+		expect(hasSpokenContent(withPrompt("<p>${{x}}</p>"))).toBe(true);
+	});
 });

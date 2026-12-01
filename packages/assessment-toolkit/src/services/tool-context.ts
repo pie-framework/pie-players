@@ -7,6 +7,7 @@
 
 import { runtimeElementTags } from "@pie-players/pie-players-shared/pie";
 import { parseVersionedTagName } from "@pie-players/pie-players-shared/pie/tag-names";
+import { hiddenTextCounterpartOf } from "./tts/text-processing.js";
 import type {
 	AssessmentEntity,
 	AssessmentItemRef,
@@ -184,6 +185,75 @@ function isElementContext(
 const stripHtml = (value: string): string =>
 	value.replace(/<[^>]*>/g, " ").trim();
 
+const UNSPOKEN_TAGS = new Set(["style", "script", "noscript", "template"]);
+const VISUALLY_HIDDEN_CLASSES = ["sr-only", "pie-sr-only", "visually-hidden"];
+
+/**
+ * Markup read-aloud leaves out, as far as the markup alone tells: hidden from
+ * sight and assistive technology, or hidden from sight only without being a
+ * screen-reader alternate. What only a stylesheet hides is known once the
+ * content renders, which is when read-aloud reads it.
+ */
+const isUnspokenMarkup = (element: Element): boolean => {
+	if (UNSPOKEN_TAGS.has(element.localName)) return true;
+	if (element.hasAttribute("hidden") || element.hasAttribute("inert")) {
+		return true;
+	}
+	if (element.getAttribute("aria-hidden") === "true") return true;
+	const style = (element as HTMLElement).style;
+	if (style?.display === "none" || style?.visibility === "hidden") return true;
+	return (
+		VISUALLY_HIDDEN_CLASSES.some((name) => element.classList.contains(name)) &&
+		!hiddenTextCounterpartOf(element)
+	);
+};
+
+// `{{0}}`, `{{blank}}`: where an element renders a response area in its
+// template. Not PIE math's `${{…}}`, whose content is read.
+const RESPONSE_PLACEHOLDER = /(?<!\$)\{\{\s*[\w-]+\s*\}\}/g;
+
+// Fields that hold text an element shows, so one word in them is a word to read.
+const SHOWN_TEXT_FIELDS = new Set([
+	"label",
+	"labelHtml",
+	"prompt",
+	"content",
+	"text",
+	"title",
+	"markup",
+]);
+
+/**
+ * The text read-aloud would speak from one authored string. A string with no
+ * markup and no space is an id, an enum value, a URL, a locale or a package
+ * spec, which every model holds and no item renders as text, unless a field
+ * that holds shown text holds it: a choice labelled `cat` reads "cat". A
+ * response placeholder renders a response area. Markup is parsed inert, in a
+ * `<template>`, without a document only stripped of its tags.
+ */
+const spokenTextOf = (value: string, field?: string): string => {
+	const trimmed = value.replace(RESPONSE_PLACEHOLDER, " ").trim();
+	if (!/[<\s]/.test(trimmed) && !(field && SHOWN_TEXT_FIELDS.has(field))) {
+		return "";
+	}
+	if (!trimmed.includes("<") || typeof document === "undefined") {
+		return stripHtml(trimmed);
+	}
+	const template = document.createElement("template");
+	template.innerHTML = trimmed;
+	const parts: string[] = [];
+	const visit = (node: Node) => {
+		if (node.nodeType === 3) {
+			parts.push(node.textContent ?? "");
+			return;
+		}
+		if (node.nodeType !== 1 || isUnspokenMarkup(node as Element)) return;
+		for (const child of Array.from(node.childNodes)) visit(child);
+	};
+	for (const child of Array.from(template.content.childNodes)) visit(child);
+	return parts.join(" ").replace(/\s+/g, " ").trim();
+};
+
 // The digit fold mirrors pie-elements-ng's response normalizer
 // (`controller-utils/src/response-normalizer.ts`), so tool visibility and
 // scoring read one number the same way. The separators fold to the
@@ -258,17 +328,22 @@ function findElementModel(modelsRaw: unknown, elementId: string): unknown {
  * model's own fields (`prompt`, `label`) and in its choice/row arrays, which is
  * one level down. Recursing further would pull in ids, keys and config flags.
  */
-function collectModelText(model: unknown, push: (text: string) => void): void {
+function collectModelText(
+	model: unknown,
+	push: (text: string, field?: string) => void,
+): void {
 	if (!model || typeof model !== "object") return;
-	for (const value of Object.values(model as Record<string, unknown>)) {
-		if (typeof value === "string") push(value);
+	for (const [field, value] of Object.entries(
+		model as Record<string, unknown>,
+	)) {
+		if (typeof value === "string") push(value, field);
 		if (Array.isArray(value)) {
 			for (const entry of value) {
 				if (entry && typeof entry === "object") {
-					for (const nested of Object.values(
+					for (const [nestedField, nested] of Object.entries(
 						entry as Record<string, unknown>,
 					)) {
-						if (typeof nested === "string") push(nested);
+						if (typeof nested === "string") push(nested, nestedField);
 					}
 				}
 			}
@@ -299,15 +374,16 @@ function collectElementsText(
  *
  * `transform` decides what the caller gets. {@link extractTextContent} strips
  * tags, which is right for prose keyword matching and wrong for structural
- * matching: a MathML item's only math signal *is* the `<math>` tag.
+ * matching: a MathML item's only math signal *is* the `<math>` tag. It is told
+ * the field a string came from, where there is one.
  */
 function extractContent(
 	context: ToolContext,
-	transform: (value: string) => string,
+	transform: (value: string, field?: string) => string,
 ): string {
 	const textChunks: string[] = [];
-	const push = (text: string) => {
-		textChunks.push(transform(text));
+	const push = (text: string, field?: string) => {
+		textChunks.push(transform(text, field));
 	};
 	const joined = () => textChunks.filter(Boolean).join(" ").trim();
 
@@ -329,7 +405,7 @@ function extractContent(
 		const config = context.item?.config as Record<string, unknown> | undefined;
 		if (!config) return "";
 
-		if (typeof config.markup === "string") push(config.markup);
+		if (typeof config.markup === "string") push(config.markup, "markup");
 		collectElementsText(config.elements, push);
 		for (const model of normalizeModels(config.models)) {
 			collectModelText(model, push);
@@ -346,7 +422,7 @@ function extractContent(
 
 		for (const field of ["markup", "content", "prompt"] as const) {
 			const value = config[field];
-			if (typeof value === "string") push(value);
+			if (typeof value === "string") push(value, field);
 		}
 		collectElementsText(config.elements, push);
 		for (const model of normalizeModels(config.models)) {
@@ -361,9 +437,9 @@ function extractContent(
 		// string — the embedded passage's markup when it has one, else its content.
 		const rubric = context.rubricBlock;
 		if (rubric.passage?.config) {
-			return transform(rubric.passage.config.markup || "");
+			return transform(rubric.passage.config.markup || "", "markup");
 		}
-		return transform(rubric.content || "");
+		return transform(rubric.content || "", "content");
 	}
 
 	return "";
@@ -677,12 +753,21 @@ export function hasReadableText(context: ToolContext): boolean {
 }
 
 /**
- * Whether read-aloud has something to read: readable text, or markup carrying
- * a catalog idref, whose spoken card reads for content with no text.
+ * Whether read-aloud has something to read: text it would speak, or markup
+ * carrying a catalog idref, whose spoken card reads for content with no text.
+ *
+ * Narrower than {@link hasReadableText}, which counts every string a config
+ * holds, ids and URLs included, and text shown but hidden from assistive
+ * technology. Read-aloud speaks what a screen reader says, so an item that is
+ * only pictures, or whose text is all `aria-hidden`, has nothing to read.
+ *
+ * Any length counts: one word is worth reading to a student who needs it read.
+ * What only a stylesheet hides is still counted, and a read that then finds
+ * nothing says so.
  */
 export function hasSpokenContent(context: ToolContext): boolean {
 	return (
-		hasReadableText(context) ||
+		extractContent(context, spokenTextOf).length > 0 ||
 		/\bdata-catalog-idref\s*=/.test(extractMarkupContent(context))
 	);
 }

@@ -295,6 +295,42 @@ translation over one word.
 same vocabulary and placement. PIE reads only `data-tts-suppress`, following its
 own `data-tts-*` family, so an importer maps QTI's spelling on the way in.
 
+### Screen-Reader Alternates
+
+Read-aloud says what a screen reader says. Content can show text one way and have
+it read another, by hiding the shown text from assistive technology and putting
+its spoken form beside it, hidden from sight only:
+
+```html
+<span aria-hidden="true">fed</span><span class="sr-only">f e d</span>
+```
+
+A screen reader says "f e d", and so does PIE's TTS. On an item that asks which
+word is "fed", saying the word would hand over the answer. The spelling is the
+alternate, and the shown word its counterpart.
+
+- **An alternate** is an element hidden from sight only, by `sr-only`,
+  `pie-sr-only` or `visually-hidden`, or by the clipped one-pixel box those
+  classes draw. It sits right beside its counterpart: an element with
+  `aria-hidden="true"` that holds text.
+- **Other text hidden from sight stays unread.** An element's instructions for
+  screen-reader users, or a legend, stand in for nothing shown. Neither does an
+  icon's label, since an icon holds no text.
+- **Hidden from everyone wins.** An alternate that is itself, or inside, content
+  hidden with `display: none`, `hidden`, `inert` or `aria-hidden` is not read.
+- **It reads where its counterpart is shown.** The speech is not cut around it:
+  the absolute positioning that clips it out of sight is no block. Its words
+  highlight its counterpart, since its own text is clipped.
+- **Suppression still wins.** `data-tts-suppress` on an alternate or its
+  ancestors keeps it unread.
+
+An alternate also decides whether read-aloud is offered. The toolbar shows the
+read-aloud button when the content holds text it would speak, an alternate
+included, and holds it back for content that is only pictures, or only text
+hidden from assistive technology. When a read still finds nothing, such as text
+only a stylesheet hides, the button's panel says "Nothing to read aloud here" on
+screen as well as to assistive technology.
+
 ### Catalog Scope
 
 Catalogs live at two levels: assessment-level catalogs, shared across items, and

@@ -1,0 +1,225 @@
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	describe,
+	expect,
+	test,
+} from "bun:test";
+import type { TTSSpeechSegment } from "@pie-players/pie-tts";
+import { TTSService } from "../src/services/TTSService";
+import {
+	hasSpokenContent,
+	type ToolContext,
+} from "../src/services/tool-context";
+import { collectMathAwareTextAndMap } from "../src/services/tts/math-aware-text-processing";
+import {
+	collectVisibleTextAndMap,
+	isNodeHiddenForTTS,
+	isScreenReaderAlternate,
+	rangeShowingScreenReaderAlternates,
+} from "../src/services/tts/text-processing";
+
+beforeAll(() => {
+	if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register();
+});
+
+afterAll(() => {
+	if (GlobalRegistrator.isRegistered) GlobalRegistrator.unregister();
+});
+
+// The usual `sr-only` utility. Its absolute positioning computes the display of
+// an inline element as `block`, as a browser does, which is stated here so the
+// tests do not depend on the DOM implementation blockifying it.
+const SR_ONLY_CSS =
+	".sr-only{position:absolute;display:block;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}";
+
+const roots: Element[] = [];
+
+const render = (markup: string): HTMLElement => {
+	const style = document.createElement("style");
+	style.textContent = SR_ONLY_CSS;
+	const root = document.createElement("div");
+	root.innerHTML = markup;
+	document.body.append(style, root);
+	roots.push(style, root);
+	return root;
+};
+
+afterEach(() => {
+	for (const element of roots.splice(0)) element.remove();
+});
+
+// A choice label as imported item-bank content carries it: the word shown, its
+// spelling read.
+const choice = (word: string) =>
+	`<span class="lrn-qe-aria-label-widget"><span aria-hidden="true">${word}</span><span class="sr-only">${word.split("").join(" ")}</span></span>`;
+
+const CHOICES = `<ul><li>${choice("fod")}</li><li>${choice("fed")}</li><li>${choice("led")}</li></ul>`;
+
+const textOf = (root: Element): string => {
+	const service = new TTSService();
+	return collectVisibleTextAndMap(
+		root,
+		(service as any).getTextProcessingOptions("en-US"),
+	).text;
+};
+
+const speechPlanOf = (root: Element): TTSSpeechSegment[] => {
+	const service = new TTSService();
+	const text = textOf(root);
+	return (service as any).createSpeechPlan(root, text, 0, "en-US");
+};
+
+describe("screen-reader alternates in read-aloud", () => {
+	test("reads what a screen reader reads: the alternate, never its counterpart", () => {
+		expect(textOf(render(CHOICES))).toBe("f o d f e d l e d");
+	});
+
+	test("cuts between choices, which are blocks of their own", () => {
+		expect(speechPlanOf(render(CHOICES)).map((s) => s.text)).toEqual([
+			"f o d",
+			"f e d",
+			"l e d",
+		]);
+	});
+
+	test("reads an alternate in a sentence without cutting around it", () => {
+		const root = render(
+			'<p>The area is 9 <span aria-hidden="true">cm²</span><span class="sr-only">square centimeters</span> in all.</p>',
+		);
+		const alternate = root.querySelector(".sr-only") as Element;
+		expect(getComputedStyle(alternate).display).toBe("block");
+
+		expect(speechPlanOf(root).map((s) => s.text)).toEqual([
+			"The area is 9 square centimeters in all.",
+		]);
+	});
+
+	test("reads alternates in content with math", () => {
+		const root = render(
+			`<p>Is <math><mi>x</mi></math> the word ${choice("fed")}?</p>`,
+		);
+		expect(collectMathAwareTextAndMap(root).visibleText).toBe(
+			"Is x the word f e d?",
+		);
+	});
+
+	test("leaves out visually hidden text that stands in for nothing shown", () => {
+		const root = render(
+			'<fieldset><legend class="sr-only">Answer choices</legend><p class="sr-only">The answer you choose will appear on the blank line above.</p><p>Pick one.</p></fieldset>',
+		);
+		expect(textOf(root)).toBe("Pick one.");
+	});
+
+	test("leaves out an icon's label, whose counterpart holds no text", () => {
+		const root = render(
+			'<p>Pick one.</p><button><svg aria-hidden="true"><path d="M0 0h1"></path></svg><span class="sr-only">Close</span></button>',
+		);
+		expect(textOf(root)).toBe("Pick one.");
+	});
+
+	test("leaves out an alternate inside content hidden from everyone", () => {
+		const root = render(
+			`<p>Pick one.</p><div style="display:none">${choice("fed")}</div><div aria-hidden="true">${choice("led")}</div>`,
+		);
+		expect(textOf(root)).toBe("Pick one.");
+	});
+
+	test("leaves out an alternate that is hidden from everyone itself", () => {
+		const root = render(
+			'<p>Pick one.</p><span aria-hidden="true">fed</span><span class="sr-only" style="display:none">f e d</span>',
+		);
+		expect(textOf(root)).toBe("Pick one.");
+	});
+
+	test("leaves out an alternate in content suppressed for read-aloud", () => {
+		const root = render(
+			`<p>Pick one.</p><div data-tts-suppress="computer-read-aloud">${choice("fed")}</div>`,
+		);
+		expect(textOf(root)).toBe("Pick one.");
+	});
+
+	test("still reports an alternate as hidden from sight, for highlight geometry", () => {
+		const root = render(CHOICES);
+		const alternate = root.querySelector(".sr-only") as Element;
+		expect(isScreenReaderAlternate(alternate)).toBe(true);
+		expect(isNodeHiddenForTTS(alternate.firstChild as Node)).toBe(true);
+	});
+});
+
+describe("whether an item has anything to read aloud", () => {
+	const itemWith = (labels: string[]): ToolContext => ({
+		level: "item",
+		assessment: {} as any,
+		itemRef: {} as any,
+		item: {
+			config: {
+				markup: '<choice-element id="m1"></choice-element>',
+				elements: { "choice-element": "@pie-element/choice@latest" },
+				models: [
+					{
+						id: "m1",
+						element: "choice-element",
+						prompt: "",
+						choices: labels.map((labelHtml, index) => ({
+							id: `c${index}`,
+							labelHtml,
+						})),
+					},
+				],
+			},
+		} as any,
+	});
+
+	test("reads the alternates of words hidden from assistive technology", () => {
+		expect(hasSpokenContent(itemWith(["fod", "fed", "led"].map(choice)))).toBe(
+			true,
+		);
+	});
+
+	test("finds nothing when the text shown is all hidden from assistive technology", () => {
+		expect(
+			hasSpokenContent(
+				itemWith([
+					'<span aria-hidden="true">fod</span>',
+					'<span aria-hidden="true">fed</span>',
+					'<span aria-hidden="true">led</span>',
+				]),
+			),
+		).toBe(false);
+	});
+
+	test("finds nothing in text hidden from sight that stands in for nothing", () => {
+		expect(
+			hasSpokenContent(
+				itemWith([
+					'<img src="cat.png" alt=""><span class="sr-only">Choice one, a picture</span>',
+				]),
+			),
+		).toBe(false);
+	});
+});
+
+describe("highlighting a screen-reader alternate", () => {
+	test("widens a range in an alternate over its visible counterpart", () => {
+		const root = render(CHOICES);
+		const alternate = root.querySelectorAll(".sr-only")[1] as Element;
+		const text = alternate.firstChild as Text;
+		const range = document.createRange();
+		range.setStart(text, 2);
+		range.setEnd(text, 3);
+
+		const widened = rangeShowingScreenReaderAlternates(range);
+		expect(widened.toString()).toBe("fedf e d");
+		expect(range.toString()).toBe("e");
+	});
+
+	test("returns any other range as it is", () => {
+		const root = render("<p>Pick one.</p>");
+		const range = document.createRange();
+		range.selectNodeContents(root.querySelector("p") as Element);
+		expect(rangeShowingScreenReaderAlternates(range)).toBe(range);
+	});
+});

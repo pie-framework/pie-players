@@ -73,9 +73,11 @@ import {
 	isElementHiddenForTTS,
 	isNodeExcludedFromSpeech,
 	isNodeSuppressedForTTS,
+	isScreenReaderAlternate,
 	type NormalizedTextMap,
 	normalizeTextForSpeech,
 	rangeHoldsSpeakableElement,
+	rangeShowingScreenReaderAlternates,
 	textInRange,
 } from "./tts/text-processing.js";
 import {
@@ -854,14 +856,20 @@ export class TTSService {
 	private paintTTSWord(nativeRanges: Range[]): void {
 		if (!this.highlightCoordinator || nativeRanges.length === 0) return;
 		this.highlightCoordinator.highlightTTSWord(
-			nativeRanges.map((range) => this.resolveWordHighlightRange(range).range),
+			nativeRanges.map(
+				(range) =>
+					this.resolveWordHighlightRange(
+						rangeShowingScreenReaderAlternates(range),
+					).range,
+			),
 		);
 	}
 
 	private paintTTSSentenceRanges(nativeRanges: Range[]): void {
 		if (!this.highlightCoordinator) return;
-		const { ranges, elements } =
-			this.resolveSentenceHighlightTargets(nativeRanges);
+		const { ranges, elements } = this.resolveSentenceHighlightTargets(
+			nativeRanges.map(rangeShowingScreenReaderAlternates),
+		);
 		if (elements.length > 0 && ranges.length === 0) {
 			this.highlightCoordinator.highlightTTSSentenceElements(elements);
 			return;
@@ -1122,6 +1130,13 @@ export class TTSService {
 		let current = flatTreeParentElement(textNode);
 		let best: Element | null = null;
 		while (current && current !== root) {
+			// An alternate reads in place of its counterpart, within the counterpart's
+			// block. The absolute positioning that clips it out of sight computes its
+			// display as `block`, which is no reason to cut the speech around it.
+			if (isScreenReaderAlternate(current)) {
+				current = flatTreeParentElement(current);
+				continue;
+			}
 			if (isElementHiddenForTTS(current)) return null;
 			const explicitBreakMs = explicitBreakMsOf(current);
 			if (explicitBreakMs !== null) {
@@ -1207,11 +1222,7 @@ export class TTSService {
 		} of flatTreeTextNodesWithLineBreaks(contentElement)) {
 			pendingLineBreak ||= afterLineBreak;
 			const parent = flatTreeParentElement(textNode);
-			if (
-				parent &&
-				!isElementHiddenForTTS(parent) &&
-				!isNodeSuppressedForTTS(textNode)
-			) {
+			if (parent && !isNodeExcludedFromSpeech(textNode, contentElement)) {
 				const boundaryPoint = nodeStartOffsets.get(textNode);
 				if (boundaryPoint === undefined) continue;
 				const boundary = this.getBoundaryAnchor(textNode, contentElement);

@@ -1,5 +1,11 @@
 # @pie-players/tts-server-core
 
+## 1.0.0-beta.12
+
+### Patch Changes
+
+- @pie-players/pie-tts@1.0.0-beta.12
+
 ## 1.0.0-beta.11
 
 ### Patch Changes

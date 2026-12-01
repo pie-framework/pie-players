@@ -1,5 +1,21 @@
 # @pie-players/pie-tool-annotation-toolbar
 
+## 1.0.0-beta.12
+
+### Patch Changes
+
+- 52dcb0a: The five annotation highlight fills are registered theme tokens that both base themes and every color scheme set by polarity, so a dark scheme paints dark fills whatever the operating system prefers and every fill holds 4.5:1 under the scheme's text (PIE-1577). The toolbar swatches paint those same fills and are paler than before, the light fills are now opaque, and a system request for more contrast no longer saturates them; Hosts R and S see all three. A provider palette or registered scheme that leaves the fills unset gets the set matching its page, so a dark DaisyUI theme over the light Base Theme paints the dark fills.
+- Updated dependencies [52dcb0a]
+- Updated dependencies [e74a2de]
+- Updated dependencies [0363533]
+- Updated dependencies [e653c33]
+- Updated dependencies [dd7683c]
+- Updated dependencies [e538ab6]
+- Updated dependencies [6551002]
+- Updated dependencies [f07994a]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.12
+  - @pie-players/pie-players-shared@1.0.0-beta.12
+
 ## 1.0.0-beta.11
 
 ### Patch Changes

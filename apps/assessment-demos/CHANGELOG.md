@@ -1,5 +1,37 @@
 # @pie-players/assessment-demos
 
+## 0.1.63-beta.12
+
+### Patch Changes
+
+- Updated dependencies [52dcb0a]
+- Updated dependencies [e74a2de]
+- Updated dependencies [0363533]
+- Updated dependencies [75750a7]
+- Updated dependencies [c4b131c]
+- Updated dependencies [d85a119]
+- Updated dependencies [e739ce0]
+- Updated dependencies [40fb8eb]
+- Updated dependencies [e653c33]
+- Updated dependencies [dd7683c]
+- Updated dependencies [e538ab6]
+- Updated dependencies [6551002]
+- Updated dependencies [f07994a]
+  - @pie-players/pie-theme@1.0.0-beta.12
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.12
+  - @pie-players/pie-players-shared@1.0.0-beta.12
+  - @pie-players/pie-item-player@1.0.0-beta.12
+  - @pie-players/pie-assessment-player@1.0.0-beta.12
+  - @pie-players/pie-default-tool-loaders@1.0.0-beta.12
+  - @pie-players/pie-section-player-tools-event-debugger@1.0.0-beta.12
+  - @pie-players/pie-section-player-tools-instrumentation-debugger@1.0.0-beta.12
+  - @pie-players/pie-section-player-tools-session-debugger@1.0.0-beta.12
+  - @pie-players/demo-ui@0.1.3-beta.12
+  - @pie-players/pie-i18n-generated@1.0.0-beta.12
+  - @pie-players/pie-section-player-tools-shared@1.0.0-beta.10
+  - @pie-players/tts-server-google@1.0.0-beta.12
+  - @pie-players/tts-server-polly@1.0.0-beta.12
+
 ## 0.1.63-beta.11
 
 ### Patch Changes

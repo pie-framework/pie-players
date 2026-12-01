@@ -1,5 +1,20 @@
 # @pie-players/pie-tool-picture-dictionary
 
+## 1.0.0-beta.12
+
+### Patch Changes
+
+- Updated dependencies [52dcb0a]
+- Updated dependencies [e74a2de]
+- Updated dependencies [0363533]
+- Updated dependencies [e653c33]
+- Updated dependencies [dd7683c]
+- Updated dependencies [e538ab6]
+- Updated dependencies [6551002]
+- Updated dependencies [f07994a]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.12
+  - @pie-players/pie-players-shared@1.0.0-beta.12
+
 ## 1.0.0-beta.11
 
 ### Patch Changes

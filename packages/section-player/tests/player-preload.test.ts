@@ -291,30 +291,6 @@ describe("player-preload: error helpers", () => {
 		expect(message).toBe("Error loading elements (iife-load): network down");
 	});
 
-	test("a loader error's message names why each tag failed to register", async () => {
-		const { toErrorMessage } = await loadPlayerPreloadModule();
-		const { ElementLoaderError } = await import("@pie-players/pie-players-shared");
-		const tag = "pie-mc--version-1-0-0";
-		const error = new ElementLoaderError(
-			`Element registration failed; missing tags: ${tag}`,
-			new Set([tag]),
-			new Map([
-				[
-					tag,
-					{
-						kind: "bundle-load-failed",
-						tag,
-						url: "https://builder.test/bundle.js",
-						cause: "HTTP 500: bundle compilation failed",
-					},
-				],
-			]),
-		);
-		expect(toErrorMessage(error)).toBe(
-			`Element registration failed; missing tags: ${tag} (${tag} (bundle-load-failed): https://builder.test/bundle.js failed to load: HTTP 500: bundle compilation failed)`,
-		);
-	});
-
 	test("describeBundleType returns null for esm and preloaded backends", async () => {
 		const { describeBundleType } = await loadPlayerPreloadModule();
 		expect(describeBundleType(null)).toBeNull();

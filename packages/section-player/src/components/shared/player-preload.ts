@@ -28,7 +28,6 @@ import {
 	type ItemEntity,
 	type LoaderConfig,
 	createPieLogger,
-	describeRegistrationFailures,
 	isGlobalDebugEnabled,
 	resolveInstrumentationProvider,
 	validatePieConfigContract,
@@ -156,14 +155,9 @@ export function formatElementLoadError(stage: string, error: unknown): string {
 	return `Error loading elements (${stage}): ${toErrorMessage(error)}`;
 }
 
-/**
- * An error's message; for an `ElementLoaderError`, followed by why each tag
- * failed to register, which carries the bundle host's answer.
- */
 export function toErrorMessage(error: unknown): string {
-	if (!(error instanceof Error)) return String(error);
-	const failures = describeRegistrationFailures(error);
-	return failures ? `${error.message} (${failures})` : error.message;
+	if (error instanceof Error) return error.message;
+	return String(error);
 }
 
 function renderableLabel(renderable: ItemEntity, index: number): string {

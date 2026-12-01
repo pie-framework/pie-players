@@ -333,6 +333,8 @@ for (const tag of [
 	if (!customElements.get(tag)) customElements.define(tag, class extends HTMLElement {});
 }
 
+const SECTION_LOAD_ERROR = "Section content could not be loaded.";
+
 function sectionFixture(options: { passage: boolean }) {
 	const version = { major: 1, minor: 0, patch: 0 };
 	return {
@@ -514,6 +516,27 @@ describe("<pie-section-player-kernel-host>", () => {
 		expect(pieceWarnings(mounted, "<pie-section-player-")).toEqual([]);
 	});
 
+	test("a failed element warmup ends the passages pane's loading too", async () => {
+		const section = sectionFixture({ passage: true });
+		const unregistered = "pie-unregistered-passage";
+		const passage: { config: unknown } = section.rubricBlocks[0].passage;
+		passage.config = {
+			markup: `<${unregistered} id="p1"></${unregistered}>`,
+			elements: { [unregistered]: `@pie-element/${unregistered}@1.0.0` },
+			models: [{ id: "p1", element: unregistered }],
+		};
+		const itemsPane = document.createElement("pie-section-player-items-pane");
+		const passagesPane = document.createElement("pie-section-player-passages-pane");
+		await mountKernelHost([itemsPane, passagesPane], section);
+
+		await until(
+			() => passagesPane.textContent?.includes(SECTION_LOAD_ERROR) === true,
+			"the passages pane's error",
+		);
+		expect(itemsPane.textContent).toContain(SECTION_LOAD_ERROR);
+		expect(passagesPane.textContent).not.toContain("Loading passage content");
+	});
+
 	test("the stock body places a passages pane for a section with passages", async () => {
 		const mounted = await mountKernelHost([], sectionFixture({ passage: true }));
 		await until(() => mounted.count("pie-loading-complete") > 0, "pie-loading-complete");
@@ -556,7 +579,7 @@ describe("<pie-section-player-kernel-host>", () => {
 		const disconnect = connectSectionPlayerLayoutContext(probe, (value) => {
 			layout = value;
 		});
-		await until(() => layout?.elementsLoaded === true, "a loaded layout context");
+		await until(() => layout?.elementsWarmup === "loaded", "a loaded layout context");
 		const loaded = layout as unknown as LayoutContext;
 		expect(loaded.activePanes.items).toBe(itemsPane);
 
@@ -565,7 +588,7 @@ describe("<pie-section-player-kernel-host>", () => {
 			renderablesSignature: loaded.preloadedRenderablesSignature,
 		});
 		await settle(5);
-		expect((layout as unknown as LayoutContext).elementsLoaded).toBe(true);
+		expect((layout as unknown as LayoutContext).elementsWarmup).toBe("loaded");
 		disconnect();
 	});
 

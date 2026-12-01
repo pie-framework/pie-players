@@ -81,6 +81,19 @@ export class ElementLoaderError extends Error {
 	}
 }
 
+/**
+ * Recognizes an `ElementLoaderError` from any copy of this module: a player
+ * that bundles its own copy throws errors another copy's `instanceof` rejects.
+ */
+function isElementLoaderError(error: unknown): error is ElementLoaderError {
+	return (
+		error instanceof ElementLoaderError ||
+		(error instanceof Error &&
+			error.name === "ElementLoaderError" &&
+			(error as Partial<ElementLoaderError>).reasons instanceof Map)
+	);
+}
+
 const describeRegistrationFailure = (
 	reason: RegistrationFailureReason,
 ): string => {
@@ -113,7 +126,7 @@ const describeRegistrationFailure = (
 export function describeRegistrationFailures(
 	error: unknown,
 ): string | undefined {
-	if (!(error instanceof ElementLoaderError)) return undefined;
+	if (!isElementLoaderError(error)) return undefined;
 	return [...error.reasons]
 		.map(
 			([tag, reason]) =>

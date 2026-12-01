@@ -3625,7 +3625,7 @@
 				},
 				{
 					"kind": "class",
-					"description": "Passages pane of a section player: renders the passage cards of the current section, the timed-media stimulus first, with a loading message until the section's elements load. It takes no attributes or properties: it reads the section player it sits in from a context the kernel publishes, so it renders at any depth below one and renders nothing outside one. Only the first connected passages pane of a section player renders.",
+					"description": "Passages pane of a section player: renders the passage cards of the current section, the timed-media stimulus first, with a loading message until the section's elements load and an error message if they fail to. It takes no attributes or properties: it reads the section player it sits in from a context the kernel publishes, so it renders at any depth below one and renders nothing outside one. Only the first connected passages pane of a section player renders.",
 					"name": "SectionPassagesPane",
 					"tagName": "pie-section-player-passages-pane",
 					"customElement": true,

@@ -62,10 +62,12 @@ import {
 /**
  * Bundle-build retry status emitted while a bundle is being built or after
  * it completes. Hosts that display a "bundle is building…" UI subscribe via
- * `onBundleRetryStatus` and read each transition.
+ * `onBundleRetryStatus` and read each transition. `failed` ends the retries
+ * early: the bundle host answered with a client error or a failed compile,
+ * which retrying cannot change, and `reason` carries its message.
  */
 export type IifeBundleRetryStatus = {
-	state: "retrying" | "completed" | "timeout" | "cancelled";
+	state: "retrying" | "completed" | "timeout" | "failed" | "cancelled";
 	url: string;
 	attempt: number;
 	elapsedMs: number;
@@ -277,12 +279,34 @@ export function createIifeBackend(config: IifeBackendConfig): IifeBackend {
 						throw new BundleIntegrityError(failure);
 					}
 				}
+				const answer = await probeBundleResponse(
+					url,
+					doc.defaultView as Window | null,
+				);
 				const elapsedMs = Date.now() - startedAt;
 				const remainingMs = timeoutMs - elapsedMs;
-				const reason = errorMessage(error);
+				const reason = answer?.reason ?? errorMessage(error);
+				if (answer?.definitive) {
+					config.onBundleRetryStatus?.({
+						state: "failed",
+						url,
+						attempt,
+						elapsedMs,
+						timeoutMs,
+						reason,
+					});
+					trackRetryError(new Error(reason), {
+						url,
+						attempt,
+						elapsedMs,
+						timeoutMs,
+						lastError: reason,
+					});
+					throw new Error(reason);
+				}
 				if (remainingMs <= 0) {
 					const timeoutError = new Error(
-						`IIFE bundle load timed out after ${timeoutMs}ms: ${url}`,
+						`IIFE bundle load timed out after ${timeoutMs}ms (last: ${reason}): ${url}`,
 					);
 					config.onBundleRetryStatus?.({
 						state: "timeout",
@@ -586,6 +610,100 @@ function defaultLoadBundleScript(
 			reject(new Error(`Failed to load IIFE bundle from: ${url}`));
 		doc.head.appendChild(script);
 	});
+}
+
+/** Client errors a later request can still turn around. */
+const TRANSIENT_CLIENT_STATUSES = new Set([408, 425, 429]);
+
+const MAX_BUNDLE_MESSAGE_LENGTH = 300;
+
+/**
+ * What the bundle host answered for a bundle `<script>` that failed to load.
+ * A `<script>` error carries no status, and the browser blocks a JSON error
+ * body as script, so the adapter requests the URL again with `fetch`.
+ *
+ * The answer is definitive, ending the retries, for a client error or a body
+ * reporting a failed compile; a server error otherwise may be the host still
+ * building or briefly down, so it is retried as before, now under the host's
+ * message. `undefined` when the answer is unreadable (no `fetch`, a network
+ * failure, a host without CORS headers), which leaves the retry as it was.
+ */
+async function probeBundleResponse(
+	url: string,
+	scope: Pick<Window, "fetch"> | null | undefined,
+): Promise<{ definitive: boolean; reason: string } | undefined> {
+	if (typeof scope?.fetch !== "function") return undefined;
+	let response: Response;
+	let body: string;
+	try {
+		// A stored error answer would hide a build that has since finished.
+		response = await scope.fetch(url, {
+			mode: "cors",
+			credentials: "omit",
+			cache: "no-store",
+		});
+		if (response.ok) return undefined;
+		body = await response.text();
+	} catch {
+		return undefined;
+	}
+	const { message, compileFailed } = readBundleHostError(body);
+	const { status } = response;
+	const clientError =
+		status >= 400 && status < 500 && !TRANSIENT_CLIENT_STATUSES.has(status);
+	return {
+		definitive: clientError || compileFailed,
+		reason: message ? `HTTP ${status}: ${message}` : `HTTP ${status}`,
+	};
+}
+
+/**
+ * The message in a bundle host's JSON error body, its `message` or for a
+ * failed compile the first of its `errors`, and whether it reports one.
+ */
+function readBundleHostError(body: string): {
+	message?: string;
+	compileFailed: boolean;
+} {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(body);
+	} catch {
+		return { compileFailed: false };
+	}
+	if (!parsed || typeof parsed !== "object") return { compileFailed: false };
+	const { message, errors, compilationSuccessful } = parsed as {
+		message?: unknown;
+		errors?: unknown;
+		compilationSuccessful?: unknown;
+	};
+	const compileFailed = compilationSuccessful === false;
+	if (typeof message === "string" && message.trim()) {
+		return { message: truncate(message.trim()), compileFailed };
+	}
+	const errorMessages = Array.isArray(errors)
+		? errors
+				.map((entry) =>
+					typeof entry === "string"
+						? entry
+						: (entry as { message?: unknown } | null)?.message,
+				)
+				.filter((entry): entry is string => typeof entry === "string")
+		: [];
+	const prefix = compileFailed ? "bundle compilation failed" : "";
+	if (errorMessages.length === 0) {
+		return { message: prefix || undefined, compileFailed };
+	}
+	const more =
+		errorMessages.length > 1 ? ` (and ${errorMessages.length - 1} more)` : "";
+	const first = `${truncate(errorMessages[0].trim())}${more}`;
+	return { message: prefix ? `${prefix}: ${first}` : first, compileFailed };
+}
+
+function truncate(text: string): string {
+	return text.length > MAX_BUNDLE_MESSAGE_LENGTH
+		? `${text.slice(0, MAX_BUNDLE_MESSAGE_LENGTH)}…`
+		: text;
 }
 
 function readPieModule(): Record<string, any> | undefined {

@@ -1,5 +1,45 @@
 # @pie-players/pie-assessment-toolkit
 
+## 1.0.0-beta.12
+
+### Patch Changes
+
+- 52dcb0a: The five annotation highlight fills are registered theme tokens that both base themes and every color scheme set by polarity, so a dark scheme paints dark fills whatever the operating system prefers and every fill holds 4.5:1 under the scheme's text (PIE-1577). The toolbar swatches paint those same fills and are paler than before, the light fills are now opaque, and a system request for more contrast no longer saturates them; Hosts R and S see all three. A provider palette or registered scheme that leaves the fills unset gets the set matching its page, so a dark DaisyUI theme over the light Base Theme paints the dark fills.
+- 0363533: The Desmos, GeoGebra and Cortex calculators follow the active PIE scheme and re-apply it on a scheme switch without a reload (PIE-1576). Desmos inverts its colours on a dark `--pie-background` and takes the calculator series tokens as its graphing palette on a light one. GeoGebra's graphing view takes its background, grid and axis colours from the theme and its border from `--pie-border` at load; its algebra view and keyboard stay light. Cortex's input field takes its caret, selection and highlight colours from the theme, and its card and screen resolve through `--pie-background`. A host's own `invertedColors`, `colors` or `borderColor` setting keeps precedence. The observer and reader the three share are exported from `@pie-players/pie-theme/theme-observer`.
+  
+  Host A and Host R see their Desmos calculator inverted wherever the `--pie-background` it renders on is dark, and Host S's calculator does too if it is Desmos. No listed host selects Cortex, and none is recorded selecting GeoGebra.
+- e653c33: The assessment Back and Next buttons, the graph tool's grid slider, the ruler and protractor graphics and the tool window's resize grip now follow the color scheme, where they kept the browser's defaults, black marks on a white plate or a black alpha that vanished on dark schemes (PIE-1578); under the default theme the navigation buttons' border turns from `#d1d1d1` to `#8f8f8f` and their text to `#374151`, the slider from the browser's blue to `#3f51b5`, and the grip from 35% black to `#646464`. `--pie-scrim` is a new public token for a modal backdrop, which every scheme sets to the TTS settings backdrop's existing `rgba(0, 0, 0, 0.3)`.
+- dd7683c: The focus rings of the split dividers, the passage and media-gated item cards, the section tabs, the assessment Back and Next buttons and the floating tool window's header and buttons now take each color scheme's `--pie-focus-keyboard-outline`, the ring item content draws, where most kept a fixed blue that fell below 3:1 against the page under three schemes each, yellow-on-navy at 1.5:1 (PIE-1561); under the default theme they resolve to that token's `#0952c8`, where they drew `#146eb3`, `#1d4ed8` or `#3b82f6`. The tool window's buttons no longer draw a ring when clicked.
+- 6551002: Read-aloud reads inline markup and line breaks the way they look.
+  
+  - It no longer pauses mid-sentence where inline markup begins. The speech plan cuts the spoken text where it enters another block, and pauses there, but it never recorded the block of a block's first text run, so the second run of every block was cut off as if it opened a new one. In a prompt such as `A mother bear has <u>cubs</u>. They are small.`, the speech stopped and paused before the underlined word. A block's inline markup — `<u>`, `<i>`, `<strong>`, a `<span>` — now stays in the one segment, and the cut falls only where the text enters another block: a paragraph, a list item, a heading, a table cell, or an element with `data-tts-break-ms`.
+  - A `<br>` now reads as a space and pauses the speech. Having no text, it was dropped, gluing the lines it breaks: `food.<br /><br />What` was spoken as `food.What`, which server voices read as "food dot what". The spoken text now has a space there, and the speech plan cuts at the `<br>` with the pause of a minor block, so lines without end punctuation, such as a poem's, pause as well. A `<br>` that is hidden or suppressed adds nothing, as does one before the first line or after the last.
+  
+  Text from authored SSML or a catalog is spoken as before.
+- f07994a: Read-aloud reads what a screen reader reads, and offers itself only for content it can read (PIE-1555).
+  
+  - Text hidden from sight only, by `sr-only`, `pie-sr-only`, `visually-hidden` or the clipped one-pixel box they draw, is read when it sits beside text hidden with `aria-hidden`: it is that text's spoken form. `<span aria-hidden="true">fed</span><span class="sr-only">f e d</span>` reads "f e d", as a screen reader does. Read-aloud skipped both halves, so a decoding item that spells each choice rather than say it read nothing. The alternate reads where its counterpart is shown, with no cut or pause around it, and its words highlight the counterpart. Other text hidden from sight, such as an element's instructions for screen-reader users or an icon's label, stays unread.
+  - The read-aloud button shows only when the content holds text read-aloud would speak, or a catalog idref. The check counted every string in the item's config, ids, settings and URLs included, so every item passed it, those that are only pictures too. It now leaves those out, and text hidden from assistive technology, and reads every string a model holds, however deep: an EBSR's prompts and choices sit in its parts, a rubric's traits in its scales. One word still counts where a model holds shown text, such as a choice's `label`. A student whose profile grants read-aloud keeps the button whatever the content, as before, since the check never withdraws a granted accommodation.
+  - A read that finds nothing says "Nothing to read aloud here" in the panel, on screen, until the button is pressed again or four seconds pass. The panel closed without a word on screen, so a press of Play seemed to do nothing.
+  
+  Hosts A, R and C, which place read-aloud, see all three. The consumer pad records no host styling or querying the inline tool's panel, whose notice replaces its controls.
+- Updated dependencies [52dcb0a]
+- Updated dependencies [e74a2de]
+- Updated dependencies [0363533]
+- Updated dependencies [75750a7]
+- Updated dependencies [c4b131c]
+- Updated dependencies [d85a119]
+- Updated dependencies [e739ce0]
+- Updated dependencies [40fb8eb]
+- Updated dependencies [e653c33]
+- Updated dependencies [dd7683c]
+- Updated dependencies [e538ab6]
+  - @pie-players/pie-theme@1.0.0-beta.12
+  - @pie-players/pie-players-shared@1.0.0-beta.12
+  - @pie-players/pie-calculator@1.0.0-beta.12
+  - @pie-players/pie-context@1.0.0-beta.12
+  - @pie-players/pie-tts@1.0.0-beta.12
+
 ## 1.0.0-beta.11
 
 ### Patch Changes

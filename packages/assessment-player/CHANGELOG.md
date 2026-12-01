@@ -1,5 +1,24 @@
 # @pie-players/pie-assessment-player
 
+## 1.0.0-beta.12
+
+### Patch Changes
+
+- e653c33: The assessment Back and Next buttons, the graph tool's grid slider, the ruler and protractor graphics and the tool window's resize grip now follow the color scheme, where they kept the browser's defaults, black marks on a white plate or a black alpha that vanished on dark schemes (PIE-1578); under the default theme the navigation buttons' border turns from `#d1d1d1` to `#8f8f8f` and their text to `#374151`, the slider from the browser's blue to `#3f51b5`, and the grip from 35% black to `#646464`. `--pie-scrim` is a new public token for a modal backdrop, which every scheme sets to the TTS settings backdrop's existing `rgba(0, 0, 0, 0.3)`.
+- dd7683c: The focus rings of the split dividers, the passage and media-gated item cards, the section tabs, the assessment Back and Next buttons and the floating tool window's header and buttons now take each color scheme's `--pie-focus-keyboard-outline`, the ring item content draws, where most kept a fixed blue that fell below 3:1 against the page under three schemes each, yellow-on-navy at 1.5:1 (PIE-1561); under the default theme they resolve to that token's `#0952c8`, where they drew `#146eb3`, `#1d4ed8` or `#3b82f6`. The tool window's buttons no longer draw a ring when clicked.
+- Updated dependencies [52dcb0a]
+- Updated dependencies [e74a2de]
+- Updated dependencies [0363533]
+- Updated dependencies [e653c33]
+- Updated dependencies [dd7683c]
+- Updated dependencies [6979be4]
+- Updated dependencies [e538ab6]
+- Updated dependencies [6551002]
+- Updated dependencies [f07994a]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.12
+  - @pie-players/pie-players-shared@1.0.0-beta.12
+  - @pie-players/pie-section-player@1.0.0-beta.12
+
 ## 1.0.0-beta.11
 
 ### Patch Changes

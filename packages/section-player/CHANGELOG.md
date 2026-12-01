@@ -1,5 +1,28 @@
 # @pie-players/pie-section-player
 
+## 1.0.0-beta.12
+
+### Patch Changes
+
+- dd7683c: The focus rings of the split dividers, the passage and media-gated item cards, the section tabs, the assessment Back and Next buttons and the floating tool window's header and buttons now take each color scheme's `--pie-focus-keyboard-outline`, the ring item content draws, where most kept a fixed blue that fell below 3:1 against the page under three schemes each, yellow-on-navy at 1.5:1 (PIE-1561); under the default theme they resolve to that token's `#0952c8`, where they drew `#146eb3`, `#1d4ed8` or `#3b82f6`. The tool window's buttons no longer draw a ring when clicked.
+- 6979be4: Switching `section` on a mounted section player no longer leaves the new section's stage chain unfinished on Svelte 5.58.1 and later. The effect that installs the section controller factory wrote the previous factory back onto `<pie-assessment-toolkit>` from its teardown, and that property is a custom-element accessor that flushes synchronously, so the toolkit's pending section effect ran against the previous section's values. The effect now reads the section, attempt and coordinator untracked and its teardown only detaches the `toolkit-ready` listener.
+- e538ab6: A `.pie-table-scroll` wrapper with nothing to scroll no longer clips what a PIE element opens inside the table. Previously the keypad of a math-inline or math-templated answer field in a table was cut off at the table's bottom edge; in a table that fits its column it now opens in full. The theme makes the wrapper a scroll container only while it is a region. The live item player keeps it a region only while the table is wider than its column. Markup sanitized outside the player keeps the region, and the scroll, on every wrapper. The wrapper is `display: flow-root` instead of `block`, so the table lays out the same either way.
+  
+  To decide whether a wrapper scrolls, the player now measures the wrapped table or image by its own width and inline-start margin, not by the wrapper's scroll width. An open keypad that reaches past the column therefore no longer reads as overflow and turns the wrapper back into a scroll container. Transformed content is still measured by the scroll width, which counts the transform. An image wrapper still scrolls as before. It no longer becomes a tab stop when the only thing past the edge is the image's empty end margin, or an overflow of 1px. A keypad in a table that does scroll is still clipped by it: escaping a scroll container is the element's to do, by positioning its popup `fixed`.
+- Updated dependencies [52dcb0a]
+- Updated dependencies [e74a2de]
+- Updated dependencies [0363533]
+- Updated dependencies [e653c33]
+- Updated dependencies [dd7683c]
+- Updated dependencies [e538ab6]
+- Updated dependencies [6551002]
+- Updated dependencies [f07994a]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.12
+  - @pie-players/pie-players-shared@1.0.0-beta.12
+  - @pie-players/pie-item-player@1.0.0-beta.12
+  - @pie-players/pie-default-tool-loaders@1.0.0-beta.12
+  - @pie-players/pie-context@1.0.0-beta.12
+
 ## 1.0.0-beta.11
 
 ### Patch Changes

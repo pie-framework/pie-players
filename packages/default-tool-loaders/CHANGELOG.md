@@ -1,5 +1,37 @@
 # @pie-players/pie-default-tool-loaders
 
+## 1.0.0-beta.12
+
+### Patch Changes
+
+- Updated dependencies [52dcb0a]
+- Updated dependencies [e74a2de]
+- Updated dependencies [0363533]
+- Updated dependencies [e653c33]
+- Updated dependencies [dd7683c]
+- Updated dependencies [e538ab6]
+- Updated dependencies [6551002]
+- Updated dependencies [f07994a]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.12
+  - @pie-players/pie-tool-annotation-toolbar@1.0.0-beta.12
+  - @pie-players/pie-players-shared@1.0.0-beta.12
+  - @pie-players/pie-calculator-desmos@1.0.0-beta.12
+  - @pie-players/pie-calculator-geogebra@1.0.0-beta.12
+  - @pie-players/pie-tool-graph@1.0.0-beta.12
+  - @pie-players/pie-tool-ruler@1.0.0-beta.12
+  - @pie-players/pie-tool-protractor@1.0.0-beta.12
+  - @pie-players/pie-tool-tts-inline@1.0.0-beta.12
+  - @pie-players/pie-tool-theme@1.0.0-beta.12
+  - @pie-players/pie-tool-answer-eliminator@1.0.0-beta.12
+  - @pie-players/pie-tool-calculator-shared@1.0.0-beta.12
+  - @pie-players/pie-tool-dictionary@1.0.0-beta.12
+  - @pie-players/pie-tool-line-reader@1.0.0-beta.12
+  - @pie-players/pie-tool-magnifier@1.0.0-beta.12
+  - @pie-players/pie-tool-periodic-table@1.0.0-beta.12
+  - @pie-players/pie-tool-picture-dictionary@1.0.0-beta.12
+  - @pie-players/tts-client-server@1.0.0-beta.12
+  - @pie-players/pie-calculator@1.0.0-beta.12
+
 ## 1.0.0-beta.11
 
 ### Patch Changes

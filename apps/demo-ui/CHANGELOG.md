@@ -1,5 +1,16 @@
 # @pie-players/demo-ui
 
+## 0.1.3-beta.12
+
+### Patch Changes
+
+- Updated dependencies [e74a2de]
+- Updated dependencies [dd7683c]
+- Updated dependencies [e538ab6]
+  - @pie-players/pie-players-shared@1.0.0-beta.12
+  - @pie-players/pie-item-player@1.0.0-beta.12
+  - @pie-players/tts-server-core@1.0.0-beta.12
+
 ## 0.1.3-beta.11
 
 ### Patch Changes

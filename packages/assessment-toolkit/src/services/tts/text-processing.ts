@@ -28,24 +28,33 @@ export const normalizeTextForSpeech = (text: string): string =>
 export const createSpeechAlignmentTokenPattern = (): RegExp =>
 	/[\p{L}]+|\d+(?:\.\d+)?|[±√=+\-*/()²³^×÷≤≥≠≈<>|%°'′\u2062]/gu;
 
-export const isElementHiddenForTTS = (element: Element): boolean => {
-	if ((element as HTMLElement).hidden) return true;
-	if (element.tagName?.toLowerCase() === "mjx-assistive-mml") return true;
-	if (element.getAttribute("aria-hidden") === "true") return true;
-	if (element.hasAttribute("inert")) return true;
+/**
+ * How an element is hidden, if it is. `removed` content is hidden from sight and
+ * from assistive technology alike. `visually-hidden` content is hidden from sight
+ * only, the way `sr-only` hides it: clipped to a pixel or made transparent, it
+ * stays in the accessibility tree, and a screen reader reads it.
+ */
+type TTSVisibility = "shown" | "visually-hidden" | "removed";
+
+const ttsVisibilityOf = (element: Element): TTSVisibility => {
+	if ((element as HTMLElement).hidden) return "removed";
+	if (element.tagName?.toLowerCase() === "mjx-assistive-mml") return "removed";
+	if (element.getAttribute("aria-hidden") === "true") return "removed";
+	if (element.hasAttribute("inert")) return "removed";
+	const style =
+		typeof window !== "undefined" ? window.getComputedStyle(element) : null;
+	if (style && (style.display === "none" || style.visibility === "hidden")) {
+		return "removed";
+	}
 	const classList = (element as HTMLElement).classList;
 	if (
 		classList?.contains("sr-only") ||
 		classList?.contains("pie-sr-only") ||
 		classList?.contains("visually-hidden")
 	) {
-		return true;
+		return "visually-hidden";
 	}
-	if (typeof window !== "undefined") {
-		const style = window.getComputedStyle(element);
-		if (style.display === "none" || style.visibility === "hidden") {
-			return true;
-		}
+	if (style) {
 		const width = Number.parseFloat(style.width || "0");
 		const height = Number.parseFloat(style.height || "0");
 		const isTiny =
@@ -63,14 +72,18 @@ export const isElementHiddenForTTS = (element: Element): boolean => {
 			isTiny &&
 			(style.overflow === "hidden" || isOffscreenClip)
 		) {
-			return true;
+			return "visually-hidden";
 		}
 		if (style.opacity === "0" && isTiny) {
-			return true;
+			return "visually-hidden";
 		}
 	}
-	return false;
+	return "shown";
 };
+
+/** Whether `element` is hidden from sight, whether or not a screen reader reads it. */
+export const isElementHiddenForTTS = (element: Element): boolean =>
+	ttsVisibilityOf(element) !== "shown";
 
 export const isNodeHiddenForTTS = (
 	node: Node,
@@ -86,6 +99,102 @@ export const isNodeHiddenForTTS = (
 		current = flatTreeParentElement(current);
 	}
 	return false;
+};
+
+/**
+ * The text beside `element` that it can be read in place of: an adjacent
+ * sibling hidden from assistive technology, holding text. Read from the markup
+ * alone, so it also serves content that is not rendered.
+ *
+ * A screen-reader alternate is an element hidden from sight only, beside such a
+ * counterpart. The pair is one piece of content, shown one way and read
+ * another: `<span aria-hidden="true">fed</span><span class="sr-only">f e d</span>`
+ * shows "fed", and a screen reader says "f e d", because on an item that asks
+ * which word is "fed", saying the word would hand over the answer.
+ *
+ * The counterpart must hold text, so an icon's `sr-only` label (beside an
+ * `aria-hidden` icon) is no alternate, and neither is the rest of what content
+ * hides from sight for screen-reader users, such as an element's instructions.
+ */
+export const hiddenTextCounterpartOf = (element: Element): Element | null =>
+	[element.previousElementSibling, element.nextElementSibling].find(
+		(sibling) =>
+			sibling?.getAttribute?.("aria-hidden") === "true" &&
+			!!sibling.textContent?.trim(),
+	) ?? null;
+
+/** The counterpart of `element` when it is a screen-reader alternate. */
+const screenReaderAlternateCounterpart = (element: Element): Element | null => {
+	const counterpart = hiddenTextCounterpartOf(element);
+	if (!counterpart) return null;
+	return ttsVisibilityOf(element) === "visually-hidden" ? counterpart : null;
+};
+
+/**
+ * Whether `element` is a screen-reader alternate, which read-aloud speaks in
+ * place of its counterpart: read-aloud says what a screen reader says.
+ */
+export const isScreenReaderAlternate = (element: Element): boolean =>
+	screenReaderAlternateCounterpart(element) !== null;
+
+/**
+ * Whether read-aloud skips `node` for being hidden: it is in content hidden from
+ * sight, unless only a screen-reader alternate hides it from sight.
+ */
+const isNodeHiddenFromSpeech = (node: Node, root?: Element | null): boolean => {
+	let current =
+		node.nodeType === 1 ? (node as Element) : flatTreeParentElement(node);
+	while (current) {
+		const visibility = ttsVisibilityOf(current);
+		if (visibility === "removed") return true;
+		if (
+			visibility === "visually-hidden" &&
+			!screenReaderAlternateCounterpart(current)
+		) {
+			return true;
+		}
+		if (root && current === root) break;
+		current = flatTreeParentElement(current);
+	}
+	return false;
+};
+
+/**
+ * `range` widened over the visible counterpart of any screen-reader alternate it
+ * starts or ends in, so a highlight of the alternate's words, which are clipped
+ * out of sight, paints the text they are read in place of. Any other range is
+ * returned as it is, and so is this one when it cannot be widened: a highlight
+ * that fails must not stop the reading.
+ */
+export const rangeShowingScreenReaderAlternates = (range: Range): Range => {
+	const pairAround = (node: Node | null): [Element, Element] | null => {
+		let current = !node
+			? null
+			: node.nodeType === 1
+				? (node as Element)
+				: flatTreeParentElement(node);
+		while (current) {
+			const counterpart = screenReaderAlternateCounterpart(current);
+			if (counterpart) {
+				return counterpart === current.previousElementSibling
+					? [counterpart, current]
+					: [current, counterpart];
+			}
+			current = flatTreeParentElement(current);
+		}
+		return null;
+	};
+	try {
+		const startPair = pairAround(range.startContainer);
+		const endPair = pairAround(range.endContainer);
+		if (!startPair && !endPair) return range;
+		const widened = range.cloneRange();
+		if (startPair) widened.setStartBefore(startPair[0]);
+		if (endPair) widened.setEndAfter(endPair[1]);
+		return widened;
+	} catch {
+		return range;
+	}
 };
 
 /**
@@ -159,17 +268,21 @@ export const isNodeSuppressedForTTS = (
 };
 
 /**
- * The predicate every speech-producing path filters on: hidden *or* suppressed.
+ * The predicate every speech-producing path filters on: hidden *or* suppressed,
+ * where a screen-reader alternate, hidden from sight only to be read, is not
+ * hidden.
  *
  * Kept distinct from `isNodeHiddenForTTS`, which stays a question about
- * visibility — suppressed content is visible on purpose, and the highlight
- * geometry resolvers that ask "can the candidate see this" must keep getting
- * the visibility answer rather than this one.
+ * visibility — suppressed content is visible on purpose, an alternate is out of
+ * sight on purpose, and the highlight geometry resolvers that ask "can the
+ * candidate see this" must keep getting the visibility answer rather than this
+ * one.
  */
 export const isNodeExcludedFromSpeech = (
 	node: Node,
 	root?: Element | null,
-): boolean => isNodeHiddenForTTS(node, root) || isNodeSuppressedForTTS(node);
+): boolean =>
+	isNodeHiddenFromSpeech(node, root) || isNodeSuppressedForTTS(node);
 
 /**
  * Text of a range with the parts that must not be spoken removed.

@@ -204,6 +204,9 @@ the runtime context supplies a TTS service.
 	let requestedPlaybackRate = $state<number | null>(null);
 	let requestedPlaybackChoicesKey = $state<string | null>(null);
 	let playbackStartInFlight = $state(false);
+	// A read that found nothing to read leaves the panel open on a notice saying
+	// so, in place of the controls, until it times out or the trigger is pressed.
+	let nothingToRead = $state(false);
 	let handoffInProgress = $state(false);
 	// Between a Play press and the read it starts, another tool's run may still
 	// change state; that change is not a handoff.
@@ -252,9 +255,37 @@ the runtime context supplies a TTS service.
 		playbackStartInFlight = false;
 		speaking = false;
 		paused = false;
+		nothingToRead = false;
 		controlsVisible = keepControlsVisible;
 		statusMessage = status;
 	}
+
+	// The notice is seen as well as announced: closing the panel silently left a
+	// sighted student pressing a Play that did nothing.
+	const NOTHING_TO_READ_NOTICE_MS = 4000;
+
+	// The notice replaces the controls, so focus on one of them would drop to
+	// <body>: it goes to the trigger first, as it does when the panel closes.
+	function showNothingToRead(): void {
+		const hadPanelFocus = panelHasFocus();
+		resetLocalPlaybackUi(
+			interfaceI18n.t('tools.textToSpeech.inline.nothingToRead'),
+			true,
+		);
+		nothingToRead = true;
+		focusTriggerIfPanelHadFocus(hadPanelFocus);
+	}
+
+	$effect(() => {
+		if (!nothingToRead) return;
+		const timer = setTimeout(() => {
+			if (!nothingToRead) return;
+			const hadPanelFocus = panelHasFocus();
+			resetLocalPlaybackUi();
+			focusTriggerIfPanelHadFocus(hadPanelFocus);
+		}, NOTHING_TO_READ_NOTICE_MS);
+		return () => clearTimeout(timer);
+	});
 
 	function getSpeedChoicesKey(choices: NormalizedTTSSpeedOption[]): string {
 		return choices
@@ -597,7 +628,7 @@ the runtime context supplies a TTS service.
 	}
 
 	// The service decides what is read and whether anything is: a start that
-	// settles idle without playing read nothing, and closes the panel.
+	// settles idle without playing read nothing, and the panel says so.
 	function startSpeaking(): void {
 		const service = ttsService;
 		if (!service) return;
@@ -636,9 +667,7 @@ the runtime context supplies a TTS service.
 				// handoff; one that read nothing starts no run, so owns none.
 				if (attempt !== startAttempt || played) return;
 				if (String(service.getState()) !== 'idle') return;
-				resetLocalPlaybackUi(
-					interfaceI18n.t('tools.textToSpeech.inline.nothingToRead'),
-				);
+				showNothingToRead();
 			})
 			.catch((error) => {
 				if (attempt !== startAttempt) return;
@@ -662,6 +691,12 @@ the runtime context supplies a TTS service.
 		// user would lose their place on every Play press. aria-busy carries the
 		// pending state instead.
 		if (playbackStartInFlight || (owned && String(service.getState()) === 'loading')) {
+			return;
+		}
+		// The trigger closes the notice, as it would close a finished read: reading
+		// again would only say the same.
+		if (nothingToRead) {
+			resetLocalPlaybackUi();
 			return;
 		}
 		if (owned && paused) {
@@ -1087,10 +1122,17 @@ the runtime context supplies a TTS service.
 					class:pie-tool-tts-inline__panel--left-aligned-inline={isLeftAlignedFloatingLayout}
 					class:pie-tool-tts-inline__panel--compact={isLeftAlignedFloatingLayout && leftAlignedCompact}
 					style={isLeftAlignedFloatingLayout ? leftAlignedOverlayStyle : ''}
-					role="toolbar"
-					aria-label={interfaceI18n.t('tools.textToSpeech.inline.controlsA11y')}
+					role={nothingToRead ? undefined : 'toolbar'}
+					aria-label={nothingToRead
+						? undefined
+						: interfaceI18n.t('tools.textToSpeech.inline.controlsA11y')}
 					tabindex="-1"
 				>
+					{#if nothingToRead}
+						<p class="pie-tool-tts-inline__notice">
+							{interfaceI18n.t('tools.textToSpeech.inline.nothingToRead')}
+						</p>
+					{:else}
 					{#if visibleSpeedChoices.length > 0}
 						<!-- Speed radios. Roomy: inline row before the media controls.
 						     Compact left-aligned overlay: stacked vertically in a card
@@ -1176,6 +1218,7 @@ the runtime context supplies a TTS service.
 					>
 						<i class="fa-solid fa-stop pie-tool-tts-inline__icon" aria-hidden="true"></i>
 					</button>
+					{/if}
 				</div>
 			{/if}
 		{/snippet}
@@ -1366,6 +1409,18 @@ the runtime context supplies a TTS service.
 		top: 100%;
 		right: 0;
 		left: auto;
+	}
+
+	/* "Nothing to read aloud here", shown in the panel in place of its controls. */
+	.pie-tool-tts-inline__notice {
+		margin: 0;
+		padding: 0 0.5rem;
+		color: var(--pie-text, inherit);
+		font-size: 0.875rem;
+		line-height: 1.25;
+		/* One line where it fits; a long translation wraps rather than overflow a
+		   narrow or zoomed viewport. */
+		overflow-wrap: break-word;
 	}
 
 	.pie-tool-tts-inline__control {

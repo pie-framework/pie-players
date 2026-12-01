@@ -556,13 +556,46 @@ test.describe("esm strategy — views a package does not publish", () => {
 		await expect
 			.poll(() => messages, { timeout: 30_000 })
 			.toContain(
-				`error: [pie-esm] @pie-element/match-list@${MATCH_LIST_VERSION} does not publish browser ESM export ./browser/author; use IIFE/preloaded mode or publish browser ESM artifacts first`,
+				`error: [pie-esm] @pie-element/match-list@${MATCH_LIST_VERSION} has no browser ESM build for ./browser/author (its package exports publish only ./browser/delivery, ./browser/controller); load it with the IIFE or preloaded strategy, or use a version that publishes ./browser/author`,
 			);
 		expect(
 			messages.filter((message) =>
 				message.includes("Shared dependency resolution failed"),
 			),
 		).toEqual([]);
+	});
+});
+
+test.describe("esm strategy — a version without browser ESM", () => {
+	test("the player leaves loading and shows which build is missing and what to do", async ({
+		page,
+	}) => {
+		const legacy = "@pie-element/multiple-choice@13.4.3";
+		// Shaped as versions before browser ESM publish: no `./browser/*` exports.
+		await page.route(`${JSDELIVR}/${legacy}/package.json`, (route) =>
+			route.fulfill({
+				contentType: "application/json",
+				body: JSON.stringify({
+					name: "@pie-element/multiple-choice",
+					version: "13.4.3",
+					exports: { ".": "./lib/index.js", "./controller": "./controller/lib/index.js" },
+				}),
+			}),
+		);
+		await openHost(page);
+
+		const result = await mountPlayer(page, {
+			id: "legacy",
+			config: item("legacy", { "multiple-choice": legacy }, [
+				demoModel(multipleChoice, "mc", "multiple-choice"),
+			]),
+		});
+
+		const missing = `${legacy} has no browser ESM build (its package exports publish no ./browser/* entry); load it with the IIFE or preloaded strategy, or use a version that publishes browser ESM`;
+		expect(result).toContain(`player-error: Element registration failed: ${missing}`);
+		const player = page.locator("#legacy");
+		await expect(player.locator(".pie-player-error")).toContainText(missing);
+		await expect(player.locator(".pie-item-player-loading")).toHaveCount(0);
 	});
 });
 

@@ -300,7 +300,7 @@
 			passageToolbarTools: effectivePassageToolbarTools,
 			itemHostButtons,
 			passageHostButtons,
-			elementsLoaded: paneElementsLoaded,
+			elementsWarmup: paneWarmup,
 			activePanes,
 			registerPane: paneRegistry.register,
 			reportWarmup: handleItemsPaneWarmup,

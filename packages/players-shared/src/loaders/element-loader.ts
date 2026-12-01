@@ -37,6 +37,7 @@ import {
 import {
 	clearPackageMetadataRequests,
 	createEsmBackend,
+	describeMissingBrowserEsm,
 	type EsmBackendConfig,
 } from "./esm-adapter.js";
 import {
@@ -81,6 +82,19 @@ export class ElementLoaderError extends Error {
 	}
 }
 
+/**
+ * Recognizes an `ElementLoaderError` from any copy of this module: a player
+ * that bundles its own copy throws errors another copy's `instanceof` rejects.
+ */
+function isElementLoaderError(error: unknown): error is ElementLoaderError {
+	return (
+		error instanceof ElementLoaderError ||
+		(error instanceof Error &&
+			error.name === "ElementLoaderError" &&
+			(error as Partial<ElementLoaderError>).reasons instanceof Map)
+	);
+}
+
 const describeRegistrationFailure = (
 	reason: RegistrationFailureReason,
 ): string => {
@@ -102,8 +116,32 @@ const describeRegistrationFailure = (
 			return `${reason.packageName} exports no element class`;
 		case "package-not-in-bundle":
 			return `${reason.packageName} is not in the bundle, which holds ${reason.availablePackages.join(", ") || "no packages"}`;
+		case "no-browser-esm":
+			return describeMissingBrowserEsm(reason);
 	}
 };
+
+/**
+ * An `ElementLoaderError`'s message: why the tags failed, each distinct
+ * reason once, then the tags. A timeout names its tag, the only reason that
+ * does not name its package.
+ */
+function registrationFailureMessage(
+	unregistered: Set<ElementTag>,
+	reasons: Map<ElementTag, RegistrationFailureReason>,
+): string {
+	const clauses = new Set<string>();
+	for (const tag of unregistered) {
+		const reason = reasons.get(tag);
+		if (!reason) continue;
+		clauses.add(
+			reason.kind === "timeout"
+				? `${tag} ${describeRegistrationFailure(reason)}`
+				: describeRegistrationFailure(reason),
+		);
+	}
+	return `Element registration failed: ${[...clauses].join("; ")} (missing tags: ${[...unregistered].join(", ")})`;
+}
 
 /**
  * Why each tag of an `ElementLoaderError` failed to register, one clause per
@@ -113,7 +151,7 @@ const describeRegistrationFailure = (
 export function describeRegistrationFailures(
 	error: unknown,
 ): string | undefined {
-	if (!(error instanceof ElementLoaderError)) return undefined;
+	if (!isElementLoaderError(error)) return undefined;
 	return [...error.reasons]
 		.map(
 			([tag, reason]) =>
@@ -379,7 +417,7 @@ async function runEnsureRegistered(
 
 	if (unregistered.size > 0) {
 		throw new ElementLoaderError(
-			`Element registration failed; missing tags: ${[...unregistered].join(", ")}`,
+			registrationFailureMessage(unregistered, reasons),
 			unregistered,
 			reasons,
 		);

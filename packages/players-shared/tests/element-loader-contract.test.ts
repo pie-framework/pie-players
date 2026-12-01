@@ -647,6 +647,28 @@ describe("ensureRegistered — primitive-level contract", () => {
 		expect(describeRegistrationFailures(new Error("other"))).toBeUndefined();
 	});
 
+	test("describeRegistrationFailures reads an error thrown by another copy of the loader", () => {
+		// A player that bundles its own loader throws errors this copy's class
+		// does not own.
+		class BundledElementLoaderError extends Error {
+			override readonly name = "ElementLoaderError";
+			readonly reasons = new Map<string, RegistrationFailureReason>([
+				[
+					"pie-mc--version-11-0-1",
+					{
+						kind: "bundle-load-failed",
+						tag: "pie-mc--version-11-0-1",
+						url: "https://builder.test/bundle.js",
+						cause: "HTTP 500: bundle compilation failed",
+					},
+				],
+			]);
+		}
+		expect(describeRegistrationFailures(new BundledElementLoaderError("failed"))).toBe(
+			"pie-mc--version-11-0-1 (bundle-load-failed): https://builder.test/bundle.js failed to load: HTTP 500: bundle compilation failed",
+		);
+	});
+
 	test("concurrent identical requests share one backend call (dedup)", async () => {
 		const registry = installScriptedCustomElements();
 		let loadInvocations = 0;
@@ -1979,14 +2001,48 @@ describe("ESM adapter — contract", () => {
 			);
 
 		expect(error).toBeInstanceOf(AdapterFailure);
-		const reason = error?.reasons.get(tag);
-		expect(reason?.kind).toBe("module-load-failed");
-		if (reason?.kind === "module-load-failed") {
-			expect(reason.cause).toMatch(
-				/does not publish browser ESM export \.\/browser\/delivery/,
-			);
-		}
+		expect(error?.reasons.get(tag)).toEqual({
+			kind: "no-browser-esm",
+			tag,
+			packageVersion: "@pie-element/math-inline@12.1.0",
+			missingExport: "./browser/delivery",
+			browserExports: [],
+		});
 		expect(importerCalls).toBe(0);
+	});
+
+	test("a package without browser ESM fails registration with a message naming the package, the missing build and the remedy", async () => {
+		const backend = createEsmBackend({
+			kind: "esm",
+			cdnBaseUrl: "https://cdn.jsdelivr.net/npm",
+			view: "delivery",
+		});
+		const seams = (backend as unknown as { __seams: EsmBackendTestSeams })
+			.__seams;
+		seams.replacePackageMetadataLoader(async () => ({
+			exports: { ".": "./lib/index.js", "./controller": "./controller/lib/index.js" },
+		}));
+		const originalError = console.error;
+		console.error = () => {};
+		let error: unknown;
+		try {
+			await ensureRegistered(
+				{
+					"multiple-choice-element--version-13-4-3":
+						"@pie-element/multiple-choice@13.4.3",
+				},
+				{ backend, doc: createMockDocument(), whenDefinedTimeoutMs: 25 },
+			);
+		} catch (err) {
+			error = err;
+		} finally {
+			console.error = originalError;
+		}
+
+		expect(error).toBeInstanceOf(ElementLoaderError);
+		expect((error as Error).message).toBe(
+			"Element registration failed: @pie-element/multiple-choice@13.4.3 has no browser ESM build (its package exports publish no ./browser/* entry); load it with the IIFE or preloaded strategy, or use a version that publishes browser ESM (missing tags: multiple-choice-element--version-13-4-3)",
+		);
 	});
 
 	test("a package missing the view's browser export fails alone, reported as a missing export", async () => {
@@ -2054,19 +2110,18 @@ describe("ESM adapter — contract", () => {
 			expect([...(error?.unregisteredTags ?? [])]).toEqual([
 				"pie-match-list--version-7-1-2-config",
 			]);
-			const reason = error?.reasons.get("pie-match-list--version-7-1-2-config");
-			expect(reason?.kind).toBe("module-load-failed");
-			if (reason?.kind === "module-load-failed") {
-				expect(reason.cause).toBe(
-					"@pie-element/match-list@7.1.2 does not publish browser ESM export ./browser/author; use IIFE/preloaded mode or publish browser ESM artifacts first",
-				);
-			}
+			const missing =
+				"@pie-element/match-list@7.1.2 has no browser ESM build for ./browser/author (its package exports publish only ./browser/delivery, ./browser/controller); load it with the IIFE or preloaded strategy, or use a version that publishes ./browser/author";
+			expect(error?.reasons.get("pie-match-list--version-7-1-2-config")?.kind).toBe(
+				"no-browser-esm",
+			);
+			expect(error?.message).toBe(
+				`Element registration failed: ${missing} (missing tags: pie-match-list--version-7-1-2-config)`,
+			);
 			expect(
 				g.customElements?.get("pie-mc--version-13-4-0-config"),
 			).toBeDefined();
-			expect(logged).toEqual([
-				"[pie-esm] @pie-element/match-list@7.1.2 does not publish browser ESM export ./browser/author; use IIFE/preloaded mode or publish browser ESM artifacts first",
-			]);
+			expect(logged).toEqual([`[pie-esm] ${missing}`]);
 			expect(trackedErrors).toEqual([]);
 		} finally {
 			console.error = originalError;
@@ -2888,6 +2943,190 @@ describe("IIFE adapter — bundle-retry lifecycle", () => {
 		expect(lastStatus?.reason).toBeDefined();
 		const reason = error?.reasons.get("pie-mc--version-11-0-1");
 		expect(reason).toBeTruthy();
+	});
+
+	describe("a bundle host's error answer", () => {
+		const TAG = "pie-mc--version-11-0-1";
+		const SPEC = "@pie-element/multiple-choice@11.0.1";
+
+		function documentAnswering(
+			answer: (attempt: number) => Response | Promise<Response>,
+		): { doc: Document; probes: string[] } {
+			const probes: string[] = [];
+			const doc = Object.assign(createMockDocument(), {
+				defaultView: {
+					fetch: async (url: string) => {
+						probes.push(url);
+						return answer(probes.length);
+					},
+				},
+			}) as unknown as Document;
+			return { doc, probes };
+		}
+
+		function jsonResponse(status: number, body: unknown): Response {
+			return new Response(JSON.stringify(body), {
+				status,
+				headers: { "content-type": "application/json" },
+			});
+		}
+
+		test("a failed compile ends the retries at once and carries the host's message", async () => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 60_000 },
+				onBundleRetryStatus: (status) => statuses.push(status),
+			});
+			let attempts = 0;
+			backend.__seams.replaceLoadBundleScript(async (url) => {
+				attempts++;
+				throw new Error(`Failed to load IIFE bundle from: ${url}`);
+			});
+			const { doc, probes } = documentAnswering(() =>
+				jsonResponse(500, {
+					compilationSuccessful: false,
+					errors: [
+						{ message: "export 'color'.'editorToolbar' was not found in '@pie-lib/render-ui'" },
+						{ message: "export 'color'.'keypadInk' was not found in '@pie-lib/render-ui'" },
+					],
+				}),
+			);
+
+			const error = await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 25, loadTimeoutMs: 60_000 },
+			).catch((err: unknown) => err);
+
+			expect(error).toBeInstanceOf(ElementLoaderError);
+			expect(attempts).toBe(1);
+			expect(probes).toHaveLength(1);
+			const expected =
+				"HTTP 500: bundle compilation failed: export 'color'.'editorToolbar' was not found in '@pie-lib/render-ui' (and 1 more)";
+			expect(statuses).toEqual([
+				expect.objectContaining({ state: "failed", reason: expected }),
+			]);
+			expect((error as ElementLoaderError).reasons.get(TAG)).toMatchObject({
+				kind: "bundle-load-failed",
+				cause: expected,
+			});
+			expect(describeRegistrationFailures(error)).toContain(expected);
+		});
+
+		test("a bundle still building is retried, each retry naming the host's message", async () => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 60_000 },
+				onBundleRetryStatus: (status) => statuses.push(status),
+			});
+			let attempts = 0;
+			backend.__seams.replaceLoadBundleScript(async () => {
+				attempts++;
+				if (attempts < 3) throw new Error("script error");
+				(g.window as { pie?: unknown }).pie = {
+					default: { "@pie-element/multiple-choice": { Element: createConstructorFor(TAG) } },
+				};
+			});
+			const { doc } = documentAnswering(() =>
+				jsonResponse(503, { message: "Build in-progress. Try again later." }),
+			);
+
+			await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 200 },
+			);
+
+			expect(attempts).toBe(3);
+			expect(statuses.map((status) => status.state)).toEqual([
+				"retrying",
+				"retrying",
+				"completed",
+			]);
+			expect(statuses[0]?.reason).toBe(
+				"HTTP 503: Build in-progress. Try again later.",
+			);
+		});
+
+		test("a server error without a failed compile is still retried", async () => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 30 },
+				onBundleRetryStatus: (status) => statuses.push(status),
+			});
+			backend.__seams.replaceLoadBundleScript(async () => {
+				throw new Error("script error");
+			});
+			const { doc } = documentAnswering(() =>
+				jsonResponse(500, { message: "Internal server error" }),
+			);
+
+			const error = await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 25, loadTimeoutMs: 500 },
+			).catch((err: unknown) => err);
+
+			expect(statuses.filter((status) => status.state === "retrying").length).toBeGreaterThan(0);
+			expect(statuses.at(-1)).toMatchObject({
+				state: "timeout",
+				reason: "HTTP 500: Internal server error",
+			});
+			expect(describeRegistrationFailures(error)).toContain(
+				"(last: HTTP 500: Internal server error)",
+			);
+		});
+
+		test("a client error ends the retries at once", async () => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 60_000 },
+				onBundleRetryStatus: (status) => statuses.push(status),
+			});
+			backend.__seams.replaceLoadBundleScript(async () => {
+				throw new Error("script error");
+			});
+			const { doc } = documentAnswering(() => new Response("Not Found", { status: 404 }));
+
+			await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 25, loadTimeoutMs: 60_000 },
+			).catch(() => undefined);
+
+			expect(statuses).toEqual([
+				expect.objectContaining({ state: "failed", reason: "HTTP 404" }),
+			]);
+		});
+
+		test("an unreadable answer leaves the retry policy as it was", async () => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 30 },
+				onBundleRetryStatus: (status) => statuses.push(status),
+			});
+			backend.__seams.replaceLoadBundleScript(async () => {
+				throw new Error("script error");
+			});
+			const { doc } = documentAnswering(() => {
+				throw new TypeError("Failed to fetch");
+			});
+
+			const error = await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 25, loadTimeoutMs: 500 },
+			).catch((err: unknown) => err);
+
+			expect(error).toBeInstanceOf(ElementLoaderError);
+			expect(statuses.at(-1)?.state).toBe("timeout");
+			expect(statuses.every((status) => status.reason === "script error")).toBe(true);
+		});
 	});
 
 	test("status sequence is monotonic: retrying* → (completed | timeout); never both, never out of order", async () => {

@@ -351,6 +351,43 @@ function collectModelText(
 	}
 }
 
+// Deeper than any model nests its text: a complex rubric's trait descriptors
+// sit eight levels down.
+const MAX_MODEL_DEPTH = 16;
+
+/**
+ * Push every string a model holds, at any depth, with the field that holds it;
+ * a string in an array is pushed with the array's field.
+ *
+ * For a check that filters ids and settings out itself. Shown text sits wherever
+ * an element keeps it: an EBSR's prompts and choices in `partA` and `partB`, a
+ * rubric's traits in `scales[].traits[]`, its score points in an array of
+ * strings.
+ */
+function collectAllModelText(
+	value: unknown,
+	push: (text: string, field?: string) => void,
+	field?: string,
+	depth = 0,
+): void {
+	if (typeof value === "string") {
+		push(value, field);
+		return;
+	}
+	if (!value || typeof value !== "object" || depth > MAX_MODEL_DEPTH) return;
+	if (Array.isArray(value)) {
+		for (const entry of value) {
+			collectAllModelText(entry, push, field, depth + 1);
+		}
+		return;
+	}
+	for (const [nestedField, nested] of Object.entries(
+		value as Record<string, unknown>,
+	)) {
+		collectAllModelText(nested, push, nestedField, depth + 1);
+	}
+}
+
 /** Push the markup of every element snippet in a config's `elements` map. */
 function collectElementsText(
 	elements: unknown,
@@ -376,15 +413,25 @@ function collectElementsText(
  * tags, which is right for prose keyword matching and wrong for structural
  * matching: a MathML item's only math signal *is* the `<math>` tag. It is told
  * the field a string came from, where there is one.
+ *
+ * `everyString` reads each model whole, at any depth, in place of the one level
+ * the other heuristics read. Read-aloud's check asks for it: it filters ids and
+ * settings out itself, and a button it holds back must not miss text a model
+ * nests deeper.
  */
 function extractContent(
 	context: ToolContext,
 	transform: (value: string, field?: string) => string,
+	{ everyString = false }: { everyString?: boolean } = {},
 ): string {
 	const textChunks: string[] = [];
 	const push = (text: string, field?: string) => {
 		textChunks.push(transform(text, field));
 	};
+	const collectModel = (model: unknown) =>
+		everyString
+			? collectAllModelText(model, push)
+			: collectModelText(model, push);
 	const joined = () => textChunks.filter(Boolean).join(" ").trim();
 
 	if (isElementContext(context)) {
@@ -396,7 +443,7 @@ function extractContent(
 
 		// Model data keyed by this element id: in many items the math is in
 		// `model.prompt`/labels rather than in `elements[elementId]`.
-		collectModelText(findElementModel(config.models, context.elementId), push);
+		collectModel(findElementModel(config.models, context.elementId));
 
 		return joined();
 	}
@@ -408,7 +455,7 @@ function extractContent(
 		if (typeof config.markup === "string") push(config.markup, "markup");
 		collectElementsText(config.elements, push);
 		for (const model of normalizeModels(config.models)) {
-			collectModelText(model, push);
+			collectModel(model);
 		}
 
 		return joined();
@@ -426,7 +473,7 @@ function extractContent(
 		}
 		collectElementsText(config.elements, push);
 		for (const model of normalizeModels(config.models)) {
-			collectModelText(model, push);
+			collectModel(model);
 		}
 
 		return joined();
@@ -767,7 +814,7 @@ export function hasReadableText(context: ToolContext): boolean {
  */
 export function hasSpokenContent(context: ToolContext): boolean {
 	return (
-		extractContent(context, spokenTextOf).length > 0 ||
+		extractContent(context, spokenTextOf, { everyString: true }).length > 0 ||
 		/\bdata-catalog-idref\s*=/.test(extractMarkupContent(context))
 	);
 }

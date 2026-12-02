@@ -407,7 +407,7 @@
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",
-        "@pie-element/shared-math-rendering-mathjax": "0.1.9",
+        "@pie-element/shared-math-rendering-mathjax": "0.1.10",
         "@playwright/test": "^1.65.1",
         "@sveltejs/vite-plugin-svelte": "^7.3.1",
         "@types/node": "^26.6.6",
@@ -477,7 +477,7 @@
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",
-        "@pie-element/shared-math-rendering-mathjax": "0.1.9",
+        "@pie-element/shared-math-rendering-mathjax": "0.1.10",
         "@playwright/test": "^1.65.1",
         "@types/semver": "^7.8.0",
         "es-module-shims": "^2.8.4",
@@ -1433,7 +1433,7 @@
 
     "@pie-element/shared-lodash": ["@pie-element/shared-lodash@0.1.6-next.20261123160222", "", {}, "sha512-D96wBYELc1az8ilmUMb9DEkI8jHn4ew+J/gS7/GKedIYics/pPZ38sdHCLnjVCSBw/Kmt4pJph36CHauH+YwQw=="],
 
-    "@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.9", "", {}, "sha512-mS2aO0ahqRl3taniUDoiOdB7phyUiJARPwRMY+BacFFQUF95fGq1jBG/TeoqJKHheS0DzcYIiZKh957D1EKUVQ=="],
+    "@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.10", "", {}, "sha512-vX2tXwaK5b+DiH5cO3UVgDRDOE6DCPbIPVTjU93QU1vYobE6mf0abv8Y4pY7i75dvWhfYaCSxY4xYeCeXe9GTw=="],
 
     "@pie-element/shared-player-events": ["@pie-element/shared-player-events@0.2.4-next.20261123160222", "", {}, "sha512-lNu2s7Q8xlDO7pL8s2ZEhcGrfBvSZKzFMU0WFMAUXG+8v3vjdbfz10LBPoYeCkW7wVKbFbSzHQ/V+ahcx4WGQg=="],
 

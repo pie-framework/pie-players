@@ -234,11 +234,12 @@ function assertSameParticipation(failures, registry, generated) {
 				`[theme-tokens] ${entry.name} has invalid schemeParticipation: ${String(entry.schemeParticipation)}`,
 			);
 		}
+		// An empty list names a token neither Base Theme sets, which a host, the
+		// item or a scheme supplies.
 		const { baseThemes } = entry;
 		if (
 			baseThemes !== undefined &&
 			(!Array.isArray(baseThemes) ||
-				baseThemes.length === 0 ||
 				new Set(baseThemes).size !== baseThemes.length ||
 				baseThemes.some((theme) => theme !== "light" && theme !== "dark") ||
 				entry.scope !== "canonical-semantic" ||
@@ -390,9 +391,12 @@ function checkCanonicalParity(root, registry, failures) {
 				!(entry.scope === "canonical-semantic" && entry.status === "active"),
 		)
 		.map((entry) => entry.name);
+	// A theme scope resets a canonical token its Base Theme leaves unset, so
+	// tokens.css declares one that neither Base Theme sets too.
 	const expectedBaseTokens = new Set([
 		...lightTokens,
 		...darkTokens,
+		...activeCanonical.map((entry) => entry.name),
 		...requiredNonCanonicalTokens,
 	]);
 

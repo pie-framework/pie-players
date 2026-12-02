@@ -431,14 +431,14 @@
 		"category": "choice",
 		"status": "active",
 		"schemeParticipation": "required",
-		"baseThemes": ["dark"],
+		"baseThemes": [],
 		"definedIn": [
 			"packages/theme/src/theme-definitions.ts"
 		],
 		"documentedIn": [
 			"packages/theme/README.md"
 		],
-		"fallbackPolicy": "Fill of an answer choice under the pointer. Unset in the light Base Theme, so a host's value or palette wins, then the item's authored hover colour, then the element's --pie-background-dark. var(--pie-background) in the dark Base Theme and every built-in or registered color scheme, where the hover is shown by its outline."
+		"fallbackPolicy": "Fill of an answer choice under the pointer. Unset in both Base Themes, so a host's value or palette wins, then the item's authored hover colour, then the element's --pie-background-dark. var(--pie-background) in every built-in or registered color scheme, where the hover is shown by its outline."
 	},
 	{
 		"name": "--pie-choice-hover-color",
@@ -447,14 +447,14 @@
 		"category": "choice",
 		"status": "active",
 		"schemeParticipation": "required",
-		"baseThemes": ["dark"],
+		"baseThemes": [],
 		"definedIn": [
 			"packages/theme/src/theme-definitions.ts"
 		],
 		"documentedIn": [
 			"packages/theme/README.md"
 		],
-		"fallbackPolicy": "Text colour of an answer choice under the pointer, measured at 4.5:1 against --pie-choice-hover-bg. Unset in the light Base Theme, where elements use --pie-text; var(--pie-text) in the dark Base Theme and every scheme, and baseContent under the DaisyUI mapping. Inside the answer, elements draw the keyboard focus ring with a band in this colour."
+		"fallbackPolicy": "Text colour of an answer choice under the pointer, measured at 4.5:1 against --pie-choice-hover-bg. Unset in both Base Themes, where elements use --pie-text; var(--pie-text) in every scheme, and baseContent under the DaisyUI mapping. Inside the answer, elements draw the keyboard focus ring with a band in this colour."
 	},
 	{
 		"name": "--pie-choice-hover-outline",
@@ -463,14 +463,14 @@
 		"category": "choice",
 		"status": "active",
 		"schemeParticipation": "required",
-		"baseThemes": ["dark"],
+		"baseThemes": [],
 		"definedIn": [
 			"packages/theme/src/theme-definitions.ts"
 		],
 		"documentedIn": [
 			"packages/theme/README.md"
 		],
-		"fallbackPolicy": "Outline of an answer choice under the pointer, which elements draw 2px dashed. Unset in the light Base Theme, where elements draw none; var(--pie-text) in the dark Base Theme and every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent."
+		"fallbackPolicy": "Outline of an answer choice under the pointer, which elements draw 2px dashed. Unset in both Base Themes, where elements draw none; var(--pie-text) in every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent."
 	},
 	{
 		"name": "--pie-choice-selected-bg",
@@ -479,14 +479,14 @@
 		"category": "choice",
 		"status": "active",
 		"schemeParticipation": "required",
-		"baseThemes": ["dark"],
+		"baseThemes": [],
 		"definedIn": [
 			"packages/theme/src/theme-definitions.ts"
 		],
 		"documentedIn": [
 			"packages/theme/README.md"
 		],
-		"fallbackPolicy": "Fill of a selected answer choice. Unset in the light Base Theme, so a host's value or palette wins, then the item's authored selected colour, then the element's --pie-text mixed 12% into --pie-background. var(--pie-text) in the dark Base Theme and every built-in or registered color scheme, which invert the selected answer."
+		"fallbackPolicy": "Fill of a selected answer choice. Unset in both Base Themes, so a host's value or palette wins, then the item's authored selected colour, then the element's --pie-text mixed 12% into --pie-background. var(--pie-text) in every built-in or registered color scheme, which invert the selected answer."
 	},
 	{
 		"name": "--pie-choice-selected-color",
@@ -495,14 +495,14 @@
 		"category": "choice",
 		"status": "active",
 		"schemeParticipation": "required",
-		"baseThemes": ["dark"],
+		"baseThemes": [],
 		"definedIn": [
 			"packages/theme/src/theme-definitions.ts"
 		],
 		"documentedIn": [
 			"packages/theme/README.md"
 		],
-		"fallbackPolicy": "Text colour of a selected answer choice, measured at 4.5:1 against --pie-choice-selected-bg. Unset in the light Base Theme, where elements use --pie-text; var(--pie-background) where the selected answer inverts. Inside the answer, elements draw the keyboard focus ring with a band in this colour."
+		"fallbackPolicy": "Text colour of a selected answer choice, measured at 4.5:1 against --pie-choice-selected-bg. Unset in both Base Themes, where elements use --pie-text; var(--pie-background) where the selected answer inverts. Inside the answer, elements draw the keyboard focus ring with a band in this colour."
 	},
 	{
 		"name": "--pie-choice-selected-outline",
@@ -511,14 +511,14 @@
 		"category": "choice",
 		"status": "active",
 		"schemeParticipation": "required",
-		"baseThemes": ["dark"],
+		"baseThemes": [],
 		"definedIn": [
 			"packages/theme/src/theme-definitions.ts"
 		],
 		"documentedIn": [
 			"packages/theme/README.md"
 		],
-		"fallbackPolicy": "Outline of a selected answer choice, which elements draw solid and at least 2px wide. Unset in the light Base Theme, where elements draw none; var(--pie-text) in the dark Base Theme and every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent."
+		"fallbackPolicy": "Outline of a selected answer choice, which elements draw solid and at least 2px wide. Unset in both Base Themes, where elements draw none; var(--pie-text) in every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent."
 	},
 	{
 		"name": "--pie-content-styles",

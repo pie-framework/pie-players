@@ -24,6 +24,7 @@ import {
 import {
 	getAnnotationHighlightFills,
 	getBaseThemeVariables,
+	getInvertedChoiceStates,
 	resolvePaletteColorScheme,
 } from "./theme-definitions.js";
 
@@ -142,7 +143,7 @@ const polarityState = (token: string): DaisyMappingEntry => ({
 	kind: "polarity",
 	from: "base100",
 	light: getBaseThemeVariables("light")[token],
-	dark: getBaseThemeVariables("dark")[token],
+	dark: getInvertedChoiceStates()[token],
 });
 
 /** The resolver's polarity rule, so the fills and `color-scheme` agree. */
@@ -162,9 +163,9 @@ export const DAISYUI_PIE_TOKEN_MAP: readonly DaisyMappingEntry[] = [
 	mix("--pie-surface", "base300", "base100", 70),
 	// The choice fills follow the button hover and active pair: base-200 under the
 	// pointer, and the same base-300 tint for the selected choice, both under the
-	// page's ink. The outlines take the Base Theme's of the page's polarity: the
-	// dark one's ink, as the tints sit 1.03:1 (`night`) off a dark page, and on a
-	// light page none, which leaves an item's own stroke.
+	// page's ink. The outlines are a scheme's ink on a dark page, as the tints
+	// sit 1.03:1 (`night`) off it, and on a light page the light Base Theme's
+	// none, which leaves an item's own stroke.
 	direct("--pie-choice-hover-bg", "base200"),
 	direct("--pie-choice-hover-color", "baseContent"),
 	mix("--pie-choice-selected-bg", "base300", "base100", 70),

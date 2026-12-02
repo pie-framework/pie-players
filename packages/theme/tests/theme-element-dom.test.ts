@@ -147,11 +147,13 @@ describe("pie-theme DOM contract", () => {
 			"var(--pie-background)",
 		);
 
+		// The dark Base Theme sets none either, so a dark scope resets them too
+		// and an item's authored state colours show (PIE-1664).
 		inner.setAttribute("theme", "dark");
 		inner.removeAttribute("scheme");
 		inner.palette = {};
 		expect(inner.style.getPropertyValue("--pie-choice-hover-bg")).toBe(
-			"var(--pie-background)",
+			"initial",
 		);
 
 		inner.setAttribute("theme", "light");

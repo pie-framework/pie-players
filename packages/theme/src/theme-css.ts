@@ -56,8 +56,8 @@ function renderForcedColorsRule(): string {
 }
 
 /*
- * A theme scope resets what its Base Theme leaves unset, so a light scope nested
- * in a dark theme or a scheme does not inherit their choice states. The rule has
+ * A theme scope resets what its Base Theme leaves unset, so a scope nested in a
+ * scheme or the other Base Theme does not inherit their choice states. The rule has
  * no specificity and leaves `:root` out: a host's own declaration still wins.
  */
 function renderUnsetRule(theme: "light" | "dark"): string {

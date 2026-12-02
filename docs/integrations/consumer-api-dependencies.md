@@ -2151,11 +2151,11 @@ category: a fill, a text colour and an outline for the hovered answer
 color scheme. The choice elements read the tokens ahead of the colours an item
 authors for its states, and those ahead of their own fallbacks:
 `--pie-background-dark` for the hover fill, `--pie-text` mixed into
-`--pie-background` for the selected fill, `--pie-text` and `transparent`. The
-light base sets none of the six, so on a light page without host values items
-keep their authored colours. The dark base, every built-in scheme and a
-host-registered scheme that sets none of the six invert, above a host's palette
-and the item: the selected answer takes the ink as its fill and the page as its
+`--pie-background` for the selected fill, `--pie-text` and `transparent`.
+Neither base sets any of the six, so without host values items keep their
+authored colours on a light or a dark page. Every built-in scheme, a
+host-registered scheme that sets none of the six, and a provider palette over
+the base of the other polarity invert, above a host's palette and the item: the selected answer takes the ink as its fill and the page as its
 text, and the hovered one gains a dashed ink outline. No checkout sets or reads
 any of the six or uses `palette`. Host R's inspector lists them under `choice`
 with no edit on its side, and none is in its contrast-pair list; its DaisyUI

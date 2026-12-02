@@ -373,8 +373,8 @@ resolve to system colors by role:
 | Borders and marks | `CanvasText` | `--pie-choice-hover-outline`, `--pie-border`, `--pie-border-light`, `--pie-border-dark`, `--pie-border-gray`, `--pie-button-border`, `--pie-button-hover-border`, `--pie-focus-unchecked-border`, `--pie-tool-annotation-toolbar-border`, `--pie-annotation-underline`, `--pie-annotation-underline-dark` |
 | Disabled | `GrayText` | `--pie-disabled`, `--pie-disabled-secondary` |
 
-The map is authored once in `theme-definitions.ts`, and only a token both Base
-Themes set can join it. `<pie-theme>` applies it above `variables`, because the
+The map is authored once in `theme-definitions.ts`, and only a token a Base
+Theme or every scheme sets can join it. `<pie-theme>` applies it above `variables`, because the
 browser forces a host's literal colors anyway and only a system color keeps a
 state visible; the element re-resolves when forced colors turn on or off, so
 existing nodes update without a remount. `tokens.css` carries the same map in an
@@ -492,26 +492,27 @@ restyles one state without touching the other:
 | under the pointer | `--pie-choice-hover-bg` | `--pie-choice-hover-color` | `--pie-choice-hover-outline`, dashed |
 | selected | `--pie-choice-selected-bg` | `--pie-choice-selected-color` | `--pie-choice-selected-outline`, solid |
 
-The light Base Theme sets none of the six, so on a light page a host's value
+Neither Base Theme sets any of the six, so under either one a host's value
 wins, then the colours an item authors for its states, then the element's own:
 the recessed surface `--pie-background-dark` for the hover, `--pie-text` mixed
 12% into the page for the selected answer, `--pie-text` for both texts and no
-outline. The answer's own control carries the selection. A light theme scope
-resets the six, so one nested in a dark theme or a scheme starts unset too; the
-rule has no specificity and skips `:root`, so a host's own declaration still
-wins. The dark Base Theme,
-every built-in scheme and a registered scheme that sets none of the six invert
-instead, above the host's palette and the item: the hovered answer keeps the
-page and gains an ink outline, and the selected answer takes the ink as its
-fill and the page as its text. These are
+outline. The answer's own control carries the selection. Elements read a set
+token ahead of an item's colours, so a Base Theme that set one would repaint
+every authored state. A theme scope resets the six, so one nested in a scheme
+or the other Base Theme starts unset too; the rule has no specificity and skips
+`:root`, so a host's own declaration still wins. Every built-in scheme and a
+registered scheme that sets none of the six invert instead, above the host's
+palette and the item: the hovered answer keeps the page and gains an ink
+outline, and the selected answer takes the ink as its fill and the page as its
+text. These are
 `var()` references, which resolve on the element that declares them, so the
 states follow the palette set there; a host that sets `--pie-text`,
 `--pie-background` or `--pie-background-dark` on a descendant, as
 stylesheet-only delivery allows, sets the six on that descendant too, or they
-keep the palette above it. A dark provider palette that sets none of the six
-takes the inverted states, as the annotation highlights take the dark Base
-Theme's; a light one leaves them unset, and over the dark Base Theme keeps its
-inverted states, which follow the new page and ink. A registered scheme takes
+keep the palette above it. A provider palette that sets none of the six takes
+the inverted states over the Base Theme of the other polarity, whose recessed
+surface would otherwise sit under the palette's ink, and leaves them unset over
+its own. A registered scheme takes
 the inverted states over a provider's and a palette's. The DaisyUI mapping sets
 both fills from the button hover and active tints and both texts to
 `baseContent`, so they beat an item's colours; the outlines are the ink on a
@@ -645,7 +646,8 @@ copies the existing files to `dist`.
 
 The package-internal `renderPieThemeCss()` implementation lives in
 `src/theme-css.ts`; it is not a public export. Generated `tokens.css` contains
-the light and dark Base Theme rules and the forced-colors block. Generated
+the light and dark Base Theme rules, the reset each theme scope gives the
+choice states, and the forced-colors block. Generated
 `color-schemes.css` contains one unlayered `[data-color-scheme="..."]` rule per built-in scheme,
 each opening with the scheme's `color-scheme` keyword, and no base-theme or
 grouped exception rules.

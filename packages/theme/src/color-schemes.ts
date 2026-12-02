@@ -631,6 +631,7 @@ export function resolvePieTheme(
 				),
 				...contrastRelevantTokens,
 			]),
+			baseTheme,
 		),
 	);
 	const measuredTokens = new Set([
@@ -715,6 +716,7 @@ export function registerPieColorSchemes(
 						...Object.keys(getRegisteredSchemeDefaults()),
 						...declared,
 					]),
+					"light",
 				),
 			);
 			for (const item of diagnoseThemeContrast(

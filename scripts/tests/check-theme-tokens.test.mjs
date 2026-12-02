@@ -217,6 +217,24 @@ describe("check-theme-tokens", () => {
 		);
 		expect(checkThemeTokens(root)).toEqual([]);
 
+		entry.baseThemes = [];
+		fs.writeFileSync(registryPath, JSON.stringify(registry));
+		expect(checkThemeTokens(root).join("\n")).toContain(
+			"set by the dark Base Theme do not match DARK_BASE_THEME; missing: --pie-button-bg",
+		);
+		const darkStart = definitions.findIndex((line) => line.includes("DARK_BASE_THEME"));
+		const darkButton = definitions.findIndex(
+			(line, index) => index > darkStart && line.includes('"--pie-button-bg"'),
+		);
+		write(
+			root,
+			"packages/theme/src/theme-definitions.ts",
+			definitions
+				.filter((_, index) => index !== lightButton && index !== darkButton)
+				.join("\n"),
+		);
+		expect(checkThemeTokens(root)).toEqual([]);
+
 		entry.baseThemes = ["sepia"];
 		fs.writeFileSync(registryPath, JSON.stringify(registry));
 		expect(checkThemeTokens(root).join("\n")).toContain(

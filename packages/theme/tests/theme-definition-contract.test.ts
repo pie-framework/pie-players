@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	assertCanonicalThemeDefinitions,
 	diagnoseThemeContrast,
+	getBaseThemeUnsetTokens,
 	getBaseThemeVariables,
 	getDefaultColorSchemeDescriptor,
 	getRequiredSchemeTokens,
@@ -256,10 +257,15 @@ describe("generated CSS adapters", () => {
 		expect(css).not.toContain("forced-color-adjust: none");
 	});
 
-	test("a light scope resets the choice states an enclosing theme sets, without outranking a host", () => {
+	test.each([
+		"light",
+		"dark",
+	] as const)("a %s scope resets the choice states an enclosing theme or scheme sets, without outranking a host", (theme) => {
 		const css = renderPieThemeCss().tokensCss;
 		const rule = css.match(
-			/:where\(\[data-theme="light"\], pie-theme\[theme="light"\]:not\(\[scope="document"\]\)\) \{([^}]*)\}/,
+			new RegExp(
+				`:where\\(\\[data-theme="${theme}"\\], pie-theme\\[theme="${theme}"\\]:not\\(\\[scope="document"\\]\\)\\) \\{([^}]*)\\}`,
+			),
 		);
 		expect(rule).not.toBeNull();
 		const declarations = (rule?.[1] ?? "")
@@ -267,12 +273,22 @@ describe("generated CSS adapters", () => {
 			.split("\n")
 			.map((line) => line.trim());
 		expect(declarations).toEqual(
-			Object.keys(getBaseThemeVariables("dark"))
-				.filter((token) => !(token in getBaseThemeVariables("light")))
-				.sort()
-				.map((token) => `${token}: initial;`),
+			[...getBaseThemeUnsetTokens(theme)].map((token) => `${token}: initial;`),
 		);
-		expect(declarations).toContain("--pie-choice-selected-bg: initial;");
-		expect(css).not.toContain(':where([data-theme="dark"]');
+		// Neither Base Theme sets a choice state, so an item's authored state
+		// colours render as authored under both (PIE-1664).
+		expect(declarations).toEqual(
+			[
+				"--pie-choice-hover-bg",
+				"--pie-choice-hover-color",
+				"--pie-choice-hover-outline",
+				"--pie-choice-selected-bg",
+				"--pie-choice-selected-color",
+				"--pie-choice-selected-outline",
+			].map((token) => `${token}: initial;`),
+		);
+		for (const token of Object.keys(getBaseThemeVariables(theme))) {
+			expect(token.startsWith("--pie-choice-"), token).toBe(false);
+		}
 	});
 });

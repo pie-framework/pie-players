@@ -105,12 +105,6 @@
 	--pie-button-hover-bg: #374151;
 	--pie-button-hover-border: #6b7280;
 	--pie-button-hover-color: #ffffff;
-	--pie-choice-hover-bg: var(--pie-background);
-	--pie-choice-hover-color: var(--pie-text);
-	--pie-choice-hover-outline: var(--pie-text);
-	--pie-choice-selected-bg: var(--pie-text);
-	--pie-choice-selected-color: var(--pie-background);
-	--pie-choice-selected-outline: var(--pie-text);
 	--pie-content-emphasis: #ff6666;
 	--pie-correct: #00ff00;
 	--pie-correct-icon: #00ff00;
@@ -147,6 +141,15 @@
 	--pie-text: #ffffff;
 	--pie-tool-annotation-toolbar-border: #949494;
 	--pie-white: #000000;
+}
+
+:where([data-theme="dark"], pie-theme[theme="dark"]:not([scope="document"])) {
+	--pie-choice-hover-bg: initial;
+	--pie-choice-hover-color: initial;
+	--pie-choice-hover-outline: initial;
+	--pie-choice-selected-bg: initial;
+	--pie-choice-selected-color: initial;
+	--pie-choice-selected-outline: initial;
 }
 
 @media (forced-colors: active) {

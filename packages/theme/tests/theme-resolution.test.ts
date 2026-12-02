@@ -475,8 +475,32 @@ describe("choice states", () => {
 		]);
 	});
 
-	test("invert in the dark Base Theme and every built-in scheme, and hold there", () => {
-		expect(states(getBaseThemeVariables("dark"))).toEqual(INVERTED);
+	// PIE-1664 AC3: under a Base Theme an item's authored state colours render as
+	// authored, and the elements read a set token ahead of them.
+	test("are unset in the dark Base Theme too, under its own polarity's palette as well", () => {
+		const dark = getBaseThemeVariables("dark");
+		const resolved = resolvePieTheme({ baseTheme: "dark" });
+		const darkProvider = resolvePieTheme({
+			baseTheme: "dark",
+			providerVariables: {
+				"--pie-background": "#282a36",
+				"--pie-text": "#f8f8f2",
+			},
+		});
+		for (const variables of [dark, resolved.variables, darkProvider.variables]) {
+			expect(STATES.filter((token) => token in variables)).toEqual([]);
+		}
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([]);
+
+		const palette = { "--pie-choice-selected-bg": "#fcfcd3" };
+		expect(
+			resolvePieTheme({ baseTheme: "dark", palette }).variables[
+				"--pie-choice-selected-bg"
+			],
+		).toBe("#fcfcd3");
+	});
+
+	test("invert in every built-in scheme, and hold there", () => {
 		for (const { id } of listPieColorSchemes().schemes) {
 			if (id === "default") continue;
 			const resolved = resolvePieTheme({ requestedScheme: id });
@@ -496,9 +520,9 @@ describe("choice states", () => {
 		expect(states(resolved.variables)).toEqual(INVERTED);
 	});
 
-	// The inverted states take the page and ink by reference, so they hold over
-	// a light palette too.
-	test("keep the dark Base Theme's inverted states under a light provider palette", () => {
+	// The dark Base Theme's recessed surface, which elements fill a hover with,
+	// would sit under a light palette's dark ink, so the states invert there.
+	test("invert under a light provider palette over the dark Base Theme", () => {
 		const resolved = resolvePieTheme({
 			baseTheme: "dark",
 			providerVariables: {

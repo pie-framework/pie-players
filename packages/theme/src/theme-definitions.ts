@@ -48,8 +48,10 @@ function deepFreeze<T>(value: T): T {
  * as its fill and the page colour as its text; a hovered answer keeps the page
  * and gains an ink outline, which elements draw dashed. A two-colour palette has
  * no fill that stands apart from both its page and its ink, so the states trade
- * the two colours instead. Every built-in scheme, the dark Base Theme and a
- * registered scheme take them.
+ * the two colours instead. Every built-in scheme and a registered scheme take
+ * them, and so does a palette over the Base Theme of the other polarity. The
+ * Base Themes leave them unset, so under either one an item's authored state
+ * colours render as authored.
  */
 const INVERTED_CHOICE_STATES: Readonly<ThemeVariables> = deepFreeze({
 	"--pie-choice-hover-bg": "var(--pie-background)",
@@ -199,8 +201,6 @@ const DARK_BASE_THEME: ThemeVariables = {
 	"--pie-button-hover-bg": "#374151",
 	"--pie-button-hover-border": "#6b7280",
 	"--pie-button-hover-color": "#ffffff",
-	// A high-contrast palette, so its choices trade colours as a scheme's do.
-	...INVERTED_CHOICE_STATES,
 	"--pie-button-active-bg": "#4b5563",
 	"--pie-button-focus-outline": "#93c5fd",
 	"--pie-focus-keyboard-outline": "#93c5fd",
@@ -233,9 +233,16 @@ const unsetIn = (
 			.sort() as ThemeTokenName[],
 	);
 
+// What the other Base Theme or a scheme sets and this Base Theme does not.
 const BASE_THEME_UNSET_TOKENS = Object.freeze({
-	light: unsetIn(BASE_THEMES.light, BASE_THEMES.dark),
-	dark: unsetIn(BASE_THEMES.dark, BASE_THEMES.light),
+	light: unsetIn(BASE_THEMES.light, {
+		...BASE_THEMES.dark,
+		...INVERTED_CHOICE_STATES,
+	}),
+	dark: unsetIn(BASE_THEMES.dark, {
+		...BASE_THEMES.light,
+		...INVERTED_CHOICE_STATES,
+	}),
 });
 
 const ANNOTATION_HIGHLIGHT_FILL_TOKENS = [
@@ -245,8 +252,6 @@ const ANNOTATION_HIGHLIGHT_FILL_TOKENS = [
 	"--pie-annotation-pink-highlight",
 	"--pie-annotation-orange-highlight",
 ] as const;
-
-const CHOICE_STATE_TOKENS = Object.keys(INVERTED_CHOICE_STATES);
 
 const pick = (
 	variables: Readonly<ThemeVariables>,
@@ -259,23 +264,6 @@ const pick = (
 const ANNOTATION_HIGHLIGHT_FILLS = deepFreeze({
 	light: pick(BASE_THEMES.light, ANNOTATION_HIGHLIGHT_FILL_TOKENS),
 	dark: pick(BASE_THEMES.dark, ANNOTATION_HIGHLIGHT_FILL_TOKENS),
-});
-
-/**
- * What a palette takes by its polarity where no layer sets it: the annotation
- * fills, which sit under `--pie-text`, and on a dark page the inverted choice
- * states, as in the two Base Themes. A light page leaves the choice states to
- * the host's palette, the item and then the element.
- */
-const POLARITY_FILLS = deepFreeze({
-	light: pick(BASE_THEMES.light, [
-		...ANNOTATION_HIGHLIGHT_FILL_TOKENS,
-		...CHOICE_STATE_TOKENS,
-	]),
-	dark: pick(BASE_THEMES.dark, [
-		...ANNOTATION_HIGHLIGHT_FILL_TOKENS,
-		...CHOICE_STATE_TOKENS,
-	]),
 });
 
 type ForcedColorsSystemColor = "Highlight" | "CanvasText" | "GrayText";
@@ -1516,14 +1504,19 @@ export function getBaseThemeVariables(
 }
 
 /**
- * The tokens another Base Theme sets and this one leaves unset. A scope on this
- * Base Theme resets them, so an enclosing theme or scheme cannot leak its values
- * into it.
+ * The tokens another Base Theme or a scheme sets and this one leaves unset, the
+ * choice states among them. A scope on this Base Theme resets them, so an
+ * enclosing theme or scheme cannot leak its values into it.
  */
 export function getBaseThemeUnsetTokens(
 	baseTheme: "light" | "dark",
 ): readonly ThemeTokenName[] {
 	return BASE_THEME_UNSET_TOKENS[baseTheme];
+}
+
+/** The choice states every scheme takes, which trade the page and the ink. */
+export function getInvertedChoiceStates(): Readonly<ThemeVariables> {
+	return INVERTED_CHOICE_STATES;
 }
 
 /** The hue collapse and choice states a registered scheme takes before its own variables. */
@@ -1540,21 +1533,26 @@ export function getAnnotationHighlightFills(
 
 /**
  * The annotation highlight fills and choice states `variables` takes from its
- * own polarity: each token no layer in `declared` set, from the Base Theme
- * matching the resolved page. A dark palette over the light Base Theme would
- * otherwise paint its light ink on the light fills. Empty when the page's
- * polarity cannot be decided.
+ * own polarity: each token no layer in `declared` set. The fills come from the
+ * Base Theme matching the resolved page: a dark palette over the light Base
+ * Theme would otherwise paint its light ink on the light fills. The inverted
+ * choice states come only where the page's polarity is not `baseTheme`'s, whose
+ * recessed surface, which elements fill a hover with, would otherwise sit under
+ * the palette's ink; on its own polarity a palette leaves them to the host, the
+ * item and the element. Empty when the page's polarity cannot be decided.
  */
 export function palettePolarityFills(
 	variables: Readonly<ThemeVariables>,
 	declared: ReadonlySet<string>,
+	baseTheme: "light" | "dark",
 ): ThemeVariables {
 	const polarity = resolvePaletteColorScheme(variables);
 	if (!polarity) return {};
 	return Object.fromEntries(
-		Object.entries(POLARITY_FILLS[polarity]).filter(
-			([token]) => !declared.has(token),
-		),
+		Object.entries({
+			...ANNOTATION_HIGHLIGHT_FILLS[polarity],
+			...(polarity === baseTheme ? {} : INVERTED_CHOICE_STATES),
+		}).filter(([token]) => !declared.has(token)),
 	);
 }
 
@@ -1659,12 +1657,17 @@ function validateBaseThemes(): string[] {
 	return failures;
 }
 
-// The map replaces values a Base Theme sets; a token neither sets would
-// appear only under forced colours.
+// The map replaces values a Base Theme or every scheme sets; a token none sets
+// would appear only under forced colours.
 function validateForcedColorsTheme(): string[] {
 	return Object.keys(FORCED_COLORS_THEME)
 		.filter(
-			(token) => !(token in BASE_THEMES.light || token in BASE_THEMES.dark),
+			(token) =>
+				!(
+					token in BASE_THEMES.light ||
+					token in BASE_THEMES.dark ||
+					token in INVERTED_CHOICE_STATES
+				),
 		)
 		.map((token) => `forced colours: ${token} is not a Base Theme token`);
 }

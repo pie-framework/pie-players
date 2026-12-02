@@ -23,6 +23,7 @@ import {
 } from "./contrast.js";
 import {
 	getAnnotationHighlightFills,
+	getBaseThemeVariables,
 	resolvePaletteColorScheme,
 } from "./theme-definitions.js";
 
@@ -136,6 +137,14 @@ const highlightFill = (token: string): DaisyMappingEntry => ({
 	dark: getAnnotationHighlightFills("dark")[token],
 });
 
+const polarityState = (token: string): DaisyMappingEntry => ({
+	token,
+	kind: "polarity",
+	from: "base100",
+	light: getBaseThemeVariables("light")[token],
+	dark: getBaseThemeVariables("dark")[token],
+});
+
 /** The resolver's polarity rule, so the fills and `color-scheme` agree. */
 const polarityOf = (color: Srgb): "light" | "dark" | null =>
 	color.a < 1
@@ -151,6 +160,16 @@ export const DAISYUI_PIE_TOKEN_MAP: readonly DaisyMappingEntry[] = [
 	direct("--pie-dropdown-background", "base300"),
 	// Reuse the active-button tint so base-content stays legible on Valentine.
 	mix("--pie-surface", "base300", "base100", 70),
+	// The choice fills follow the button hover and active pair: base-200 under the
+	// pointer, and the same base-300 tint for the selected choice, both under the
+	// page's ink. The outlines take the Base Theme's of the page's polarity, as
+	// the tints sit 1.03:1 (`night`) off a dark page.
+	direct("--pie-choice-hover-bg", "base200"),
+	direct("--pie-choice-hover-color", "baseContent"),
+	mix("--pie-choice-selected-bg", "base300", "base100", 70),
+	direct("--pie-choice-selected-color", "baseContent"),
+	polarityState("--pie-choice-hover-outline"),
+	polarityState("--pie-choice-selected-outline"),
 	direct("--pie-text", "baseContent"),
 	direct("--pie-primary", "primary"),
 	mix("--pie-primary-light", "primary", "base100", 60),

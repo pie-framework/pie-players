@@ -178,6 +178,30 @@
 							"description": "Canonical ordinary button hover foreground token."
 						},
 						{
+							"name": "--pie-choice-hover-bg",
+							"description": "Fill of an answer choice under the pointer. A tint in the light Base Theme; var(--pie-background) in the dark Base Theme and every built-in or registered color scheme, where the hover is shown by its outline. Elements fall back to --pie-background-dark."
+						},
+						{
+							"name": "--pie-choice-hover-color",
+							"description": "Text colour of an answer choice under the pointer, measured at 4.5:1 against --pie-choice-hover-bg; the page's text colour, var(--pie-text) in every Base Theme and scheme and baseContent under the DaisyUI mapping. Inside the answer, elements draw the keyboard focus ring with a band in this colour. Elements fall back to --pie-text."
+						},
+						{
+							"name": "--pie-choice-hover-outline",
+							"description": "Outline of an answer choice under the pointer, which elements draw 2px dashed. Transparent in the light Base Theme; var(--pie-text) in the dark Base Theme and every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent. Elements fall back to transparent."
+						},
+						{
+							"name": "--pie-choice-selected-bg",
+							"description": "Fill of a selected answer choice. A literal tint a step deeper than the hover in the light Base Theme; var(--pie-text) in the dark Base Theme and every built-in or registered color scheme, which invert the selected answer. Elements fall back to --pie-text mixed 12% into --pie-background."
+						},
+						{
+							"name": "--pie-choice-selected-color",
+							"description": "Text colour of a selected answer choice, measured at 4.5:1 against --pie-choice-selected-bg: var(--pie-text) in the light Base Theme, and var(--pie-background) where the selected answer inverts. Inside the answer, elements draw the keyboard focus ring with a band in this colour. Elements fall back to --pie-text."
+						},
+						{
+							"name": "--pie-choice-selected-outline",
+							"description": "Outline of a selected answer choice, which elements draw solid and at least 2px wide. Transparent in the light Base Theme; var(--pie-text) in the dark Base Theme and every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent. Elements fall back to transparent."
+						},
+						{
 							"name": "--pie-content-emphasis",
 							"description": "Red emphasis inside authored content (.content-emphasis). Mapped from the DaisyUI error slot through the legible correction, so it clears 4.5:1 against the page on every shipped theme; a bare red does not."
 						},
@@ -219,7 +243,7 @@
 						},
 						{
 							"name": "--pie-fixed-hue-collapse",
-							"description": "Share, as a percentage, by which a component's own fixed hues collapse into the palette's surface and ink. Not a colour: a component mixes its fixed value towards --pie-background-dark and --pie-text by this share, so 0% keeps the hue exactly as authored and 100% removes it. Base Themes set 0%; every colour scheme sets 100%, because a two-colour palette is a promise a fixed hue breaks -- the periodic table's category fills are the first consumer. A palette that keeps hue encodings must set 0% explicitly; a registered custom scheme that says nothing collapses them."
+							"description": "Share, as a percentage, by which a component's own fixed hues collapse into the palette's surface and ink. Not a colour: a component mixes its fixed value by this share towards the palette token in the same role, such as --pie-background-dark, --pie-text or a --pie-choice-* token, and a stroke with no palette counterpart towards transparent, so 0% keeps the hue exactly as authored and 100% removes it. Base Themes set 0%; every colour scheme sets 100%, because a two-colour palette is a promise a fixed hue breaks -- the periodic table's category fills are the first consumer. A palette that keeps hue encodings must set 0% explicitly; a registered custom scheme that says nothing collapses them."
 						},
 						{
 							"name": "--pie-focus-checked",

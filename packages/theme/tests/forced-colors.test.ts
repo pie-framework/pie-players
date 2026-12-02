@@ -30,6 +30,8 @@ const EXPECTED_MAP = {
 	"--pie-button-focus-outline": "Highlight",
 	"--pie-focus-keyboard-outline": "Highlight",
 	"--pie-focus-checked-border": "Highlight",
+	"--pie-choice-selected-outline": "Highlight",
+	"--pie-choice-hover-outline": "CanvasText",
 	"--pie-border": "CanvasText",
 	"--pie-border-light": "CanvasText",
 	"--pie-border-dark": "CanvasText",

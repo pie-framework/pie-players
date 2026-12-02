@@ -163,6 +163,39 @@ describe("check-theme-tokens", () => {
 		expect(checkThemeTokens(createFixtureRoot())).toEqual([]);
 	});
 
+	test("reads a base theme's tokens through a spread constant, frozen or not", () => {
+		const root = createFixtureRoot();
+		const definitions = [
+			"const SHARED = deepFreeze({",
+			'  "--pie-button-bg": "#111",',
+			"});",
+			"const LIGHT_BASE_THEME = {",
+			'  "--pie-background": "#fff",',
+			'  "--pie-button-bg": "#fff",',
+			"};",
+			"const DARK_BASE_THEME = {",
+			'  "--pie-background": "#000",',
+			"  ...SHARED,",
+			"};",
+			"const BUILT_IN_COLOR_SCHEMES = [{ variables: {",
+			'  "--pie-background": "#fff",',
+			'  "--pie-button-bg": "#fff",',
+			'  "--pie-tool-example-border": "#000",',
+			"} }];",
+		];
+		write(root, "packages/theme/src/theme-definitions.ts", definitions.join("\n"));
+		expect(checkThemeTokens(root)).toEqual([]);
+
+		write(
+			root,
+			"packages/theme/src/theme-definitions.ts",
+			definitions.filter((line) => line !== "  ...SHARED,").join("\n"),
+		);
+		expect(checkThemeTokens(root).join("\n")).toContain(
+			"DARK_BASE_THEME do not match LIGHT_BASE_THEME; missing: --pie-button-bg",
+		);
+	});
+
 	test("requires the root check:theme-tokens command", () => {
 		const root = createFixtureRoot();
 		write(root, "package.json", JSON.stringify({ scripts: {} }));

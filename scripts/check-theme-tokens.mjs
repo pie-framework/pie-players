@@ -137,7 +137,13 @@ function extractCssDeclarations(content) {
 	);
 }
 
-function extractObjectTokenKeys(source, sourcePath, constName, failures) {
+function extractObjectTokenKeys(
+	source,
+	sourcePath,
+	constName,
+	failures,
+	seen = new Set([constName]),
+) {
 	const declaration = new RegExp(
 		`(?:export\\s+)?const\\s+${constName}\\b`,
 	).exec(source);
@@ -146,14 +152,31 @@ function extractObjectTokenKeys(source, sourcePath, constName, failures) {
 		failures.push(`[theme-tokens] ${constName} not found in ${sourcePath}`);
 		return new Set();
 	}
-	const end = source.indexOf("\n};", start);
-	if (end === -1) {
+	// A plain object literal, or one wrapped in deepFreeze().
+	const end = /\n\}\)?;/.exec(source.slice(start));
+	if (!end) {
 		failures.push(
 			`[theme-tokens] could not parse ${constName} in ${sourcePath}`,
 		);
 		return new Set();
 	}
-	return extractCssDeclarations(source.slice(start, end));
+	const block = source.slice(start, start + end.index);
+	const tokens = extractCssDeclarations(block);
+	// A spread of another constant in the same file contributes its keys.
+	for (const [, spread] of block.matchAll(/\.\.\.([A-Z][A-Z0-9_]*)\b/g)) {
+		if (seen.has(spread)) continue;
+		seen.add(spread);
+		for (const token of extractObjectTokenKeys(
+			source,
+			sourcePath,
+			spread,
+			failures,
+			seen,
+		)) {
+			tokens.add(token);
+		}
+	}
+	return tokens;
 }
 
 function extractSchemeParticipation(source, failures) {

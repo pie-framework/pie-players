@@ -29,6 +29,12 @@
 	--pie-button-hover-bg: #f9fafb;
 	--pie-button-hover-border: #8b919c;
 	--pie-button-hover-color: #111827;
+	--pie-choice-hover-bg: var(--pie-background-dark);
+	--pie-choice-hover-color: var(--pie-text);
+	--pie-choice-hover-outline: transparent;
+	--pie-choice-selected-bg: #e0e1e6;
+	--pie-choice-selected-color: var(--pie-text);
+	--pie-choice-selected-outline: transparent;
 	--pie-content-emphasis: #b00000;
 	--pie-correct: #208537;
 	--pie-correct-icon: #087d38;
@@ -96,6 +102,12 @@
 	--pie-button-hover-bg: #374151;
 	--pie-button-hover-border: #6b7280;
 	--pie-button-hover-color: #ffffff;
+	--pie-choice-hover-bg: var(--pie-background);
+	--pie-choice-hover-color: var(--pie-text);
+	--pie-choice-hover-outline: var(--pie-text);
+	--pie-choice-selected-bg: var(--pie-text);
+	--pie-choice-selected-color: var(--pie-background);
+	--pie-choice-selected-outline: var(--pie-text);
 	--pie-content-emphasis: #ff6666;
 	--pie-correct: #00ff00;
 	--pie-correct-icon: #00ff00;
@@ -148,6 +160,8 @@
 		--pie-button-border: CanvasText;
 		--pie-button-focus-outline: Highlight;
 		--pie-button-hover-border: CanvasText;
+		--pie-choice-hover-outline: CanvasText;
+		--pie-choice-selected-outline: Highlight;
 		--pie-disabled: GrayText;
 		--pie-disabled-secondary: GrayText;
 		--pie-focus-checked-border: Highlight;

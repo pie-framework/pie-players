@@ -6,7 +6,10 @@ import {
 	registerPieColorSchemes,
 	resolvePieTheme,
 } from "../src/color-schemes.js";
-import { getBaseThemeVariables } from "../src/theme-definitions.js";
+import {
+	diagnoseThemeContrast,
+	getBaseThemeVariables,
+} from "../src/theme-definitions.js";
 
 const activeReceipts: Array<{ unregister(): void }> = [];
 
@@ -350,6 +353,237 @@ describe("annotation highlight fills", () => {
 		);
 		expect(resolved.variables["--pie-annotation-yellow-highlight"]).toBe(
 			dark["--pie-annotation-yellow-highlight"],
+		);
+	});
+});
+
+describe("choice states", () => {
+	const HOVER = [
+		"--pie-choice-hover-bg",
+		"--pie-choice-hover-color",
+		"--pie-choice-hover-outline",
+	];
+	const SELECTED = [
+		"--pie-choice-selected-bg",
+		"--pie-choice-selected-color",
+		"--pie-choice-selected-outline",
+	];
+	const STATES = [...HOVER, ...SELECTED];
+	const INVERTED = {
+		"--pie-choice-hover-bg": "var(--pie-background)",
+		"--pie-choice-hover-color": "var(--pie-text)",
+		"--pie-choice-hover-outline": "var(--pie-text)",
+		"--pie-choice-selected-bg": "var(--pie-text)",
+		"--pie-choice-selected-color": "var(--pie-background)",
+		"--pie-choice-selected-outline": "var(--pie-text)",
+	};
+	const states = (variables: Readonly<Record<string, string>>) =>
+		Object.fromEntries(STATES.map((token) => [token, variables[token]]));
+	const choiceDiagnostics = (
+		diagnostics: readonly { token?: string }[],
+	) => diagnostics.filter((item) => item.token?.startsWith("--pie-choice-"));
+
+	test("are tints in the light Base Theme, with no outline", () => {
+		expect(states(getBaseThemeVariables("light"))).toEqual({
+			"--pie-choice-hover-bg": "var(--pie-background-dark)",
+			"--pie-choice-hover-color": "var(--pie-text)",
+			"--pie-choice-hover-outline": "transparent",
+			"--pie-choice-selected-bg": "#e0e1e6",
+			"--pie-choice-selected-color": "var(--pie-text)",
+			"--pie-choice-selected-outline": "transparent",
+		});
+	});
+
+	test("invert in the dark Base Theme and every built-in scheme, and hold there", () => {
+		expect(states(getBaseThemeVariables("dark"))).toEqual(INVERTED);
+		for (const { id } of listPieColorSchemes().schemes) {
+			if (id === "default") continue;
+			const resolved = resolvePieTheme({ requestedScheme: id });
+			expect(states(resolved.variables), id).toEqual(INVERTED);
+			expect(choiceDiagnostics(resolved.diagnostics), id).toEqual([]);
+		}
+	});
+
+	test("follow a dark provider palette over the light Base Theme", () => {
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			providerVariables: {
+				"--pie-background": "#282a36",
+				"--pie-text": "#f8f8f2",
+			},
+		});
+		expect(states(resolved.variables)).toEqual(INVERTED);
+	});
+
+	// The light tints point at surfaces the dark Base Theme holds dark, so a
+	// palette that sets only its page and ink takes the light Base Theme's.
+	test("tint a light provider palette over the dark Base Theme from the light surfaces", () => {
+		const resolved = resolvePieTheme({
+			baseTheme: "dark",
+			providerVariables: {
+				"--pie-background": "#ffffff",
+				"--pie-text": "#111111",
+			},
+		});
+		expect(states(resolved.variables)).toEqual({
+			"--pie-choice-hover-bg": "#ecedf1",
+			"--pie-choice-hover-color": "var(--pie-text)",
+			"--pie-choice-hover-outline": "transparent",
+			"--pie-choice-selected-bg": "#e0e1e6",
+			"--pie-choice-selected-color": "var(--pie-text)",
+			"--pie-choice-selected-outline": "transparent",
+		});
+		expect(
+			choiceDiagnostics(diagnoseThemeContrast(resolved.variables)),
+		).toEqual([]);
+	});
+
+	test("invert in a registered scheme that sets none, over a provider's own", () => {
+		const receipt = register([
+			{
+				id: "light-without-choice-states",
+				variables: { "--pie-background": "#ffffff", "--pie-text": "#0028a1" },
+			},
+		]);
+		expect(choiceDiagnostics(receipt.diagnostics)).toEqual([]);
+
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			providerVariables: {
+				"--pie-choice-hover-bg": "#e5e6e6",
+				"--pie-choice-selected-bg": "#d4d6d6",
+			},
+			requestedScheme: "light-without-choice-states",
+		});
+		expect(states(resolved.variables)).toEqual(INVERTED);
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([]);
+	});
+
+	test("keep the states a registered scheme or a provider sets", () => {
+		register([
+			{
+				id: "outline-set",
+				variables: {
+					"--pie-text": "#ffff00",
+					"--pie-background": "#000000",
+					"--pie-choice-selected-outline": "#00ffff",
+				},
+			},
+		]);
+		expect(
+			resolvePieTheme({ requestedScheme: "outline-set" }).variables[
+				"--pie-choice-selected-outline"
+			],
+		).toBe("#00ffff");
+
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			providerVariables: {
+				"--pie-background": "#282a36",
+				"--pie-text": "#f8f8f2",
+				"--pie-choice-selected-bg": "#44475a",
+				"--pie-choice-selected-color": "#f8f8f2",
+			},
+		});
+		expect(resolved.variables["--pie-choice-selected-bg"]).toBe("#44475a");
+		expect(resolved.variables["--pie-choice-selected-color"]).toBe("#f8f8f2");
+	});
+
+	test("let a host invert the hover through variables, under a scheme too", () => {
+		const invertedHover: Record<string, string> = {
+			"--pie-choice-hover-bg": "var(--pie-text)",
+			"--pie-choice-hover-color": "var(--pie-background)",
+			"--pie-choice-hover-outline": "transparent",
+		};
+		for (const requestedScheme of ["default", "yellow-on-blue"]) {
+			const resolved = resolvePieTheme({
+				requestedScheme,
+				variables: invertedHover,
+			});
+			for (const token of HOVER) {
+				expect(resolved.variables[token], token).toBe(invertedHover[token]);
+			}
+			expect(choiceDiagnostics(resolved.diagnostics), requestedScheme).toEqual(
+				[],
+			);
+		}
+	});
+
+	test("report a state whose fill does not hold its text", () => {
+		const resolved = resolvePieTheme({
+			variables: { "--pie-choice-selected-bg": "#333333" },
+		});
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([
+			expect.objectContaining({
+				code: "contrast-too-low",
+				token: "--pie-choice-selected-color",
+			}),
+		]);
+	});
+
+	test("measure a new ink against the tints it takes by reference", () => {
+		const resolved = resolvePieTheme({
+			variables: { "--pie-text": "#767676" },
+		});
+		expect(
+			choiceDiagnostics(resolved.diagnostics).map((item) => item.token),
+		).toEqual(["--pie-choice-hover-color", "--pie-choice-selected-color"]);
+	});
+
+	test("measure an outline against the page unless transparent", () => {
+		const base = getBaseThemeVariables("light");
+		for (const outline of [
+			"--pie-choice-hover-outline",
+			"--pie-choice-selected-outline",
+		]) {
+			const warnings = (value: string) =>
+				diagnoseThemeContrast({ ...base, [outline]: value }).filter(
+					(item) => item.token === outline,
+				);
+			expect(warnings("transparent"), outline).toEqual([]);
+			expect(warnings("#000000"), outline).toEqual([]);
+			expect(warnings("#eeeeee").map((item) => item.code), outline).toEqual([
+				"contrast-too-low",
+			]);
+		}
+
+		// An outline that takes the ink is measured with it, as the choice text is.
+		register([
+			{
+				id: "faint-ink",
+				variables: { "--pie-background": "#ffffff", "--pie-text": "#aaaaaa" },
+			},
+		]);
+		const faint = resolvePieTheme({ requestedScheme: "faint-ink" });
+		expect(faint.diagnostics.map((item) => item.token)).toEqual(
+			expect.arrayContaining([
+				"--pie-text",
+				"--pie-choice-hover-outline",
+				"--pie-choice-selected-outline",
+			]),
+		);
+
+		// A page one layer sets is measured against the outline another set.
+		register([
+			{
+				id: "outlined",
+				variables: {
+					"--pie-background": "#ffffff",
+					"--pie-text": "#000000",
+					"--pie-choice-hover-outline": "#000000",
+					"--pie-choice-selected-outline": "#000000",
+				},
+			},
+		]);
+		const repainted = resolvePieTheme({
+			requestedScheme: "outlined",
+			variables: { "--pie-background": "#111111", "--pie-text": "#ffffff" },
+		});
+		expect(repainted.diagnostics.map((item) => item.token)).toEqual(
+			expect.arrayContaining([
+				"--pie-choice-hover-outline",
+				"--pie-choice-selected-outline",
+			]),
 		);
 	});
 });

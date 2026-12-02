@@ -2142,6 +2142,30 @@ contrast no longer gets saturated fills. Under Host R's dark DaisyUI themes
 page's polarity. A host-registered scheme that leaves the fills unset gets the
 set matching its page in the same way; no checkout registers one.
 
+On 2026-12-01 six choice-state tokens became registry entries in the `choice`
+category: a fill, a text colour and an outline for the hovered answer
+(`--pie-choice-hover-bg`, `--pie-choice-hover-color`,
+`--pie-choice-hover-outline`) and for the selected one (the same three under
+`--pie-choice-selected-`). The choice elements read them ahead of their
+fallbacks: `--pie-background-dark` for the hover fill, `--pie-text` mixed into
+`--pie-background` for the selected fill, `--pie-text` and `transparent`. The
+light base tints both fills under the ink and draws no outline; the dark base,
+every built-in scheme and a host-registered scheme that sets none of the six
+invert, so on every host under those the selected
+answer takes the ink as its fill and the page as its text, and the hovered one
+gains a dashed ink outline. No checkout sets or reads any of the six. Host R's
+inspector lists them under `choice` with no edit on its side, and none is in its
+contrast-pair list; under its dark DaisyUI themes the outlines come from the
+page's polarity, so its answers keep the DaisyUI tints and gain the ink
+outlines. Host S sets `--pie-background-dark: transparent` on its section-player
+shell; the theme's states come ahead of that fallback, so its answers get a
+hover and a selected state, and under a scheme the scheme's, which its reset
+list need not name. Host M's adapter supplies none, so its choices take the
+light base states, the hover from the `--pie-background-dark` the adapter sets
+on the same element and the selected fill the base tint, or the inverted ones
+under a dark shell palette. A host-registered scheme that leaves them unset
+takes the inverted states over any a provider sets; no checkout registers one.
+
 Host M sets thirteen, all `canonical-semantic`, through its provider adapter, so
 they land as values on its `<pie-theme>` element rather than through a
 stylesheet. Eleven are read from the shell's palette properties —

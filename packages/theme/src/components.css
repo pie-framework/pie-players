@@ -1246,7 +1246,10 @@ mjx-c.mjx-c27 {
    The ink and page are captured on the element that declares the scheme's
    tokens, so the swap inside a fill reads them without a cycle, and a fill
    nested in a fill inverts once. Controls inside a fill read the swapped
-   neutral tokens; accent and feedback tokens keep their page values.
+   neutral tokens, and emphasis and the annotation underline take the fill's
+   ink; accent and feedback tokens keep their page values. An annotation
+   highlight paints its fill by the page's polarity, so inside a fill its text
+   takes the page's ink.
 
    `!important` outranks the authored inline style, and the sanitizers drop
    `!important` from a marked declaration. The rules stay document-wide: the
@@ -1284,6 +1287,10 @@ mjx-c.mjx-c27 {
 	--pie-border: var(--pie-scheme-page);
 	--pie-background: var(--pie-scheme-ink);
 	--pie-white: var(--pie-scheme-ink);
+	--pie-content-emphasis: var(--pie-scheme-page);
+	--pie-annotation-underline: var(--pie-scheme-page);
+	--pie-annotation-underline-dark: var(--pie-scheme-page);
+	--pie-annotation-highlight-color: var(--pie-scheme-ink);
 	background-color: var(--pie-scheme-ink) !important;
 	color: var(--pie-scheme-page) !important;
 }

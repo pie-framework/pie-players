@@ -183,6 +183,7 @@ registered through any copy appears in every copy's `listPieColorSchemes()`, and
 
 - With `provider="auto"`, `pie-theme` uses the built-in `daisyui` provider adapter when DaisyUI tokens are present on the target scope.
 - `provider="none"` (`PIE_THEME_PROVIDER_NONE`) resolves no provider at all, leaving this package's shipped defaults. It reproduces the palette a host had before adopting a provider, and is the first check when colors differ between two environments.
+- Every DaisyUI theme id other than `dark` resolves to the light base, so the tokens the two Base Themes set as a light and dark pair — the annotation highlight fills and underline, the annotation toolbar border and `--pie-disabled-text` — come from the Base Theme matching the polarity the adapter measures on the page, held to their contrast minimum against it.
 - `DAISYUI_PIE_TOKEN_MAP` is the adapter's sole source. [How theming works](../../docs/theming/how-theming-works.md#provider-adapters) gives the reason the integration is an adapter, and [Token namespaces](../../docs/theming/how-theming-works.md#token-namespaces) shows how a host on another token vocabulary aliases its names to `--pie-*`.
 
 ## Runtime theme interface

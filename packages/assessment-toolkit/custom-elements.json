@@ -1146,7 +1146,7 @@
 						},
 						{
 							"name": "--pie-annotation-underline",
-							"description": "Colour of the student annotation underline on a light page, default #4221d5. Deliberately does not fall through --pie-primary: a theme accent is chosen against one background and is illegible on the other, and a var() fallback could never override a host-set --pie-primary anyway. Paired with --pie-annotation-underline-dark, which HighlightCoordinator selects via [data-theme] rather than prefers-color-scheme. The data-color-scheme accessibility palettes set both to their own --pie-primary, because [data-theme] reports what the page declares rather than which scheme is active. Hosts overriding it must keep 3:1 against the content background (WCAG 2.2 SC 1.4.11)."
+							"description": "Colour of the student annotation underline on a light page, default #4221d5. Deliberately does not fall through --pie-primary: a theme accent is chosen against one background and is illegible on the other, and a var() fallback could never override a host-set --pie-primary anyway. Paired with --pie-annotation-underline-dark, which HighlightCoordinator selects via [data-theme] rather than prefers-color-scheme. The data-color-scheme accessibility palettes set both to their own --pie-primary, because [data-theme] reports what the page declares rather than which scheme is active. A DaisyUI theme stamps its own [data-theme], so HighlightCoordinator reads this token there and the DaisyUI adapter sets it from the Base Theme matching the page's polarity. Hosts overriding it must keep 3:1 against the content background (WCAG 2.2 SC 1.4.11)."
 						},
 						{
 							"name": "--pie-annotation-underline-dark",

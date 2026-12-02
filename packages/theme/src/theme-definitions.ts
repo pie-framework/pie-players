@@ -1,4 +1,4 @@
-import { parseStableColor, type Rgb } from "./css-color.js";
+import { parseOpaqueColor, type Rgb } from "./css-color.js";
 import { PIE_THEME_SCHEME_PARTICIPATION } from "./scheme-participation.js";
 import type { PieThemeSchemeParticipation } from "./token-registry-types.js";
 import type {
@@ -1215,22 +1215,6 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			role: "annotation toolbar boundary",
 		},
 	]);
-
-/**
- * The stable opaque set, plus legacy comma `rgba()` at alpha 1: the light Base
- * Theme writes `--pie-secondary-background` that way.
- */
-function parseOpaqueColor(value: string): Rgb | null {
-	const stable = parseStableColor(value);
-	if (stable) return stable;
-	const rgba =
-		/^rgba\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*1(?:\.0*)?\s*\)$/.exec(
-			value.trim().toLowerCase(),
-		);
-	return rgba
-		? parseStableColor(`rgb(${rgba[1]}, ${rgba[2]}, ${rgba[3]})`)
-		: null;
-}
 
 function channelLuminance(channel: number): number {
 	const value = channel / 255;

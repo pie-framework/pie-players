@@ -227,8 +227,11 @@ A preview keeps only colors it can render opaque and deterministically:
   preview never inherits colors from the picker itself.
 
 The fallback changes only the preview; the scheme's variable keeps its authored
-value. The kept set is also what registration measures contrast in and what
-decides a scheme's polarity.
+value. Registration measures contrast, and a scheme's polarity is decided, in
+the kept set plus the `rgba()` and `hsla()` aliases and any of these forms
+stating an alpha of exactly 1 (`rgba(241, 241, 241, 1)`,
+`rgb(255 255 255 / 100%)`, `#ffffffff`). Any other alpha leaves a colour
+unmeasured.
 
 `observePieColorSchemes()` calls the listener immediately with the current
 snapshot, then once after each successful catalog-changing registration or

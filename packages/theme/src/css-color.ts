@@ -1,8 +1,10 @@
 /**
  * The opaque CSS colours PIE reads without a DOM: hex, the named colours, and
- * the flat functional forms of CSS Color 4 with no alpha. Scheme previews keep
- * a colour iff it parses here, and scheme polarity and registration contrast
- * read the same set, so a colour a preview accepts is never unmeasurable.
+ * the flat functional forms of CSS Color 4. Scheme previews keep a colour iff
+ * `parseStableColor` reads it (no stated alpha). Scheme polarity and
+ * registration contrast read `parseOpaqueColor`, which adds the `rgba()` and
+ * `hsla()` aliases and an alpha of exactly 1, so a colour a preview accepts is
+ * never unmeasurable.
  *
  * A flat body rules out relative colours, `color-mix()`, `calc()`, `var()`
  * and every other nested or host-dependent expression. Out-of-gamut values are
@@ -46,7 +48,9 @@ const NAMED_COLORS: ReadonlyMap<string, string> = new Map(
 	salmon fa8072 sandybrown f4a460 seagreen 2e8b57 seashell fff5ee
 	sienna a0522d silver c0c0c0 skyblue 87ceeb slateblue 6a5acd
 	slategray 708090 slategrey 708090 snow fffafa springgreen 00ff7f
-	steelblue 4682b4 tan d2b48c teal 008080 thistle d8bfd8`
+	steelblue 4682b4 tan d2b48c teal 008080 thistle d8bfd8
+	tomato ff6347 turquoise 40e0d0 violet ee82ee wheat f5deb3
+	white ffffff whitesmoke f5f5f5 yellow ffff00 yellowgreen 9acd32`
 		.trim()
 		.split(/\s+/)
 		.flatMap((word, index, words) =>
@@ -122,46 +126,58 @@ const linearToSrgb = (value: number) =>
 const REC2020_ALPHA = 1.09929682680944;
 const REC2020_BETA = 0.018053968510807;
 
-const LINEARIZE: Readonly<Record<string, (value: number) => number>> = {
-	srgb: srgbToLinear,
-	"display-p3": srgbToLinear,
-	"a98-rgb": (value) => signed(value, (c) => c ** (563 / 256)),
-	"prophoto-rgb": (value) =>
-		signed(value, (c) => (c <= 16 / 512 ? c / 16 : c ** 1.8)),
-	rec2020: (value) =>
-		signed(value, (c) =>
-			c < REC2020_BETA * 4.5
-				? c / 4.5
-				: ((c + REC2020_ALPHA - 1) / REC2020_ALPHA) ** (1 / 0.45),
-		),
-};
+type Transfer = (value: number) => number;
 
-/** CIE XYZ (D65) of each `color()` space's linear components. */
-const COLOR_SPACE_TO_XYZ_D65: Readonly<
-	Record<string, (rgb: Vector) => Vector>
-> = {
-	srgb: (rgb) => linearSrgbToXyz(rgb.map(srgbToLinear) as unknown as Vector),
-	"srgb-linear": (rgb) => linearSrgbToXyz(rgb),
-	"display-p3": (rgb) =>
-		multiply(LINEAR_P3_TO_XYZ_D65, linearize("display-p3", rgb)),
-	"a98-rgb": (rgb) =>
-		multiply(LINEAR_A98_TO_XYZ_D65, linearize("a98-rgb", rgb)),
-	"prophoto-rgb": (rgb) =>
-		multiply(
-			D50_TO_D65,
-			multiply(LINEAR_PROPHOTO_TO_XYZ_D50, linearize("prophoto-rgb", rgb)),
-		),
-	rec2020: (rgb) =>
-		multiply(LINEAR_REC2020_TO_XYZ_D65, linearize("rec2020", rgb)),
-	xyz: (xyz) => xyz,
-	"xyz-d65": (xyz) => xyz,
-	"xyz-d50": (xyz) => multiply(D50_TO_D65, xyz),
-};
+const linearizeA98: Transfer = (value) =>
+	signed(value, (c) => c ** (563 / 256));
+const linearizeProphoto: Transfer = (value) =>
+	signed(value, (c) => (c <= 16 / 512 ? c / 16 : c ** 1.8));
+const linearizeRec2020: Transfer = (value) =>
+	signed(value, (c) =>
+		c < REC2020_BETA * 4.5
+			? c / 4.5
+			: ((c + REC2020_ALPHA - 1) / REC2020_ALPHA) ** (1 / 0.45),
+	);
 
-function linearize(space: string, rgb: Vector): Vector {
-	const transfer = LINEARIZE[space] as (value: number) => number;
-	return rgb.map(transfer) as unknown as Vector;
-}
+const linearize = (transfer: Transfer, rgb: Vector): Vector =>
+	rgb.map(transfer) as unknown as Vector;
+
+/**
+ * CIE XYZ (D65) of each `color()` space's components. A `Map`, so an authored
+ * space such as `__proto__` or `constructor` finds no inherited entry.
+ */
+const COLOR_SPACE_TO_XYZ_D65: ReadonlyMap<string, (rgb: Vector) => Vector> =
+	new Map<string, (rgb: Vector) => Vector>([
+		["srgb", (rgb) => linearSrgbToXyz(linearize(srgbToLinear, rgb))],
+		["srgb-linear", (rgb) => linearSrgbToXyz(rgb)],
+		[
+			"display-p3",
+			(rgb) => multiply(LINEAR_P3_TO_XYZ_D65, linearize(srgbToLinear, rgb)),
+		],
+		[
+			"a98-rgb",
+			(rgb) => multiply(LINEAR_A98_TO_XYZ_D65, linearize(linearizeA98, rgb)),
+		],
+		[
+			"prophoto-rgb",
+			(rgb) =>
+				multiply(
+					D50_TO_D65,
+					multiply(
+						LINEAR_PROPHOTO_TO_XYZ_D50,
+						linearize(linearizeProphoto, rgb),
+					),
+				),
+		],
+		[
+			"rec2020",
+			(rgb) =>
+				multiply(LINEAR_REC2020_TO_XYZ_D65, linearize(linearizeRec2020, rgb)),
+		],
+		["xyz", (xyz) => xyz],
+		["xyz-d65", (xyz) => xyz],
+		["xyz-d50", (xyz) => multiply(D50_TO_D65, xyz)],
+	]);
 
 function linearSrgbToXyz(rgb: Vector): Vector {
 	// The inverse of XYZ_D65_TO_LINEAR_SRGB, so sRGB round-trips exactly.
@@ -382,7 +398,7 @@ function parseFunction(functionName: string, body: string): Rgb | null {
 		case "color": {
 			if (body.includes(",") || body.includes("/")) return null;
 			const [space, ...parts] = trimCssWhitespace(body).split(CSS_WHITESPACE);
-			const toXyz = space ? COLOR_SPACE_TO_XYZ_D65[space] : undefined;
+			const toXyz = space ? COLOR_SPACE_TO_XYZ_D65.get(space) : undefined;
 			if (
 				!toXyz ||
 				parts.length !== 3 ||
@@ -398,17 +414,63 @@ function parseFunction(functionName: string, body: string): Rgb | null {
 	}
 }
 
-/** The colour as 8-bit sRGB, or `null` outside the stable opaque set. */
-export function parseStableColor(value: string | undefined): Rgb | null {
+/** `rgba()` and `hsla()` are CSS Color 4 aliases of `rgb()` and `hsl()`. */
+const LEGACY_ALIASES: ReadonlyMap<string, string> = new Map([
+	["rgba", "rgb"],
+	["hsla", "hsl"],
+]);
+
+/**
+ * The body without an alpha of exactly 1 (`, 1`, `/ 1`, `/ 100%`), the body
+ * unchanged when it states no alpha, or `null` for any other alpha.
+ */
+function withoutOpaqueAlpha(body: string): string | null {
+	let color = body;
+	let alpha: string | undefined;
+	if (body.includes("/")) {
+		const parts = body.split("/");
+		if (parts.length !== 2 || body.includes(",")) return null;
+		[color, alpha] = parts as [string, string];
+	} else if (body.includes(",")) {
+		const parts = body.split(",");
+		if (parts.length === 4) {
+			alpha = parts.pop();
+			color = parts.join(",");
+		}
+	}
+	if (alpha === undefined) return body;
+	const trimmed = trimCssWhitespace(alpha);
+	return CSS_NUMBER_OR_PERCENTAGE.test(trimmed) && numeric(trimmed, 1) === 1
+		? color
+		: null;
+}
+
+/** Three or six digits; with `readsAlpha`, also four or eight at full alpha. */
+function opaqueHexDigits(
+	digits: string,
+	readsAlpha: boolean,
+): string | undefined {
+	if (digits.length === 3 || digits.length === 6) return digits;
+	if (!readsAlpha) return undefined;
+	if (digits.length === 4 && digits.endsWith("f")) return digits.slice(0, 3);
+	if (digits.length === 8 && digits.endsWith("ff")) return digits.slice(0, 6);
+	return undefined;
+}
+
+function parseColor(
+	value: string | undefined,
+	readsAlpha: boolean,
+): Rgb | null {
 	// The set is ASCII. Rejecting other code points also keeps JavaScript's
 	// broader whitespace and Unicode case folding from accepting strings that
 	// CSS tokenization rejects.
 	if (!value || !isAscii(value)) return null;
 	const normalized = trimCssWhitespace(value).toLowerCase();
 	if (!normalized) return null;
-	const hex =
-		/^#([\da-f]{3}|[\da-f]{6})$/.exec(normalized)?.[1] ??
-		NAMED_COLORS.get(normalized);
+	const hexDigits = /^#([\da-f]+)$/.exec(normalized)?.[1];
+	const hex = hexDigits
+		? opaqueHexDigits(hexDigits, readsAlpha)
+		: NAMED_COLORS.get(normalized);
 	if (hex) {
 		const expanded =
 			hex.length === 3
@@ -423,8 +485,30 @@ export function parseStableColor(value: string | undefined): Rgb | null {
 	}
 	const functionMatch = /^([a-z-]+)\(([^()]*)\)$/.exec(normalized);
 	if (!functionMatch) return null;
-	const [, functionName, body] = functionMatch;
-	return functionName && body !== undefined
-		? parseFunction(functionName, body)
-		: null;
+	const [, name, body] = functionMatch;
+	if (!name || body === undefined) return null;
+	if (!readsAlpha) return parseFunction(name, body);
+	const opaqueBody = withoutOpaqueAlpha(body);
+	return opaqueBody === null
+		? null
+		: parseFunction(LEGACY_ALIASES.get(name) ?? name, opaqueBody);
+}
+
+/**
+ * The colour as 8-bit sRGB, or `null` outside the stable opaque set: the
+ * colours a scheme preview keeps, none of which states an alpha.
+ */
+export function parseStableColor(value: string | undefined): Rgb | null {
+	return parseColor(value, false);
+}
+
+/**
+ * The colour as 8-bit sRGB when it is certainly opaque, else `null`: the stable
+ * set, the `rgba()` and `hsla()` aliases, and any of them stating an alpha of
+ * exactly 1 (`rgba(241, 241, 241, 1)`, `rgb(255 255 255 / 100%)`, `#ffff`,
+ * `#ffffffff`). Contrast and polarity are measured over this set, a superset
+ * of what a preview keeps; any other alpha leaves the colour unmeasured.
+ */
+export function parseOpaqueColor(value: string | undefined): Rgb | null {
+	return parseColor(value, true);
 }

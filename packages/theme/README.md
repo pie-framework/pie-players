@@ -7,11 +7,11 @@ behind it: why a host stylesheet cannot override a mounted element, what the
 provider choice decides, and how a host carries an accommodation into its own
 chrome.
 
-`<pie-theme>` merges four layers, each overwriting the tokens the one before it
-set: the base theme, provider adapter output, the resolved color scheme and
-explicit `variables`
+`<pie-theme>` merges five layers, each overwriting the tokens the one before it
+set: the base theme, provider adapter output, the host's `palette`, the resolved
+color scheme and explicit `variables`
 ([resolution order](../../docs/theming/how-theming-works.md#resolution-order)).
-While forced colors are active, a fifth layer above `variables` maps the state
+While forced colors are active, a sixth layer above `variables` maps the state
 tokens to system colors ([forced colors](#forced-colors)).
 
 Base themes and built-in color schemes are authored once in TypeScript. The
@@ -130,10 +130,11 @@ scheme included, through to the content it wraps.
 | `scope` | `self` or `document` | `self` |
 | `provider` | a provider id, `auto` or `none` | `auto` |
 | `scheme` | a requested color-scheme id | `default` |
-| `variables` | JSON object of CSS custom-property overrides | none |
+| `palette` | JSON object of the host's own token values, which a color scheme replaces | none |
+| `variables` | JSON object of CSS custom-property overrides, above a color scheme too | none |
 
-Each attribute has a property of the same name; the `variables` property takes
-an object.
+Each attribute has a property of the same name; the `palette` and `variables`
+properties take an object.
 
 `default` means no named color scheme; the base theme and provider still apply.
 
@@ -270,9 +271,13 @@ relationships as `PIE_THEME_CONTRAST_RELATIONSHIPS`, each a `foreground` and a
 `background` token, the WCAG `minimum` and the `role` the pair paints, so a
 host's token inspector measures the pairs the theme checks. A pair marked
 `skipWhenTransparent` is skipped when its foreground resolves to the keyword
-`transparent`, which turns that cue off.
+`transparent`, which turns that cue off. A pair with `unsetAs` measures a
+foreground the theme leaves unset as that value, the one components paint, and
+a pair the theme sets neither half of is the component's and is not measured.
 
-Use the final `variables` property for deliberate per-instance overrides, and a
+Use `palette` for the host's own colours, which a color scheme replaces as it
+replaces a provider's; the final `variables` property for deliberate
+per-instance overrides that hold under a scheme too; and a
 CSS selector keyed by `data-color-scheme` only for a deliberate CSS-only scheme,
 at the cascade cost the [custom element interface](#custom-element-interface)
 sets out.
@@ -487,29 +492,41 @@ restyles one state without touching the other:
 | under the pointer | `--pie-choice-hover-bg` | `--pie-choice-hover-color` | `--pie-choice-hover-outline`, dashed |
 | selected | `--pie-choice-selected-bg` | `--pie-choice-selected-color` | `--pie-choice-selected-outline`, solid |
 
-The light Base Theme tints both fills under `--pie-text` and draws no outline:
-the hover is the recessed surface `--pie-background-dark`, a quiet cue at about
-1.2:1 on the page, and the selected fill a literal a step deeper, as no palette
-token sits there and stays off the page, so a host that moves the recessed
-surface sets the selected fill too. The answer's own control carries the
-selection. The dark Base Theme,
+The light Base Theme sets none of the six, so on a light page a host's value
+wins, then the colours an item authors for its states, then the element's own:
+the recessed surface `--pie-background-dark` for the hover, `--pie-text` mixed
+12% into the page for the selected answer, `--pie-text` for both texts and no
+outline. The answer's own control carries the selection. The dark Base Theme,
 every built-in scheme and a registered scheme that sets none of the six invert
-instead: the hovered answer keeps the page and gains an ink outline, and the
-selected answer takes the ink as its fill and the page as its text. These are
+instead, above the host's palette and the item: the hovered answer keeps the
+page and gains an ink outline, and the selected answer takes the ink as its
+fill and the page as its text. These are
 `var()` references, which resolve on the element that declares them, so the
 states follow the palette set there; a host that sets `--pie-text`,
 `--pie-background` or `--pie-background-dark` on a descendant, as
 stylesheet-only delivery allows, sets the six on that descendant too, or they
-keep the palette above it. A provider that
-sets none of the six takes the Base Theme states of its own polarity, as the
-annotation highlights do, and a registered scheme takes the inverted states over
-a provider's. The DaisyUI mapping sets both fills from the button hover and
-active tints and both texts to `baseContent`; the outlines stay with the Base
-Theme and polarity.
+keep the palette above it. A dark provider palette that sets none of the six
+takes the inverted states, as the annotation highlights take the dark Base
+Theme's; a light one leaves them unset, and over the dark Base Theme keeps its
+inverted states, which follow the new page and ink. A registered scheme takes
+the inverted states over a provider's and a palette's. The DaisyUI mapping sets
+both fills from the button hover and active tints and both texts to
+`baseContent`, so they beat an item's colours; the outlines are the ink on a
+dark page and unset on a light one.
 
-A host sets a state's triple together, through a provider, `variables`, or the
-normal cascade in stylesheet-only delivery. To invert the hover as well, on a
-`<pie-theme>` element:
+A host sets its default-scheme colours through `palette`, a provider, or the
+normal cascade in stylesheet-only delivery, and those give way to every
+alternative scheme:
+
+```ts
+pieTheme.palette = {
+  "--pie-choice-hover-bg": "#f2f2f2",
+  "--pie-choice-selected-bg": "#fcfcd3",
+};
+```
+
+A state that must hold under a scheme too goes in `variables`. To invert the
+hover everywhere:
 
 ```ts
 pieTheme.variables = {

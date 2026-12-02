@@ -383,15 +383,65 @@ describe("choice states", () => {
 		diagnostics: readonly { token?: string }[],
 	) => diagnostics.filter((item) => item.token?.startsWith("--pie-choice-"));
 
-	test("are tints in the light Base Theme, with no outline", () => {
-		expect(states(getBaseThemeVariables("light"))).toEqual({
-			"--pie-choice-hover-bg": "var(--pie-background-dark)",
-			"--pie-choice-hover-color": "var(--pie-text)",
-			"--pie-choice-hover-outline": "transparent",
-			"--pie-choice-selected-bg": "#e0e1e6",
-			"--pie-choice-selected-color": "var(--pie-text)",
-			"--pie-choice-selected-outline": "transparent",
+	test("are unset in the light Base Theme, leaving them to the host, the item and the element", () => {
+		const resolved = resolvePieTheme({ baseTheme: "light" });
+		for (const variables of [getBaseThemeVariables("light"), resolved.variables]) {
+			expect(STATES.filter((token) => token in variables)).toEqual([]);
+		}
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([]);
+	});
+
+	test("take the host's palette in the default scheme, and the scheme's own under any other", () => {
+		const palette = {
+			"--pie-choice-hover-bg": "#f2f2f2",
+			"--pie-choice-selected-bg": "#fcfcd3",
+		};
+		const plain = resolvePieTheme({ baseTheme: "light", palette });
+		expect(plain.variables["--pie-choice-hover-bg"]).toBe("#f2f2f2");
+		expect(plain.variables["--pie-choice-selected-bg"]).toBe("#fcfcd3");
+		expect(choiceDiagnostics(plain.diagnostics)).toEqual([]);
+
+		register([
+			{
+				id: "palette-custom",
+				variables: { "--pie-background": "#000000", "--pie-text": "#ffff00" },
+			},
+		]);
+		for (const requestedScheme of ["yellow-on-blue", "palette-custom"]) {
+			const resolved = resolvePieTheme({
+				baseTheme: "light",
+				palette,
+				requestedScheme,
+			});
+			expect(states(resolved.variables), requestedScheme).toEqual(INVERTED);
+		}
+	});
+
+	test("rank the palette above the provider and below explicit variables", () => {
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			providerVariables: {
+				"--pie-choice-hover-bg": "#e5e6e6",
+				"--pie-choice-selected-bg": "#d4d6d6",
+			},
+			palette: { "--pie-choice-hover-bg": "#f2f2f2" },
+			variables: { "--pie-choice-selected-bg": "#fcfcd3" },
 		});
+		expect(resolved.variables["--pie-choice-hover-bg"]).toBe("#f2f2f2");
+		expect(resolved.variables["--pie-choice-selected-bg"]).toBe("#fcfcd3");
+	});
+
+	test("measure a host's fill against the text the element paints when the palette sets no colour", () => {
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			palette: { "--pie-choice-selected-bg": "#333333" },
+		});
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([
+			expect.objectContaining({
+				code: "contrast-too-low",
+				token: "--pie-choice-selected-color",
+			}),
+		]);
 	});
 
 	test("invert in the dark Base Theme and every built-in scheme, and hold there", () => {
@@ -415,9 +465,9 @@ describe("choice states", () => {
 		expect(states(resolved.variables)).toEqual(INVERTED);
 	});
 
-	// The light tints point at surfaces the dark Base Theme holds dark, so a
-	// palette that sets only its page and ink takes the light Base Theme's.
-	test("tint a light provider palette over the dark Base Theme from the light surfaces", () => {
+	// The inverted states take the page and ink by reference, so they hold over
+	// a light palette too.
+	test("keep the dark Base Theme's inverted states under a light provider palette", () => {
 		const resolved = resolvePieTheme({
 			baseTheme: "dark",
 			providerVariables: {
@@ -425,14 +475,7 @@ describe("choice states", () => {
 				"--pie-text": "#111111",
 			},
 		});
-		expect(states(resolved.variables)).toEqual({
-			"--pie-choice-hover-bg": "#ecedf1",
-			"--pie-choice-hover-color": "var(--pie-text)",
-			"--pie-choice-hover-outline": "transparent",
-			"--pie-choice-selected-bg": "#e0e1e6",
-			"--pie-choice-selected-color": "var(--pie-text)",
-			"--pie-choice-selected-outline": "transparent",
-		});
+		expect(states(resolved.variables)).toEqual(INVERTED);
 		expect(
 			choiceDiagnostics(diagnoseThemeContrast(resolved.variables)),
 		).toEqual([]);
@@ -523,6 +566,10 @@ describe("choice states", () => {
 
 	test("measure a new ink against the tints it takes by reference", () => {
 		const resolved = resolvePieTheme({
+			palette: {
+				"--pie-choice-hover-bg": "var(--pie-background-dark)",
+				"--pie-choice-selected-bg": "#e0e1e6",
+			},
 			variables: { "--pie-text": "#767676" },
 		});
 		expect(

@@ -234,6 +234,21 @@ function assertSameParticipation(failures, registry, generated) {
 				`[theme-tokens] ${entry.name} has invalid schemeParticipation: ${String(entry.schemeParticipation)}`,
 			);
 		}
+		const { baseThemes } = entry;
+		if (
+			baseThemes !== undefined &&
+			(!Array.isArray(baseThemes) ||
+				baseThemes.length === 0 ||
+				new Set(baseThemes).size !== baseThemes.length ||
+				baseThemes.some((theme) => theme !== "light" && theme !== "dark") ||
+				entry.scope !== "canonical-semantic" ||
+				// A token a Base Theme leaves unset still needs every scheme's value.
+				entry.schemeParticipation !== "required")
+		) {
+			failures.push(
+				`[theme-tokens] ${entry.name} has invalid baseThemes: ${JSON.stringify(baseThemes)}`,
+			);
+		}
 	}
 
 	assertSameSet(
@@ -342,26 +357,27 @@ function checkCanonicalParity(root, registry, failures) {
 		"DARK_BASE_THEME",
 		failures,
 	);
+	const activeCanonical = registry.filter(
+		(entry) =>
+			entry.scope === "canonical-semantic" && entry.status === "active",
+	);
+	const setBy = (baseTheme) =>
+		activeCanonical
+			.filter((entry) => (entry.baseThemes ?? ["light", "dark"]).includes(baseTheme))
+			.map((entry) => entry.name);
 	assertSameSet(
 		failures,
-		"DARK_BASE_THEME",
-		darkTokens,
+		"active canonical registry entries set by the light Base Theme",
+		setBy("light"),
 		lightTokens,
 		"LIGHT_BASE_THEME",
 	);
-
-	const activeCanonical = registry
-		.filter(
-			(entry) =>
-				entry.scope === "canonical-semantic" && entry.status === "active",
-		)
-		.map((entry) => entry.name);
 	assertSameSet(
 		failures,
-		"active canonical registry entries",
-		activeCanonical,
-		lightTokens,
-		"LIGHT_BASE_THEME",
+		"active canonical registry entries set by the dark Base Theme",
+		setBy("dark"),
+		darkTokens,
+		"DARK_BASE_THEME",
 	);
 
 	const requiredSchemeTokens = registry
@@ -376,6 +392,7 @@ function checkCanonicalParity(root, registry, failures) {
 		.map((entry) => entry.name);
 	const expectedBaseTokens = new Set([
 		...lightTokens,
+		...darkTokens,
 		...requiredNonCanonicalTokens,
 	]);
 

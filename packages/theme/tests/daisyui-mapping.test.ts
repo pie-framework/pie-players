@@ -254,7 +254,7 @@ describe("resolveDaisyPieVariables", () => {
 		const light = resolve(LIGHT);
 		for (const token of ["--pie-choice-hover-outline", "--pie-choice-selected-outline"]) {
 			expect(dark[token], token).toBe("var(--pie-text)");
-			expect(light[token], token).toBe("transparent");
+			expect(light[token], token).toBeUndefined();
 		}
 	});
 

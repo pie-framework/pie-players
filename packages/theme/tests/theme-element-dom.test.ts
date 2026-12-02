@@ -107,6 +107,37 @@ describe("pie-theme DOM contract", () => {
 		).toBe("#ffff00");
 	});
 
+	test("applies its palette below a color scheme and its variables above one", () => {
+		const element = pieThemeElement({
+			theme: "light",
+			provider: "none",
+			palette: '{"--pie-choice-hover-bg":"#f2f2f2"}',
+		});
+		document.body.append(element);
+		expect(element.style.getPropertyValue("--pie-choice-hover-bg")).toBe(
+			"#f2f2f2",
+		);
+
+		element.palette = { "--pie-choice-selected-bg": "#fcfcd3" };
+		expect(element.getAttribute("palette")).toBe(
+			'{"--pie-choice-selected-bg":"#fcfcd3"}',
+		);
+		expect(element.style.getPropertyValue("--pie-choice-hover-bg")).toBe("");
+		expect(element.style.getPropertyValue("--pie-choice-selected-bg")).toBe(
+			"#fcfcd3",
+		);
+
+		element.setAttribute("scheme", "black-on-white");
+		expect(element.style.getPropertyValue("--pie-choice-selected-bg")).toBe(
+			"var(--pie-text)",
+		);
+
+		element.variables = { "--pie-choice-selected-bg": "#fcfcd3" };
+		expect(element.style.getPropertyValue("--pie-choice-selected-bg")).toBe(
+			"#fcfcd3",
+		);
+	});
+
 	test("keeps an explicit light theme when the operating-system preference is dark", () => {
 		const restoreMatchMedia = installDarkPreference();
 		try {

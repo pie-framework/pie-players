@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import fs, { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -192,7 +192,35 @@ describe("check-theme-tokens", () => {
 			definitions.filter((line) => line !== "  ...SHARED,").join("\n"),
 		);
 		expect(checkThemeTokens(root).join("\n")).toContain(
-			"DARK_BASE_THEME do not match LIGHT_BASE_THEME; missing: --pie-button-bg",
+			"set by the dark Base Theme do not match DARK_BASE_THEME; extra: --pie-button-bg",
+		);
+	});
+
+	test("lets a registry entry name the Base Themes that set it", () => {
+		const root = createFixtureRoot();
+		const registryPath = path.join(root, "packages/theme/src/token-registry.json");
+		const registry = JSON.parse(fs.readFileSync(registryPath, "utf8"));
+		const entry = registry.find((item) => item.name === "--pie-button-bg");
+		entry.baseThemes = ["dark"];
+		fs.writeFileSync(registryPath, JSON.stringify(registry));
+		const definitions = fs
+			.readFileSync(path.join(root, "packages/theme/src/theme-definitions.ts"), "utf8")
+			.split("\n");
+		const lightStart = definitions.findIndex((line) => line.includes("LIGHT_BASE_THEME"));
+		const lightButton = definitions.findIndex(
+			(line, index) => index > lightStart && line.includes('"--pie-button-bg"'),
+		);
+		write(
+			root,
+			"packages/theme/src/theme-definitions.ts",
+			definitions.filter((_, index) => index !== lightButton).join("\n"),
+		);
+		expect(checkThemeTokens(root)).toEqual([]);
+
+		entry.baseThemes = ["sepia"];
+		fs.writeFileSync(registryPath, JSON.stringify(registry));
+		expect(checkThemeTokens(root).join("\n")).toContain(
+			"--pie-button-bg has invalid baseThemes",
 		);
 	});
 

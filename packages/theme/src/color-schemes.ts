@@ -555,16 +555,21 @@ export function resolvePieTheme(
 	const providerVariables = followButtonFocusOutline(
 		normalizePieThemeVariables(input.providerVariables),
 	);
+	const palette = followButtonFocusOutline(
+		normalizeExplicitVariables(input.palette),
+	);
 	const explicitVariables = followButtonFocusOutline(
 		normalizeExplicitVariables(input.variables),
 	);
 	const variables: ThemeVariables = {
 		...getBaseThemeVariables(baseTheme),
 		...providerVariables,
+		...palette,
 	};
 	// Provider adapters own validation/correction of their own palette. Resolver
-	// diagnostics cover managed schemes and explicit per-instance changes.
-	const contrastRelevantTokens = new Set<string>();
+	// diagnostics cover the host's palette, managed schemes and explicit
+	// per-instance changes.
+	const contrastRelevantTokens = new Set<string>(Object.keys(palette));
 	let resolvedScheme: PieColorSchemeDescriptor | null = null;
 	let status: ThemeResolution["status"] = "default";
 	const diagnostics: PieThemeDiagnostic[] = [];
@@ -574,7 +579,7 @@ export function resolvePieTheme(
 		const custom = customSchemes.get(requestedScheme);
 		if (builtIn) {
 			// Built-ins completely replace the required accessibility palette.
-			// Optional component hooks remain provider-controlled when the built-in
+			// Optional component hooks remain with the provider and the host's palette when the built-in
 			// deliberately does not define them, matching the CSS adapter cascade.
 			Object.assign(variables, builtIn.variables);
 			for (const token of Object.keys(builtIn.variables)) {
@@ -619,7 +624,7 @@ export function resolvePieTheme(
 				...Object.keys(
 					status === "custom"
 						? getRegisteredSchemeDefaults()
-						: providerVariables,
+						: { ...providerVariables, ...palette },
 				),
 				...contrastRelevantTokens,
 			]),

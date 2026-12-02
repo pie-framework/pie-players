@@ -58,6 +58,11 @@ export interface PieThemeTokenRegistryEntry {
 	status: PieThemeTokenStatus;
 	/** The token's role in built-in and registered custom color schemes. */
 	schemeParticipation: PieThemeSchemeParticipation;
+	/**
+	 * The Base Themes that set the token; omitted, both. A token one of them
+	 * leaves unset falls back to the host's palette and then the component.
+	 */
+	baseThemes?: ("light" | "dark")[];
 	/** Repo-relative paths that define the token. */
 	definedIn: string[];
 	/** Repo-relative paths that document it. */

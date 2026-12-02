@@ -146,8 +146,11 @@ describe("forced-colours token map", () => {
 	test("maps the state tokens by role, and only Base Theme tokens", () => {
 		expect({ ...getForcedColorsVariables() }).toEqual(EXPECTED_MAP);
 		for (const token of Object.keys(EXPECTED_MAP)) {
-			expect(getBaseThemeVariables("light")).toHaveProperty(token);
-			expect(getBaseThemeVariables("dark")).toHaveProperty(token);
+			expect(
+				token in getBaseThemeVariables("light") ||
+					token in getBaseThemeVariables("dark"),
+				token,
+			).toBe(true);
 		}
 	});
 });

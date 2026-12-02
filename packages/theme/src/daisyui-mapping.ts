@@ -89,15 +89,15 @@ export type DaisyMappingEntry =
 	| { token: string; kind: "state-fill"; from: DaisySlot }
 	/**
 	 * The light or the dark value, by the measured polarity of the slot. For the
-	 * fills PIE ships as a light and a dark set; unmeasured, the entry is left out
-	 * and the resolver picks the set.
+	 * fills PIE ships as a light and a dark set; unmeasured, or measured to a
+	 * polarity with no value, the entry is left out and the resolver decides.
 	 */
 	| {
 			token: string;
 			kind: "polarity";
 			from: DaisySlot;
-			light: string;
-			dark: string;
+			light?: string;
+			dark?: string;
 	  };
 
 const legible = (token: string, from: DaisySlot): DaisyMappingEntry => ({
@@ -162,8 +162,9 @@ export const DAISYUI_PIE_TOKEN_MAP: readonly DaisyMappingEntry[] = [
 	mix("--pie-surface", "base300", "base100", 70),
 	// The choice fills follow the button hover and active pair: base-200 under the
 	// pointer, and the same base-300 tint for the selected choice, both under the
-	// page's ink. The outlines take the Base Theme's of the page's polarity, as
-	// the tints sit 1.03:1 (`night`) off a dark page.
+	// page's ink. The outlines take the Base Theme's of the page's polarity: the
+	// dark one's ink, as the tints sit 1.03:1 (`night`) off a dark page, and on a
+	// light page none, which leaves an item's own stroke.
 	direct("--pie-choice-hover-bg", "base200"),
 	direct("--pie-choice-hover-color", "baseContent"),
 	mix("--pie-choice-selected-bg", "base300", "base100", 70),

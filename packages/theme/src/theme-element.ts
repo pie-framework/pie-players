@@ -1,6 +1,6 @@
 /**
- * `<pie-theme>` resolves the Base Theme, provider variables, Color Scheme and
- * explicit overrides through `resolvePieTheme` and writes the result to its
+ * `<pie-theme>` resolves the Base Theme, provider variables, the host's palette,
+ * Color Scheme and explicit overrides through `resolvePieTheme` and writes the result to its
  * target: itself for `scope="self"`, `documentElement` for `scope="document"`.
  * Under document scope several elements can own `documentElement`; the newest
  * owner, or the one whose attributes changed last, is active. The host's own
@@ -219,8 +219,8 @@ function restoreDocumentThemeBaseline(target: HTMLElement): void {
  * Themes PIE content by resolving the `--pie-*` tokens and writing them inline,
  * with `data-theme`, `data-color-scheme` and `color-scheme`, on its target:
  * itself under `scope="self"`, `documentElement` under `scope="document"`.
- * Layers apply in order base theme, provider adapter output, registered color
- * scheme, `variables`, then, while forced colours are active, the state tokens'
+ * Layers apply in order base theme, provider adapter output, `palette`,
+ * registered color scheme, `variables`, then, while forced colours are active, the state tokens'
  * system colours. The element re-resolves when forced colours turn on or off,
  * when the OS color scheme changes under `theme="auto"`, and when the provider
  * registry or the scheme catalog changes. It renders nothing of its own and
@@ -228,7 +228,7 @@ function restoreDocumentThemeBaseline(target: HTMLElement): void {
  */
 export class PieThemeElement extends HTMLElementBase {
 	static get observedAttributes() {
-		return ["theme", "scope", "provider", "scheme", "variables"];
+		return ["theme", "scope", "provider", "palette", "scheme", "variables"];
 	}
 
 	private mediaQuery: MediaQueryList | null = null;
@@ -236,6 +236,7 @@ export class PieThemeElement extends HTMLElementBase {
 	private readonly onMediaChange = () => this.applyTheme();
 	private previousKeys = new Set<string>();
 	private previousTarget: HTMLElement | null = null;
+	private paletteOverride: ThemeVariables = {};
 	private variablesOverride: ThemeVariables = {};
 	private promoteDocumentOwnership = false;
 	private stopObservingSchemes: (() => void) | null = null;
@@ -270,7 +271,21 @@ export class PieThemeElement extends HTMLElementBase {
 	}
 
 	/**
-	 * Explicit overrides, the last layer: `--*` keys with string or finite-number
+	 * The host's own palette, between the provider and the color scheme: a scheme
+	 * replaces what it sets. `--*` keys with string or finite-number values,
+	 * mirrored to the `palette` attribute as JSON.
+	 */
+	get palette(): ThemeVariables {
+		return { ...this.paletteOverride };
+	}
+
+	set palette(value: ThemeVariables) {
+		this.paletteOverride = parseVariableOverrides(value);
+		this.setAttribute("palette", JSON.stringify(this.paletteOverride));
+	}
+
+	/**
+	 * Explicit overrides, the last layer, above a color scheme too: `--*` keys with string or finite-number
 	 * values, mirrored to the `variables` attribute as JSON.
 	 */
 	get variables(): ThemeVariables {
@@ -344,6 +359,9 @@ export class PieThemeElement extends HTMLElementBase {
 			return;
 		}
 
+		if (name === "palette") {
+			this.paletteOverride = parseVariableOverrides(newValue);
+		}
 		if (name === "variables") {
 			this.variablesOverride = parseVariableOverrides(newValue);
 		}
@@ -387,6 +405,7 @@ export class PieThemeElement extends HTMLElementBase {
 		const resolution = resolvePieTheme({
 			baseTheme: effectiveTheme,
 			providerVariables,
+			palette: this.paletteOverride,
 			requestedScheme: this.scheme,
 			variables: this.variablesOverride,
 		});

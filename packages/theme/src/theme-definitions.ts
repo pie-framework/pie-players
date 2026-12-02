@@ -26,6 +26,11 @@ export type ThemeContrastRelationship = Readonly<{
 	role: string;
 	/** The foreground may be the keyword `transparent`, which draws no cue and is not measured. */
 	skipWhenTransparent?: true;
+	/**
+	 * What components paint for a foreground the theme leaves unset. A pair the
+	 * theme sets neither half of is the component's, and is not measured.
+	 */
+	unsetAs?: string;
 }>;
 
 function deepFreeze<T>(value: T): T {
@@ -117,18 +122,6 @@ const LIGHT_BASE_THEME: ThemeVariables = {
 	"--pie-button-hover-bg": "#f9fafb",
 	"--pie-button-hover-border": "#8b919c",
 	"--pie-button-hover-color": "#111827",
-	// A tint for each choice state, selected a step deeper than hover; the
-	// answer's own control carries the state. Hover is the recessed surface.
-	// No palette token sits a step deeper and stays off the page (a provider may
-	// set the dropdown surface to the page), so the selected fill is a literal: a
-	// host that moves the recessed surface moves the hover with it and sets the
-	// selected fill itself.
-	"--pie-choice-hover-bg": "var(--pie-background-dark)",
-	"--pie-choice-hover-color": "var(--pie-text)",
-	"--pie-choice-hover-outline": "transparent",
-	"--pie-choice-selected-bg": "#e0e1e6",
-	"--pie-choice-selected-color": "var(--pie-text)",
-	"--pie-choice-selected-outline": "transparent",
 	"--pie-button-active-bg": "#f3f4f6",
 	"--pie-button-focus-outline": "#3b82f6",
 	// The keyboard focus ring drawn on a control's own fill rather than the page,
@@ -244,7 +237,9 @@ const pick = (
 	variables: Readonly<ThemeVariables>,
 	tokens: readonly string[],
 ): ThemeVariables =>
-	Object.fromEntries(tokens.map((token) => [token, variables[token]]));
+	Object.fromEntries(
+		tokens.filter((token) => token in variables).map((token) => [token, variables[token]]),
+	);
 
 const ANNOTATION_HIGHLIGHT_FILLS = deepFreeze({
 	light: pick(BASE_THEMES.light, ANNOTATION_HIGHLIGHT_FILL_TOKENS),
@@ -253,8 +248,9 @@ const ANNOTATION_HIGHLIGHT_FILLS = deepFreeze({
 
 /**
  * What a palette takes by its polarity where no layer sets it: the annotation
- * fills, which sit under `--pie-text`, and the choice states, tints on a light
- * page and inverted on a dark one, as in the two Base Themes.
+ * fills, which sit under `--pie-text`, and on a dark page the inverted choice
+ * states, as in the two Base Themes. A light page leaves the choice states to
+ * the host's palette, the item and then the element.
  */
 const POLARITY_FILLS = deepFreeze({
 	light: pick(BASE_THEMES.light, [
@@ -1054,12 +1050,14 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			background: "--pie-choice-hover-bg",
 			minimum: 4.5,
 			role: "hovered choice text",
+			unsetAs: "var(--pie-text)",
 		},
 		{
 			foreground: "--pie-choice-selected-color",
 			background: "--pie-choice-selected-bg",
 			minimum: 4.5,
 			role: "selected choice text",
+			unsetAs: "var(--pie-text)",
 		},
 		{
 			// A cue apart from the fill, for a fill that cannot stand far enough
@@ -1069,6 +1067,7 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			minimum: 3,
 			role: "hovered choice outline",
 			skipWhenTransparent: true,
+			unsetAs: "transparent",
 		},
 		{
 			foreground: "--pie-choice-selected-outline",
@@ -1076,6 +1075,7 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			minimum: 3,
 			role: "selected choice outline",
 			skipWhenTransparent: true,
+			unsetAs: "transparent",
 		},
 		{
 			foreground: "--pie-text",
@@ -1447,7 +1447,16 @@ export function diagnoseThemeContrast(
 		) {
 			continue;
 		}
-		const foregroundValue = resolveColor(variables, relationship.foreground);
+		const foregroundSet = relationship.foreground in variables;
+		if (!foregroundSet && !(relationship.background in variables)) {
+			continue;
+		}
+		const foregroundValue = resolveColor(
+			foregroundSet || relationship.unsetAs === undefined
+				? variables
+				: { ...variables, [relationship.foreground]: relationship.unsetAs },
+			relationship.foreground,
+		);
 		const backgroundValue = resolveColor(variables, relationship.background);
 		if (
 			relationship.skipWhenTransparent &&
@@ -1507,9 +1516,7 @@ export function getAnnotationHighlightFills(
  * The annotation highlight fills and choice states `variables` takes from its
  * own polarity: each token no layer in `declared` set, from the Base Theme
  * matching the resolved page. A dark palette over the light Base Theme would
- * otherwise paint its light ink on the light fills. A value that points at a
- * token no layer in `declared` set takes that Base Theme's value for it when the
- * Base Theme underneath, of the other polarity, gives the target another value. Empty when the page's
+ * otherwise paint its light ink on the light fills. Empty when the page's
  * polarity cannot be decided.
  */
 export function palettePolarityFills(
@@ -1518,17 +1525,10 @@ export function palettePolarityFills(
 ): ThemeVariables {
 	const polarity = resolvePaletteColorScheme(variables);
 	if (!polarity) return {};
-	const base = BASE_THEMES[polarity];
-	const own = (value: string) => {
-		const target = /^var\((--[\w-]+)\)$/.exec(value)?.[1];
-		return target && !declared.has(target) && variables[target] !== base[target]
-			? (base[target] ?? value)
-			: value;
-	};
 	return Object.fromEntries(
-		Object.entries(POLARITY_FILLS[polarity])
-			.filter(([token]) => !declared.has(token))
-			.map(([token, value]) => [token, own(value)]),
+		Object.entries(POLARITY_FILLS[polarity]).filter(
+			([token]) => !declared.has(token),
+		),
 	);
 }
 
@@ -1633,12 +1633,12 @@ function validateBaseThemes(): string[] {
 	return failures;
 }
 
-// The map replaces values the Base Themes set; a token they do not set would
+// The map replaces values a Base Theme sets; a token neither sets would
 // appear only under forced colours.
 function validateForcedColorsTheme(): string[] {
 	return Object.keys(FORCED_COLORS_THEME)
 		.filter(
-			(token) => !(token in BASE_THEMES.light && token in BASE_THEMES.dark),
+			(token) => !(token in BASE_THEMES.light || token in BASE_THEMES.dark),
 		)
 		.map((token) => `forced colours: ${token} is not a Base Theme token`);
 }

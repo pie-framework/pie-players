@@ -135,6 +135,11 @@ scheme included, through to the content it wraps.
 Each attribute has a property of the same name; the `variables` property takes
 an object.
 
+An element with no `theme` stamps `data-theme="light"` on its target. Inside a
+DaisyUI page that switches a self-scoped subtree to DaisyUI's `light` theme, so
+a `<pie-theme>` that should follow the host's palette sets `theme` to the
+host's DaisyUI theme id.
+
 `default` means no named color scheme; the base theme and provider still apply.
 
 For any other `scheme` value, the requested and resolved scheme are separate

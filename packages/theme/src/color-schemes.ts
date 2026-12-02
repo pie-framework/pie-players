@@ -546,6 +546,22 @@ function followButtonFocusOutline<T extends Readonly<Record<string, string>>>(
 	return { ...layer, "--pie-focus-keyboard-outline": button };
 }
 
+/**
+ * The Base Theme that fills the tokens a custom scheme leaves unset. A scheme
+ * with a light page takes the light one whatever Base Theme is selected:
+ * registration measures every custom scheme over the light Base Theme, and the
+ * dark one's light inks and dark controls are illegible on a light page.
+ * Otherwise the selected Base Theme fills it.
+ */
+function customSchemeFillTheme(
+	baseTheme: "light" | "dark",
+	custom: CustomSchemeRecord | undefined,
+): "light" | "dark" {
+	return custom && resolvePaletteColorScheme(custom.variables) === "light"
+		? "light"
+		: baseTheme;
+}
+
 export function resolvePieTheme(
 	input: ResolvePieThemeInput = {},
 ): ThemeResolution {
@@ -557,8 +573,13 @@ export function resolvePieTheme(
 	const explicitVariables = followButtonFocusOutline(
 		normalizeExplicitVariables(input.variables),
 	);
+	const custom =
+		requestedScheme === "default" ||
+		getBuiltInColorSchemeDefinition(requestedScheme)
+			? undefined
+			: customSchemes.get(requestedScheme);
 	const variables: ThemeVariables = {
-		...getBaseThemeVariables(baseTheme),
+		...getBaseThemeVariables(customSchemeFillTheme(baseTheme, custom)),
 		...providerVariables,
 	};
 	// Provider adapters own validation/correction of their own palette. Resolver
@@ -570,7 +591,6 @@ export function resolvePieTheme(
 
 	if (requestedScheme !== "default") {
 		const builtIn = getBuiltInColorSchemeDefinition(requestedScheme);
-		const custom = customSchemes.get(requestedScheme);
 		if (builtIn) {
 			// Built-ins completely replace the required accessibility palette.
 			// Optional component hooks remain provider-controlled when the built-in
@@ -589,6 +609,13 @@ export function resolvePieTheme(
 			variables["--pie-fixed-hue-collapse"] = "100%";
 			const customVariables = followButtonFocusOutline(custom.variables);
 			Object.assign(variables, customVariables);
+			// HighlightCoordinator picks the underline token by `data-theme`, which
+			// names the Base Theme rather than this scheme's page, so an undeclared
+			// dark underline takes the value filled for the page.
+			if (!customVariables["--pie-annotation-underline-dark"]) {
+				variables["--pie-annotation-underline-dark"] =
+					variables["--pie-annotation-underline"];
+			}
 			for (const token of Object.keys(customVariables)) {
 				contrastRelevantTokens.add(token);
 			}

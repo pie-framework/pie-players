@@ -71,6 +71,45 @@ describe("resolvePieTheme", () => {
 		expect(resolved.diagnostics).toEqual([]);
 	});
 
+	test("fills a light custom scheme from the light Base Theme under either", () => {
+		// Filled from the dark Base Theme, this scheme's white page took dark
+		// buttons, white borders and a yellow primary, though its receipt was clean.
+		const receipt = register([
+			{
+				id: "district-blue-on-white",
+				variables: {
+					"--pie-text": "#0028a1",
+					"--pie-background": "#ffffff",
+					"--pie-blue-grey-300": "#75a2ff",
+				},
+			},
+		]);
+		const light = resolvePieTheme({ requestedScheme: "district-blue-on-white" });
+		const dark = resolvePieTheme({
+			baseTheme: "dark",
+			requestedScheme: "district-blue-on-white",
+		});
+
+		expect(receipt.diagnostics).toEqual([]);
+		expect(dark.variables).toEqual(light.variables);
+		expect(dark.diagnostics).toEqual([]);
+		expect(dark.colorScheme).toBe("light");
+		expect(dark.variables["--pie-annotation-underline-dark"]).toBe(
+			getBaseThemeVariables("light")["--pie-annotation-underline"],
+		);
+	});
+
+	test("fills a custom scheme without a measurable page from the selected Base Theme", () => {
+		register([{ id: "district-ink", variables: { "--pie-text": "#ffffff" } }]);
+		const dark = resolvePieTheme({
+			baseTheme: "dark",
+			requestedScheme: "district-ink",
+		});
+		expect(dark.variables["--pie-background"]).toBe(
+			getBaseThemeVariables("dark")["--pie-background"],
+		);
+	});
+
 	test("collapses fixed component hues under any scheme, built-in or custom", () => {
 		register([
 			{ id: "district-two-colour", variables: { "--pie-text": "#ffffff" } },

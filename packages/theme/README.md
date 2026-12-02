@@ -239,13 +239,13 @@ import { registerPieColorSchemes } from "@pie-players/pie-theme";
 
 const registration = registerPieColorSchemes([
   {
-    id: "district-high-contrast",
-    name: "District High Contrast",
-    description: "District accessibility palette",
+    id: "district-navy",
+    name: "District Navy",
+    description: "District palette on a white page",
     variables: {
-      "--pie-background": "#000000",
-      "--pie-text": "#ffffff",
-      "--pie-primary": "#00ffff",
+      "--pie-background": "#ffffff",
+      "--pie-text": "#111827",
+      "--pie-primary": "#1d4ed8",
     },
   },
 ]);
@@ -254,9 +254,22 @@ const registration = registerPieColorSchemes([
 registration.unregister();
 ```
 
-Then activate with `scheme="district-high-contrast"` on `pie-theme`.
+Then activate with `scheme="district-navy"` on `pie-theme`.
 
-Registered custom schemes are partial overlays. Each entry validates atomically
+The overlay above registers without a diagnostic because its page is white,
+where the light base chose every color it leaves unset. A page further from
+white has to carry more of them: a black one needs the dark base's inks and
+controls, as [SC scheme parity](#sc-scheme-parity) sets out.
+
+Registered custom schemes are partial overlays. A token an overlay leaves unset
+comes from the light Base Theme when its `--pie-background` is light, whatever
+`theme` is selected, since that is the palette registration measures it over;
+otherwise from the selected Base Theme. `--pie-annotation-underline-dark`
+follows the overlay's `--pie-annotation-underline` unless it declares both,
+because the toolkit picks between the two by `data-theme`, which names the
+Base Theme. Provider output still applies beneath the overlay, so a light-page
+scheme on a host with a dark DaisyUI theme also sets `provider="none"` or
+declares the tokens that adapter maps. Each entry validates atomically
 against the token registry's scheme-participation metadata; an invalid entry is
 rejected without dropping valid sibling entries. Built-in ids, `default`,
 unknown tokens, and excluded, private and legacy tokens cannot be registered.

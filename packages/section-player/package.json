@@ -73,7 +73,7 @@
 		"@pie-players/pie-players-shared": "workspace:*"
 	},
 	"devDependencies": {
-		"@axe-core/playwright": "^4.14.0",
+		"@axe-core/playwright": "^4.14.1",
 		"@happy-dom/global-registrator": "^21.0.4",
 		"@pie-players/pie-theme": "workspace:*",
 		"@playwright/test": "^1.65.1",

@@ -67,6 +67,15 @@
 	--pie-white: #ffffff;
 }
 
+:where([data-theme="light"], pie-theme[theme="light"]:not([scope="document"])) {
+	--pie-choice-hover-bg: initial;
+	--pie-choice-hover-color: initial;
+	--pie-choice-hover-outline: initial;
+	--pie-choice-selected-bg: initial;
+	--pie-choice-selected-color: initial;
+	--pie-choice-selected-outline: initial;
+}
+
 [data-theme="dark"],
 :where(pie-theme[theme="dark"]:not([scope="document"])) {
 	color-scheme: dark;

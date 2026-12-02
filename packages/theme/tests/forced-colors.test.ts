@@ -10,6 +10,7 @@ import {
 
 import { resolvePieTheme } from "../src/color-schemes.js";
 import {
+	getBaseThemeUnsetTokens,
 	getBaseThemeVariables,
 	getForcedColorsVariables,
 	listBuiltInColorSchemeDefinitions,
@@ -224,9 +225,16 @@ describe("<pie-theme> under forced colours", () => {
 			media = installForcedColors(false);
 			for (const scheme of ["default", ...SCHEME_IDS]) {
 				const element = mount({ theme, scheme, provider: "none" });
+				const resolved = resolvePieTheme({
+					baseTheme: theme,
+					requestedScheme: scheme,
+				}).variables;
+				const resets = getBaseThemeUnsetTokens(theme)
+					.filter((token) => !(token in resolved))
+					.map((token) => [token, "initial"]);
 				expect(inlineTokens(element), scheme).toEqual({
-					...resolvePieTheme({ baseTheme: theme, requestedScheme: scheme })
-						.variables,
+					...Object.fromEntries(resets),
+					...resolved,
 				});
 				element.remove();
 			}

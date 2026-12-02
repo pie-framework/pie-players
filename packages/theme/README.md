@@ -496,7 +496,10 @@ The light Base Theme sets none of the six, so on a light page a host's value
 wins, then the colours an item authors for its states, then the element's own:
 the recessed surface `--pie-background-dark` for the hover, `--pie-text` mixed
 12% into the page for the selected answer, `--pie-text` for both texts and no
-outline. The answer's own control carries the selection. The dark Base Theme,
+outline. The answer's own control carries the selection. A light theme scope
+resets the six, so one nested in a dark theme or a scheme starts unset too; the
+rule has no specificity and skips `:root`, so a host's own declaration still
+wins. The dark Base Theme,
 every built-in scheme and a registered scheme that sets none of the six invert
 instead, above the host's palette and the item: the hovered answer keeps the
 page and gains an ink outline, and the selected answer takes the ink as its

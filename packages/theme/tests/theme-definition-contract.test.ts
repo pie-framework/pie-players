@@ -255,4 +255,24 @@ describe("generated CSS adapters", () => {
 		expect(css).not.toContain("!important");
 		expect(css).not.toContain("forced-color-adjust: none");
 	});
+
+	test("a light scope resets the choice states an enclosing theme sets, without outranking a host", () => {
+		const css = renderPieThemeCss().tokensCss;
+		const rule = css.match(
+			/:where\(\[data-theme="light"\], pie-theme\[theme="light"\]:not\(\[scope="document"\]\)\) \{([^}]*)\}/,
+		);
+		expect(rule).not.toBeNull();
+		const declarations = (rule?.[1] ?? "")
+			.trim()
+			.split("\n")
+			.map((line) => line.trim());
+		expect(declarations).toEqual(
+			Object.keys(getBaseThemeVariables("dark"))
+				.filter((token) => !(token in getBaseThemeVariables("light")))
+				.sort()
+				.map((token) => `${token}: initial;`),
+		);
+		expect(declarations).toContain("--pie-choice-selected-bg: initial;");
+		expect(css).not.toContain(':where([data-theme="dark"]');
+	});
 });

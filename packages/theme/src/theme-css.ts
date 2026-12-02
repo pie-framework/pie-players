@@ -1,5 +1,6 @@
 import {
 	assertCanonicalThemeDefinitions,
+	getBaseThemeUnsetTokens,
 	getBaseThemeVariables,
 	getForcedColorsVariables,
 	listBuiltInColorSchemeDefinitions,
@@ -54,18 +55,35 @@ function renderForcedColorsRule(): string {
 	return `@media (forced-colors: active) {\n${rule.replace(/^/gm, "\t")}\n}`;
 }
 
+/*
+ * A theme scope resets what its Base Theme leaves unset, so a light scope nested
+ * in a dark theme or a scheme does not inherit their choice states. The rule has
+ * no specificity and leaves `:root` out: a host's own declaration still wins.
+ */
+function renderUnsetRule(theme: "light" | "dark"): string {
+	const tokens = getBaseThemeUnsetTokens(theme);
+	if (tokens.length === 0) return "";
+	const rule = renderRule(
+		[
+			`:where([data-theme="${theme}"], pie-theme[theme="${theme}"]:not([scope="document"]))`,
+		],
+		Object.fromEntries(tokens.map((token) => [token, "initial"])),
+	);
+	return `\n\n${rule}`;
+}
+
 function renderTokensCss(): string {
 	return `${GENERATED_HEADER}\n\n${renderRule(
 		[":root", '[data-theme="light"]', selfScopedThemeElement("light")],
 		getBaseThemeVariables("light"),
-	)}\n\n${renderRule(
+	)}${renderUnsetRule("light")}\n\n${renderRule(
 		['[data-theme="dark"]', selfScopedThemeElement("dark")],
 		getBaseThemeVariables("dark"),
 		// The dark Base Theme states its polarity, as the resolver does. The light
 		// rule does not: it matches `:root`, and a keyword there would override a
 		// host's own `color-scheme`.
 		resolvePaletteColorScheme(getBaseThemeVariables("dark")),
-	)}\n\n${renderForcedColorsRule()}\n`;
+	)}${renderUnsetRule("dark")}\n\n${renderForcedColorsRule()}\n`;
 }
 
 /*

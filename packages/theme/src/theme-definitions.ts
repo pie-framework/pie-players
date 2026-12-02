@@ -223,6 +223,21 @@ const BASE_THEMES = deepFreeze({
 	dark: { ...DARK_BASE_THEME, ...DARK_BASE_ACCESSIBILITY_VARS },
 });
 
+const unsetIn = (
+	own: Readonly<ThemeVariables>,
+	other: Readonly<ThemeVariables>,
+): readonly ThemeTokenName[] =>
+	Object.freeze(
+		Object.keys(other)
+			.filter((token) => !(token in own))
+			.sort() as ThemeTokenName[],
+	);
+
+const BASE_THEME_UNSET_TOKENS = Object.freeze({
+	light: unsetIn(BASE_THEMES.light, BASE_THEMES.dark),
+	dark: unsetIn(BASE_THEMES.dark, BASE_THEMES.light),
+});
+
 const ANNOTATION_HIGHLIGHT_FILL_TOKENS = [
 	"--pie-annotation-yellow-highlight",
 	"--pie-annotation-green-highlight",
@@ -1498,6 +1513,17 @@ export function getBaseThemeVariables(
 	baseTheme: "light" | "dark",
 ): Readonly<ThemeVariables> {
 	return BASE_THEMES[baseTheme];
+}
+
+/**
+ * The tokens another Base Theme sets and this one leaves unset. A scope on this
+ * Base Theme resets them, so an enclosing theme or scheme cannot leak its values
+ * into it.
+ */
+export function getBaseThemeUnsetTokens(
+	baseTheme: "light" | "dark",
+): readonly ThemeTokenName[] {
+	return BASE_THEME_UNSET_TOKENS[baseTheme];
 }
 
 /** The hue collapse and choice states a registered scheme takes before its own variables. */

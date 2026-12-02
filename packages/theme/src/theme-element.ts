@@ -13,7 +13,10 @@ import {
 	observePieThemeProviders,
 	resolveProviderVariables,
 } from "./providers.js";
-import { getForcedColorsVariables } from "./theme-definitions.js";
+import {
+	getBaseThemeUnsetTokens,
+	getForcedColorsVariables,
+} from "./theme-definitions.js";
 import {
 	isThemeMode,
 	isThemeScope,
@@ -424,6 +427,7 @@ export class PieThemeElement extends HTMLElementBase {
 			colorScheme: resolution.colorScheme,
 			variables,
 		});
+		const written = new Set(Object.keys(variables));
 		if (this.scope === "document") {
 			if (this.promoteDocumentOwnership && documentThemeOwners.has(this)) {
 				documentThemeOwners.delete(this);
@@ -448,9 +452,16 @@ export class PieThemeElement extends HTMLElementBase {
 			for (const [key, value] of Object.entries(variables)) {
 				target.style.setProperty(key, value);
 			}
+			// A self scope is a theme boundary: what its Base Theme leaves unset
+			// must not arrive from an enclosing theme or scheme.
+			for (const token of getBaseThemeUnsetTokens(effectiveTheme)) {
+				if (token in variables) continue;
+				target.style.setProperty(token, "initial");
+				written.add(token);
+			}
 		}
 		this.previousTarget = target;
-		this.previousKeys = new Set(Object.keys(variables));
+		this.previousKeys = written;
 	}
 
 	/**

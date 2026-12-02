@@ -568,8 +568,10 @@ export function resolvePieTheme(
 	};
 	// Provider adapters own validation/correction of their own palette. Resolver
 	// diagnostics cover the host's palette, managed schemes and explicit
-	// per-instance changes.
-	const contrastRelevantTokens = new Set<string>(Object.keys(palette));
+	// per-instance changes. The palette's tokens join them only at measuring:
+	// a registered scheme replaces the palette's polarity fills as a
+	// provider's, so they do not count as declared below.
+	const contrastRelevantTokens = new Set<string>();
 	let resolvedScheme: PieColorSchemeDescriptor | null = null;
 	let status: ThemeResolution["status"] = "default";
 	const diagnostics: PieThemeDiagnostic[] = [];
@@ -614,8 +616,9 @@ export function resolvePieTheme(
 	for (const token of Object.keys(explicitVariables)) {
 		contrastRelevantTokens.add(token);
 	}
-	// A registered scheme replaces a provider's polarity fills, as a built-in
-	// does, so the page paints the fills its registration was measured with.
+	// A registered scheme replaces a provider's and a palette's polarity fills,
+	// as a built-in does, so the page paints the fills its registration was
+	// measured with.
 	Object.assign(
 		variables,
 		palettePolarityFills(
@@ -630,12 +633,16 @@ export function resolvePieTheme(
 			]),
 		),
 	);
-	if (contrastRelevantTokens.size > 0) {
+	const measuredTokens = new Set([
+		...Object.keys(palette),
+		...contrastRelevantTokens,
+	]);
+	if (measuredTokens.size > 0) {
 		diagnostics.push(
 			...diagnoseThemeContrast(
 				variables,
 				requestedScheme === "default" ? undefined : requestedScheme,
-				contrastRelevantTokens,
+				measuredTokens,
 			),
 		);
 	}

@@ -336,6 +336,37 @@ describe("annotation highlight fills", () => {
 		}
 	});
 
+	test("replace a palette's fills under a registered scheme, as a provider's", () => {
+		register([
+			{
+				id: "navy-without-fills",
+				variables: { "--pie-background": "#000033", "--pie-text": "#ffffff" },
+			},
+		]);
+		const yellow = "--pie-annotation-yellow-highlight";
+		const viaPalette = resolvePieTheme({
+			baseTheme: "light",
+			requestedScheme: "navy-without-fills",
+			palette: { [yellow]: "#fef4ca" },
+		});
+		const viaProvider = resolvePieTheme({
+			baseTheme: "light",
+			requestedScheme: "navy-without-fills",
+			providerVariables: { [yellow]: "#fef4ca" },
+		});
+		expect(viaPalette.variables[yellow]).toBe(dark[yellow]);
+		expect(viaPalette.variables[yellow]).toBe(viaProvider.variables[yellow]);
+		expect(
+			viaPalette.diagnostics.filter((item) => item.token === yellow),
+		).toEqual([]);
+
+		// The default scheme keeps the palette's fill, as it keeps a provider's.
+		expect(
+			resolvePieTheme({ baseTheme: "light", palette: { [yellow]: "#fef4ca" } })
+				.variables[yellow],
+		).toBe("#fef4ca");
+	});
+
 	test("keep fills an explicit variable or the provider sets", () => {
 		const resolved = resolvePieTheme({
 			baseTheme: "light",

@@ -31,9 +31,11 @@ import {
 	describeRegistrationFailures,
 	ensureRegistered,
 	type ElementLoaderBackend,
+	type IifeBackendConfig,
 	type RegistrationFailureReason,
 } from "../src/loaders/element-loader.js";
 import type { BackendContext } from "../src/loaders/element-loader-types.js";
+import { DEFAULT_IIFE_BUNDLE_RETRY_CONFIG } from "../src/loader-config.js";
 import {
 	createIifeBackend,
 	type IifeBackendTestSeams,
@@ -2951,17 +2953,19 @@ describe("IIFE adapter — bundle-retry lifecycle", () => {
 
 		function documentAnswering(
 			answer: (attempt: number) => Response | Promise<Response>,
-		): { doc: Document; probes: string[] } {
+		): { doc: Document; probes: string[]; inits: Array<RequestInit | undefined> } {
 			const probes: string[] = [];
+			const inits: Array<RequestInit | undefined> = [];
 			const doc = Object.assign(createMockDocument(), {
 				defaultView: {
-					fetch: async (url: string) => {
+					fetch: async (url: string, init?: RequestInit) => {
 						probes.push(url);
+						inits.push(init);
 						return answer(probes.length);
 					},
 				},
 			}) as unknown as Document;
-			return { doc, probes };
+			return { doc, probes, inits };
 		}
 
 		function jsonResponse(status: number, body: unknown): Response {
@@ -3127,6 +3131,202 @@ describe("IIFE adapter — bundle-retry lifecycle", () => {
 			expect(statuses.at(-1)?.state).toBe("timeout");
 			expect(statuses.every((status) => status.reason === "script error")).toBe(true);
 		});
+
+		test("without a loadTimeoutMs, a bundle that never builds fails with the host's last answer", async () => {
+			const backend: IifeBackendConfig = {
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 40 },
+			};
+			const { doc } = documentAnswering(() =>
+				jsonResponse(503, { message: "Build in-progress. Try again later." }),
+			);
+			const scriptLoads: string[] = [];
+			const realCreate = doc.createElement.bind(doc);
+			(doc as { createElement: Document["createElement"] }).createElement = ((
+				name: string,
+			) => {
+				const element = realCreate(name) as HTMLScriptElement;
+				if (name === "script") {
+					queueMicrotask(() => {
+						scriptLoads.push(element.src);
+						element.onerror?.(new Event("error"));
+					});
+				}
+				return element;
+			}) as Document["createElement"];
+
+			const error = await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 25 },
+			).catch((err: unknown) => err);
+
+			expect(error).toBeInstanceOf(ElementLoaderError);
+			expect(scriptLoads.length).toBeGreaterThan(1);
+			const reason = (error as ElementLoaderError).reasons.get(TAG);
+			expect(reason?.kind).toBe("bundle-load-failed");
+			expect((error as Error).message).toContain(
+				"(last: HTTP 503: Build in-progress. Try again later.)",
+			);
+		});
+
+		test.each([401, 403])("a %i is retried: the request for the answer is not the script's", async (status) => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 30 },
+				onBundleRetryStatus: (next) => statuses.push(next),
+			});
+			backend.__seams.replaceLoadBundleScript(async () => {
+				throw new Error("script error");
+			});
+			const { doc, inits } = documentAnswering(
+				() => new Response("Forbidden", { status }),
+			);
+
+			await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 25, loadTimeoutMs: 500 },
+			).catch(() => undefined);
+
+			expect(statuses.some((next) => next.state === "retrying")).toBe(true);
+			expect(statuses.at(-1)).toMatchObject({ state: "timeout", reason: `HTTP ${status}` });
+			expect(inits[0]).toMatchObject({
+				mode: "cors",
+				credentials: "same-origin",
+				cache: "no-cache",
+			});
+		});
+
+		test("a failed compile reporting only a warning carries the warning", async () => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 60_000 },
+				onBundleRetryStatus: (next) => statuses.push(next),
+			});
+			backend.__seams.replaceLoadBundleScript(async () => {
+				throw new Error("script error");
+			});
+			const { doc } = documentAnswering(() =>
+				jsonResponse(500, {
+					compilationSuccessful: false,
+					errors: [],
+					warnings: ["No bundle generated for these dependencies"],
+				}),
+			);
+
+			await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 25, loadTimeoutMs: 60_000 },
+			).catch(() => undefined);
+
+			expect(statuses).toEqual([
+				expect.objectContaining({
+					state: "failed",
+					reason:
+						"HTTP 500: bundle compilation failed: No bundle generated for these dependencies",
+				}),
+			]);
+		});
+
+		test("a 2xx answer without a hash to check is not read, and the retry goes on", async () => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 60_000 },
+				onBundleRetryStatus: (next) => statuses.push(next),
+			});
+			let attempts = 0;
+			backend.__seams.replaceLoadBundleScript(async () => {
+				attempts++;
+				if (attempts < 2) throw new Error("script error");
+				(g.window as { pie?: unknown }).pie = {
+					default: { "@pie-element/multiple-choice": { Element: createConstructorFor(TAG) } },
+				};
+			});
+			let cancelled = 0;
+			const { doc } = documentAnswering(() => {
+				const response = new Response("(()=>{})()", { status: 200 });
+				const body = response.body;
+				if (body) {
+					const cancel = body.cancel.bind(body);
+					body.cancel = (reason?: unknown) => {
+						cancelled++;
+						return cancel(reason);
+					};
+				}
+				return response;
+			});
+
+			await ensureRegistered({ [TAG]: SPEC }, { backend, doc, whenDefinedTimeoutMs: 200 });
+
+			expect(cancelled).toBe(1);
+			expect(statuses.map((next) => next.state)).toEqual(["retrying", "completed"]);
+		});
+
+		test("with an integrity hash, one request per failed attempt both checks the bytes and reads the answer", async () => {
+			const statuses: Array<{ state: string; reason?: string }> = [];
+			const bundleUrl = "https://example.test/fixed/client-player.js";
+			const backend = createIifeBackend({
+				kind: "iife",
+				bundleHost: "https://example.test/bundles/",
+				bundleInfo: { url: bundleUrl },
+				integrity: { [bundleUrl]: `sha384-${"A".repeat(64)}` },
+				bundleRetry: { retryDelayMs: 5, timeoutMs: 60_000 },
+				onBundleRetryStatus: (next) => statuses.push(next),
+			});
+			backend.__seams.replaceLoadBundleScript(async () => {
+				throw new Error("script error");
+			});
+			const { doc, probes } = documentAnswering(() =>
+				jsonResponse(400, { errors: ["@pie-element/multiple-choice@11.0.1 is not published"] }),
+			);
+
+			await ensureRegistered(
+				{ [TAG]: SPEC },
+				{ backend, doc, whenDefinedTimeoutMs: 25, loadTimeoutMs: 60_000 },
+			).catch(() => undefined);
+
+			expect(probes).toHaveLength(1);
+			expect(statuses).toEqual([
+				expect.objectContaining({
+					state: "failed",
+					reason: "HTTP 400: @pie-element/multiple-choice@11.0.1 is not published",
+				}),
+			]);
+		});
+	});
+
+	test("the outer deadline for an IIFE config outlasts its retry window, whatever that is", () => {
+		const iife = (timeoutMs?: number): IifeBackendConfig => ({
+			kind: "iife",
+			bundleHost: "https://example.test/bundles/",
+			...(timeoutMs ? { bundleRetry: { timeoutMs } } : {}),
+		});
+		const { defaultLoadTimeoutMs } = elementLoaderTesting;
+		expect(defaultLoadTimeoutMs(iife())).toBeGreaterThan(
+			DEFAULT_IIFE_BUNDLE_RETRY_CONFIG.timeoutMs,
+		);
+		expect(defaultLoadTimeoutMs(iife(300_000))).toBeGreaterThan(300_000);
+		expect(defaultLoadTimeoutMs(iife(10_000))).toBeLessThan(
+			DEFAULT_IIFE_BUNDLE_RETRY_CONFIG.timeoutMs,
+		);
+	});
+
+	test("a reason of a kind this copy predates is still described", () => {
+		const tag = "pie-mc--version-11-0-1";
+		const error = new ElementLoaderError(
+			"Element registration failed",
+			new Set([tag]),
+			new Map([[tag, { kind: "from-a-newer-copy", tag } as unknown as RegistrationFailureReason]]),
+		);
+		expect(describeRegistrationFailures(error)).toBe(
+			`${tag} (from-a-newer-copy): failed to register (from-a-newer-copy)`,
+		);
 	});
 
 	test("status sequence is monotonic: retrying* → (completed | timeout); never both, never out of order", async () => {

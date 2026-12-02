@@ -202,9 +202,7 @@ export async function diagnoseIntegrity(
 	);
 	if (!algorithm) return { verdict: "unavailable", reason: "no hash to compare" };
 	const fetchImpl = scope?.fetch ?? (globalThis as DiagnosisScope).fetch;
-	const subtle =
-		scope?.crypto?.subtle ?? (globalThis as DiagnosisScope).crypto?.subtle;
-	if (typeof fetchImpl !== "function" || !subtle) {
+	if (typeof fetchImpl !== "function" || !integritySubtle(scope)) {
 		return { verdict: "unavailable", reason: "fetch or SubtleCrypto missing" };
 	}
 	let bytes: ArrayBuffer;
@@ -223,6 +221,31 @@ export async function diagnoseIntegrity(
 			reason: error instanceof Error ? error.message : String(error),
 		};
 	}
+	return verifyIntegrityBytes(bytes, expected, scope);
+}
+
+function integritySubtle(
+	scope: DiagnosisScope | null | undefined,
+): SubtleCrypto | undefined {
+	return scope?.crypto?.subtle ?? (globalThis as DiagnosisScope).crypto?.subtle;
+}
+
+/**
+ * Digest bytes a failed load was served and compare them with `expected`,
+ * for a caller that has fetched them itself.
+ */
+export async function verifyIntegrityBytes(
+	bytes: ArrayBuffer,
+	expected: string,
+	scope: DiagnosisScope | null | undefined = globalThis as DiagnosisScope,
+): Promise<IntegrityDiagnosis> {
+	const tokens = parseHashTokens(expected);
+	const algorithm = ALGORITHM_STRENGTH.find((candidate) =>
+		tokens.some((token) => token.algorithm === candidate),
+	);
+	if (!algorithm) return { verdict: "unavailable", reason: "no hash to compare" };
+	const subtle = integritySubtle(scope);
+	if (!subtle) return { verdict: "unavailable", reason: "SubtleCrypto missing" };
 	const digest = base64(
 		await subtle.digest(SUBTLE_ALGORITHMS[algorithm], bytes),
 	);

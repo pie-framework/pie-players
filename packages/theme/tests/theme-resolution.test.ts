@@ -99,6 +99,36 @@ describe("resolvePieTheme", () => {
 		);
 	});
 
+	test.each([
+		"oklch(100% 0 0)",
+		"hsl(0 0% 100%)",
+		"rgb(255 255 255)",
+		"ivory",
+		"lab(100 0 0)",
+		"color(display-p3 1 1 1)",
+	])(
+		"fills a light custom scheme written as %s from the light Base Theme",
+		(background) => {
+			const id = `district-page-${background.replace(/\W+/g, "-")}`;
+			const receipt = register([
+				{
+					id,
+					variables: {
+						"--pie-text": "#0028a1",
+						"--pie-background": background,
+						"--pie-blue-grey-300": "#75a2ff",
+					},
+				},
+			]);
+			const light = resolvePieTheme({ requestedScheme: id });
+			const dark = resolvePieTheme({ baseTheme: "dark", requestedScheme: id });
+
+			expect(receipt.diagnostics).toEqual([]);
+			expect(dark.variables).toEqual(light.variables);
+			expect(dark.colorScheme).toBe("light");
+		},
+	);
+
 	test("fills a custom scheme without a measurable page from the selected Base Theme", () => {
 		register([{ id: "district-ink", variables: { "--pie-text": "#ffffff" } }]);
 		const dark = resolvePieTheme({

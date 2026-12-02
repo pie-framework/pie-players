@@ -227,7 +227,8 @@ A preview keeps only colors it can render opaque and deterministically:
   preview never inherits colors from the picker itself.
 
 The fallback changes only the preview; the scheme's variable keeps its authored
-value.
+value. The kept set is also what registration measures contrast in and what
+decides a scheme's polarity.
 
 `observePieColorSchemes()` calls the listener immediately with the current
 snapshot, then once after each successful catalog-changing registration or

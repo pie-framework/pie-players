@@ -403,7 +403,8 @@ Section player layout that renders a section's passages and items side by side w
 	{debug}
 	{baseHeadingLevel}
 	{showToolbar}
-	toolbarPosition={narrowLayout.isNarrow ? "top" : toolbarPosition}
+	{toolbarPosition}
+	toolbarCollapsed={narrowLayout.isNarrow}
 	{toolRegistry}
 	{sectionHostButtons}
 	{itemHostButtons}

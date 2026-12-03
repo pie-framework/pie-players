@@ -3729,7 +3729,7 @@
 				},
 				{
 					"kind": "class",
-					"description": "Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-position` side of its content, and no toolbar when `show-toolbar` is false or the position is `none`. A `left` or `right` toolbar moves to the top at viewports up to 1100px wide.",
+					"description": "Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-position` side of its content, and no toolbar when `show-toolbar` is false or the position is `none`. A `left` or `right` toolbar moves to the top at viewports up to 1100px wide, or while `toolbar-collapsed` is true, and keeps its node and open tools when it moves.",
 					"name": "SectionPlayerShell",
 					"tagName": "pie-section-player-shell",
 					"customElement": true,
@@ -3751,6 +3751,16 @@
 							},
 							"default": "\"right\"",
 							"attribute": "toolbar-position"
+						},
+						{
+							"kind": "field",
+							"name": "toolbarCollapsed",
+							"type": {
+								"text": "boolean | string | null"
+							},
+							"default": "\"false\"",
+							"description": "Shows a `left` or `right` toolbar at the top, as the shell does by itself at viewports up to 1100px wide. A layout sets it from its own narrow breakpoint, so the toolbar keeps its node instead of being re-rendered.",
+							"attribute": "toolbar-collapsed"
 						},
 						{
 							"kind": "field",
@@ -3796,6 +3806,15 @@
 							},
 							"default": "\"right\"",
 							"fieldName": "toolbarPosition"
+						},
+						{
+							"name": "toolbar-collapsed",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"false\"",
+							"description": "Shows a `left` or `right` toolbar at the top, as the shell does by itself at viewports up to 1100px wide. A layout sets it from its own narrow breakpoint, so the toolbar keeps its node instead of being re-rendered.",
+							"fieldName": "toolbarCollapsed"
 						},
 						{
 							"name": "enabled-tools",

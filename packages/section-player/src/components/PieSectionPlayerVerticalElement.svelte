@@ -148,7 +148,6 @@ Section player layout that renders a section's passages above its items in one c
 	const narrowLayout = createNarrowLayoutWatch(() => clampedBreakpoint);
 
 
-	const effectiveToolbarPosition = $derived(narrowLayout.isNarrow ? "top" : toolbarPosition);
 	const contentMaxWidths = $derived(
 		resolveContentMaxWidths(contentMaxWidthNoPassage, contentMaxWidthWithPassage),
 	);
@@ -223,7 +222,8 @@ Section player layout that renders a section's passages above its items in one c
 	{debug}
 	{baseHeadingLevel}
 	{showToolbar}
-	toolbarPosition={effectiveToolbarPosition}
+	{toolbarPosition}
+	toolbarCollapsed={narrowLayout.isNarrow}
 	{toolRegistry}
 	{sectionHostButtons}
 	{itemHostButtons}

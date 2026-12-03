@@ -248,9 +248,8 @@ test.describe("section toolbar tools", () => {
 			.locator(".pie-section-player-toolbar-pane--right")
 			.first();
 		await expect(rightToolbarPane).toBeVisible();
-		const layoutBody = page.locator(".pie-section-player-layout-body").first();
-		await expect(layoutBody).toHaveClass(
-			/pie-section-player-layout-body--inline-right/,
+		await expect(page.locator(".pie-section-player-shell").first()).toHaveClass(
+			/pie-section-player-shell--right/,
 		);
 		await expect(rightToolbarPane.locator("pie-section-toolbar")).toHaveCount(
 			1,

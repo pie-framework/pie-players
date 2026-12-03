@@ -151,7 +151,6 @@ Section player layout that renders a section's passages and items as two tabs, a
 	const narrowLayout = createNarrowLayoutWatch(() => clampedBreakpoint);
 
 
-	const effectiveToolbarPosition = $derived(narrowLayout.isNarrow ? "top" : toolbarPosition);
 	const contentMaxWidths = $derived(
 		resolveContentMaxWidths(contentMaxWidthNoPassage, contentMaxWidthWithPassage),
 	);
@@ -226,7 +225,8 @@ Section player layout that renders a section's passages and items as two tabs, a
 	{debug}
 	{baseHeadingLevel}
 	{showToolbar}
-	toolbarPosition={effectiveToolbarPosition}
+	{toolbarPosition}
+	toolbarCollapsed={narrowLayout.isNarrow}
 	{toolRegistry}
 	{sectionHostButtons}
 	{itemHostButtons}

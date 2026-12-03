@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { readJson } from "./read-json.mjs";
 
 /** Tag names an `HTMLElementTagNameMap` interface in this declaration text maps. */
 export function tagNameMapKeys(declarationText, fileName = "input.d.ts") {
@@ -107,7 +108,7 @@ export function declaredTagNames(packageDirectory, pkg) {
 /** Tag names in the package's `customElements` manifest. */
 export function manifestTagNames(packageDirectory, pkg) {
 	if (typeof pkg.customElements !== "string") return [];
-	const manifest = JSON.parse(readFileSync(path.join(packageDirectory, pkg.customElements), "utf8"));
+	const manifest = readJson(path.join(packageDirectory, pkg.customElements));
 	const tags = new Set();
 	for (const module of manifest.modules ?? []) {
 		for (const declaration of module.declarations ?? []) {

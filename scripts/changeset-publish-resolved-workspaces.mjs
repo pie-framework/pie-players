@@ -8,6 +8,7 @@ import {
 	DEP_SECTIONS,
 	resolveWorkspaceRange,
 } from "./lib/workspace-ranges.mjs";
+import { readJsonOrNull } from "./lib/read-json.mjs";
 
 const repoRoot = process.cwd();
 const workspaceRoots = ["packages", "tools", "apps"];
@@ -17,21 +18,16 @@ const localPackages = new Map();
 const packageJsonPaths = [];
 const { env: npmEnv, cleanup: cleanupNpmEnv } = createNpmAuthEnvironment();
 
-const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
-
 for (const root of workspaceRoots) {
 	const rootDir = join(repoRoot, root);
 	for (const entry of readdirSync(rootDir, { withFileTypes: true })) {
 		if (!entry.isDirectory()) continue;
 		const pkgJsonPath = join(rootDir, entry.name, "package.json");
-		try {
-			const pkg = readJson(pkgJsonPath);
-			if (pkg?.name && pkg?.version) {
-				localPackages.set(pkg.name, pkg.version);
-				packageJsonPaths.push(pkgJsonPath);
-			}
-		} catch {
-			// Ignore non-package directories.
+		// A directory without a readable manifest is not a package.
+		const pkg = readJsonOrNull(pkgJsonPath);
+		if (pkg?.name && pkg?.version) {
+			localPackages.set(pkg.name, pkg.version);
+			packageJsonPaths.push(pkgJsonPath);
 		}
 	}
 }

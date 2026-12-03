@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { readPublishPolicy } from "./lib/pack-inspection.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const ROOT_PACKAGE_JSON = path.join(ROOT, "package.json");
 
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 const policy = readPublishPolicy(ROOT);
 const expectedRuntimeRange = policy.svelteRuntimeDependencyRange;
 const allowedRuntimeDependencies = new Map(

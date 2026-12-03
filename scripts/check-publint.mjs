@@ -19,7 +19,7 @@
  */
 
 import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -28,11 +28,10 @@ import {
 	readPublishPolicy,
 } from "./lib/pack-inspection.mjs";
 import { analyzePackage } from "./lib/package-import-graph.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const policy = readPublishPolicy(ROOT);
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 const allowedFor = (packageName) => ({
 	undeclaredNpm: policy.allowedUndeclaredRuntimeImports?.npm?.[packageName],

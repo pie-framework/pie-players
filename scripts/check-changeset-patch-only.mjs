@@ -36,6 +36,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { parseSemver } from "./lib/fixed-versioning.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const CHANGESET_DIR = path.join(ROOT, ".changeset");
@@ -92,8 +93,6 @@ const parseBumpLine = (rawLine) => {
 	if (!packageName) return null;
 	return { packageName, bump: match.groups.bump.toLowerCase() };
 };
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 /** Local versions of the packages in the changesets `fixed` block. */
 const readFixedGroupVersions = () => {

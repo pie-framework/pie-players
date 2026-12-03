@@ -6,6 +6,7 @@ import { builtinModules } from "node:module";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
+import { readJson, readJsonOrNull } from "./lib/read-json.mjs";
 import { stripComments } from "./lib/strip-comments.mjs";
 
 const ROOT = process.cwd();
@@ -84,10 +85,6 @@ const BUILTIN_SPECIFIERS = new Set(
 function fail(message) {
 	console.error(`check-deps: ${message}`);
 	process.exit(1);
-}
-
-function readJson(filePath) {
-	return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
 function isExternalSpecifier(specifier) {
@@ -292,14 +289,12 @@ function collectTsAliasPrefixes(pkgDir) {
 	for (const candidate of candidates) {
 		const tsconfigPath = path.join(pkgDir, candidate);
 		if (!fs.existsSync(tsconfigPath)) continue;
-		try {
-			const tsconfig = readJson(tsconfigPath);
-			const paths = tsconfig?.compilerOptions?.paths ?? {};
-			for (const key of Object.keys(paths)) {
-				aliases.add(key.replace(/\/\*$/, ""));
-			}
-		} catch {
-			// Non-fatal for dependency check.
+		// Non-fatal for the dependency check: a tsconfig that JSON cannot parse,
+		// such as one with comments, contributes no aliases.
+		const tsconfig = readJsonOrNull(tsconfigPath);
+		const paths = tsconfig?.compilerOptions?.paths ?? {};
+		for (const key of Object.keys(paths)) {
+			aliases.add(key.replace(/\/\*$/, ""));
 		}
 	}
 	return [...aliases];

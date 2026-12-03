@@ -2,6 +2,7 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const CHANGESET_CONFIG_PATH = path.join(ROOT, ".changeset", "config.json");
@@ -12,7 +13,7 @@ const INVENTORY_PATH = path.join(
 	"publishable_packages.md",
 );
 
-const changesetConfig = JSON.parse(readFileSync(CHANGESET_CONFIG_PATH, "utf8"));
+const changesetConfig = readJson(CHANGESET_CONFIG_PATH);
 const fixedPackages = changesetConfig.fixed?.[0] ?? [];
 const inventoryText = readFileSync(INVENTORY_PATH, "utf8");
 const inventoryPackages = [

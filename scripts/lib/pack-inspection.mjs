@@ -1,8 +1,9 @@
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { readJson } from "./read-json.mjs";
 
 const execFileAsync = promisify(execFile);
 
@@ -11,9 +12,6 @@ const PACK_MAX_BUFFER = 16 * 1024 * 1024;
 
 export const toPosix = (value) =>
 	value.replaceAll(path.sep, "/").replaceAll("\\", "/");
-
-export const readJson = (filePath) =>
-	JSON.parse(readFileSync(filePath, "utf8"));
 
 /**
  * `scripts/publish-policy.json`. A missing file throws rather than reading as `{}`,

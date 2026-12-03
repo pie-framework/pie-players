@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { highestTaggedVersion } from "./lib/fixed-versioning.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const PACKAGE_ROOT = path.join(ROOT, "packages");
@@ -13,8 +14,6 @@ const CHANGESET_FILE = path.join(
 	CHANGESET_DIR,
 	"temporary-release-all-packages.md",
 );
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 const fail = (message) => {
 	console.error(`[create-temporary-release-changeset] ${message}`);

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { builtinModules } from "node:module";
 import path from "node:path";
 import ts from "typescript";
+import { readJson } from "./lib/read-json.mjs";
 
 /**
  * A host installs the packages a manifest declares and nothing else, so a
@@ -29,8 +30,6 @@ import ts from "typescript";
 
 const ROOT = process.cwd();
 const DECLARATION_FILE = /\.d\.[cm]?ts$/;
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 export const isSvelteSpecifier = (specifier) =>
 	specifier === "svelte" || specifier.startsWith("svelte/");

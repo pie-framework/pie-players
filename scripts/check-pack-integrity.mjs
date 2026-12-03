@@ -10,12 +10,12 @@ import {
 	getPublishablePackages,
 	isPackedMatch,
 	mapConcurrent,
-	readJson,
 	readPublishPolicy,
 	runPack,
 	runPackDryRun,
 	toPosix,
 } from "./lib/pack-inspection.mjs";
+import { readJson } from "./lib/read-json.mjs";
 import {
 	collectManifestSurfaceViolations,
 	collectPackedFileSurfaceViolations,

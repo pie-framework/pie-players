@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
+import { readJson } from "./lib/read-json.mjs";
 import { stripComments } from "./lib/strip-comments.mjs";
 
 const DEFAULT_ROOT = process.cwd();
@@ -100,14 +101,21 @@ function readText(root, relPath, failures) {
 	return readFileSync(absPath, "utf8");
 }
 
-function readJson(root, relPath, failures) {
-	const text = readText(root, relPath, failures);
-	if (!text) return null;
+/**
+ * The JSON at `relPath`, or null once `failures` records why it cannot be read:
+ * this check reports every problem it finds rather than stopping at the first.
+ */
+function readJsonOrFailure(root, relPath, failures) {
+	const absPath = path.join(root, relPath);
+	if (!existsSync(absPath)) {
+		failures.push(`[theme-tokens] missing required path: ${relPath}`);
+		return null;
+	}
 	try {
-		return JSON.parse(text);
+		return readJson(absPath);
 	} catch (error) {
 		failures.push(
-			`[theme-tokens] invalid JSON in ${relPath}: ${error.message}`,
+			`[theme-tokens] invalid JSON in ${relPath}: ${error.cause?.message ?? error.message}`,
 		);
 		return null;
 	}
@@ -292,7 +300,7 @@ function isSourceUsageFile(absPath) {
 }
 
 function checkRootScript(root, failures) {
-	const packageJson = readJson(root, "package.json", failures);
+	const packageJson = readJsonOrFailure(root, "package.json", failures);
 	const script = packageJson?.scripts?.["check:theme-tokens"];
 	if (
 		!script ||
@@ -638,7 +646,7 @@ export function checkThemeTokens(root = DEFAULT_ROOT) {
 	checkNdsPaletteBridge(root, failures);
 	checkInlineStyleLiterals(root, failures);
 
-	const registry = readJson(root, TOKEN_REGISTRY_PATH, failures) || [];
+	const registry = readJsonOrFailure(root, TOKEN_REGISTRY_PATH, failures) || [];
 	if (!Array.isArray(registry)) {
 		failures.push(
 			`[theme-tokens] ${TOKEN_REGISTRY_PATH} must contain an array`,

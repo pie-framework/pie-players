@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { markdownDocs } from "./lib/markdown-docs.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const PACKAGES_DIR = path.join(ROOT, "packages");
@@ -15,7 +16,6 @@ const ALLOWED_EXTERNAL_PACKAGES = new Set([
 
 const toPosix = (value) => value.replaceAll(path.sep, "/");
 const rel = (filePath) => toPosix(path.relative(ROOT, filePath));
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 const collectPackageExports = () => {
 	const packages = new Map();

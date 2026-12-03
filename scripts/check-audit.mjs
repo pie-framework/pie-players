@@ -70,8 +70,9 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { readJsonOrNull } from "./lib/read-json.mjs";
 
 const DEFAULT_ROOT = process.cwd();
 
@@ -123,14 +124,6 @@ export function meetsLevel(severity, level) {
 export function advisoryId(url) {
 	const match = String(url ?? "").match(/GHSA-[\w-]+/i);
 	return match ? match[0] : "";
-}
-
-function readJsonOrNull(filePath) {
-	try {
-		return JSON.parse(readFileSync(filePath, "utf8"));
-	} catch {
-		return null;
-	}
 }
 
 /**

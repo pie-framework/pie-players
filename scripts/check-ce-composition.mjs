@@ -6,7 +6,7 @@
  * the registry; rendering and accessibility stay with the Playwright suites.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -18,6 +18,7 @@ import {
 	packFixturePackages,
 	workspacePackageMap,
 } from "./lib/packed-consumer-fixture.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const PLAYER_ROOTS = [
 	"@pie-players/pie-item-player",
@@ -25,7 +26,6 @@ const PLAYER_ROOTS = [
 	"@pie-players/pie-assessment-player",
 ];
 const PRINT_ROOT = "@pie-players/pie-print-player";
-const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 const packageDirectory = (fixtureDir, name) => path.join(fixtureDir, "node_modules", ...name.split("/"));
 
 /** Value exports from the installed declarations, including re-exported symbols. */

@@ -17,6 +17,7 @@ import {
 import { SOURCE_MAP_COMMENT_TEXT } from "../packages/players-shared/source-map-comment-text.mjs";
 import { readPublishPolicy } from "./lib/pack-inspection.mjs";
 import { scanScriptImports } from "./lib/package-import-graph.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const EVAL_REQUIRE_PATTERN = /eval\((["'])require\1\)/;
@@ -768,8 +769,8 @@ const readDistFiles = (dir) =>
 		content: readFileSync(filePath, "utf8"),
 	}));
 
-const readManifest = (dir) =>
-	JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
+/** The manifest of the package at `dir`. */
+const readManifest = (dir) => readJson(path.join(dir, "package.json"));
 
 function checkNoIdenticalFiles(failures) {
 	for (const dir of listPackageDistDirs()) {
@@ -866,7 +867,7 @@ function findInstalledManifest(fromDir, name) {
 	for (let dir = fromDir; ; dir = path.dirname(dir)) {
 		const candidate = path.join(dir, "node_modules", name, "package.json");
 		if (existsSync(candidate)) {
-			return JSON.parse(readFileSync(candidate, "utf8"));
+			return readJson(candidate);
 		}
 		if (dir === path.dirname(dir)) return null;
 	}

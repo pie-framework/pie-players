@@ -15,6 +15,7 @@ import {
 	typesEntryFiles,
 	undeclaredElementTags,
 } from "./lib/element-declarations.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const PACKAGES_DIR = path.join(ROOT, "packages");
@@ -22,7 +23,6 @@ const INVENTORY_PATH = path.join(ROOT, "docs", "CUSTOM_ELEMENTS_INVENTORY.md");
 
 const hasArg = (flag) => process.argv.includes(flag);
 const readText = (filePath) => readFileSync(filePath, "utf8");
-const readJson = (filePath) => JSON.parse(readText(filePath));
 const rel = (p) => path.relative(ROOT, p).replaceAll("\\", "/");
 
 const walk = (dir, visitor) => {

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { scanDeclarationImports } from "./package-import-graph.mjs";
 import { readJson } from "./read-json.mjs";
 
 /** Tag names an `HTMLElementTagNameMap` interface in this declaration text maps. */
@@ -22,27 +23,11 @@ export function tagNameMapKeys(declarationText, fileName = "input.d.ts") {
 
 /** Relative module specifiers a declaration text imports, re-exports or references. */
 export function relativeSpecifiers(declarationText, fileName = "input.d.ts") {
-	const source = ts.createSourceFile(fileName, declarationText, ts.ScriptTarget.ES2022, true);
-	const specifiers = new Set();
-	const add = (node) => {
-		if (node && ts.isStringLiteralLike(node) && node.text.startsWith(".")) specifiers.add(node.text);
-	};
-	const visit = (node) => {
-		if (
-			(ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-			node.moduleSpecifier
-		) {
-			add(node.moduleSpecifier);
-		} else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
-			add(node.argument.literal);
-		}
-		ts.forEachChild(node, visit);
-	};
-	visit(source);
-	for (const reference of source.referencedFiles) {
-		if (reference.fileName.startsWith(".")) specifiers.add(reference.fileName);
-	}
-	return [...specifiers];
+	const relative = scanDeclarationImports(declarationText, fileName)
+		.filter(({ kind }) => kind !== "reference-types")
+		.map(({ specifier }) => specifier)
+		.filter((specifier) => specifier.startsWith("."));
+	return [...new Set(relative)];
 }
 
 const stringsUnderTypesKeys = (value, key, found) => {

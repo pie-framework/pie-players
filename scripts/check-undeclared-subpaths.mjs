@@ -20,6 +20,8 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+import { scanSourceImports } from "./lib/package-import-graph.mjs";
+import { toPackageName } from "./lib/package-specifier.mjs";
 import { stripComments } from "./lib/strip-comments.mjs";
 import { walkFiles } from "./lib/walk-files.mjs";
 
@@ -69,13 +71,6 @@ const ALIASED_SOURCE_SUBPATHS = new Set([
 	"@pie-players/pie-players-shared/ui/use-promise",
 	"@pie-players/pie-tool-calculator-shared/components",
 ]);
-
-const IMPORT_REGEXES = [
-	/\bfrom\s+["']([^"']+)["']/g,
-	/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g,
-	/\bimport\s+["']([^"']+)["']/g,
-	/\brequire\s*\(\s*["']([^"']+)["']\s*\)/g,
-];
 
 const rel = (p) => path.relative(ROOT, p).replaceAll("\\", "/");
 
@@ -185,28 +180,22 @@ function main() {
 			})
 		: [];
 	for (const filePath of sourceFiles) {
-		// Comments are not imports: a docblock's example specifier is documentation,
-		// and `check-doc-package-imports` is what covers those.
-		const source = stripComments(readFileSync(filePath, "utf8"));
-		for (const regex of IMPORT_REGEXES) {
-			regex.lastIndex = 0;
-			let match = regex.exec(source);
-			while (match !== null) {
-				const specifier = match[1];
-				match = regex.exec(source);
-				if (!specifier.startsWith("@pie-players/")) continue;
-				// Strip a Vite/Svelte query suffix before comparing.
-				const bare = specifier.split("?")[0];
-				const owner = bare.split("/").slice(0, 2).join("/");
-				const ownerSubpaths = declared.get(owner);
-				// Not a workspace package (or not one in packages/): out of scope.
-				if (!ownerSubpaths) continue;
-				if (ownerSubpaths.has(bare)) continue;
-				if (ALIASED_SOURCE_SUBPATHS.has(bare)) continue;
-				failures.push(
-					`${rel(filePath)}: imports "${specifier}", which ${owner} does not declare in its exports map`,
-				);
-			}
+		// Parsed, so a comment is not an import: a docblock's example specifier is
+		// documentation, and `check-doc-package-imports` is what covers those.
+		const source = readFileSync(filePath, "utf8");
+		for (const { specifier } of scanSourceImports(source, filePath)) {
+			if (!specifier.startsWith("@pie-players/")) continue;
+			// Strip a Vite/Svelte query suffix before comparing.
+			const bare = specifier.split("?")[0];
+			const owner = toPackageName(bare);
+			const ownerSubpaths = declared.get(owner);
+			// Not a workspace package (or not one in packages/): out of scope.
+			if (!ownerSubpaths) continue;
+			if (ownerSubpaths.has(bare)) continue;
+			if (ALIASED_SOURCE_SUBPATHS.has(bare)) continue;
+			failures.push(
+				`${rel(filePath)}: imports "${specifier}", which ${owner} does not declare in its exports map`,
+			);
 		}
 	}
 

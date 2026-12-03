@@ -31,6 +31,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import {
+	scanSourceImports,
+	sourceLocation,
+} from "./lib/package-import-graph.mjs";
 import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
@@ -44,18 +48,20 @@ const SCOPED_DIRS = [
 	{ dir: path.join(POLICY_BASE, "sources"), label: "policy/sources" },
 ];
 
-const FORBIDDEN_IMPORT_PATTERNS = [
+const FORBIDDEN_IMPORT_RULES = [
 	{
-		regex: /from\s+['"]svelte(?:\/[^'"]+)?['"]/g,
+		matches: (specifier) =>
+			specifier === "svelte" || specifier.startsWith("svelte/"),
 		reason: "imports from `svelte` (engine core / adapter must be plain TS)",
 	},
 	{
-		regex: /from\s+['"]@pie-players\/pie-section-player[^'"]*['"]/g,
+		matches: (specifier) =>
+			specifier.startsWith("@pie-players/pie-section-player"),
 		reason:
 			"imports from `@pie-players/pie-section-player*` (wrong dependency direction; section-player is downstream of the toolkit)",
 	},
 	{
-		regex: /from\s+['"][^'"]+\.svelte['"]/g,
+		matches: (specifier) => /\.svelte(?:[?#]|$)/.test(specifier),
 		reason: "imports from a `.svelte` source file",
 	},
 ];
@@ -74,13 +80,17 @@ for (const scope of SCOPED_DIRS) {
 	labelCounts[scope.label] = files.length;
 	for (const file of files) {
 		const src = readFileSync(file, "utf8");
-		for (const { regex, reason } of FORBIDDEN_IMPORT_PATTERNS) {
-			// Reset because regex carries state with the `g` flag.
-			regex.lastIndex = 0;
-			let match = regex.exec(src);
-			while (match) {
-				violations.push({ file: rel(file), match: match[0], reason });
-				match = regex.exec(src);
+		// Every form counts, `import type` included.
+		for (const { specifier, start } of scanSourceImports(src, file)) {
+			for (const { matches, reason } of FORBIDDEN_IMPORT_RULES) {
+				if (matches(specifier)) {
+					violations.push({
+						file: rel(file),
+						location: sourceLocation(src, start),
+						specifier,
+						reason,
+					});
+				}
 			}
 		}
 	}
@@ -91,7 +101,7 @@ if (violations.length > 0) {
 		"[check-engine-core-purity] purity violation(s) under packages/assessment-toolkit/src/{runtime,policy}/{core,adapter,sources}/:",
 	);
 	for (const v of violations) {
-		console.error(`  ${v.file}: ${v.match} — ${v.reason}`);
+		console.error(`  ${v.file}:${v.location}: "${v.specifier}" — ${v.reason}`);
 	}
 	console.error(
 		"\nEngine cores (runtime + policy) and the runtime adapter are pure TS " +

@@ -4,10 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { builtinModules } from "node:module";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
 
+import { scanSourceImports } from "./lib/package-import-graph.mjs";
+import { toPackageName } from "./lib/package-specifier.mjs";
 import { readJson, readJsonOrNull } from "./lib/read-json.mjs";
-import { stripComments } from "./lib/strip-comments.mjs";
 import { walkFiles } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
@@ -120,90 +120,6 @@ export function isDeclaredSubpathImport(manifest, specifier) {
 	);
 }
 
-function toPackageName(specifier) {
-	if (specifier.startsWith("@")) {
-		const [scope, name] = specifier.split("/");
-		return scope && name ? `${scope}/${name}` : specifier;
-	}
-	return specifier.split("/")[0];
-}
-
-const scriptKindForPath = (filePath) => {
-	const ext = path.extname(filePath);
-	if (ext === ".tsx") return ts.ScriptKind.TSX;
-	if (ext === ".jsx") return ts.ScriptKind.JSX;
-	if (ext === ".js" || ext === ".mjs" || ext === ".cjs") {
-		return ts.ScriptKind.JS;
-	}
-	return ts.ScriptKind.TS;
-};
-
-const stringLiteralValue = (node) =>
-	ts.isStringLiteralLike(node) ? node.text : null;
-
-function collectSpecifiersFromAst(content, filePath) {
-	const out = new Set();
-	const sourceFile = ts.createSourceFile(
-		filePath,
-		content,
-		ts.ScriptTarget.Latest,
-		true,
-		scriptKindForPath(filePath),
-	);
-
-	const addSpecifier = (node) => {
-		const specifier = stringLiteralValue(node);
-		if (specifier) out.add(specifier);
-	};
-
-	const visit = (node) => {
-		if (ts.isImportDeclaration(node) && node.moduleSpecifier) {
-			addSpecifier(node.moduleSpecifier);
-		} else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
-			addSpecifier(node.moduleSpecifier);
-		} else if (
-			ts.isImportEqualsDeclaration(node) &&
-			ts.isExternalModuleReference(node.moduleReference)
-		) {
-			addSpecifier(node.moduleReference.expression);
-		} else if (
-			ts.isCallExpression(node) &&
-			node.arguments.length === 1 &&
-			(node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-				(ts.isIdentifier(node.expression) &&
-					node.expression.text === "require"))
-		) {
-			addSpecifier(node.arguments[0]);
-		}
-		ts.forEachChild(node, visit);
-	};
-
-	visit(sourceFile);
-	return [...out];
-}
-
-function collectSpecifiersWithRegex(content) {
-	const out = new Set();
-	const cleanContent = stripComments(content);
-	const patterns = [
-		/import\s+[^'"`]*?\sfrom\s*['"]([^'"]+)['"]/g,
-		// Side-effect import, the form a custom-element registration takes.
-		/\bimport\s*['"]([^'"]+)['"]/g,
-		/import\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
-		/export\s+[^'"`]*?\sfrom\s*['"]([^'"]+)['"]/g,
-		/require\(\s*['"]([^'"]+)['"]\s*\)/g,
-	];
-
-	for (const re of patterns) {
-		let match;
-		while ((match = re.exec(cleanContent))) {
-			out.add(match[1]);
-		}
-	}
-
-	return [...out];
-}
-
 /**
  * Whether `manifest` declares `packageName` in a section that puts an edge in the
  * build graph.
@@ -223,11 +139,13 @@ export function declaresBuildEdge(manifest, packageName) {
 	);
 }
 
+/** The modules `content` names, each once, in source order. */
 export function collectSpecifiers(content, filePath = "source.ts") {
-	if (path.extname(filePath) === ".svelte") {
-		return collectSpecifiersWithRegex(content);
-	}
-	return collectSpecifiersFromAst(content, filePath);
+	return [
+		...new Set(
+			scanSourceImports(content, filePath).map(({ specifier }) => specifier),
+		),
+	];
 }
 
 /**

@@ -3,7 +3,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { builtinModules } from "node:module";
 import path from "node:path";
-import ts from "typescript";
+import { scanDeclarationImports } from "./lib/package-import-graph.mjs";
+import { toPackageName } from "./lib/package-specifier.mjs";
 import { readJson } from "./lib/read-json.mjs";
 
 /**
@@ -58,60 +59,24 @@ export const declaredRuntimeDependencies = (pkg) => {
 	return declared;
 };
 
-/** `@scope/pkg/subpath` names `@scope/pkg`; `pkg/subpath` names `pkg`. */
-export const packageNameOf = (specifier) => {
-	const parts = specifier.split("/");
-	return specifier.startsWith("@")
-		? parts.slice(0, 2).join("/")
-		: parts[0];
-};
-
 /**
  * Every module a declaration file refers to. Parsed rather than pattern-matched,
  * because declarations carry JSDoc, and a usage example that mentions
- * `from "svelte"` in a comment loads nothing.
+ * `from "svelte"` in a comment loads nothing. `declare module "svelte"`
+ * augments the host's Svelte, so it needs one.
  */
 export function findModuleReferences(source, fileName = "index.d.ts") {
-	const sourceFile = ts.createSourceFile(
-		fileName,
-		source,
-		ts.ScriptTarget.Latest,
-		false,
-		ts.ScriptKind.TS,
-	);
-	const specifiers = [];
-	const visit = (node) => {
-		if (
-			(ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-			node.moduleSpecifier &&
-			ts.isStringLiteral(node.moduleSpecifier)
-		) {
-			specifiers.push(node.moduleSpecifier.text);
-		} else if (
-			ts.isImportEqualsDeclaration(node) &&
-			ts.isExternalModuleReference(node.moduleReference) &&
-			ts.isStringLiteral(node.moduleReference.expression)
-		) {
-			specifiers.push(node.moduleReference.expression.text);
-		} else if (
-			ts.isImportTypeNode(node) &&
-			ts.isLiteralTypeNode(node.argument) &&
-			ts.isStringLiteral(node.argument.literal)
-		) {
-			specifiers.push(node.argument.literal.text);
-		} else if (ts.isModuleDeclaration(node) && ts.isStringLiteral(node.name)) {
-			// `declare module "svelte"` augments the host's Svelte, so it needs one.
-			specifiers.push(node.name.text);
-		}
-		ts.forEachChild(node, visit);
-	};
-	visit(sourceFile);
+	const found = scanDeclarationImports(source, fileName, {
+		moduleDeclarations: true,
+	});
+	const ofKind = (...kinds) =>
+		found
+			.filter(({ kind }) => kinds.includes(kind))
+			.map(({ specifier }) => specifier);
 	return {
-		specifiers,
-		referencedPaths: sourceFile.referencedFiles.map(({ fileName }) => fileName),
-		typeReferences: sourceFile.typeReferenceDirectives.map(
-			({ fileName }) => fileName,
-		),
+		specifiers: ofKind("type", "declare-module"),
+		referencedPaths: ofKind("reference-path"),
+		typeReferences: ofKind("reference-types"),
 	};
 }
 
@@ -258,7 +223,7 @@ export function findSvelteTypeImports({ dir, pkg }) {
 	const undeclaredReason = (specifier) =>
 		isNodeBuiltinSpecifier(specifier)
 			? null
-			: declared.has(packageNameOf(specifier))
+			: declared.has(toPackageName(specifier))
 				? null
 				: isSvelteSpecifier(specifier)
 					? `imports "${specifier}"; hosts install no Svelte`

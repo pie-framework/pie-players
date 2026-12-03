@@ -18,8 +18,8 @@
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import ts from "typescript";
 
+import { scanSourceImports } from "./lib/package-import-graph.mjs";
 import { walkFiles } from "./lib/walk-files.mjs";
 
 const DEFAULT_ROOT = process.cwd();
@@ -62,41 +62,6 @@ function isSourceFile(filePath) {
 	);
 }
 
-/** The script blocks of a `.svelte` file, or the whole file otherwise. */
-function scriptSources(file, text) {
-	if (!file.endsWith(".svelte")) return [text];
-	return [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(
-		(match) => match[1],
-	);
-}
-
-function staticSpecifiers(file, text) {
-	const specifiers = [];
-	for (const source of scriptSources(file, text)) {
-		const sourceFile = ts.createSourceFile(
-			file,
-			source,
-			ts.ScriptTarget.Latest,
-			true,
-			ts.ScriptKind.TS,
-		);
-		for (const statement of sourceFile.statements) {
-			const isStatic =
-				(ts.isImportDeclaration(statement) &&
-					!statement.importClause?.isTypeOnly) ||
-				(ts.isExportDeclaration(statement) && !statement.isTypeOnly);
-			if (
-				isStatic &&
-				statement.moduleSpecifier &&
-				ts.isStringLiteralLike(statement.moduleSpecifier)
-			) {
-				specifiers.push(statement.moduleSpecifier.text);
-			}
-		}
-	}
-	return specifiers;
-}
-
 export function checkLocaleLazyLoading(root = DEFAULT_ROOT) {
 	const packagesDir = path.join(root, "packages");
 	const files = readdirSync(packagesDir)
@@ -109,7 +74,8 @@ export function checkLocaleLazyLoading(root = DEFAULT_ROOT) {
 	const violations = [];
 	for (const file of files) {
 		const text = readFileSync(file, "utf8");
-		for (const specifier of staticSpecifiers(file, text)) {
+		for (const { specifier, kind } of scanSourceImports(text, file)) {
+			if (kind !== "static") continue;
 			const locale = localeOfSpecifier(specifier);
 			if (locale) {
 				violations.push({

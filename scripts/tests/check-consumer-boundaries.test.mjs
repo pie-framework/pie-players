@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import {
+	copyFileSync,
+	mkdirSync,
+	mkdtempSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,6 +42,8 @@ describe("check-consumer-boundaries as a script", () => {
 		mkdirSync(path.join(root, "apps", "demo"), { recursive: true });
 		for (const script of [
 			"check-consumer-boundaries.mjs",
+			"lib/package-import-graph.mjs",
+			"lib/package-specifier.mjs",
 			"lib/walk-files.mjs",
 		]) {
 			copyFileSync(
@@ -43,6 +51,11 @@ describe("check-consumer-boundaries as a script", () => {
 				path.join(root, "scripts", script),
 			);
 		}
+		// The scanner parses with the repository's TypeScript.
+		symlinkSync(
+			fileURLToPath(new URL("../../node_modules", import.meta.url)),
+			path.join(root, "node_modules"),
+		);
 		writeFileSync(
 			path.join(root, "apps", "demo", "page.ts"),
 			'import "@pie-players/pie-section-player/components/Layout.svelte?customElement";\n',

@@ -10,7 +10,8 @@ import { rmSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
-import { getImportTarget, splitPackageSpecifier } from "./lib/pack-inspection.mjs";
+import { getImportTarget } from "./lib/pack-inspection.mjs";
+import { splitPackageSpecifier } from "./lib/package-specifier.mjs";
 import {
 	collectFixturePackageNames,
 	createFixtureProject,

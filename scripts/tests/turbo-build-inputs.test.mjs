@@ -16,7 +16,9 @@ function scriptsRunByPackageBuilds() {
 			if (!existsSync(manifestPath)) continue;
 			const { scripts = {} } = JSON.parse(readFileSync(manifestPath, "utf8"));
 			for (const command of Object.values(scripts)) {
-				for (const match of command.matchAll(/\.\.\/\.\.\/(scripts\/[\w./-]+\.mjs)/g)) {
+				for (const match of command.matchAll(
+					/\.\.\/\.\.\/(scripts\/[\w./-]+\.mjs)/g,
+				)) {
 					found.add(match[1]);
 				}
 			}
@@ -33,11 +35,14 @@ function relativeImportClosure(entries) {
 		const file = queue.shift();
 		if (seen.has(file)) continue;
 		seen.add(file);
-		// The transpiler rejects a hashbang line, which a script may start with.
-		const source = readFileSync(path.join(REPO, file), "utf8").replace(/^#!.*/, "");
-		for (const { specifier } of scanScriptImports(source)) {
-			if (!specifier.startsWith(".")) continue;
-			const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier));
+		const source = readFileSync(path.join(REPO, file), "utf8");
+		for (const { specifier, kind } of scanScriptImports(source)) {
+			// The build scripts load modules only by import; an `asset-url` match
+			// is a pattern over the text, which a comment may hold.
+			if (kind === "asset-url" || !specifier.startsWith(".")) continue;
+			const target = path.posix.normalize(
+				path.posix.join(path.posix.dirname(file), specifier),
+			);
 			if (target.startsWith("scripts/")) queue.push(target);
 		}
 	}
@@ -57,10 +62,15 @@ describe("turbo build inputs", () => {
 	const buildScripts = scriptsRunByPackageBuilds();
 
 	test("a package build runs a repository script", () => {
-		expect(buildScripts).toContain("scripts/prune-unreachable-declarations.mjs");
+		expect(buildScripts).toContain(
+			"scripts/prune-unreachable-declarations.mjs",
+		);
 	});
 
-	test.each(relativeImportClosure(buildScripts))("%s is a build input", (file) => {
-		expect(inputs.has(file)).toBe(true);
-	});
+	test.each(relativeImportClosure(buildScripts))(
+		"%s is a build input",
+		(file) => {
+			expect(inputs.has(file)).toBe(true);
+		},
+	);
 });

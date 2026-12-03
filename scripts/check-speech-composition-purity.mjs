@@ -25,8 +25,11 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import ts from "typescript";
 
+import {
+	scanSourceImports,
+	sourceLocation,
+} from "./lib/package-import-graph.mjs";
 import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
@@ -78,50 +81,6 @@ function rel(p) {
 	return path.relative(ROOT, p).replaceAll("\\", "/");
 }
 
-function stringLiteralValue(node) {
-	return ts.isStringLiteralLike(node) ? node.text : null;
-}
-
-function collectModuleSpecifiers(sourceFile) {
-	const specifiers = [];
-	const addSpecifier = (node) => {
-		const specifier = stringLiteralValue(node);
-		if (!specifier) return;
-		const { line, character } = sourceFile.getLineAndCharacterOfPosition(
-			node.getStart(sourceFile),
-		);
-		specifiers.push({
-			specifier,
-			location: `${line + 1}:${character + 1}`,
-		});
-	};
-
-	const visit = (node) => {
-		if (ts.isImportDeclaration(node) && node.moduleSpecifier) {
-			addSpecifier(node.moduleSpecifier);
-		} else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
-			addSpecifier(node.moduleSpecifier);
-		} else if (
-			ts.isImportEqualsDeclaration(node) &&
-			ts.isExternalModuleReference(node.moduleReference)
-		) {
-			addSpecifier(node.moduleReference.expression);
-		} else if (
-			ts.isCallExpression(node) &&
-			node.arguments.length === 1 &&
-			(node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-				(ts.isIdentifier(node.expression) &&
-					node.expression.text === "require"))
-		) {
-			addSpecifier(node.arguments[0]);
-		}
-		ts.forEachChild(node, visit);
-	};
-
-	visit(sourceFile);
-	return specifiers;
-}
-
 const violations = [];
 const files = walkFiles(CORE_DIR, {
 	// The DOM adapter subtree is intentionally allowed DOM/renderer access.
@@ -135,19 +94,12 @@ for (const file of files) {
 	// anyway, but skipping keeps intent explicit.)
 	if (file === path.join(CORE_DIR, "index.ts")) continue;
 	const src = readFileSync(file, "utf8");
-	const sourceFile = ts.createSourceFile(
-		file,
-		src,
-		ts.ScriptTarget.Latest,
-		true,
-		ts.ScriptKind.TS,
-	);
-	for (const { specifier, location } of collectModuleSpecifiers(sourceFile)) {
+	for (const { specifier, start } of scanSourceImports(src, file)) {
 		for (const { matches, reason } of FORBIDDEN_IMPORT_RULES) {
 			if (matches(specifier)) {
 				violations.push({
 					file: rel(file),
-					location,
+					location: sourceLocation(src, start),
 					specifier,
 					reason,
 				});

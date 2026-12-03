@@ -6,6 +6,9 @@
  * file and ignores specifiers inside comments, strings and template literals.
  * Declaration files go through the TypeScript parser, since the transpiler
  * drops every type-only import. Stylesheets are scanned for `@import`.
+ * `scanSourceImports` reads the repository's own TypeScript, JavaScript and
+ * Svelte sources with the TypeScript parser, for the checks that read source
+ * rather than build output.
  *
  * A package has two runtime builds. The npm build under `dist/` leaves its
  * dependencies as bare imports for the consumer's bundler. The browser build
@@ -17,6 +20,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { builtinModules } from "node:module";
 import path from "node:path";
 import ts from "typescript";
+
+import { toPackageName } from "./package-specifier.mjs";
 
 const SCRIPT_FILE = /\.[cm]?js$/;
 const DECLARATION_FILE = /\.d\.[cm]?ts$/;
@@ -51,7 +56,8 @@ const ASSET_URL_PATTERN =
  */
 export function scanScriptImports(code) {
 	const imports = scriptScanner
-		.scanImports(code)
+		// The transpiler rejects a hashbang line, which a script may start with.
+		.scanImports(code.replace(/^#!.*/, ""))
 		.filter((entry) => entry.kind in SCRIPT_IMPORT_KINDS)
 		.filter((entry) => !entry.path.includes("${"))
 		.map((entry) => ({
@@ -70,8 +76,15 @@ export function scanScriptImports(code) {
  * (type-only ones included), `import x = require()`, `import("x")` types and
  * `/// <reference>` directives. `reference-types` names a package under the
  * `types` of a `/// <reference types>`.
+ *
+ * With `moduleDeclarations`, a `declare module "x"` names `x` as well, kind
+ * `declare-module`: an augmentation of a module needs that module's types.
  */
-export function scanDeclarationImports(code, fileName = "index.d.ts") {
+export function scanDeclarationImports(
+	code,
+	fileName = "index.d.ts",
+	{ moduleDeclarations = false } = {},
+) {
 	const source = ts.createSourceFile(
 		fileName,
 		code,
@@ -102,6 +115,12 @@ export function scanDeclarationImports(code, fileName = "index.d.ts") {
 			ts.isStringLiteral(node.argument.literal)
 		) {
 			found.push({ specifier: node.argument.literal.text, kind: "type" });
+		} else if (
+			moduleDeclarations &&
+			ts.isModuleDeclaration(node) &&
+			ts.isStringLiteral(node.name)
+		) {
+			found.push({ specifier: node.name.text, kind: "declare-module" });
 		}
 		ts.forEachChild(node, visit);
 	};
@@ -115,6 +134,114 @@ export function scanDeclarationImports(code, fileName = "index.d.ts") {
 	return found;
 }
 
+// A `<script>` block of a Svelte component; an attribute value may hold a `>`.
+const SVELTE_SCRIPT_PATTERN =
+	/<script\b(?:[^>"']|"[^"]*"|'[^']*')*>([\s\S]*?)<\/script>/g;
+
+const scriptKindFor = (fileName) => {
+	const extension = path.extname(fileName);
+	if (extension === ".tsx") return ts.ScriptKind.TSX;
+	if (extension === ".jsx") return ts.ScriptKind.JSX;
+	if ([".js", ".mjs", ".cjs"].includes(extension)) return ts.ScriptKind.JS;
+	return ts.ScriptKind.TS;
+};
+
+const isRequire = (callee) =>
+	(ts.isIdentifier(callee) && callee.text === "require") ||
+	(ts.isPropertyAccessExpression(callee) &&
+		ts.isIdentifier(callee.expression) &&
+		callee.expression.text === "require" &&
+		callee.name.text === "resolve");
+
+const scanSourceText = (code, fileName, scriptKind) => {
+	const source = ts.createSourceFile(
+		fileName,
+		code,
+		ts.ScriptTarget.Latest,
+		true,
+		scriptKind,
+	);
+	const found = [];
+	const add = (literal, kind) => {
+		if (literal && ts.isStringLiteralLike(literal)) {
+			found.push({
+				specifier: literal.text,
+				kind,
+				start: literal.getStart(source),
+			});
+		}
+	};
+	const visit = (node) => {
+		if (ts.isImportDeclaration(node)) {
+			add(
+				node.moduleSpecifier,
+				node.importClause?.isTypeOnly ? "type" : "static",
+			);
+		} else if (ts.isExportDeclaration(node)) {
+			add(node.moduleSpecifier, node.isTypeOnly ? "type" : "static");
+		} else if (
+			ts.isImportEqualsDeclaration(node) &&
+			ts.isExternalModuleReference(node.moduleReference)
+		) {
+			add(
+				node.moduleReference.expression,
+				node.isTypeOnly ? "type" : "require",
+			);
+		} else if (
+			ts.isImportTypeNode(node) &&
+			ts.isLiteralTypeNode(node.argument)
+		) {
+			add(node.argument.literal, "type");
+		} else if (ts.isCallExpression(node) && node.arguments.length > 0) {
+			if (node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+				add(node.arguments[0], "dynamic");
+			} else if (isRequire(node.expression)) {
+				add(node.arguments[0], "require");
+			}
+		}
+		ts.forEachChild(node, visit);
+	};
+	visit(source);
+	return found;
+};
+
+/**
+ * The module specifiers a TypeScript or JavaScript source names, or the
+ * `<script>` blocks of a Svelte component when `fileName` ends in `.svelte`.
+ * Parsed, so a specifier in a comment or a string names nothing. Each entry
+ * has the `specifier`, the offset of its string literal in `code` as `start`,
+ * and its `kind`:
+ *
+ * - `static`: `import` and `export ... from`, an inline `type` modifier
+ *   included, since the statement still loads the module;
+ * - `type`: `import type`, `export type ... from` and an `import("x")` type;
+ * - `dynamic`: `import("x")`;
+ * - `require`: `require("x")`, `require.resolve("x")` and
+ *   `import x = require("x")`.
+ */
+export function scanSourceImports(code, fileName = "source.ts") {
+	if (!fileName.endsWith(".svelte")) {
+		return scanSourceText(code, fileName, scriptKindFor(fileName));
+	}
+	return [...code.matchAll(SVELTE_SCRIPT_PATTERN)].flatMap((match) => {
+		const offset =
+			match.index + match[0].length - match[1].length - "</script>".length;
+		return scanSourceText(match[1], fileName, ts.ScriptKind.TS).map(
+			(entry) => ({
+				...entry,
+				start: entry.start + offset,
+			}),
+		);
+	});
+}
+
+/** The 1-based `line:column` of a scanned entry's `start` in `code`. */
+export function sourceLocation(code, start) {
+	const before = code.slice(0, start);
+	const line = before.split("\n").length;
+	return `${line}:${start - before.lastIndexOf("\n")}`;
+}
+
 /** The module specifiers a stylesheet pulls in with `@import`. */
 export function scanStylesheetImports(code) {
 	const withoutComments = code.replace(CSS_COMMENT_PATTERN, "");
@@ -123,15 +250,6 @@ export function scanStylesheetImports(code) {
 		kind: "stylesheet",
 	}));
 }
-
-/** The npm package a bare specifier names: `@scope/name/deep` is `@scope/name`. */
-export const toPackageName = (specifier) => {
-	if (specifier.startsWith("@")) {
-		const [scope, name] = specifier.split("/");
-		return scope && name ? `${scope}/${name}` : specifier;
-	}
-	return specifier.split("/")[0];
-};
 
 /**
  * The specifier names something other than a package a consumer installs: a

@@ -43,17 +43,6 @@ const requireStringArray = (policy, pathSegments) => {
 	return value;
 };
 
-/** `@scope/name/sub/path` as its package name and the `exports` key it names. */
-export const splitPackageSpecifier = (specifier) => {
-	const segments = specifier.split("/");
-	const nameLength = specifier.startsWith("@") ? 2 : 1;
-	const rest = segments.slice(nameLength).join("/");
-	return {
-		name: segments.slice(0, nameLength).join("/"),
-		subpath: rest ? `./${rest}` : ".",
-	};
-};
-
 /** The file an ESM import of `subpath` loads from `pkg`, or null. */
 export const getImportTarget = (pkg, subpath = ".") => {
 	const exp =

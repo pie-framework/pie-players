@@ -74,6 +74,230 @@ describe("resolvePieTheme", () => {
 		expect(resolved.diagnostics).toEqual([]);
 	});
 
+	test("fills a light custom scheme from the light Base Theme under either", () => {
+		// Filled from the dark Base Theme, this scheme's white page took dark
+		// buttons, white borders and a yellow primary, though its receipt was clean.
+		const receipt = register([
+			{
+				id: "district-blue-on-white",
+				variables: {
+					"--pie-text": "#0028a1",
+					"--pie-background": "#ffffff",
+					"--pie-blue-grey-300": "#75a2ff",
+				},
+			},
+		]);
+		const light = resolvePieTheme({ requestedScheme: "district-blue-on-white" });
+		const dark = resolvePieTheme({
+			baseTheme: "dark",
+			requestedScheme: "district-blue-on-white",
+		});
+
+		expect(receipt.diagnostics).toEqual([]);
+		expect(dark.variables).toEqual(light.variables);
+		expect(dark.diagnostics).toEqual([]);
+		expect(dark.colorScheme).toBe("light");
+		expect(dark.variables["--pie-annotation-underline-dark"]).toBe(
+			getBaseThemeVariables("light")["--pie-annotation-underline"],
+		);
+	});
+
+	test.each([
+		"oklch(100% 0 0)",
+		"hsl(0 0% 100%)",
+		"rgb(255 255 255)",
+		"ivory",
+		"lab(100 0 0)",
+		"color(display-p3 1 1 1)",
+		"white",
+		"WHITE",
+		"rgba(255, 255, 255)",
+		"rgba(255, 255, 255, 1)",
+		"rgb(255, 255, 255, 1)",
+		"rgb(255 255 255 / 100%)",
+		"hsla(0deg, 0%, 100%, 1)",
+		"#ffffffff",
+		"#ffff",
+	])(
+		"fills a light custom scheme written as %s from the light Base Theme",
+		(background) => {
+			const id = `district-page-${background.replace(/\W+/g, "-")}`;
+			const receipt = register([
+				{
+					id,
+					variables: {
+						"--pie-text": "#0028a1",
+						"--pie-background": background,
+						"--pie-blue-grey-300": "#75a2ff",
+					},
+				},
+			]);
+			const light = resolvePieTheme({ requestedScheme: id });
+			const dark = resolvePieTheme({ baseTheme: "dark", requestedScheme: id });
+
+			expect(receipt.diagnostics).toEqual([]);
+			expect(dark.variables).toEqual(light.variables);
+			expect(dark.colorScheme).toBe("light");
+		},
+	);
+
+	// Each authored form must measure exactly like its hex equivalent: the same
+	// receipt, the same polarity, and the same fill under either Base Theme.
+	test.each([
+		["rgba(241, 241, 241)", "#f1f1f1", "#0028a1", "#0028a1", "light"],
+		["rgba(241,241,241,1)", "#f1f1f1", "#0028a1", "#0028a1", "light"],
+		["whitesmoke", "#f5f5f5", "#0028a1", "#0028a1", "light"],
+		["yellow", "#ffff00", "#0028a1", "#0028a1", "light"],
+		["wheat", "#f5deb3", "tomato", "#ff6347", "light"],
+		["rgba(20, 20, 20)", "#141414", "#ffffff", "#ffffff", "dark"],
+		["rgb(17, 17, 17, 1)", "#111111", "rgba(255, 255, 255)", "#ffffff", "dark"],
+		["#000000", "#000000", "yellow", "#ffff00", "dark"],
+		["#000000", "#000000", "white", "#ffffff", "dark"],
+		["navy", "#000080", "rgba(255, 255, 255, 1)", "#ffffff", "dark"],
+	] as const)(
+		"measures a page of %s like %s (text %s)",
+		(background, backgroundHex, text, textHex, polarity) => {
+			const id = `authored-${background}-${text}`.replace(/\W+/g, "-");
+			const authored = register([
+				{
+					id,
+					variables: { "--pie-background": background, "--pie-text": text },
+				},
+			]);
+			const hex = register([
+				{
+					id: `${id}-hex`,
+					variables: {
+						"--pie-background": backgroundHex,
+						"--pie-text": textHex,
+					},
+				},
+			]);
+			const summary = (diagnostics: readonly { code: string }[]) =>
+				diagnostics.map(({ code, ...rest }) => ({
+					code,
+					message: (rest as { message?: string }).message,
+					token: (rest as { token?: string }).token,
+				}));
+
+			expect(summary(authored.diagnostics)).toEqual(summary(hex.diagnostics));
+			expect(authored.diagnostics.map((item) => item.code)).not.toContain(
+				"contrast-unmeasurable",
+			);
+			for (const baseTheme of ["light", "dark"] as const) {
+				const a = resolvePieTheme({ baseTheme, requestedScheme: id });
+				const b = resolvePieTheme({ baseTheme, requestedScheme: `${id}-hex` });
+				expect(a.colorScheme).toBe(polarity);
+				expect(b.colorScheme).toBe(polarity);
+				const {
+					"--pie-background": _a,
+					"--pie-text": _b,
+					...aRest
+				} = a.variables;
+				const {
+					"--pie-background": _c,
+					"--pie-text": _d,
+					...bRest
+				} = b.variables;
+				expect(aRest).toEqual(bRest);
+			}
+			const light = resolvePieTheme({ requestedScheme: id }).variables;
+			const dark = resolvePieTheme({
+				baseTheme: "dark",
+				requestedScheme: id,
+			}).variables;
+			if (polarity === "light") expect(dark).toEqual(light);
+		},
+	);
+
+	test.each([
+		["light", "rgba(17, 17, 17)", "#111111", "#ffffff"],
+		["light", "rgb(17, 17, 17, 1)", "#111111", "#ffffff"],
+		["light", "#000000", "#000000", "white"],
+		["dark", "white", "#ffffff", "#111111"],
+		["dark", "rgba(255, 255, 255)", "#ffffff", "#111111"],
+	] as const)(
+		"measures explicit host variables under the %s base: %s page like %s",
+		(baseTheme, background, backgroundHex, text) => {
+			const authored = resolvePieTheme({
+				baseTheme,
+				variables: { "--pie-background": background, "--pie-text": text },
+			});
+			const hex = resolvePieTheme({
+				baseTheme,
+				variables: { "--pie-background": backgroundHex, "--pie-text": text },
+			});
+			expect(authored.colorScheme).toBe(hex.colorScheme);
+			expect(authored.diagnostics).toEqual(hex.diagnostics);
+			expect(authored.diagnostics.map((item) => item.code)).not.toContain(
+				"contrast-unmeasurable",
+			);
+			expect(authored.variables["--pie-annotation-yellow-highlight"]).toBe(
+				hex.variables["--pie-annotation-yellow-highlight"],
+			);
+			const { "--pie-background": _a, ...aRest } = authored.variables;
+			const { "--pie-background": _b, ...bRest } = hex.variables;
+			expect(aRest).toEqual(bRest);
+		},
+	);
+
+	test.each([
+		"__proto__",
+		"constructor",
+		"toString",
+		"valueOf",
+		"hasOwnProperty",
+	])(
+		"rejects the unknown color() space %s without breaking the registry",
+		(space) => {
+			const id = `unknown-space-${space.replace(/\W+/g, "-")}`;
+			let receipt: ReturnType<typeof register> | undefined;
+			expect(() => {
+				receipt = register([
+					{
+						id,
+						variables: {
+							"--pie-background": `color(${space} 1 1 1)`,
+							"--pie-text": "#000000",
+						},
+					},
+				]);
+			}).not.toThrow();
+			expect(receipt?.acceptedSchemeIds).toEqual([id]);
+			expect(receipt?.diagnostics.map((item) => item.code)).toContain(
+				"contrast-unmeasurable",
+			);
+			expect(
+				listPieColorSchemes().schemes.find((scheme) => scheme.id === id)
+					?.preview.bg,
+			).toBe("#ffffff");
+			expect(resolvePieTheme({ requestedScheme: id }).status).toBe("custom");
+			expect(resolvePieTheme({ requestedScheme: id }).colorScheme).toBeNull();
+
+			const later = register([
+				{
+					id: `${id}-later`,
+					variables: { "--pie-background": "#ffffff", "--pie-text": "#000000" },
+				},
+			]);
+			expect(later.acceptedSchemeIds).toEqual([`${id}-later`]);
+			expect(
+				resolvePieTheme({ requestedScheme: "black-on-white" }).status,
+			).toBe("built-in");
+		},
+	);
+
+	test("fills a custom scheme without a measurable page from the selected Base Theme", () => {
+		register([{ id: "district-ink", variables: { "--pie-text": "#ffffff" } }]);
+		const dark = resolvePieTheme({
+			baseTheme: "dark",
+			requestedScheme: "district-ink",
+		});
+		expect(dark.variables["--pie-background"]).toBe(
+			getBaseThemeVariables("dark")["--pie-background"],
+		);
+	});
+
 	test("collapses fixed component hues under any scheme, built-in or custom", () => {
 		register([
 			{ id: "district-two-colour", variables: { "--pie-text": "#ffffff" } },

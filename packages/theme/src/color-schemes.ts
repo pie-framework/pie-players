@@ -1,3 +1,4 @@
+import { parseStableColor } from "./css-color.js";
 import {
 	createBuiltInColorSchemeDescriptor,
 	createPieColorSchemePreview,
@@ -74,52 +75,6 @@ const BUILT_IN_IDS = new Set(
 	listBuiltInColorSchemeDefinitions().map((scheme) => scheme.id),
 );
 
-const OPAQUE_NAMED_COLORS = new Set(
-	`aliceblue antiquewhite aqua aquamarine azure beige bisque black
-	blanchedalmond blue blueviolet brown burlywood cadetblue chartreuse
-	chocolate coral cornflowerblue cornsilk crimson cyan darkblue darkcyan
-	darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
-	darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen
-	darkslateblue darkslategray darkslategrey darkturquoise darkviolet
-	deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite
-	forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green
-	greenyellow grey honeydew hotpink indianred indigo ivory khaki lavender
-	lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan
-	lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon
-	lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue
-	lightyellow lime limegreen linen magenta maroon mediumaquamarine mediumblue
-	mediumorchid mediumpurple mediumseagreen mediumslateblue mediumspringgreen
-	mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin
-	navajowhite navy oldlace olive olivedrab orange orangered orchid
-	palegoldenrod palegreen paleturquoise palevioletred papayawhip peachpuff
-	peru pink plum powderblue purple rebeccapurple red rosybrown royalblue
-	saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue
-	slateblue slategray slategrey snow springgreen steelblue tan teal thistle
-	tomato turquoise violet wheat white whitesmoke yellow yellowgreen`.split(
-		/\s+/,
-	),
-);
-const CSS_NUMBER_SOURCE = String.raw`[+-]?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?`;
-const CSS_NUMBER = new RegExp(`^${CSS_NUMBER_SOURCE}$`, "i");
-const CSS_PERCENTAGE = new RegExp(`^${CSS_NUMBER_SOURCE}%$`, "i");
-const CSS_NUMBER_OR_PERCENTAGE = new RegExp(`^${CSS_NUMBER_SOURCE}%?$`, "i");
-const CSS_ANGLE = new RegExp(
-	`^${CSS_NUMBER_SOURCE}(?:deg|grad|rad|turn)?$`,
-	"i",
-);
-const CSS_WHITESPACE = /[ \t\n\f\r]+/;
-const CSS_COLOR_SPACES = new Set([
-	"srgb",
-	"srgb-linear",
-	"display-p3",
-	"a98-rgb",
-	"prophoto-rgb",
-	"rec2020",
-	"xyz",
-	"xyz-d50",
-	"xyz-d65",
-]);
-
 function freezeVariables(variables: ThemeVariables): Readonly<ThemeVariables> {
 	return Object.freeze({ ...variables });
 }
@@ -132,116 +87,13 @@ function freezeDiagnostics(
 	);
 }
 
-function trimCssWhitespace(value: string): string {
-	return value.replace(/^[ \t\n\f\r]+|[ \t\n\f\r]+$/g, "");
-}
-
-function isAscii(value: string): boolean {
-	for (let index = 0; index < value.length; index += 1) {
-		if (value.charCodeAt(index) > 0x7f) return false;
-	}
-	return true;
-}
-
-function hasComponents(
-	body: string,
-	predicates: readonly RegExp[],
-	allowCommas = false,
-): boolean {
-	if (body.includes("/")) return false;
-	const hasCommas = body.includes(",");
-	if (hasCommas && !allowCommas) return false;
-	const components = (
-		hasCommas ? body.split(",") : trimCssWhitespace(body).split(CSS_WHITESPACE)
-	).map(trimCssWhitespace);
-	return (
-		components.length === predicates.length &&
-		components.every(
-			(component, index) =>
-				component.length > 0 && predicates[index]?.test(component),
-		)
-	);
-}
-
 /**
  * A Scheme Preview is portable catalog data, so retain only deterministic,
  * opaque color forms that can be checked identically without a DOM. Unsupported
  * syntax affects the preview swatch only; the authored theme variable is kept.
  */
 function isStablePreviewColor(value: string | undefined): boolean {
-	// This deliberately supported preview subset is ASCII. Rejecting other code
-	// points also prevents JavaScript's broader whitespace and Unicode case folding
-	// from accepting strings that CSS tokenization rejects.
-	if (!value || !isAscii(value)) return false;
-	const normalized = trimCssWhitespace(value).toLowerCase();
-	if (!normalized) return false;
-	if (/^#[\da-f]{3}$/i.test(normalized) || /^#[\da-f]{6}$/i.test(normalized)) {
-		return true;
-	}
-	if (OPAQUE_NAMED_COLORS.has(normalized)) return true;
-
-	// A flat body deliberately rules out relative colors, color-mix(), calc(),
-	// var(), and any other nested or host-dependent expression.
-	const functionMatch = /^([a-z-]+)\(([^()]*)\)$/.exec(normalized);
-	if (!functionMatch) return false;
-	const [, functionName, body] = functionMatch;
-	if (!functionName || body === undefined) return false;
-
-	switch (functionName) {
-		case "rgb": {
-			if (body.includes(",")) {
-				return (
-					hasComponents(body, [CSS_NUMBER, CSS_NUMBER, CSS_NUMBER], true) ||
-					hasComponents(
-						body,
-						[CSS_PERCENTAGE, CSS_PERCENTAGE, CSS_PERCENTAGE],
-						true,
-					)
-				);
-			}
-			return hasComponents(body, [
-				CSS_NUMBER_OR_PERCENTAGE,
-				CSS_NUMBER_OR_PERCENTAGE,
-				CSS_NUMBER_OR_PERCENTAGE,
-			]);
-		}
-		case "hsl":
-		case "hwb":
-			return hasComponents(
-				body,
-				[CSS_ANGLE, CSS_PERCENTAGE, CSS_PERCENTAGE],
-				functionName === "hsl",
-			);
-		case "lab":
-		case "oklab":
-			return hasComponents(body, [
-				CSS_NUMBER_OR_PERCENTAGE,
-				CSS_NUMBER_OR_PERCENTAGE,
-				CSS_NUMBER_OR_PERCENTAGE,
-			]);
-		case "lch":
-		case "oklch":
-			return hasComponents(body, [
-				CSS_NUMBER_OR_PERCENTAGE,
-				CSS_NUMBER_OR_PERCENTAGE,
-				CSS_ANGLE,
-			]);
-		case "color": {
-			if (body.includes(",") || body.includes("/")) return false;
-			const [space, ...components] =
-				trimCssWhitespace(body).split(CSS_WHITESPACE);
-			return Boolean(
-				space &&
-					CSS_COLOR_SPACES.has(space) &&
-					components.length === 3 &&
-					components.every((component) =>
-						CSS_NUMBER_OR_PERCENTAGE.test(component),
-					),
-			);
-		}
-		default:
-			return false;
-	}
+	return parseStableColor(value) !== null;
 }
 
 function createCustomDescriptor(
@@ -547,6 +399,22 @@ function followButtonFocusOutline<T extends Readonly<Record<string, string>>>(
 	return { ...layer, "--pie-focus-keyboard-outline": button };
 }
 
+/**
+ * The Base Theme that fills the tokens a custom scheme leaves unset. A scheme
+ * with a light page takes the light one whatever Base Theme is selected:
+ * registration measures every custom scheme over the light Base Theme, and the
+ * dark one's light inks and dark controls are illegible on a light page.
+ * Otherwise the selected Base Theme fills it.
+ */
+function customSchemeFillTheme(
+	baseTheme: "light" | "dark",
+	custom: CustomSchemeRecord | undefined,
+): "light" | "dark" {
+	return custom && resolvePaletteColorScheme(custom.variables) === "light"
+		? "light"
+		: baseTheme;
+}
+
 export function resolvePieTheme(
 	input: ResolvePieThemeInput = {},
 ): ThemeResolution {
@@ -561,8 +429,13 @@ export function resolvePieTheme(
 	const explicitVariables = followButtonFocusOutline(
 		normalizeExplicitVariables(input.variables),
 	);
+	const custom =
+		requestedScheme === "default" ||
+		getBuiltInColorSchemeDefinition(requestedScheme)
+			? undefined
+			: customSchemes.get(requestedScheme);
 	const variables: ThemeVariables = {
-		...getBaseThemeVariables(baseTheme),
+		...getBaseThemeVariables(customSchemeFillTheme(baseTheme, custom)),
 		...providerVariables,
 		...palette,
 	};
@@ -578,7 +451,6 @@ export function resolvePieTheme(
 
 	if (requestedScheme !== "default") {
 		const builtIn = getBuiltInColorSchemeDefinition(requestedScheme);
-		const custom = customSchemes.get(requestedScheme);
 		if (builtIn) {
 			// Built-ins completely replace the required accessibility palette.
 			// Optional component hooks remain with the provider and the host's palette when the built-in
@@ -596,6 +468,13 @@ export function resolvePieTheme(
 			Object.assign(variables, getRegisteredSchemeDefaults());
 			const customVariables = followButtonFocusOutline(custom.variables);
 			Object.assign(variables, customVariables);
+			// HighlightCoordinator picks the underline token by `data-theme`, which
+			// names the Base Theme rather than this scheme's page, so an undeclared
+			// dark underline takes the value filled for the page.
+			if (!customVariables["--pie-annotation-underline-dark"]) {
+				variables["--pie-annotation-underline-dark"] =
+					variables["--pie-annotation-underline"];
+			}
 			for (const token of Object.keys(customVariables)) {
 				contrastRelevantTokens.add(token);
 			}

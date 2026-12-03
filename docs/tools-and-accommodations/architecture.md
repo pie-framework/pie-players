@@ -621,7 +621,7 @@ Whether it shows follows the standard decision order: placement, the provider's 
 
 ### State Persistence Pattern
 
-Tools write state to the coordinator's `ElementToolStateStore`, keyed `assessmentId:sectionId:attemptId:itemId:elementId`, so each attempt keeps its own. The answer eliminator writes per element; the annotation toolbar writes per item, or per section when it sits outside an item, leaving the trailing parts empty; the color-scheme tool (`theme`) writes the learner's scheme per section and attempt. The host persists the store through two coordinator hooks:
+Tools write state to the coordinator's `ElementToolStateStore`, keyed `assessmentId:sectionId:attemptId:itemId:elementId`, so each attempt keeps its own. The answer eliminator writes per element; the annotation toolbar writes per item, or per section when it sits outside an item, leaving the trailing parts empty; the color-scheme tool (`theme`) writes the learner's scheme per assessment and attempt, leaving the section part empty, so the choice holds in every section of the attempt. The host persists the store through two coordinator hooks:
 
 ```typescript
 const coordinator = new ToolkitCoordinator({

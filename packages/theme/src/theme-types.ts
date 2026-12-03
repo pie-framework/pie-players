@@ -72,8 +72,9 @@ export type ThemeResolution = Readonly<{
 	status: PieThemeResolutionStatus;
 	variables: Readonly<ThemeVariables>;
 	/**
-	 * The CSS `color-scheme` keyword this resolution implies, or `null` when the
-	 * host keeps ownership of it -- which is every resolution without a scheme.
+	 * The CSS `color-scheme` keyword this resolution implies: the polarity of a
+	 * resolved scheme's palette, `dark` for the dark Base Theme, or `null` when
+	 * the host keeps ownership of it, as under the light Base Theme.
 	 */
 	colorScheme: "light" | "dark" | null;
 	diagnostics: readonly PieThemeDiagnostic[];

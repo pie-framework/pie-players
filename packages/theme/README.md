@@ -136,6 +136,11 @@ scheme included, through to the content it wraps.
 Each attribute has a property of the same name; the `palette` and `variables`
 properties take an object.
 
+An element with no `theme` stamps `data-theme="light"` on its target. Inside a
+DaisyUI page that switches a self-scoped subtree to DaisyUI's `light` theme, so
+a `<pie-theme>` that should follow the host's palette sets `theme` to the
+host's DaisyUI theme id.
+
 `default` means no named color scheme; the base theme and provider still apply.
 
 For any other `scheme` value, the requested and resolved scheme are separate
@@ -184,6 +189,7 @@ registered through any copy appears in every copy's `listPieColorSchemes()`, and
 
 - With `provider="auto"`, `pie-theme` uses the built-in `daisyui` provider adapter when DaisyUI tokens are present on the target scope.
 - `provider="none"` (`PIE_THEME_PROVIDER_NONE`) resolves no provider at all, leaving this package's shipped defaults. It reproduces the palette a host had before adopting a provider, and is the first check when colors differ between two environments.
+- Every DaisyUI theme id other than `dark` resolves to the light base, so the tokens the two Base Themes set as a light and dark pair — the annotation highlight fills and underline, the annotation toolbar border and `--pie-disabled-text` — come from the Base Theme matching the polarity the adapter measures on the page, held to their contrast minimum against it.
 - `DAISYUI_PIE_TOKEN_MAP` is the adapter's sole source. [How theming works](../../docs/theming/how-theming-works.md#provider-adapters) gives the reason the integration is an adapter, and [Token namespaces](../../docs/theming/how-theming-works.md#token-namespaces) shows how a host on another token vocabulary aliases its names to `--pie-*`.
 
 ## Runtime theme interface
@@ -222,7 +228,11 @@ A preview keeps only colors it can render opaque and deterministically:
   preview never inherits colors from the picker itself.
 
 The fallback changes only the preview; the scheme's variable keeps its authored
-value.
+value. Registration measures contrast, and a scheme's polarity is decided, in
+the kept set plus the `rgba()` and `hsla()` aliases and any of these forms
+stating an alpha of exactly 1 (`rgba(241, 241, 241, 1)`,
+`rgb(255 255 255 / 100%)`, `#ffffffff`). Any other alpha leaves a colour
+unmeasured.
 
 `observePieColorSchemes()` calls the listener immediately with the current
 snapshot, then once after each successful catalog-changing registration or
@@ -239,13 +249,13 @@ import { registerPieColorSchemes } from "@pie-players/pie-theme";
 
 const registration = registerPieColorSchemes([
   {
-    id: "district-high-contrast",
-    name: "District High Contrast",
-    description: "District accessibility palette",
+    id: "district-navy",
+    name: "District Navy",
+    description: "District palette on a white page",
     variables: {
-      "--pie-background": "#000000",
-      "--pie-text": "#ffffff",
-      "--pie-primary": "#00ffff",
+      "--pie-background": "#ffffff",
+      "--pie-text": "#111827",
+      "--pie-primary": "#1d4ed8",
     },
   },
 ]);
@@ -254,9 +264,22 @@ const registration = registerPieColorSchemes([
 registration.unregister();
 ```
 
-Then activate with `scheme="district-high-contrast"` on `pie-theme`.
+Then activate with `scheme="district-navy"` on `pie-theme`.
 
-Registered custom schemes are partial overlays. Each entry validates atomically
+The overlay above registers without a diagnostic because its page is white,
+where the light base chose every color it leaves unset. A page further from
+white has to carry more of them: a black one needs the dark base's inks and
+controls, as [SC scheme parity](#sc-scheme-parity) sets out.
+
+Registered custom schemes are partial overlays. A token an overlay leaves unset
+comes from the light Base Theme when its `--pie-background` is light, whatever
+`theme` is selected, since that is the palette registration measures it over;
+otherwise from the selected Base Theme. `--pie-annotation-underline-dark`
+follows the overlay's `--pie-annotation-underline` unless it declares both,
+because the toolkit picks between the two by `data-theme`, which names the
+Base Theme. Provider output still applies beneath the overlay, so a light-page
+scheme on a host with a dark DaisyUI theme also sets `provider="none"` or
+declares the tokens that adapter maps. Each entry validates atomically
 against the token registry's scheme-participation metadata; an invalid entry is
 rejected without dropping valid sibling entries. Built-in ids, `default`,
 unknown tokens, and excluded, private and legacy tokens cannot be registered.

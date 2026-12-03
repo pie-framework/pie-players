@@ -135,6 +135,7 @@ export type {
 // Logging
 export type { PieLogger } from "./logger.js";
 export {
+	applyDebugAttribute,
 	createPieLogger,
 	isGlobalDebugEnabled,
 	isTtsDebugEnabled,

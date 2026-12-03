@@ -1,7 +1,7 @@
 <script lang="ts">
 	import {
+		applyDebugAttribute,
 		createPieLogger,
-		isGlobalDebugEnabled,
 	} from "@pie-players/pie-players-shared";
 	import { coerceBooleanLike } from "@pie-players/pie-players-shared/ui/attribute-coercion";
 	import {
@@ -116,24 +116,7 @@
 		host = null as HTMLElement | null,
 	} = $props();
 
-	const isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
-	const debugEnabled = $derived.by(() => {
-		if (debug !== undefined && debug !== null) {
-			const debugStr = String(debug);
-			const debugValue = !(
-				debugStr.toLowerCase() === "false" ||
-				debugStr === "0" ||
-				debugStr === ""
-			);
-			if (isBrowser) {
-				try {
-					(window as any).PIE_DEBUG = debugValue;
-				} catch {}
-			}
-			return debugValue;
-		}
-		return isGlobalDebugEnabled();
-	});
+	const debugEnabled = $derived(applyDebugAttribute(debug));
 	const logger = createPieLogger("section-player-layout-kernel", () => debugEnabled);
 	let compositionSnapshot = $state<LayoutCompositionSnapshot>(
 		deriveLayoutCompositionSnapshot(EMPTY_COMPOSITION),

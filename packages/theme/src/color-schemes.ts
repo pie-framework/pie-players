@@ -6,9 +6,10 @@ import {
 	getBaseThemeVariables,
 	getBuiltInColorSchemeDefinition,
 	getDefaultColorSchemeDescriptor,
+	getRegisteredSchemeDefaults,
 	getSchemeParticipation,
 	listBuiltInColorSchemeDefinitions,
-	paletteHighlightFills,
+	palettePolarityFills,
 	resolvePaletteColorScheme,
 } from "./theme-definitions.js";
 import {
@@ -422,6 +423,9 @@ export function resolvePieTheme(
 	const providerVariables = followButtonFocusOutline(
 		normalizePieThemeVariables(input.providerVariables),
 	);
+	const palette = followButtonFocusOutline(
+		normalizeExplicitVariables(input.palette),
+	);
 	const explicitVariables = followButtonFocusOutline(
 		normalizeExplicitVariables(input.variables),
 	);
@@ -433,9 +437,13 @@ export function resolvePieTheme(
 	const variables: ThemeVariables = {
 		...getBaseThemeVariables(customSchemeFillTheme(baseTheme, custom)),
 		...providerVariables,
+		...palette,
 	};
 	// Provider adapters own validation/correction of their own palette. Resolver
-	// diagnostics cover managed schemes and explicit per-instance changes.
+	// diagnostics cover the host's palette, managed schemes and explicit
+	// per-instance changes. The palette's tokens join them only at measuring:
+	// a registered scheme replaces the palette's polarity fills as a
+	// provider's, so they do not count as declared below.
 	const contrastRelevantTokens = new Set<string>();
 	let resolvedScheme: PieColorSchemeDescriptor | null = null;
 	let status: ThemeResolution["status"] = "default";
@@ -445,7 +453,7 @@ export function resolvePieTheme(
 		const builtIn = getBuiltInColorSchemeDefinition(requestedScheme);
 		if (builtIn) {
 			// Built-ins completely replace the required accessibility palette.
-			// Optional component hooks remain provider-controlled when the built-in
+			// Optional component hooks remain with the provider and the host's palette when the built-in
 			// deliberately does not define them, matching the CSS adapter cascade.
 			Object.assign(variables, builtIn.variables);
 			for (const token of Object.keys(builtIn.variables)) {
@@ -455,10 +463,9 @@ export function resolvePieTheme(
 			status = "built-in";
 		} else if (custom) {
 			// A custom scheme is a palette a host chose for a learner, so fixed
-			// component hues collapse into it the way they do for a built-in. The
-			// overlay is applied after, so a scheme that wants a hue encoding kept
-			// declares `--pie-fixed-hue-collapse: 0%` itself.
-			variables["--pie-fixed-hue-collapse"] = "100%";
+			// component hues collapse into it and its choices invert, as a
+			// built-in's do, unless its own variables say otherwise.
+			Object.assign(variables, getRegisteredSchemeDefaults());
 			const customVariables = followButtonFocusOutline(custom.variables);
 			Object.assign(variables, customVariables);
 			// HighlightCoordinator picks the underline token by `data-theme`, which
@@ -488,19 +495,34 @@ export function resolvePieTheme(
 	for (const token of Object.keys(explicitVariables)) {
 		contrastRelevantTokens.add(token);
 	}
+	// A registered scheme replaces a provider's and a palette's polarity fills,
+	// as a built-in does, so the page paints the fills its registration was
+	// measured with.
 	Object.assign(
 		variables,
-		paletteHighlightFills(
+		palettePolarityFills(
 			variables,
-			new Set([...Object.keys(providerVariables), ...contrastRelevantTokens]),
+			new Set([
+				...Object.keys(
+					status === "custom"
+						? getRegisteredSchemeDefaults()
+						: { ...providerVariables, ...palette },
+				),
+				...contrastRelevantTokens,
+			]),
+			baseTheme,
 		),
 	);
-	if (contrastRelevantTokens.size > 0) {
+	const measuredTokens = new Set([
+		...Object.keys(palette),
+		...contrastRelevantTokens,
+	]);
+	if (measuredTokens.size > 0) {
 		diagnostics.push(
 			...diagnoseThemeContrast(
 				variables,
 				requestedScheme === "default" ? undefined : requestedScheme,
-				contrastRelevantTokens,
+				measuredTokens,
 			),
 		);
 	}
@@ -561,10 +583,21 @@ export function registerPieColorSchemes(
 			);
 			const resolved = {
 				...getBaseThemeVariables("light"),
+				...getRegisteredSchemeDefaults(),
 				...schemeVariables,
 			};
 			const declared = new Set(Object.keys(schemeVariables));
-			Object.assign(resolved, paletteHighlightFills(resolved, declared));
+			Object.assign(
+				resolved,
+				palettePolarityFills(
+					resolved,
+					new Set([
+						...Object.keys(getRegisteredSchemeDefaults()),
+						...declared,
+					]),
+					"light",
+				),
+			);
 			for (const item of diagnoseThemeContrast(
 				resolved,
 				validated.record.id,

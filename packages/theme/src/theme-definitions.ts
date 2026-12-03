@@ -25,6 +25,13 @@ export type ThemeContrastRelationship = Readonly<{
 	background: ThemeTokenName;
 	minimum: 3 | 4.5;
 	role: string;
+	/** The foreground may be the keyword `transparent`, which draws no cue and is not measured. */
+	skipWhenTransparent?: true;
+	/**
+	 * What components paint for a foreground the theme leaves unset. A pair the
+	 * theme sets neither half of is the component's, and is not measured.
+	 */
+	unsetAs?: string;
 }>;
 
 function deepFreeze<T>(value: T): T {
@@ -36,6 +43,35 @@ function deepFreeze<T>(value: T): T {
 	}
 	return value;
 }
+
+/**
+ * The choice states of a high-contrast palette. A selected answer takes the ink
+ * as its fill and the page colour as its text; a hovered answer keeps the page
+ * and gains an ink outline, which elements draw dashed. A two-colour palette has
+ * no fill that stands apart from both its page and its ink, so the states trade
+ * the two colours instead. Every built-in scheme and a registered scheme take
+ * them, and so does a palette over the Base Theme of the other polarity. The
+ * Base Themes leave them unset, so under either one an item's authored state
+ * colours render as authored.
+ */
+const INVERTED_CHOICE_STATES: Readonly<ThemeVariables> = deepFreeze({
+	"--pie-choice-hover-bg": "var(--pie-background)",
+	"--pie-choice-hover-color": "var(--pie-text)",
+	"--pie-choice-hover-outline": "var(--pie-text)",
+	"--pie-choice-selected-bg": "var(--pie-text)",
+	"--pie-choice-selected-color": "var(--pie-background)",
+	"--pie-choice-selected-outline": "var(--pie-text)",
+});
+
+/**
+ * What a registered scheme takes before its own variables: the hue collapse and
+ * choice states every built-in scheme sets. A scheme that wants a hue encoding
+ * kept declares `--pie-fixed-hue-collapse: 0%` itself.
+ */
+const REGISTERED_SCHEME_DEFAULTS: Readonly<ThemeVariables> = deepFreeze({
+	"--pie-fixed-hue-collapse": "100%",
+	...INVERTED_CHOICE_STATES,
+});
 
 const LIGHT_BASE_THEME: ThemeVariables = {
 	"--pie-text": "black",
@@ -188,6 +224,28 @@ const BASE_THEMES = deepFreeze({
 	dark: { ...DARK_BASE_THEME, ...DARK_BASE_ACCESSIBILITY_VARS },
 });
 
+const unsetIn = (
+	own: Readonly<ThemeVariables>,
+	other: Readonly<ThemeVariables>,
+): readonly ThemeTokenName[] =>
+	Object.freeze(
+		Object.keys(other)
+			.filter((token) => !(token in own))
+			.sort() as ThemeTokenName[],
+	);
+
+// What the other Base Theme or a scheme sets and this Base Theme does not.
+const BASE_THEME_UNSET_TOKENS = Object.freeze({
+	light: unsetIn(BASE_THEMES.light, {
+		...BASE_THEMES.dark,
+		...INVERTED_CHOICE_STATES,
+	}),
+	dark: unsetIn(BASE_THEMES.dark, {
+		...BASE_THEMES.light,
+		...INVERTED_CHOICE_STATES,
+	}),
+});
+
 const ANNOTATION_HIGHLIGHT_FILL_TOKENS = [
 	"--pie-annotation-yellow-highlight",
 	"--pie-annotation-green-highlight",
@@ -196,16 +254,17 @@ const ANNOTATION_HIGHLIGHT_FILL_TOKENS = [
 	"--pie-annotation-orange-highlight",
 ] as const;
 
-const annotationHighlightFills = (
+const pick = (
 	variables: Readonly<ThemeVariables>,
+	tokens: readonly string[],
 ): ThemeVariables =>
 	Object.fromEntries(
-		ANNOTATION_HIGHLIGHT_FILL_TOKENS.map((token) => [token, variables[token]]),
+		tokens.filter((token) => token in variables).map((token) => [token, variables[token]]),
 	);
 
 const ANNOTATION_HIGHLIGHT_FILLS = deepFreeze({
-	light: annotationHighlightFills(BASE_THEMES.light),
-	dark: annotationHighlightFills(BASE_THEMES.dark),
+	light: pick(BASE_THEMES.light, ANNOTATION_HIGHLIGHT_FILL_TOKENS),
+	dark: pick(BASE_THEMES.dark, ANNOTATION_HIGHLIGHT_FILL_TOKENS),
 });
 
 type ForcedColorsSystemColor = "Highlight" | "CanvasText" | "GrayText";
@@ -229,7 +288,9 @@ const FORCED_COLORS_THEME: Readonly<
 	"--pie-button-focus-outline": "Highlight",
 	"--pie-focus-keyboard-outline": "Highlight",
 	"--pie-focus-checked-border": "Highlight",
+	"--pie-choice-selected-outline": "Highlight",
 	// Borders and marks.
+	"--pie-choice-hover-outline": "CanvasText",
 	"--pie-border": "CanvasText",
 	"--pie-border-light": "CanvasText",
 	"--pie-border-dark": "CanvasText",
@@ -309,6 +370,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#f5f5f5",
 				"--pie-button-hover-border": "#000000",
 				"--pie-button-hover-color": "#000000",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#eeeeee",
 				"--pie-button-focus-outline": "#0000cc",
 				"--pie-focus-keyboard-outline": "#0000cc",
@@ -377,6 +439,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#1a1a1a",
 				"--pie-button-hover-border": "#ffffff",
 				"--pie-button-hover-color": "#ffffff",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#222222",
 				"--pie-button-focus-outline": "#ffff00",
 				"--pie-focus-keyboard-outline": "#ffff00",
@@ -445,6 +508,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#aaeedd",
 				"--pie-button-hover-border": "#3d0022",
 				"--pie-button-hover-color": "#3d0022",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#99ddbb",
 				"--pie-button-focus-outline": "#660044",
 				"--pie-focus-keyboard-outline": "#660044",
@@ -513,6 +577,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#000055",
 				"--pie-button-hover-border": "#ffff00",
 				"--pie-button-hover-color": "#ffff00",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#000044",
 				"--pie-button-focus-outline": "#ffff66",
 				"--pie-focus-keyboard-outline": "#ffff66",
@@ -582,6 +647,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#ffb3cc",
 				"--pie-button-hover-border": "#000000",
 				"--pie-button-hover-color": "#000000",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#ff99bb",
 				"--pie-button-focus-outline": "#880044",
 				"--pie-focus-keyboard-outline": "#880044",
@@ -650,6 +716,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#2a2a2a",
 				"--pie-button-hover-border": "#ffffff",
 				"--pie-button-hover-color": "#e0e0e0",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#222222",
 				"--pie-button-focus-outline": "#aaaaaa",
 				"--pie-focus-keyboard-outline": "#ffffff",
@@ -718,6 +785,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#dcdcdc",
 				"--pie-button-hover-border": "#4a4a4a",
 				"--pie-button-hover-color": "#4a4a4a",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#d0d0d0",
 				"--pie-button-focus-outline": "#3d3d3d",
 				"--pie-focus-keyboard-outline": "#3d3d3d",
@@ -787,6 +855,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#b8dcc3",
 				"--pie-button-hover-border": "#8e2464",
 				"--pie-button-hover-color": "#8e2464",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#a6d0b2",
 				"--pie-button-focus-outline": "#6d1a4c",
 				"--pie-focus-keyboard-outline": "#6d1a4c",
@@ -856,6 +925,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#c795d3",
 				"--pie-button-hover-border": "#000000",
 				"--pie-button-hover-color": "#000000",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#b982c8",
 				"--pie-button-focus-outline": "#4a1259",
 				"--pie-focus-keyboard-outline": "#4a1259",
@@ -924,6 +994,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-button-hover-bg": "#2b4576",
 				"--pie-button-hover-border": "#ffff55",
 				"--pie-button-hover-color": "#ffff55",
+				...INVERTED_CHOICE_STATES,
 				"--pie-button-active-bg": "#243a63",
 				"--pie-button-focus-outline": "#ffff99",
 				"--pie-focus-keyboard-outline": "#ffff99",
@@ -973,6 +1044,42 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			background: "--pie-background-dark",
 			minimum: 4.5,
 			role: "recessed surface text",
+		},
+		{
+			// Each choice state paints its text in its own colour. Inside an
+			// answer, the focus ring carries a band in that colour and the answer's
+			// control and marks sit on a page-coloured surface of their own, so
+			// these pairs hold them too on any fill.
+			foreground: "--pie-choice-hover-color",
+			background: "--pie-choice-hover-bg",
+			minimum: 4.5,
+			role: "hovered choice text",
+			unsetAs: "var(--pie-text)",
+		},
+		{
+			foreground: "--pie-choice-selected-color",
+			background: "--pie-choice-selected-bg",
+			minimum: 4.5,
+			role: "selected choice text",
+			unsetAs: "var(--pie-text)",
+		},
+		{
+			// A cue apart from the fill, for a fill that cannot stand far enough
+			// from the page. Transparent turns it off.
+			foreground: "--pie-choice-hover-outline",
+			background: "--pie-background",
+			minimum: 3,
+			role: "hovered choice outline",
+			skipWhenTransparent: true,
+			unsetAs: "transparent",
+		},
+		{
+			foreground: "--pie-choice-selected-outline",
+			background: "--pie-background",
+			minimum: 3,
+			role: "selected choice outline",
+			skipWhenTransparent: true,
+			unsetAs: "transparent",
 		},
 		{
 			foreground: "--pie-text",
@@ -1235,6 +1342,24 @@ function contrastRatio(foreground: Rgb, background: Rgb): number {
 	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+const TOKEN_REFERENCE = /^var\(\s*(--pie-[a-z0-9-]+)\s*\)$/i;
+
+/** Whether `token` is one of `tokens` or takes its value from one by `var()`. */
+function takesFrom(
+	variables: Readonly<ThemeVariables>,
+	token: ThemeTokenName,
+	tokens: ReadonlySet<string>,
+	seen = new Set<string>(),
+): boolean {
+	if (tokens.has(token)) return true;
+	if (seen.has(token)) return false;
+	seen.add(token);
+	const reference = TOKEN_REFERENCE.exec(variables[token]?.trim() ?? "");
+	return reference
+		? takesFrom(variables, reference[1] as ThemeTokenName, tokens, seen)
+		: false;
+}
+
 function resolveColor(
 	variables: Readonly<ThemeVariables>,
 	token: ThemeTokenName,
@@ -1244,7 +1369,7 @@ function resolveColor(
 	seen.add(token);
 	const value = variables[token]?.trim();
 	if (!value) return undefined;
-	const reference = /^var\(\s*(--pie-[a-z0-9-]+)\s*\)$/i.exec(value);
+	const reference = TOKEN_REFERENCE.exec(value);
 	return reference
 		? resolveColor(variables, reference[1] as ThemeTokenName, seen)
 		: value;
@@ -1284,15 +1409,32 @@ export function diagnoseThemeContrast(
 ): readonly PieThemeDiagnostic[] {
 	const diagnostics: PieThemeDiagnostic[] = [];
 	for (const relationship of PIE_THEME_CONTRAST_RELATIONSHIPS) {
+		// A token that takes its value from a changed one by reference changes
+		// with it, so the choice states follow a new ink or page.
 		if (
 			relevantTokens &&
-			!relevantTokens.has(relationship.foreground) &&
-			!relevantTokens.has(relationship.background)
+			!takesFrom(variables, relationship.foreground, relevantTokens) &&
+			!takesFrom(variables, relationship.background, relevantTokens)
 		) {
 			continue;
 		}
-		const foregroundValue = resolveColor(variables, relationship.foreground);
+		const foregroundSet = relationship.foreground in variables;
+		if (!foregroundSet && !(relationship.background in variables)) {
+			continue;
+		}
+		const foregroundValue = resolveColor(
+			foregroundSet || relationship.unsetAs === undefined
+				? variables
+				: { ...variables, [relationship.foreground]: relationship.unsetAs },
+			relationship.foreground,
+		);
 		const backgroundValue = resolveColor(variables, relationship.background);
+		if (
+			relationship.skipWhenTransparent &&
+			foregroundValue?.toLowerCase() === "transparent"
+		) {
+			continue;
+		}
 		const foreground = foregroundValue
 			? parseOpaqueColor(foregroundValue)
 			: null;
@@ -1329,6 +1471,27 @@ export function getBaseThemeVariables(
 	return BASE_THEMES[baseTheme];
 }
 
+/**
+ * The tokens another Base Theme or a scheme sets and this one leaves unset, the
+ * choice states among them. A scope on this Base Theme resets them, so an
+ * enclosing theme or scheme cannot leak its values into it.
+ */
+export function getBaseThemeUnsetTokens(
+	baseTheme: "light" | "dark",
+): readonly ThemeTokenName[] {
+	return BASE_THEME_UNSET_TOKENS[baseTheme];
+}
+
+/** The choice states every scheme takes, which trade the page and the ink. */
+export function getInvertedChoiceStates(): Readonly<ThemeVariables> {
+	return INVERTED_CHOICE_STATES;
+}
+
+/** The hue collapse and choice states a registered scheme takes before its own variables. */
+export function getRegisteredSchemeDefaults(): Readonly<ThemeVariables> {
+	return REGISTERED_SCHEME_DEFAULTS;
+}
+
 /** The Base Theme's five annotation highlight fills for one palette polarity. */
 export function getAnnotationHighlightFills(
 	polarity: "light" | "dark",
@@ -1337,22 +1500,27 @@ export function getAnnotationHighlightFills(
 }
 
 /**
- * The annotation highlight fills `variables` takes from its own polarity: each
- * fill no layer in `declared` set, from the set matching the resolved page. A
- * highlighted run keeps `--pie-text`, so a dark palette over the light Base
- * Theme would otherwise paint its light ink on the light fills. Empty when the
- * page's polarity cannot be decided.
+ * The annotation highlight fills and choice states `variables` takes from its
+ * own polarity: each token no layer in `declared` set. The fills come from the
+ * Base Theme matching the resolved page: a dark palette over the light Base
+ * Theme would otherwise paint its light ink on the light fills. The inverted
+ * choice states come only where the page's polarity is not `baseTheme`'s, whose
+ * recessed surface, which elements fill a hover with, would otherwise sit under
+ * the palette's ink; on its own polarity a palette leaves them to the host, the
+ * item and the element. Empty when the page's polarity cannot be decided.
  */
-export function paletteHighlightFills(
+export function palettePolarityFills(
 	variables: Readonly<ThemeVariables>,
 	declared: ReadonlySet<string>,
+	baseTheme: "light" | "dark",
 ): ThemeVariables {
 	const polarity = resolvePaletteColorScheme(variables);
 	if (!polarity) return {};
 	return Object.fromEntries(
-		Object.entries(ANNOTATION_HIGHLIGHT_FILLS[polarity]).filter(
-			([token]) => !declared.has(token),
-		),
+		Object.entries({
+			...ANNOTATION_HIGHLIGHT_FILLS[polarity],
+			...(polarity === baseTheme ? {} : INVERTED_CHOICE_STATES),
+		}).filter(([token]) => !declared.has(token)),
 	);
 }
 
@@ -1457,12 +1625,17 @@ function validateBaseThemes(): string[] {
 	return failures;
 }
 
-// The map replaces values the Base Themes set; a token they do not set would
-// appear only under forced colours.
+// The map replaces values a Base Theme or every scheme sets; a token none sets
+// would appear only under forced colours.
 function validateForcedColorsTheme(): string[] {
 	return Object.keys(FORCED_COLORS_THEME)
 		.filter(
-			(token) => !(token in BASE_THEMES.light && token in BASE_THEMES.dark),
+			(token) =>
+				!(
+					token in BASE_THEMES.light ||
+					token in BASE_THEMES.dark ||
+					token in INVERTED_CHOICE_STATES
+				),
 		)
 		.map((token) => `forced colours: ${token} is not a Base Theme token`);
 }

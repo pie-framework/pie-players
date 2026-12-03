@@ -10,6 +10,7 @@ import {
 
 import { resolvePieTheme } from "../src/color-schemes.js";
 import {
+	getBaseThemeUnsetTokens,
 	getBaseThemeVariables,
 	getForcedColorsVariables,
 	listBuiltInColorSchemeDefinitions,
@@ -30,6 +31,8 @@ const EXPECTED_MAP = {
 	"--pie-button-focus-outline": "Highlight",
 	"--pie-focus-keyboard-outline": "Highlight",
 	"--pie-focus-checked-border": "Highlight",
+	"--pie-choice-selected-outline": "Highlight",
+	"--pie-choice-hover-outline": "CanvasText",
 	"--pie-border": "CanvasText",
 	"--pie-border-light": "CanvasText",
 	"--pie-border-dark": "CanvasText",
@@ -141,11 +144,17 @@ afterEach(() => {
 });
 
 describe("forced-colours token map", () => {
-	test("maps the state tokens by role, and only Base Theme tokens", () => {
+	test("maps the state tokens by role, and only tokens a Base Theme or every scheme sets", () => {
 		expect({ ...getForcedColorsVariables() }).toEqual(EXPECTED_MAP);
 		for (const token of Object.keys(EXPECTED_MAP)) {
-			expect(getBaseThemeVariables("light")).toHaveProperty(token);
-			expect(getBaseThemeVariables("dark")).toHaveProperty(token);
+			expect(
+				token in getBaseThemeVariables("light") ||
+					token in getBaseThemeVariables("dark") ||
+					listBuiltInColorSchemeDefinitions().every(
+						(scheme) => token in scheme.variables,
+					),
+				token,
+			).toBe(true);
 		}
 	});
 });
@@ -219,9 +228,16 @@ describe("<pie-theme> under forced colours", () => {
 			media = installForcedColors(false);
 			for (const scheme of ["default", ...SCHEME_IDS]) {
 				const element = mount({ theme, scheme, provider: "none" });
+				const resolved = resolvePieTheme({
+					baseTheme: theme,
+					requestedScheme: scheme,
+				}).variables;
+				const resets = getBaseThemeUnsetTokens(theme)
+					.filter((token) => !(token in resolved))
+					.map((token) => [token, "initial"]);
 				expect(inlineTokens(element), scheme).toEqual({
-					...resolvePieTheme({ baseTheme: theme, requestedScheme: scheme })
-						.variables,
+					...Object.fromEntries(resets),
+					...resolved,
 				});
 				element.remove();
 			}

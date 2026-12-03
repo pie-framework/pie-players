@@ -113,30 +113,33 @@ const HIGHLIGHT_STYLES = `
       /* Each fill is a theme token that every Base Theme and color scheme sets
          by the palette's polarity, so it follows the active scheme whatever the
          OS prefers. The fallback is the light value, for a page with no theme;
-         the annotation toolbar's swatches read the same tokens. */
+         the annotation toolbar's swatches read the same tokens. The text
+         inherits, except where a region swaps the ink: an inverted answer or
+         fill sets --pie-annotation-highlight-color to the page's ink, which the
+         fill is chosen against. */
       ::highlight(pie-annotation-yellow) {
         background-color: var(--pie-annotation-yellow-highlight, #fef4ca);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       ::highlight(pie-annotation-green) {
         background-color: var(--pie-annotation-green-highlight, #d3f0e2);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       ::highlight(pie-annotation-blue) {
         background-color: var(--pie-annotation-blue-highlight, #d3f0fb);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       ::highlight(pie-annotation-pink) {
         background-color: var(--pie-annotation-pink-highlight, #ffcfd7);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       ::highlight(pie-annotation-orange) {
         background-color: var(--pie-annotation-orange-highlight, #ffd280);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       /* The base light/dark pair is fixed: #4221d5 on light, #9c89ec on dark.
@@ -229,12 +232,14 @@ const HIGHLIGHT_STYLES = `
 
         /* Annotations are student work and must survive printing, but a fill
            that reads fine on screen can print as an illegible wash, so each
-           becomes an underline that keeps its colour coding. */
+           becomes an underline that keeps its colour coding. The text keeps
+           its region's colour, as the ink it took was chosen against the fill. */
         ::highlight(pie-annotation-yellow),
         ::highlight(pie-annotation-green),
         ::highlight(pie-annotation-blue),
         ::highlight(pie-annotation-pink),
         ::highlight(pie-annotation-orange) {
+          color: inherit;
           background-color: transparent;
           border-bottom: 2px solid currentColor;
         }

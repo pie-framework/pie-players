@@ -1137,6 +1137,10 @@
 							"description": "Fill behind text a student highlighted in green, and the annotation toolbar's green swatch, so the swatch shows the fill it applies. Opaque, so its contrast is measurable: Base Themes and color schemes set #d3f0e2 on a light palette and #1b3726 on a dark one, and HighlightCoordinator falls back to #d3f0e2. Hosts overriding it must keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
 						},
 						{
+							"name": "--pie-annotation-highlight-color",
+							"description": "Text colour of an annotation highlight inside a region that swaps the ink, such as an inverted answer or an authored shade fill under a color scheme. The region sets it to the page's ink, which the highlight fills are chosen against. Unset elsewhere, so highlighted text keeps its own colour."
+						},
+						{
 							"name": "--pie-annotation-orange-highlight",
 							"description": "Fill behind text a student highlighted in orange. Opaque, so its contrast is measurable: Base Themes and color schemes set #ffd280 on a light palette and #5c3b00 on a dark one, and HighlightCoordinator falls back to #ffd280. Hosts overriding it must keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
 						},

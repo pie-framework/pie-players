@@ -2142,6 +2142,33 @@ contrast no longer gets saturated fills. Under Host R's dark DaisyUI themes
 page's polarity. A host-registered scheme that leaves the fills unset gets the
 set matching its page in the same way; no checkout registers one.
 
+On 2026-12-01 six choice-state tokens became registry entries in the `choice`
+category: a fill, a text colour and an outline for the hovered answer
+(`--pie-choice-hover-bg`, `--pie-choice-hover-color`,
+`--pie-choice-hover-outline`) and for the selected one (the same three under
+`--pie-choice-selected-`), with a `palette` attribute and property on
+`<pie-theme>` for the host's own values, merged between the provider and the
+color scheme. The choice elements read the tokens ahead of the colours an item
+authors for its states, and those ahead of their own fallbacks:
+`--pie-background-dark` for the hover fill, `--pie-text` mixed into
+`--pie-background` for the selected fill, `--pie-text` and `transparent`.
+Neither base sets any of the six, so without host values items keep their
+authored colours on a light or a dark page. Every built-in scheme, a
+host-registered scheme that sets none of the six, and a provider palette over
+the base of the other polarity invert, above a host's palette and the item: the selected answer takes the ink as its fill and the page as its
+text, and the hovered one gains a dashed ink outline. No checkout sets or reads
+any of the six or uses `palette`. Host R's inspector lists them under `choice`
+with no edit on its side, and none is in its contrast-pair list; its DaisyUI
+mapping sets both fills and texts, which beat an item's colours, and under its
+dark DaisyUI themes the ink outlines. Host S sets `--pie-background-dark:
+transparent` on its section-player shell, so in the default scheme an answer
+whose item authors no hover colour shows none, as before, until the host sets
+`--pie-choice-hover-bg`; under a scheme it gets the scheme's states, which its
+reset list need not name. Host M's adapter supplies none, so its choices take
+the item's colours or the element's fallbacks, the hover from the
+`--pie-background-dark` the adapter sets on the same element, or the inverted
+states under a dark shell palette.
+
 Host M sets thirteen, all `canonical-semantic`, through its provider adapter, so
 they land as values on its `<pie-theme>` element rather than through a
 stylesheet. Eleven are read from the shell's palette properties —

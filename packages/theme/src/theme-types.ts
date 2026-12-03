@@ -57,6 +57,11 @@ export type ResolvePieThemeInput = Readonly<{
 	baseTheme?: "light" | "dark";
 	requestedScheme?: string | null;
 	providerVariables?: Readonly<ThemeVariables>;
+	/**
+	 * The host's own palette, between the provider and the color scheme: a
+	 * scheme replaces whatever it sets, as it replaces a provider's.
+	 */
+	palette?: Readonly<ThemeVariables>;
 	variables?: Readonly<ThemeVariables>;
 }>;
 

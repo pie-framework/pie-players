@@ -202,6 +202,20 @@ describe("resolveDaisyPieVariables", () => {
 		}
 	});
 
+	test("keeps the page's ink legible on the choice fills, in light and dark palettes", () => {
+		for (const palette of [VALENTINE, DRACULA]) {
+			const vars = resolve(palette);
+			for (const state of ["hover", "selected"]) {
+				const text = vars[`--pie-choice-${state}-color`];
+				expect(text, state).toBe(vars["--pie-text"]);
+				expect(
+					ratio(text, vars[`--pie-choice-${state}-bg`]),
+					state,
+				).toBeGreaterThanOrEqual(4.5);
+			}
+		}
+	});
+
 	test("keeps a page-legible focus ring visible on the raised surface too", () => {
 		const vars = resolve({ ...LIGHT, primary: "#909090" });
 		for (const background of ["--pie-background", "--pie-surface"]) {
@@ -252,6 +266,16 @@ describe("resolveDaisyPieVariables", () => {
 				ratio(dark["--pie-text"], dark[token]),
 				token,
 			).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+
+	test("takes the choice outlines from the page's polarity", () => {
+		// The DaisyUI tints sit 1.03:1 (`night`) off a dark page, so the outline marks the state.
+		const dark = resolve(DRACULA);
+		const light = resolve(LIGHT);
+		for (const token of ["--pie-choice-hover-outline", "--pie-choice-selected-outline"]) {
+			expect(dark[token], token).toBe("var(--pie-text)");
+			expect(light[token], token).toBeUndefined();
 		}
 	});
 

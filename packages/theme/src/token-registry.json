@@ -425,6 +425,102 @@
 		"fallbackPolicy": "Graph series 6 colour. The dotted line style remains a redundant non-colour cue; hosts overriding the colour must preserve 3:1 contrast against the graph surface and keep it distinguishable from the other series colours."
 	},
 	{
+		"name": "--pie-choice-hover-bg",
+		"owner": "@pie-players/pie-theme",
+		"scope": "canonical-semantic",
+		"category": "choice",
+		"status": "active",
+		"schemeParticipation": "required",
+		"baseThemes": [],
+		"definedIn": [
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/theme/README.md"
+		],
+		"fallbackPolicy": "Fill of an answer choice under the pointer. Unset in both Base Themes, so a host's value or palette wins, then the item's authored hover colour, then the element's --pie-background-dark. var(--pie-background) in every built-in or registered color scheme, where the hover is shown by its outline."
+	},
+	{
+		"name": "--pie-choice-hover-color",
+		"owner": "@pie-players/pie-theme",
+		"scope": "canonical-semantic",
+		"category": "choice",
+		"status": "active",
+		"schemeParticipation": "required",
+		"baseThemes": [],
+		"definedIn": [
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/theme/README.md"
+		],
+		"fallbackPolicy": "Text colour of an answer choice under the pointer, measured at 4.5:1 against --pie-choice-hover-bg. Unset in both Base Themes, where elements use --pie-text; var(--pie-text) in every scheme, and baseContent under the DaisyUI mapping. Inside the answer, elements draw the keyboard focus ring with a band in this colour."
+	},
+	{
+		"name": "--pie-choice-hover-outline",
+		"owner": "@pie-players/pie-theme",
+		"scope": "canonical-semantic",
+		"category": "choice",
+		"status": "active",
+		"schemeParticipation": "required",
+		"baseThemes": [],
+		"definedIn": [
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/theme/README.md"
+		],
+		"fallbackPolicy": "Outline of an answer choice under the pointer, which elements draw 2px dashed. Unset in both Base Themes, where elements draw none; var(--pie-text) in every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent."
+	},
+	{
+		"name": "--pie-choice-selected-bg",
+		"owner": "@pie-players/pie-theme",
+		"scope": "canonical-semantic",
+		"category": "choice",
+		"status": "active",
+		"schemeParticipation": "required",
+		"baseThemes": [],
+		"definedIn": [
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/theme/README.md"
+		],
+		"fallbackPolicy": "Fill of a selected answer choice. Unset in both Base Themes, so a host's value or palette wins, then the item's authored selected colour, then the element's --pie-text mixed 12% into --pie-background. var(--pie-text) in every built-in or registered color scheme, which invert the selected answer."
+	},
+	{
+		"name": "--pie-choice-selected-color",
+		"owner": "@pie-players/pie-theme",
+		"scope": "canonical-semantic",
+		"category": "choice",
+		"status": "active",
+		"schemeParticipation": "required",
+		"baseThemes": [],
+		"definedIn": [
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/theme/README.md"
+		],
+		"fallbackPolicy": "Text colour of a selected answer choice, measured at 4.5:1 against --pie-choice-selected-bg. Unset in both Base Themes, where elements use --pie-text; var(--pie-background) where the selected answer inverts. Inside the answer, elements draw the keyboard focus ring with a band in this colour."
+	},
+	{
+		"name": "--pie-choice-selected-outline",
+		"owner": "@pie-players/pie-theme",
+		"scope": "canonical-semantic",
+		"category": "choice",
+		"status": "active",
+		"schemeParticipation": "required",
+		"baseThemes": [],
+		"definedIn": [
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/theme/README.md"
+		],
+		"fallbackPolicy": "Outline of a selected answer choice, which elements draw solid and at least 2px wide. Unset in both Base Themes, where elements draw none; var(--pie-text) in every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent."
+	},
+	{
 		"name": "--pie-content-styles",
 		"owner": "@pie-players/pie-theme",
 		"scope": "package-private",
@@ -618,7 +714,7 @@
 		"documentedIn": [
 			"packages/theme/README.md"
 		],
-		"fallbackPolicy": "Share, as a percentage, by which a component's own fixed hues collapse into the palette's surface and ink. Not a colour: a component mixes its fixed value towards --pie-background-dark and --pie-text by this share, so 0% keeps the hue exactly as authored and 100% removes it. Base Themes set 0%; every colour scheme sets 100%, because a two-colour palette is a promise a fixed hue breaks -- the periodic table's category fills are the first consumer. A palette that keeps hue encodings must set 0% explicitly; a registered custom scheme that says nothing collapses them."
+		"fallbackPolicy": "Share, as a percentage, by which a component's own fixed hues collapse into the palette's surface and ink. Not a colour: a component mixes its fixed value by this share towards the palette token in the same role, such as --pie-background-dark, --pie-text or a --pie-choice-* token, and a stroke with no palette counterpart towards transparent, so 0% keeps the hue exactly as authored and 100% removes it. Base Themes set 0%; every colour scheme sets 100%, because a two-colour palette is a promise a fixed hue breaks -- the periodic table's category fills are the first consumer. A palette that keeps hue encodings must set 0% explicitly; a registered custom scheme that says nothing collapses them."
 	},
 	{
 		"name": "--pie-focus-checked",
@@ -1407,6 +1503,22 @@
 			"packages/tool-annotation-toolbar/README.md"
 		],
 		"fallbackPolicy": "Fill behind text a student highlighted in yellow, and the annotation toolbar's yellow swatch, so the swatch shows the fill it applies. Opaque, so its contrast is measurable: Base Themes and color schemes set #fef4ca on a light palette and #534600 on a dark one, and HighlightCoordinator falls back to #fef4ca. Hosts overriding it must keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
+	},
+	{
+		"name": "--pie-annotation-highlight-color",
+		"owner": "@pie-players/pie-assessment-toolkit",
+		"scope": "component-public",
+		"category": "annotation",
+		"status": "active",
+		"schemeParticipation": "excluded",
+		"definedIn": [
+			"packages/assessment-toolkit/src/services/HighlightCoordinator.ts",
+			"packages/theme/src/components.css"
+		],
+		"documentedIn": [
+			"packages/tool-annotation-toolbar/README.md"
+		],
+		"fallbackPolicy": "Text colour of an annotation highlight inside a region that swaps the ink, such as an inverted answer or an authored shade fill under a color scheme. The region sets it to the page's ink, which the highlight fills are chosen against. Unset elsewhere, so highlighted text keeps its own colour."
 	},
 	{
 		"name": "--pie-annotation-underline",

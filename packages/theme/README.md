@@ -7,11 +7,11 @@ behind it: why a host stylesheet cannot override a mounted element, what the
 provider choice decides, and how a host carries an accommodation into its own
 chrome.
 
-`<pie-theme>` merges four layers, each overwriting the tokens the one before it
-set: the base theme, provider adapter output, the resolved color scheme and
-explicit `variables`
+`<pie-theme>` merges five layers, each overwriting the tokens the one before it
+set: the base theme, provider adapter output, the host's `palette`, the resolved
+color scheme and explicit `variables`
 ([resolution order](../../docs/theming/how-theming-works.md#resolution-order)).
-While forced colors are active, a fifth layer above `variables` maps the state
+While forced colors are active, a sixth layer above `variables` maps the state
 tokens to system colors ([forced colors](#forced-colors)).
 
 Base themes and built-in color schemes are authored once in TypeScript. The
@@ -130,10 +130,11 @@ scheme included, through to the content it wraps.
 | `scope` | `self` or `document` | `self` |
 | `provider` | a provider id, `auto` or `none` | `auto` |
 | `scheme` | a requested color-scheme id | `default` |
-| `variables` | JSON object of CSS custom-property overrides | none |
+| `palette` | JSON object of the host's own token values, which a color scheme replaces | none |
+| `variables` | JSON object of CSS custom-property overrides, above a color scheme too | none |
 
-Each attribute has a property of the same name; the `variables` property takes
-an object.
+Each attribute has a property of the same name; the `palette` and `variables`
+properties take an object.
 
 An element with no `theme` stamps `data-theme="light"` on its target. Inside a
 DaisyUI page that switches a self-scoped subtree to DaisyUI's `light` theme, so
@@ -291,9 +292,15 @@ affected semantic relationships in the fully resolved custom palette and stay
 non-blocking, because that palette is host-owned. The package exports those
 relationships as `PIE_THEME_CONTRAST_RELATIONSHIPS`, each a `foreground` and a
 `background` token, the WCAG `minimum` and the `role` the pair paints, so a
-host's token inspector measures the pairs the theme checks.
+host's token inspector measures the pairs the theme checks. A pair marked
+`skipWhenTransparent` is skipped when its foreground resolves to the keyword
+`transparent`, which turns that cue off. A pair with `unsetAs` measures a
+foreground the theme leaves unset as that value, the one components paint, and
+a pair the theme sets neither half of is the component's and is not measured.
 
-Use the final `variables` property for deliberate per-instance overrides, and a
+Use `palette` for the host's own colours, which a color scheme replaces as it
+replaces a provider's; the final `variables` property for deliberate
+per-instance overrides that hold under a scheme too; and a
 CSS selector keyed by `data-color-scheme` only for a deliberate CSS-only scheme,
 at the cascade cost the [custom element interface](#custom-element-interface)
 sets out.
@@ -359,8 +366,10 @@ surface has to keep, and which schemes a program wants is still open.
 Some components paint a hue the palette does not own: a data encoding, like the
 periodic table's category fills. `--pie-fixed-hue-collapse` is the share by
 which such a hue folds into the palette — the component mixes its own value
-toward `--pie-background-dark` and `--pie-text` by this share, so `0%` renders
-the authored hue exactly and `100%` removes it.
+toward the palette token in the same role by this share, such as
+`--pie-background-dark`, `--pie-text` or a [choice token](#token-registry), so
+`0%` renders the authored hue exactly and `100%` removes it. A stroke with no
+palette counterpart mixes toward `transparent` and is dropped.
 
 Base Themes set `0%`, because a full palette leaves a hue encoding readable.
 Every color scheme sets `100%`: a two-color palette is a promise, and a hue
@@ -383,12 +392,12 @@ resolve to system colors by role:
 
 | Role | System color | Tokens |
 | --- | --- | --- |
-| Selection and focus outlines and borders | `Highlight` | `--pie-button-focus-outline`, `--pie-focus-keyboard-outline`, `--pie-focus-checked-border` |
-| Borders and marks | `CanvasText` | `--pie-border`, `--pie-border-light`, `--pie-border-dark`, `--pie-border-gray`, `--pie-button-border`, `--pie-button-hover-border`, `--pie-focus-unchecked-border`, `--pie-tool-annotation-toolbar-border`, `--pie-annotation-underline`, `--pie-annotation-underline-dark` |
+| Selection and focus outlines and borders | `Highlight` | `--pie-button-focus-outline`, `--pie-focus-keyboard-outline`, `--pie-focus-checked-border`, `--pie-choice-selected-outline` |
+| Borders and marks | `CanvasText` | `--pie-choice-hover-outline`, `--pie-border`, `--pie-border-light`, `--pie-border-dark`, `--pie-border-gray`, `--pie-button-border`, `--pie-button-hover-border`, `--pie-focus-unchecked-border`, `--pie-tool-annotation-toolbar-border`, `--pie-annotation-underline`, `--pie-annotation-underline-dark` |
 | Disabled | `GrayText` | `--pie-disabled`, `--pie-disabled-secondary` |
 
-The map is authored once in `theme-definitions.ts`, and only a token both Base
-Themes set can join it. `<pie-theme>` applies it above `variables`, because the
+The map is authored once in `theme-definitions.ts`, and only a token a Base
+Theme or every scheme sets can join it. `<pie-theme>` applies it above `variables`, because the
 browser forces a host's literal colors anyway and only a system color keeps a
 state visible; the element re-resolves when forced colors turn on or off, so
 existing nodes update without a remount. `tokens.css` carries the same map in an
@@ -492,6 +501,95 @@ keeps its focus colour. Set both to give them different colours.
 around a control in `[data-pie-content]` that sets no unlayered focus style of
 its own; the ring is unlayered, so it beats a focus style set in a cascade layer.
 
+Interaction-role tokens style a kind of interaction whichever element draws it,
+as the `--pie-button-*` family does for buttons. A role's states mean the same
+in every element that reads it, so an interaction with other states, such as a
+dragged tile, takes a role of its own.
+
+The choice role styles an answer the learner selects, in any element that draws
+its answers as selectable rows or tiles. Each state is a triple, so a host
+restyles one state without touching the other:
+
+| State | Fill | Text | Outline, 2px |
+| --- | --- | --- | --- |
+| under the pointer | `--pie-choice-hover-bg` | `--pie-choice-hover-color` | `--pie-choice-hover-outline`, dashed |
+| selected | `--pie-choice-selected-bg` | `--pie-choice-selected-color` | `--pie-choice-selected-outline`, solid |
+
+Neither Base Theme sets any of the six, so under either one a host's value
+wins, then the colours an item authors for its states, then the element's own:
+the recessed surface `--pie-background-dark` for the hover, `--pie-text` mixed
+12% into the page for the selected answer, `--pie-text` for both texts and no
+outline. The answer's own control carries the selection. Elements read a set
+token ahead of an item's colours, so a Base Theme that set one would repaint
+every authored state. A theme scope resets the six, so one nested in a scheme
+or the other Base Theme starts unset too; the rule has no specificity and skips
+`:root`, so a host's own declaration still wins. Every built-in scheme and a
+registered scheme that sets none of the six invert instead, above the host's
+palette and the item: the hovered answer keeps the page and gains an ink
+outline, and the selected answer takes the ink as its fill and the page as its
+text. These are
+`var()` references, which resolve on the element that declares them, so the
+states follow the palette set there; a host that sets `--pie-text`,
+`--pie-background` or `--pie-background-dark` on a descendant, as
+stylesheet-only delivery allows, sets the six on that descendant too, or they
+keep the palette above it. A provider palette that sets none of the six takes
+the inverted states over the Base Theme of the other polarity, whose recessed
+surface would otherwise sit under the palette's ink, and leaves them unset over
+its own. A registered scheme takes
+the inverted states over a provider's and a palette's. The DaisyUI mapping sets
+both fills from the button hover and active tints and both texts to
+`baseContent`, so they beat an item's colours; the outlines are the ink on a
+dark page and unset on a light one.
+
+A host sets its default-scheme colours through `palette`, a provider, or the
+normal cascade in stylesheet-only delivery, and those give way to every
+alternative scheme:
+
+```ts
+pieTheme.palette = {
+  "--pie-choice-hover-bg": "#f2f2f2",
+  "--pie-choice-selected-bg": "#fcfcd3",
+};
+```
+
+A state that must hold under a scheme too goes in `variables`. To invert the
+hover everywhere:
+
+```ts
+pieTheme.variables = {
+  "--pie-choice-hover-bg": "var(--pie-text)",
+  "--pie-choice-hover-color": "var(--pie-background)",
+  "--pie-choice-hover-outline": "transparent",
+};
+```
+
+A host that wants no fill sets it to `var(--pie-background)`, which the contrast
+checks can measure. The theme measures each state's text on its fill at 4.5:1,
+and each outline on the page at 3:1 unless it is the keyword `transparent`,
+which draws nothing. Neither fill is measured against the page: the answer's own
+control carries the state, and an outline adds a cue apart from the fill where a
+theme draws one. A token that takes from another through `var()` is measured
+whenever a layer sets either, so a host that changes `--pie-text` sees the
+states that read it.
+
+An element keeps an answer's radio or checkbox and its feedback marks on a
+page-coloured surface of their own, so they keep the contrast the theme measures
+against the page on any fill. Inside a state the keyboard focus ring keeps a
+band in the state's text colour inside it, which holds on the state's fill where
+the ring alone may not. Content in a state takes the state's text colour and
+fill as its ink and page, emphasis and the annotation underline included, while
+images, tables and inline drawings keep the page's, and the element sets
+`--pie-annotation-highlight-color` to the page's ink, so an annotation
+highlight keeps the pair its fill is chosen for. It shows the hover only under
+`(hover: hover)` and on an answer that can be picked, and restates both states
+in system colors under [forced colors](#forced-colors), with the same line
+styles. Without the tokens, elements fill the hover with `--pie-background-dark`
+and the selected answer with `--pie-text` mixed 12% into `--pie-background`, a
+step further off the page in either polarity, paint the texts in `--pie-text`
+and draw no outline, so an element renders with a theme that predates them, and
+an element is free not to read them at all. Colors an item authors for its own choices are [fixed
+hues](#fixed-hues), and fold into these states under a scheme.
+
 The registry is published so a host can show a person what a token is for and
 who owns it. Read the registry rather than deriving grouping from token names or
 keeping a local copy: both drift as soon as a token is added here, and
@@ -509,7 +607,8 @@ them from the document or the scoped host as normal. For component authors:
 - In a light-DOM component, depend on no host utility classes, and read the same
   `--pie-*` tokens, so a move to `shadow: "open"` stays incremental.
 - Style focus, active and hover states from the interaction tokens
-  (`--pie-focus-*`, `--pie-button-*`), not from hardcoded color literals.
+  (`--pie-focus-*`, `--pie-button-*`, `--pie-choice-*`), not from hardcoded
+  color literals.
 - A theme switch, or a scheme or provider registration, updates existing nodes,
   light and shadow, without a remount.
 - Leave forced-colors repainting to the browser; system color replacement is an
@@ -570,7 +669,8 @@ copies the existing files to `dist`.
 
 The package-internal `renderPieThemeCss()` implementation lives in
 `src/theme-css.ts`; it is not a public export. Generated `tokens.css` contains
-the light and dark Base Theme rules and the forced-colors block. Generated
+the light and dark Base Theme rules, the reset each theme scope gives the
+choice states, and the forced-colors block. Generated
 `color-schemes.css` contains one unlayered `[data-color-scheme="..."]` rule per built-in scheme,
 each opening with the scheme's `color-scheme` keyword, and no base-theme or
 grouped exception rules.

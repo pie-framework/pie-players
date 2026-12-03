@@ -30,3 +30,36 @@ export function createSectionDemoToolRegistry(): ToolRegistry {
 		overrides: { calculator: calculatorToolRegistration },
 	});
 }
+
+/** The demo app's Desmos key, from its auth route. */
+async function fetchDesmosAuthConfig() {
+	const response = await fetch("/api/tools/desmos/auth");
+	if (!response.ok) {
+		throw new Error(`Desmos auth request failed (${response.status})`);
+	}
+	const payload = await response.json();
+	return payload?.apiKey ? { apiKey: payload.apiKey } : {};
+}
+
+/**
+ * A demo's `tools.providers.calculator`: `provider` picks the adapter, Desmos
+ * unless named, and `config` sits beside it as the vendor-neutral fields the
+ * adapter reads (`restrictedMode`, `settings`).
+ */
+export function sectionDemoCalculatorProvider(
+	provider: SectionDemoCalculatorProvider = "desmos",
+	config?: { restrictedMode?: boolean; settings?: Record<string, unknown> },
+) {
+	return {
+		provider:
+			provider === "cortex"
+				? { id: "calculator-cortex" }
+				: provider === "geogebra"
+					? { id: "calculator-geogebra" }
+					: {
+							id: "calculator-desmos",
+							runtime: { authFetcher: fetchDesmosAuthConfig },
+						},
+		...config,
+	};
+}

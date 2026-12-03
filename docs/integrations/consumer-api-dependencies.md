@@ -1445,9 +1445,12 @@ Hosts A, R and S set a class of their own on the layout element: A and S a
 fixed one, R one toggled by a policy decision. Class attributes on the layout host must
 therefore survive to the rendered element rather than being reconstructed.
 
-The vertical layout is exercised only by Hosts R and C, both internally
-controlled, so a splitpane-only change that skips it stays invisible until
-someone opens one of them.
+The `<pie-section-player-vertical>` tag is used only by Hosts R and C, both
+internally controlled, so a splitpane-only change that skips it stays invisible
+until someone opens one of them. The splitpane renders the same pane component
+below its breakpoint (tabbed by default), which Hosts A (840px) and S (default
+1100px) reach by zoom, so a change to the shared panes reaches them in every
+mode.
 
 ### `pie-theme` (Hosts V, A, C, M, R, S)
 

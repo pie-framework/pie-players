@@ -128,6 +128,15 @@ const TRIGGERS = [
 	},
 	{
 		reason:
+			"section-player pane, card and scroll-hint classes, which hosts restyle by name",
+		match: (file) =>
+			[
+				"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte",
+				"packages/section-player/src/components/shared/SectionItemsPane.svelte",
+			].includes(file),
+	},
+	{
+		reason:
 			"the tag the section player renders items in, and how `runtime.player`, `hosted` included, reaches that item player",
 		match: (file) =>
 			[

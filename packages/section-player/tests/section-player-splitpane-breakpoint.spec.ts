@@ -80,6 +80,53 @@ test.describe("splitpane narrow breakpoint", () => {
 			player: true,
 			passage: true,
 		});
+
+		// Focus in the passage opens the Passage tab instead.
+		const passage = page.locator("pie-section-player-passage-card").first();
+		await passage.evaluate((el) => {
+			el.setAttribute("tabindex", "-1");
+			(el as HTMLElement).focus();
+		});
+		await page.setViewportSize(NARROW);
+		await expect(page.getByRole("tab", { name: "Passage" })).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
+		await expect(passage).toBeFocused();
+	});
+
+	test("opens the tab holding focus inside a host's shadow root", async ({
+		page,
+	}) => {
+		await page.setViewportSize(WIDE);
+		await page.goto("/question-passage?mode=candidate&layout=splitpane", {
+			waitUntil: "networkidle",
+		});
+		await expect(page.locator("pie-section-player-item-card").first()).toBeVisible();
+		// `document.activeElement` stops at the shadow host from here.
+		await page.evaluate(() => {
+			const player = document.querySelector("pie-section-player-splitpane");
+			const parent = player?.parentElement;
+			if (!player || !parent) throw new Error("no splitpane");
+			const host = document.createElement("div");
+			host.style.display = "contents";
+			parent.insertBefore(host, player);
+			host.attachShadow({ mode: "open" }).append(player);
+		});
+		const control = page
+			.locator("pie-section-player-item-card pie-item-player")
+			.first()
+			.getByRole("radio")
+			.first();
+		await expect(control).toBeVisible();
+		await control.focus();
+
+		await page.setViewportSize(NARROW);
+		await expect(page.getByRole("tab", { name: "Questions" })).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
+		await expect(control).toBeFocused();
 	});
 
 	test("the vertical collapse keeps items mounted and the scroll hint on the column", async ({
@@ -95,24 +142,32 @@ test.describe("splitpane narrow breakpoint", () => {
 		await expect(
 			page.locator("pie-section-player-item-card pie-item-player").first(),
 		).toBeVisible();
+		await expect(
+			page.locator("pie-section-player-passage-card").first(),
+		).toBeVisible();
 		await markCards(page);
 
 		await page.setViewportSize({ width: 900, height: 600 });
 		const column = page.locator(".pie-section-player-vertical-content");
 		await expect(column).toBeVisible();
-		const kept = await sameCards(page);
-		expect({ item: kept.item, player: kept.player }).toEqual({
+		expect(await sameCards(page)).toEqual({
 			item: true,
 			player: true,
+			passage: true,
 		});
 
 		// The column scrolls in this layout, where the items wrapper did before.
 		const hint = page.locator(".pie-section-player-scroll-hint").first();
 		await expect(hint).toHaveCSS("visibility", "visible");
-		await hint.getByRole("button", { name: "Scroll down" }).click();
+		// Bring the button into view first: the click's own scroll-into-view
+		// would move the column whether or not the button scrolls it.
+		const scrollDown = hint.getByRole("button", { name: "Scroll down" });
+		await scrollDown.scrollIntoViewIfNeeded();
+		const before = await column.evaluate((el) => el.scrollTop);
+		await scrollDown.click();
 		await expect
 			.poll(() => column.evaluate((el) => el.scrollTop))
-			.toBeGreaterThan(0);
+			.toBeGreaterThan(before);
 		await column.evaluate((el) => {
 			el.scrollTop = el.scrollHeight;
 		});

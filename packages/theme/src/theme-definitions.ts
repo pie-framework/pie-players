@@ -1,3 +1,4 @@
+import { parseOpaqueColor, type Rgb } from "./css-color.js";
 import { PIE_THEME_SCHEME_PARTICIPATION } from "./scheme-participation.js";
 import type { PieThemeSchemeParticipation } from "./token-registry-types.js";
 import type {
@@ -1214,39 +1215,6 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			role: "annotation toolbar boundary",
 		},
 	]);
-
-type Rgb = Readonly<{ r: number; g: number; b: number }>;
-
-function parseOpaqueColor(value: string): Rgb | null {
-	const normalized = value.trim().toLowerCase();
-	if (normalized === "black") return { r: 0, g: 0, b: 0 };
-	if (normalized === "white") return { r: 255, g: 255, b: 255 };
-	const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(normalized);
-	if (hex) {
-		const expanded =
-			hex[1].length === 3
-				? [...hex[1]].map((channel) => channel.repeat(2)).join("")
-				: hex[1];
-		const numeric = Number.parseInt(expanded, 16);
-		return {
-			r: (numeric >> 16) & 255,
-			g: (numeric >> 8) & 255,
-			b: numeric & 255,
-		};
-	}
-	const rgb =
-		/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)(?:\s*,\s*(\d+(?:\.\d+)?))?\s*\)$/.exec(
-			normalized,
-		);
-	if (!rgb || (rgb[4] !== undefined && Number.parseFloat(rgb[4]) !== 1)) {
-		return null;
-	}
-	const channels = rgb.slice(1, 4).map(Number);
-	if (channels.some((channel) => channel < 0 || channel > 255)) {
-		return null;
-	}
-	return { r: channels[0], g: channels[1], b: channels[2] };
-}
 
 function channelLuminance(channel: number): number {
 	const value = channel / 255;

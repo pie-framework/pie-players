@@ -83,7 +83,7 @@ canonical palette is the reproducible one.
 - A provider id names one explicitly.
 
 One adapter ships: `daisyui`. It reads twelve DaisyUI slots off the target with
-`getComputedStyle` and maps them onto 49 `--pie-*` tokens through
+`getComputedStyle` and maps them onto 58 `--pie-*` tokens through
 `DAISYUI_PIE_TOKEN_MAP`, which is the sole source for that mapping.
 
 It corrects as it maps, and that is why the integration is an adapter rather

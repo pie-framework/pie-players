@@ -14,9 +14,9 @@ import { describe, expect, test } from "bun:test";
  */
 const PANELS = [
 	"../DebugPanelToggles.svelte",
-	"../SharedFloatingPanel.svelte",
-	"../PanelWindowControls.svelte",
-	"../PanelResizeHandle.svelte",
+	"../../players-shared/src/components/floating-panel/SharedFloatingPanel.svelte",
+	"../../players-shared/src/components/floating-panel/PanelWindowControls.svelte",
+	"../../players-shared/src/components/floating-panel/PanelResizeHandle.svelte",
 	"../SessionDbPanel.svelte",
 	"../../section-player-tools-pnp-debugger/PnpPanel.svelte",
 	"../../section-player-tools-event-debugger/EventPanel.svelte",

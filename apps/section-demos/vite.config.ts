@@ -12,6 +12,7 @@ import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { resolve } from "path";
+import { playersSharedSvelteSourceAliases } from "../../packages/players-shared/svelte-source-aliases.js";
 import { workspaceDistFullReload } from "./vite-plugins/workspace-dist-full-reload";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -140,6 +141,11 @@ export default (async () => {
 				"@pie-players/pie-tool-calculator-desmos": resolve(
 					__dirname,
 					"../../packages/tool-calculator-desmos/dist/pie-tool-calculator.js",
+				),
+				// tools-shared compiles the floating panel from players-shared source.
+				...playersSharedSvelteSourceAliases(
+					resolve(__dirname, "../../packages/players-shared"),
+					resolve,
 				),
 				"@pie-players/pie-section-player-tools-shared": resolve(
 					__dirname,

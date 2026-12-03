@@ -6,7 +6,12 @@
 		"declaration": true,
 		"declarationMap": false,
 		"composite": true,
-		"moduleResolution": "NodeNext"
+		"moduleResolution": "NodeNext",
+		"paths": {
+			"@pie-players/pie-players-shared/components/floating-panel": [
+				"../players-shared/floating-panel-components.types.d.ts"
+			]
+		}
 	},
 	"include": [
 		"**/*.ts",

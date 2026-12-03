@@ -26,6 +26,12 @@ its header, resized from its corner, and minimized or closed from its window
 controls. Dragging, resizing and restoring keep it inside the viewport, and
 pressing its header brings it in front of the other panels.
 
+The panel is Svelte source in `@pie-players/pie-players-shared`
+(`src/components/floating-panel`), where the item player's session debugger
+uses it too, and this package re-exports it. A build that compiles this package
+from source resolves that subpath through players-shared's
+`svelte-source-aliases.ts`, as the debuggers and the demo apps do.
+
 A panel persists its position, size and minimized state to `localStorage` under
 `pie:debug-panels:v1:<persistenceScope>:<persistencePanelId>:layout`, and
 restores them on mount. Persistence is on only when both `persistenceScope` and
@@ -37,20 +43,17 @@ leaves the scope empty, so the host turns persistence on by setting
 
 | Export | Purpose |
 | --- | --- |
-| `SharedFloatingPanel` | Draggable, resizable floating panel with persisted layout. |
-| `PanelWindowControls`, `PanelResizeHandle` | The floating panel's minimize and close controls, and its resize handle. |
+| `SharedFloatingPanel` | Draggable, resizable floating panel with persisted layout, re-exported from players-shared. |
 | `DebugPanelToggles` | Toolbar buttons that show and hide the session, event, database and instrumentation panels. |
 | `SessionDbPanel` | Panel over the demo apps' session database API (`/api/session-demo` by default). |
-| `createFloatingPanelPointerController`, `computePanelSizeFromViewport`, `claimNextFloatingPanelZIndex` | Drag and resize handling, initial sizing from the viewport, and stacking order. |
 | `getSectionControllerFromCoordinator`, `isMatchingSectionControllerLifecycleEvent`, `optionalIdsEqual` | Section controller lookup by section and attempt id, and lifecycle event matching. |
 | `createSectionControllerSubscriptionManager` | Keeps a panel subscribed to one section controller and resubscribes when the coordinator disposes and replaces it. |
 
 The components are Svelte, compiled into the bundle and typed `any` in the
 published declarations. The package also exports the types
-`FloatingPanelPointerController`, `FloatingPanelState`,
-`FloatingPanelViewportSizing`, `SectionControllerKeyLike`,
-`SectionControllerLifecycleEventLike`, `ToolkitCoordinatorWithSectionController`
-and `SectionControllerSubscriptionHandlers`.
+`SectionControllerKeyLike`, `SectionControllerLifecycleEventLike`,
+`ToolkitCoordinatorWithSectionController` and
+`SectionControllerSubscriptionHandlers`.
 
 ## Consumers
 

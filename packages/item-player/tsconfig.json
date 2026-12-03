@@ -7,6 +7,9 @@
 		"types": ["vite/client"],
 		"baseUrl": ".",
 		"paths": {
+			"@pie-players/pie-players-shared/components/floating-panel": [
+				"../players-shared/src/components/floating-panel/index.ts"
+			],
 			"@pie-players/pie-players-shared/components": [
 				"../players-shared/src/components/index.ts"
 			]

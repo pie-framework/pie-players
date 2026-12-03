@@ -37,12 +37,14 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		makeUniqueTags,
 	} from "@pie-players/pie-players-shared";
 	import type { ConfigEntity, Env, PieModel } from "@pie-players/pie-players-shared";
-	import { onMount, untrack } from "svelte";
+	import { untrack } from "svelte";
 	import {
 		createPieI18n,
 		DEFAULT_LOCALE,
 	} from "@pie-players/pie-players-shared/i18n";
 	import type { I18nProvider } from "@pie-players/pie-players-shared/i18n";
+	import { resolveInterfaceI18n } from "@pie-players/pie-players-shared/i18n/provider";
+	import { SharedFloatingPanel } from "@pie-players/pie-players-shared/components/floating-panel";
 
 	type ItemConfigLike = {
 		elements?: Record<string, string>;
@@ -61,13 +63,6 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		session: unknown;
 		env: unknown;
 		score: unknown;
-	};
-
-	type FloatingPanelState = {
-		x: number;
-		y: number;
-		width: number;
-		height: number;
 	};
 
 
@@ -121,26 +116,22 @@ A floating, draggable debug panel for one item player: a host passes it the play
 			session: interfaceI18n.t("debug.session"),
 			filteredModel: interfaceI18n.t("debug.filteredModel"),
 			environment: interfaceI18n.t("debug.environment"),
-			close: interfaceI18n.t("common.close"),
-			closePanel: interfaceI18n.t("toolkit.closePanelA11y"),
-			resizeWindow: interfaceI18n.t("toolkit.resizeWindow"),
 			dragPanel: interfaceI18n.t("debug.dragItemSessionPanelA11y"),
 			tabs: interfaceI18n.t("debug.debuggerTabsA11y"),
 			sessionJson: interfaceI18n.t("debug.sessionDataJsonA11y"),
 			environmentJson: interfaceI18n.t("debug.environmentJsonA11y"),
 			filteredModelJson: interfaceI18n.t("debug.filteredModelJsonA11y"),
 			noSessionYet: interfaceI18n.t("debug.noItemSessionYet"),
-			locale: interfaceI18n.getLocale(),
-			direction: interfaceI18n.getDirection?.() ?? "ltr",
 		};
 	});
+	// The window's own controls label themselves from this. A provider keeps
+	// its identity across a locale change, so a fresh view per change is what
+	// makes them relabel.
+	const panelI18n = $derived.by(() => {
+		void interfaceI18nVersion;
+		return resolveInterfaceI18n({ i18n: interfaceI18n });
+	});
 
-
-	let isMinimized = $state(false);
-	let windowX = $state(24);
-	let windowY = $state(100);
-	let windowWidth = $state(360);
-	let windowHeight = $state(620);
 	let activeTab = $state<"current" | "model">("current");
 	let filteredModelSnapshot = $state<unknown>(null);
 	let snapshot = $state<ItemSessionSnapshot>({
@@ -248,158 +239,6 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		return filteredModels.length === 1 ? filteredModels[0] : filteredModels;
 	}
 
-	function computePanelSizeFromViewport(
-		viewport: { width: number; height: number },
-		sizing: {
-			widthRatio: number;
-			heightRatio: number;
-			minWidth: number;
-			maxWidth: number;
-			minHeight: number;
-			maxHeight: number;
-			alignX: "left" | "center" | "right";
-			alignY: "top" | "center" | "bottom";
-			paddingX?: number;
-			paddingY?: number;
-		},
-	): FloatingPanelState {
-		const clamp = (value: number, min: number, max: number) =>
-			Math.max(min, Math.min(value, max));
-		const width = clamp(
-			Math.round(viewport.width * sizing.widthRatio),
-			sizing.minWidth,
-			sizing.maxWidth,
-		);
-		const height = clamp(
-			Math.round(viewport.height * sizing.heightRatio),
-			sizing.minHeight,
-			sizing.maxHeight,
-		);
-		const paddingX = sizing.paddingX ?? 16;
-		const paddingY = sizing.paddingY ?? 16;
-		const maxX = Math.max(paddingX, viewport.width - width - paddingX);
-		const maxY = Math.max(paddingY, viewport.height - height - paddingY);
-		const x =
-			sizing.alignX === "left"
-				? paddingX
-				: sizing.alignX === "right"
-					? maxX
-					: Math.max(paddingX, Math.round((viewport.width - width) / 2));
-		const y =
-			sizing.alignY === "top"
-				? paddingY
-				: sizing.alignY === "bottom"
-					? maxY
-					: Math.max(paddingY, Math.round((viewport.height - height) / 2));
-		return { x, y, width, height };
-	}
-
-	function createFloatingPanelPointerController(args: {
-		getState: () => FloatingPanelState;
-		setState: (next: FloatingPanelState) => void;
-		minWidth: number;
-		minHeight: number;
-		padding?: number;
-	}) {
-		const padding = args.padding ?? 0;
-		let isDragging = false;
-		let isResizing = false;
-		let dragStartX = 0;
-		let dragStartY = 0;
-		let dragStartPanelX = 0;
-		let dragStartPanelY = 0;
-		let resizeStartX = 0;
-		let resizeStartY = 0;
-		let resizeStartWidth = 0;
-		let resizeStartHeight = 0;
-
-		const onDrag = (event: MouseEvent) => {
-			if (!isDragging) return;
-			const state = args.getState();
-			const deltaX = event.clientX - dragStartX;
-			const deltaY = event.clientY - dragStartY;
-			const maxX = Math.max(padding, window.innerWidth - state.width - padding);
-			const maxY = Math.max(padding, window.innerHeight - 100 - padding);
-			args.setState({
-				...state,
-				x: Math.max(padding, Math.min(dragStartPanelX + deltaX, maxX)),
-				y: Math.max(padding, Math.min(dragStartPanelY + deltaY, maxY)),
-			});
-		};
-
-		const onResize = (event: MouseEvent) => {
-			if (!isResizing) return;
-			const state = args.getState();
-			const deltaX = event.clientX - resizeStartX;
-			const deltaY = event.clientY - resizeStartY;
-			const maxWidth = Math.max(args.minWidth, window.innerWidth - state.x - padding);
-			const maxHeight = Math.max(args.minHeight, window.innerHeight - state.y - padding);
-			args.setState({
-				...state,
-				width: Math.max(args.minWidth, Math.min(resizeStartWidth + deltaX, maxWidth)),
-				height: Math.max(args.minHeight, Math.min(resizeStartHeight + deltaY, maxHeight)),
-			});
-		};
-
-		const stopDrag = () => {
-			isDragging = false;
-			document.removeEventListener("mousemove", onDrag);
-			document.removeEventListener("mouseup", stopDrag);
-		};
-
-		const stopResize = () => {
-			isResizing = false;
-			document.removeEventListener("mousemove", onResize);
-			document.removeEventListener("mouseup", stopResize);
-		};
-
-		return {
-			startDrag(event: MouseEvent) {
-				isDragging = true;
-				dragStartX = event.clientX;
-				dragStartY = event.clientY;
-				const state = args.getState();
-				dragStartPanelX = state.x;
-				dragStartPanelY = state.y;
-				document.addEventListener("mousemove", onDrag);
-				document.addEventListener("mouseup", stopDrag);
-			},
-			startResize(event: MouseEvent) {
-				isResizing = true;
-				resizeStartX = event.clientX;
-				resizeStartY = event.clientY;
-				const state = args.getState();
-				resizeStartWidth = state.width;
-				resizeStartHeight = state.height;
-				document.addEventListener("mousemove", onResize);
-				document.addEventListener("mouseup", stopResize);
-				event.preventDefault();
-				event.stopPropagation();
-			},
-			stop() {
-				stopDrag();
-				stopResize();
-			},
-		};
-	}
-
-	const pointerController = createFloatingPanelPointerController({
-		getState: () => ({
-			x: windowX,
-			y: windowY,
-			width: windowWidth,
-			height: windowHeight,
-		}),
-		setState: (next: FloatingPanelState) => {
-			windowX = next.x;
-			windowY = next.y;
-			windowWidth = next.width;
-			windowHeight = next.height;
-		},
-		minWidth: 320,
-		minHeight: 240,
-	});
-
 	$effect(() => {
 		snapshot = {
 			itemId: itemId || null,
@@ -432,34 +271,6 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		};
 	});
 
-	onMount(() => {
-		const initial = computePanelSizeFromViewport(
-			{ width: window.innerWidth, height: window.innerHeight },
-			{
-				widthRatio: 0.3,
-				heightRatio: 0.72,
-				minWidth: 320,
-				maxWidth: 640,
-				minHeight: 360,
-				maxHeight: 860,
-				alignX: "right",
-				alignY: "center",
-				paddingX: 16,
-				paddingY: 16,
-			},
-		);
-		windowX = initial.x;
-		windowY = initial.y;
-		windowWidth = initial.width;
-		windowHeight = initial.height;
-	});
-
-	$effect(() => {
-		return () => {
-			pointerController.stop();
-		};
-	});
-
 	const hasSessionEntries = $derived.by(() => {
 		const currentSession =
 			snapshot.session && typeof snapshot.session === "object"
@@ -469,285 +280,127 @@ A floating, draggable debug panel for one item player: a host passes it the play
 	});
 </script>
 
-<div
-	class="pie-item-player-session-debugger"
-	style="left: {windowX}px; top: {windowY}px; width: {windowWidth}px; {isMinimized ? 'height: auto;' : `height: ${windowHeight}px;`}"
-	lang={t.locale}
-	dir={t.direction}
+<SharedFloatingPanel
+	title={t.sessionData}
+	ariaLabel={t.dragPanel}
+	i18n={panelI18n}
+	minWidth={320}
+	minHeight={240}
+	initialSizing={{
+		widthRatio: 0.3,
+		heightRatio: 0.72,
+		minWidth: 320,
+		maxWidth: 640,
+		minHeight: 360,
+		maxHeight: 860,
+		alignX: "right",
+		alignY: "center",
+		paddingX: 16,
+		paddingY: 16,
+	}}
+	className="pie-item-player-session-debugger"
+	headerClass="pie-item-player-session-debugger__header"
+	bodyClass="pie-item-player-session-debugger__body"
+	onClose={() => $host().dispatchEvent(new CustomEvent("close"))}
 >
-	<div
-		class="pie-item-player-session-debugger__header"
-		onmousedown={(event: MouseEvent) => pointerController.startDrag(event)}
-		role="button"
-		tabindex="0"
-		aria-label={t.dragPanel}
-	>
-		<div class="pie-item-player-session-debugger__header-title">
-			<svg
-				xmlns="http://www.w3.org/2000/svg"
-				class="pie-item-player-session-debugger__icon-sm"
-				fill="none"
-				viewBox="0 0 24 24"
-				stroke="currentColor"
-			>
-				<path
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					stroke-width="2"
-					d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-				/>
-			</svg>
-			<h3 class="pie-item-player-session-debugger__title">{t.sessionData}</h3>
-		</div>
-		<div class="pie-item-player-session-debugger__header-actions">
-			<button
-				class="pie-item-player-session-debugger__window-button"
-				onclick={() => (isMinimized = !isMinimized)}
-				title={isMinimized ? "Maximize" : "Minimize"}
-				aria-label={isMinimized ? "Maximize panel" : "Minimize panel"}
-			>
-				{#if isMinimized}
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						class="pie-item-player-session-debugger__window-icon"
-						width="12"
-						height="12"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-					>
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
-					</svg>
-				{:else}
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						class="pie-item-player-session-debugger__window-icon"
-						width="12"
-						height="12"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-					>
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-					</svg>
-				{/if}
-			</button>
-			<button
-				class="pie-item-player-session-debugger__window-button"
-				onclick={() => $host().dispatchEvent(new CustomEvent("close"))}
-				title={t.close}
-				aria-label={t.closePanel}
-			>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					class="pie-item-player-session-debugger__window-icon"
-					width="12"
-					height="12"
-					fill="none"
-					viewBox="0 0 24 24"
-					stroke="currentColor"
-				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-				</svg>
-			</button>
-		</div>
-	</div>
-
-	{#if !isMinimized}
-		<div
-			class="pie-item-player-session-debugger__content-shell"
-			style="height: {windowHeight - 50}px;"
+	{#snippet icon()}
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			class="pie-item-player-session-debugger__icon-sm"
+			fill="none"
+			viewBox="0 0 24 24"
+			stroke="currentColor"
 		>
-			<div class="pie-item-player-session-debugger__content">
-				<div class="pie-item-player-session-debugger__tabs" role="tablist" aria-label={t.tabs}>
-					<button
-						class="pie-item-player-session-debugger__tab"
-						class:pie-item-player-session-debugger__tab--active={activeTab === "current"}
-						role="tab"
-						aria-selected={activeTab === "current"}
-						onclick={() => (activeTab = "current")}
-					>
-						{t.session}
-					</button>
-					<button
-						class="pie-item-player-session-debugger__tab"
-						class:pie-item-player-session-debugger__tab--active={activeTab === "model"}
-						role="tab"
-						aria-selected={activeTab === "model"}
-						onclick={() => (activeTab = "model")}
-					>
-						{t.filteredModel}
-					</button>
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+			/>
+		</svg>
+	{/snippet}
+	<div class="pie-item-player-session-debugger__content">
+		<div class="pie-item-player-session-debugger__tabs" role="tablist" aria-label={t.tabs}>
+			<button
+				class="pie-item-player-session-debugger__tab"
+				class:pie-item-player-session-debugger__tab--active={activeTab === "current"}
+				role="tab"
+				aria-selected={activeTab === "current"}
+				onclick={() => (activeTab = "current")}
+			>
+				{t.session}
+			</button>
+			<button
+				class="pie-item-player-session-debugger__tab"
+				class:pie-item-player-session-debugger__tab--active={activeTab === "model"}
+				role="tab"
+				aria-selected={activeTab === "model"}
+				onclick={() => (activeTab = "model")}
+			>
+				{t.filteredModel}
+			</button>
+		</div>
+
+		{#if activeTab === "current"}
+			{#if !hasSessionEntries}
+				<div class="pie-item-player-session-debugger__alert">
+					{t.noSessionYet}
 				</div>
+			{/if}
 
-				{#if activeTab === "current"}
-					{#if !hasSessionEntries}
-						<div class="pie-item-player-session-debugger__alert">
-							{t.noSessionYet}
-						</div>
-					{/if}
-
-					<div class="pie-item-player-session-debugger__card">
-						<div class="pie-item-player-session-debugger__card-title">{t.sessionData}</div>
-						<div
-							class="pie-item-player-session-debugger__card-region"
-							role="textbox"
-							aria-readonly="true"
-							tabindex="0"
-							aria-label={t.sessionJson}
-						>
-							<pre class="pie-item-player-session-debugger__card-pre">{JSON.stringify(snapshot.session, null, 2)}</pre>
-						</div>
-					</div>
-
-					<div class="pie-item-player-session-debugger__card">
-						<div class="pie-item-player-session-debugger__card-title">{t.environment}</div>
-						<div
-							class="pie-item-player-session-debugger__card-region"
-							role="textbox"
-							aria-readonly="true"
-							tabindex="0"
-							aria-label={t.environmentJson}
-						>
-							<pre class="pie-item-player-session-debugger__card-pre">{JSON.stringify(snapshot.env, null, 2)}</pre>
-						</div>
-					</div>
-				{:else}
-					<div class="pie-item-player-session-debugger__card">
-						<div class="pie-item-player-session-debugger__card-title">{t.filteredModel}</div>
-						<div
-							class="pie-item-player-session-debugger__card-region"
-							role="textbox"
-							aria-readonly="true"
-							tabindex="0"
-							aria-label={t.filteredModelJson}
-						>
-							<pre class="pie-item-player-session-debugger__card-pre">{JSON.stringify(filteredModelSnapshot, null, 2)}</pre>
-						</div>
-					</div>
-				{/if}
+			<div class="pie-item-player-session-debugger__card">
+				<div class="pie-item-player-session-debugger__card-title">{t.sessionData}</div>
+				<div
+					class="pie-item-player-session-debugger__card-region"
+					role="textbox"
+					aria-readonly="true"
+					tabindex="0"
+					aria-label={t.sessionJson}
+				>
+					<pre class="pie-item-player-session-debugger__card-pre">{JSON.stringify(snapshot.session, null, 2)}</pre>
+				</div>
 			</div>
-		</div>
-	{/if}
 
-	{#if !isMinimized}
-		<div
-			class="pie-item-player-session-debugger__resize-handle"
-			onmousedown={(event: MouseEvent) => pointerController.startResize(event)}
-			role="button"
-			tabindex="0"
-			title={t.resizeWindow}
-		>
-			<svg
-				class="pie-item-player-session-debugger__resize-icon"
-				viewBox="0 0 16 16"
-				fill="currentColor"
-			>
-				<path d="M16 16V14H14V16H16Z" />
-				<path d="M16 11V9H14V11H16Z" />
-				<path d="M13 16V14H11V16H13Z" />
-			</svg>
-		</div>
-	{/if}
-</div>
+			<div class="pie-item-player-session-debugger__card">
+				<div class="pie-item-player-session-debugger__card-title">{t.environment}</div>
+				<div
+					class="pie-item-player-session-debugger__card-region"
+					role="textbox"
+					aria-readonly="true"
+					tabindex="0"
+					aria-label={t.environmentJson}
+				>
+					<pre class="pie-item-player-session-debugger__card-pre">{JSON.stringify(snapshot.env, null, 2)}</pre>
+				</div>
+			</div>
+		{:else}
+			<div class="pie-item-player-session-debugger__card">
+				<div class="pie-item-player-session-debugger__card-title">{t.filteredModel}</div>
+				<div
+					class="pie-item-player-session-debugger__card-region"
+					role="textbox"
+					aria-readonly="true"
+					tabindex="0"
+					aria-label={t.filteredModelJson}
+				>
+					<pre class="pie-item-player-session-debugger__card-pre">{JSON.stringify(filteredModelSnapshot, null, 2)}</pre>
+				</div>
+			</div>
+		{/if}
+	</div>
+</SharedFloatingPanel>
 
 <style>
-	/*
-	 * The panel follows the PIE colour scheme. DaisyUI's `--color-*` slots follow
-	 * the host's DaisyUI palette instead, which leaves a light panel over a dark
-	 * scheme. The surface is the certified `--pie-text` on `--pie-background-dark`
-	 * recessed pair; `--pie-background`, which `--color-base-100` maps to, is
-	 * transparent in the light Base Theme by design and cannot back a floating
-	 * panel.
-	 */
-	.pie-item-player-session-debugger {
-		position: fixed;
-		z-index: 9999;
-		background: var(--pie-background-dark, #ecedf1);
-		color: var(--pie-text, #1f2937);
-		border: 2px solid var(--pie-border, #8f8f8f);
-		border-radius: 8px;
-		box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-		overflow: hidden;
-		font-family: var(--pie-font-family, Inter, system-ui, sans-serif);
-	}
-
-	.pie-item-player-session-debugger__header {
-		padding: 8px 16px;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		/* The header holds the drag affordance and the window buttons, so it takes the
-		   certified button pair rather than a second recessed surface. */
-		background: var(--pie-button-bg, #f3f4f6);
-		color: var(--pie-button-color, #1f2937);
-		cursor: move;
-		user-select: none;
-		border-bottom: 1px solid var(--pie-border, #8f8f8f);
-	}
-
-	.pie-item-player-session-debugger__header-title {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-	}
-
 	.pie-item-player-session-debugger__icon-sm {
 		width: 1rem;
 		height: 1rem;
 	}
 
-	.pie-item-player-session-debugger__title {
-		margin: 0;
-		font-size: 0.95rem;
-		font-weight: 700;
-	}
-
-	.pie-item-player-session-debugger__header-actions {
-		display: flex;
-		gap: 4px;
-	}
-
-	.pie-item-player-session-debugger__window-button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 1.35rem;
-		height: 1.35rem;
-		padding: 0;
-		border: 1px solid var(--pie-button-border, #8f8f8f);
-		border-radius: 9999px;
-		/* Opaque: a translucent white fill reads as a light chip on a dark palette. */
-		background: var(--pie-button-bg, #ffffff);
-		color: var(--pie-button-color, #334155);
-		cursor: pointer;
-	}
-
-	.pie-item-player-session-debugger__window-button:hover {
-		background: var(--pie-button-hover-bg, #f9fafb);
-		color: var(--pie-button-hover-color, #111827);
-		border-color: var(--pie-button-hover-border, #8b919c);
-	}
-
-	.pie-item-player-session-debugger__window-button:focus-visible {
-		outline: 2px solid var(--pie-button-focus-outline, #3b82f6);
-		outline-offset: 1px;
-	}
-
-	.pie-item-player-session-debugger__window-icon {
-		display: block;
-	}
-
-	.pie-item-player-session-debugger__content-shell {
-		display: flex;
-		flex-direction: column;
-		min-height: 0;
-	}
-
 	.pie-item-player-session-debugger__content {
 		display: grid;
 		gap: 0.9rem;
-		height: 100%;
+		flex: 1;
+		min-height: 0;
 		padding: 0.95rem;
 		overflow: auto;
 	}
@@ -829,20 +482,4 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		border-radius: 0.55rem;
 	}
 
-	.pie-item-player-session-debugger__resize-handle {
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		width: 1rem;
-		height: 1rem;
-		cursor: se-resize;
-	}
-
-	.pie-item-player-session-debugger__resize-icon {
-		width: 100%;
-		height: 100%;
-		/* A decorative grip, exempt from 1.4.11, so the faded share stays -- what
-		   changes is whose ink it fades. */
-		color: color-mix(in srgb, var(--pie-text, #334155) 30%, transparent);
-	}
 </style>

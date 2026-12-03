@@ -582,8 +582,8 @@ Items pane of a section player: renders the item cards of the current compositio
 	 * Nearest ancestor the learner can actually scroll.
 	 *
 	 * The pane element's parent is the scrolling box in the split-pane and tabbed
-	 * layouts, but an `overflow: visible` `<section>` in the vertical layout, where
-	 * the real scroller is one level further up. Measuring that section reports
+	 * layouts, but an `overflow: visible` wrapper in the vertical layout, where
+	 * the real scroller is one level further up. Measuring that wrapper reports
 	 * content below the fold permanently, because the sticky hint's own box
 	 * overflows it by 16px, and the hint clicks to no effect.
 	 *

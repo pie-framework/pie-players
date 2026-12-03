@@ -76,10 +76,10 @@
 			const entering = next === "tabbed" && previousMode !== null && previousMode !== "tabbed";
 			previousMode = next;
 			if (!entering) return;
-			const focused = document.activeElement;
-			if (!focused) return;
-			if (itemsWrapper?.contains(focused)) activeTab = "items";
-			else if (passagesWrapper?.contains(focused)) activeTab = "passage";
+			// `:focus-within` rather than `document.activeElement`, which stops at the
+			// outermost shadow host when the player sits in a host's shadow root.
+			if (itemsWrapper?.matches(":focus-within")) activeTab = "items";
+			else if (passagesWrapper?.matches(":focus-within")) activeTab = "passage";
 		});
 	});
 

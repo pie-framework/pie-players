@@ -1575,9 +1575,13 @@ Host S reaches inside the splitpane with `::ng-deep` as well. It sets
 because the shell's open shadow root paints its background from that token, and
 it clears borders, backgrounds, padding and margins on four internal classes:
 `pie-section-player-content-card`, `pie-section-player-tabbed-content`,
-`pie-section-player-items-pane` and `pie-section-player-passages-pane`. The
-shell tag, the shell reading that token, and the four class names are API
-there; a rename brings back the frame it removes, with no error. It strips
+`pie-section-player-items-pane` and `pie-section-player-passages-pane`. It also
+sets `overscroll-behavior: auto` on the scrolling pane of each layout,
+`pie-section-player-items-pane`, `-passages-pane`, `-tab-panel` and
+`-vertical-content`, so the mouse wheel chains to the page that scrolls. The
+shell tag, the shell reading that token, and the six class names are API
+there; a rename brings back the frame it removes, or traps the wheel in a pane,
+with no error. It strips
 `pie-image-scroll` wrapper spans from response values before scoring, as Host A
 does.
 
@@ -2620,7 +2624,8 @@ shipping.**
   entries accumulate
 - Renaming `pie-section-player-shell`, its shadow styles no longer reading
   `--pie-background-dark`, or renaming `pie-section-player-content-card`,
-  `-tabbed-content`, `-items-pane` or `-passages-pane`, which Host S restyles
+  `-tabbed-content`, `-items-pane`, `-passages-pane`, `-tab-panel` or
+  `-vertical-content`, which Host S restyles
 - Renaming `data-color-scheme` or moving it off the root element, which gates
   Host S's scheme overrides
 

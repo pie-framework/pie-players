@@ -55,12 +55,31 @@
 	let activeTab = $state<TabKey>("passage");
 	let passageTabButton = $state<HTMLButtonElement | null>(null);
 	let itemsTabButton = $state<HTMLButtonElement | null>(null);
+	let itemsWrapper = $state<HTMLDivElement | null>(null);
+	let passagesWrapper = $state<HTMLDivElement | null>(null);
 
 	// Reset to the Passage tab whenever we navigate to a different section.
 	$effect(() => {
 		void idBase;
 		untrack(() => {
 			activeTab = "passage";
+		});
+	});
+
+	// Entering tabbed mode opens the tab holding focus, before the DOM update would
+	// hide its panel: a learner who zooms past a splitpane's breakpoint while
+	// answering an item keeps the item and its focus.
+	let previousMode: PanesMode | null = null;
+	$effect.pre(() => {
+		const next = mode;
+		untrack(() => {
+			const entering = next === "tabbed" && previousMode !== null && previousMode !== "tabbed";
+			previousMode = next;
+			if (!entering) return;
+			const focused = document.activeElement;
+			if (!focused) return;
+			if (itemsWrapper?.contains(focused)) activeTab = "items";
+			else if (passagesWrapper?.contains(focused)) activeTab = "passage";
 		});
 	});
 
@@ -84,40 +103,13 @@
 		`${Math.round(passageWidthPercent)}% passages width`,
 	);
 
-	const frameClass = $derived(
-		isSplit
-			? "pie-section-player-split-frame"
-			: isTabbed
-				? "pie-section-player-tabbed-frame"
-				: "pie-section-player-vertical-frame",
-	);
-	const contentClass = $derived(
-		isSplit
-			? `pie-section-player-split-content ${hasPassages ? "" : "pie-section-player-split-content--no-passages"}`
-			: isTabbed
-				? "pie-section-player-tabbed-content"
-				: "pie-section-player-vertical-content",
-	);
+	const isVertical = $derived(mode === "vertical");
 	const contentStyle = $derived(
 		!isSplit
 			? undefined
 			: hasPassages
 				? `grid-template-columns: minmax(0, calc((100% - 0.5rem) * ${passageWidthPercent / 100})) 0.5rem minmax(0, calc((100% - 0.5rem) * ${(100 - passageWidthPercent) / 100}))`
 				: "grid-template-columns: 1fr",
-	);
-	const passagesClass = $derived(
-		isSplit
-			? "pie-section-player-passages-pane"
-			: isTabbed
-				? "pie-section-player-tab-panel pie-section-player-tab-panel--passages"
-				: "pie-section-player-passages-section",
-	);
-	const itemsClass = $derived(
-		isSplit
-			? "pie-section-player-items-pane"
-			: isTabbed
-				? "pie-section-player-tab-panel pie-section-player-tab-panel--items"
-				: "pie-section-player-items-section",
 	);
 
 	function setActiveTab(tab: TabKey) {
@@ -166,12 +158,25 @@
 
 <div
 	bind:this={frameElement}
-	class={frameClass}
+	class={{
+		"pie-section-player-split-frame": isSplit,
+		"pie-section-player-tabbed-frame": isTabbed,
+		"pie-section-player-vertical-frame": isVertical,
+	}}
 	style={`--pie-section-player-layout-max-width: ${
 		layoutMaxWidthPx !== undefined ? `${layoutMaxWidthPx}px` : "none"
 	};`}
 >
-	<div bind:this={contentElement} class={contentClass} style={contentStyle}>
+	<div
+		bind:this={contentElement}
+		class={{
+			"pie-section-player-split-content": isSplit,
+			"pie-section-player-split-content--no-passages": isSplit && !hasPassages,
+			"pie-section-player-tabbed-content": isTabbed,
+			"pie-section-player-vertical-content": isVertical,
+		}}
+		style={contentStyle}
+	>
 		{#if isTabbed && hasPassages}
 			<div class="pie-section-player-tabs" role="tablist" aria-label={interfaceI18n.t("player.sectionTabsA11y")}>
 				<button
@@ -179,7 +184,7 @@
 					id={passageTabId}
 					type="button"
 					role="tab"
-					class={`pie-section-player-tab ${selectedTab === "passage" ? "pie-section-player-tab--active" : ""}`}
+					class={["pie-section-player-tab", selectedTab === "passage" && "pie-section-player-tab--active"]}
 					data-pie-purpose="passage-label"
 					aria-controls={passagePanelId}
 					aria-selected={selectedTab === "passage"}
@@ -194,7 +199,7 @@
 					id={itemsTabId}
 					type="button"
 					role="tab"
-					class={`pie-section-player-tab ${selectedTab === "items" ? "pie-section-player-tab--active" : ""}`}
+					class={["pie-section-player-tab", selectedTab === "items" && "pie-section-player-tab--active"]}
 					data-pie-purpose="item-label"
 					aria-controls={itemsPanelId}
 					aria-selected={selectedTab === "items"}
@@ -209,8 +214,14 @@
 
 		{#if showPassages}
 			<div
+				bind:this={passagesWrapper}
 				id={isSplit ? passagesPaneId : isTabbed ? passagePanelId : undefined}
-				class={passagesClass}
+				class={{
+					"pie-section-player-passages-pane": isSplit,
+					"pie-section-player-tab-panel": isTabbed,
+					"pie-section-player-tab-panel--passages": isTabbed,
+					"pie-section-player-passages-section": isVertical,
+				}}
 				role={isSplit ? "complementary" : isTabbed ? "tabpanel" : "region"}
 				aria-label={isTabbed ? undefined : interfaceI18n.t("player.passagesRegionA11y")}
 				aria-labelledby={isTabbed ? passageTabId : undefined}
@@ -233,8 +244,14 @@
 		{/if}
 
 		<div
+			bind:this={itemsWrapper}
 			id={isSplit ? itemsPaneId : isTabbed ? itemsPanelId : undefined}
-			class={itemsClass}
+			class={{
+				"pie-section-player-items-pane": isSplit,
+				"pie-section-player-tab-panel": isTabbed,
+				"pie-section-player-tab-panel--items": isTabbed,
+				"pie-section-player-items-section": isVertical,
+			}}
 			role={isSplit ? "main" : isTabbed ? "tabpanel" : "region"}
 			aria-label={isTabbed ? undefined : interfaceI18n.t("player.itemsRegionA11y")}
 			aria-labelledby={isTabbed && hasPassages ? itemsTabId : undefined}

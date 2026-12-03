@@ -1730,11 +1730,27 @@
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
+							"pie-section-player-items-pane",
+							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
+							"pie-section-player-passages-pane",
+							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
 							"pie-section-player-split-divider-handle",
-							"pie-section-player-tabs"
+							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
+							"pie-section-player-tab-panel",
+							"pie-section-player-tab-panel--items",
+							"pie-section-player-tab-panel--passages",
+							"pie-section-player-tabbed-content",
+							"pie-section-player-tabbed-frame",
+							"pie-section-player-tabs",
+							"pie-section-player-vertical-content",
+							"pie-section-player-vertical-frame"
 						]
 					}
 				},
@@ -2362,11 +2378,27 @@
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
+							"pie-section-player-items-pane",
+							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
+							"pie-section-player-passages-pane",
+							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
 							"pie-section-player-split-divider-handle",
-							"pie-section-player-tabs"
+							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
+							"pie-section-player-tab-panel",
+							"pie-section-player-tab-panel--items",
+							"pie-section-player-tab-panel--passages",
+							"pie-section-player-tabbed-content",
+							"pie-section-player-tabbed-frame",
+							"pie-section-player-tabs",
+							"pie-section-player-vertical-content",
+							"pie-section-player-vertical-frame"
 						]
 					}
 				},
@@ -2994,11 +3026,27 @@
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
+							"pie-section-player-items-pane",
+							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
+							"pie-section-player-passages-pane",
+							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
 							"pie-section-player-split-divider-handle",
-							"pie-section-player-tabs"
+							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
+							"pie-section-player-tab-panel",
+							"pie-section-player-tab-panel--items",
+							"pie-section-player-tab-panel--passages",
+							"pie-section-player-tabbed-content",
+							"pie-section-player-tabbed-frame",
+							"pie-section-player-tabs",
+							"pie-section-player-vertical-content",
+							"pie-section-player-vertical-frame"
 						]
 					}
 				},

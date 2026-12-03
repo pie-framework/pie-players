@@ -19,8 +19,10 @@ import {
 	hasResponseValue,
 } from "@pie-players/pie-players-shared/pie";
 import type { SectionControllerSessionState } from "@pie-players/pie-players-shared/types";
-import { structurallyEqual } from "../utils/structural-equality.js";
-import { isPlainRecord } from "@pie-players/pie-players-shared/object";
+import {
+	isPlainRecord,
+	structurallyEqual,
+} from "@pie-players/pie-players-shared/object";
 
 /** An entry is canonical (`{ itemIdentifier, session, ... }`) or the raw item session. */
 function itemSessionOf(entry: unknown): unknown {

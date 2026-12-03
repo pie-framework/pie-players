@@ -3,7 +3,10 @@ import type {
 	SummaryOption,
 	SummaryOptions,
 } from "@pie-element/shared-types";
-import { sanitizeItemMarkup } from "@pie-players/pie-players-shared/security";
+import {
+	escapeMarkupAttribute,
+	sanitizeItemMarkup,
+} from "@pie-players/pie-players-shared/security";
 import { convertMath } from "../math.js";
 import type {
 	ItemSummary,
@@ -128,14 +131,6 @@ async function html(source: string | undefined): Promise<string | undefined> {
 
 /** The figure as an image, through the sanitizer so its `src` is held to the markup's rules. */
 function figure({ src, alt }: { src: string; alt?: string }): string | undefined {
-	const image = `<img src="${attribute(src)}" alt="${attribute(alt ?? "")}">`;
+	const image = `<img src="${escapeMarkupAttribute(src)}" alt="${escapeMarkupAttribute(alt ?? "")}">`;
 	return sanitizeItemMarkup(image, { wrapOverwideContent: false }) || undefined;
-}
-
-function attribute(value: string): string {
-	return value
-		.replace(/&/g, "&amp;")
-		.replace(/"/g, "&quot;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;");
 }

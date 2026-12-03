@@ -17,15 +17,15 @@
  * see and argue with, rather than a silent gap.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { stripComments } from "./lib/strip-comments.mjs";
+import { walkFiles } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const PACKAGES_DIR = path.join(ROOT, "packages");
 const SOURCE_EXTENSIONS = new Set([".ts", ".mts", ".cts", ".js", ".mjs", ".svelte"]);
-const SKIP_DIRS = new Set(["node_modules", "dist", "build", ".turbo", ".svelte-kit"]);
 
 /**
  * Where each owning package declares its source-resolved alias set.
@@ -78,19 +78,6 @@ const IMPORT_REGEXES = [
 ];
 
 const rel = (p) => path.relative(ROOT, p).replaceAll("\\", "/");
-
-function walk(dir, visit) {
-	if (!existsSync(dir)) return;
-	for (const entry of readdirSync(dir)) {
-		if (SKIP_DIRS.has(entry)) continue;
-		const abs = path.join(dir, entry);
-		if (statSync(abs).isDirectory()) {
-			walk(abs, visit);
-			continue;
-		}
-		if (SOURCE_EXTENSIONS.has(path.extname(abs))) visit(abs);
-	}
-}
 
 /** name -> Set of declared subpath specifiers, for every workspace package. */
 function collectDeclaredSubpaths() {
@@ -191,7 +178,13 @@ function main() {
 		}
 	}
 
-	walk(PACKAGES_DIR, (filePath) => {
+	const sourceFiles = existsSync(PACKAGES_DIR)
+		? walkFiles(PACKAGES_DIR, {
+				includeFile: (filePath) =>
+					SOURCE_EXTENSIONS.has(path.extname(filePath)),
+			})
+		: [];
+	for (const filePath of sourceFiles) {
 		// Comments are not imports: a docblock's example specifier is documentation,
 		// and `check-doc-package-imports` is what covers those.
 		const source = stripComments(readFileSync(filePath, "utf8"));
@@ -215,7 +208,7 @@ function main() {
 				);
 			}
 		}
-	});
+	}
 
 	const unique = [...new Set(failures)].sort();
 	if (unique.length > 0) {

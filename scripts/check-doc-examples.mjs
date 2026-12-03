@@ -31,6 +31,7 @@ import {
 	workspacePackages,
 } from "../test-support/workspace-sources.ts";
 import { markdownDocs } from "./lib/markdown-docs.mjs";
+import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const EXCLUDED_DIRS = ["docs/prds/"];
 
@@ -61,8 +62,6 @@ const ELEMENT_PROPERTIES = "interface Element {\n\t[property: string]: any;\n}";
 
 /** Sources the checker reads types from. */
 const TYPED_SOURCE = /\.(?:ts|json)$/;
-
-const SOURCE_SKIP_DIRS = new Set(["node_modules", "dist", ".svelte-kit"]);
 
 /** The docs whose examples are checked. */
 export function docFiles(root = REPO_ROOT) {
@@ -97,19 +96,12 @@ export function extractFences(markdown) {
 /** Ambient declarations the packages' sources rely on, such as `*.svelte` modules. */
 function ambientDeclarations(root) {
 	const found = [];
-	const walk = (dir) => {
-		for (const entry of readdirSync(dir, { withFileTypes: true })) {
-			if (entry.isDirectory()) {
-				if (!SOURCE_SKIP_DIRS.has(entry.name)) walk(path.join(dir, entry.name));
-			} else if (entry.name.endsWith(".d.ts")) {
-				found.push(path.join(dir, entry.name));
-			}
-		}
-	};
 	for (const { dir } of workspacePackages(root)) {
 		if (path.relative(root, path.dirname(dir)) !== "packages") continue;
 		const src = path.join(dir, "src");
-		if (existsSync(src)) walk(src);
+		if (existsSync(src)) {
+			found.push(...walkFiles(src, { includeFile: withExtensions(".d.ts") }));
+		}
 		for (const entry of readdirSync(dir)) {
 			if (entry.endsWith(".d.ts")) found.push(path.join(dir, entry));
 		}

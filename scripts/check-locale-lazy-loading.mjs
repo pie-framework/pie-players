@@ -20,20 +20,19 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
+import { walkFiles } from "./lib/walk-files.mjs";
+
 const DEFAULT_ROOT = process.cwd();
-const SKIPPED_DIRS = new Set([
-	"node_modules",
-	"dist",
-	".svelte-kit",
-	".turbo",
-	"coverage",
+// On top of the walker's defaults: tests, build scripts and a translation
+// calibration set.
+const SKIPPED_DIRS = [
 	"test",
 	"tests",
 	"__tests__",
 	"e2e",
 	"scripts",
 	"calibration",
-]);
+];
 const SOURCE_EXTENSIONS = [".ts", ".js", ".mjs", ".svelte"];
 const LANGUAGE_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
 // Language, then an optional script and region: `ar`, `nl-NL`, `zh-Hant`, `es-419`.
@@ -54,25 +53,13 @@ export function localeOfSpecifier(specifier) {
 	return LANGUAGE_NAMES.of(language) === language ? null : stem;
 }
 
-function listSourceFiles(dir) {
-	const out = [];
-	for (const entry of readdirSync(dir)) {
-		const full = path.join(dir, entry);
-		const stat = statSync(full);
-		if (stat.isDirectory()) {
-			if (!SKIPPED_DIRS.has(entry)) out.push(...listSourceFiles(full));
-			continue;
-		}
-		if (
-			stat.isFile() &&
-			SOURCE_EXTENSIONS.some((extension) => entry.endsWith(extension)) &&
-			!/\.(?:test|spec)\.[a-z]+$/.test(entry) &&
-			!entry.endsWith(".d.ts")
-		) {
-			out.push(full);
-		}
-	}
-	return out;
+function isSourceFile(filePath) {
+	const name = path.basename(filePath);
+	return (
+		SOURCE_EXTENSIONS.some((extension) => name.endsWith(extension)) &&
+		!/\.(?:test|spec)\.[a-z]+$/.test(name) &&
+		!name.endsWith(".d.ts")
+	);
 }
 
 /** The script blocks of a `.svelte` file, or the whole file otherwise. */
@@ -113,9 +100,12 @@ function staticSpecifiers(file, text) {
 export function checkLocaleLazyLoading(root = DEFAULT_ROOT) {
 	const packagesDir = path.join(root, "packages");
 	const files = readdirSync(packagesDir)
+		.sort()
 		.map((entry) => path.join(packagesDir, entry))
 		.filter((dir) => statSync(dir).isDirectory())
-		.flatMap(listSourceFiles);
+		.flatMap((dir) =>
+			walkFiles(dir, { skipDirs: SKIPPED_DIRS, includeFile: isSourceFile }),
+		);
 	const violations = [];
 	for (const file of files) {
 		const text = readFileSync(file, "utf8");

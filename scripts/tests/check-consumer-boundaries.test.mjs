@@ -32,12 +32,17 @@ describe("check-consumer-boundaries as a script", () => {
 		// `import.meta.url` percent-encodes the space that `process.argv[1]` keeps,
 		// so a main guard comparing the two never runs the check and exits 0.
 		const root = mkdtempSync(path.join(tmpdir(), "pie consumer boundaries "));
-		mkdirSync(path.join(root, "scripts"));
+		mkdirSync(path.join(root, "scripts", "lib"), { recursive: true });
 		mkdirSync(path.join(root, "apps", "demo"), { recursive: true });
-		copyFileSync(
-			fileURLToPath(new URL("../check-consumer-boundaries.mjs", import.meta.url)),
-			path.join(root, "scripts", "check-consumer-boundaries.mjs"),
-		);
+		for (const script of [
+			"check-consumer-boundaries.mjs",
+			"lib/walk-files.mjs",
+		]) {
+			copyFileSync(
+				fileURLToPath(new URL(`../${script}`, import.meta.url)),
+				path.join(root, "scripts", script),
+			);
+		}
 		writeFileSync(
 			path.join(root, "apps", "demo", "page.ts"),
 			'import "@pie-players/pie-section-player/components/Layout.svelte?customElement";\n',

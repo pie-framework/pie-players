@@ -8,6 +8,7 @@ import ts from "typescript";
 
 import { readJson, readJsonOrNull } from "./lib/read-json.mjs";
 import { stripComments } from "./lib/strip-comments.mjs";
+import { walkFiles } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const rootManifestPath = path.join(ROOT, "package.json");
@@ -22,15 +23,8 @@ const SOURCE_EXTENSIONS = new Set([
 	".svelte",
 ]);
 
-const IGNORED_DIRS = new Set([
-	".git",
-	".turbo",
-	".svelte-kit",
-	"build",
-	"coverage",
-	"dist",
-	"node_modules",
-]);
+// Top-level directories of a workspace whose code is not the workspace's own.
+const EXAMPLE_DIRS = new Set(["demo", "example", "examples"]);
 
 const SHELL_BUILTINS = new Set([
 	"bash",
@@ -236,26 +230,17 @@ export function collectSpecifiers(content, filePath = "source.ts") {
 	return collectSpecifiersFromAst(content, filePath);
 }
 
-function walkFiles(startDir, result, workspaceRoot = startDir) {
-	for (const entry of fs.readdirSync(startDir, { withFileTypes: true })) {
-		if (IGNORED_DIRS.has(entry.name)) continue;
-		const fullPath = path.join(startDir, entry.name);
-		if (entry.isDirectory()) {
-			const relativeDir = path.relative(workspaceRoot, fullPath);
-			const topLevelSegment = relativeDir.split(path.sep)[0];
-			if (["demo", "example", "examples"].includes(topLevelSegment)) continue;
-			if (
-				fullPath !== workspaceRoot &&
-				fs.existsSync(path.join(fullPath, "package.json"))
-			)
-				continue;
-			walkFiles(fullPath, result, workspaceRoot);
-			continue;
-		}
-		if (SOURCE_EXTENSIONS.has(path.extname(entry.name))) {
-			result.push(fullPath);
-		}
-	}
+/**
+ * The source files of the workspace at `workspaceDir`, leaving out its
+ * top-level demos and examples and any package nested inside it.
+ */
+function workspaceSourceFiles(workspaceDir) {
+	return walkFiles(workspaceDir, {
+		pruneDir: (dir) =>
+			EXAMPLE_DIRS.has(path.relative(workspaceDir, dir).split(path.sep)[0]) ||
+			fs.existsSync(path.join(dir, "package.json")),
+		includeFile: (filePath) => SOURCE_EXTENSIONS.has(path.extname(filePath)),
+	});
 }
 
 function splitScriptCommands(script) {
@@ -354,10 +339,7 @@ function main() {
 		]);
 
 		const aliasPrefixes = collectTsAliasPrefixes(workspace.dir);
-		const files = [];
-		walkFiles(workspace.dir, files);
-
-		for (const filePath of files) {
+		for (const filePath of workspaceSourceFiles(workspace.dir)) {
 			let content = "";
 			try {
 				content = fs.readFileSync(filePath, "utf8");

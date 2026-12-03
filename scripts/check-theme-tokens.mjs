@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { readJson } from "./lib/read-json.mjs";
 import { stripComments } from "./lib/strip-comments.mjs";
+import { walkFiles } from "./lib/walk-files.mjs";
 
 const DEFAULT_ROOT = process.cwd();
 const THEME_DEFINITIONS_PATH = "packages/theme/src/theme-definitions.ts";
@@ -26,15 +27,6 @@ const VALID_SOURCE_EXTENSIONS = new Set([
 	".svelte",
 	".ts",
 	".tsx",
-]);
-
-const SKIP_DIR_NAMES = new Set([
-	".git",
-	".svelte-kit",
-	".turbo",
-	"build",
-	"dist",
-	"node_modules",
 ]);
 
 const SOURCE_USAGE_ROOTS = ["packages"];
@@ -276,18 +268,11 @@ function assertSameParticipation(failures, registry, generated) {
 	}
 }
 
-function walkFiles(root, relDir, visitor) {
+/** Calls `visitor` with each source file under `relDir` that the usage checks read. */
+function forEachSourceUsageFile(root, relDir, visitor) {
 	const absDir = path.join(root, relDir);
 	if (!existsSync(absDir)) return;
-
-	for (const entry of readdirSync(absDir)) {
-		const absPath = path.join(absDir, entry);
-		const stats = statSync(absPath);
-		if (stats.isDirectory()) {
-			if (SKIP_DIR_NAMES.has(entry)) continue;
-			walkFiles(root, rel(root, absPath), visitor);
-			continue;
-		}
+	for (const absPath of walkFiles(absDir, { includeFile: isSourceUsageFile })) {
 		visitor(absPath);
 	}
 }
@@ -455,8 +440,7 @@ function checkSourceUsage(root, registry, failures) {
 	const reported = new Set();
 
 	for (const relDir of SOURCE_USAGE_ROOTS) {
-		walkFiles(root, relDir, (absPath) => {
-			if (!isSourceUsageFile(absPath)) return;
+		forEachSourceUsageFile(root, relDir, (absPath) => {
 			const relPath = rel(root, absPath);
 			if (relPath === TOKEN_REGISTRY_PATH) return;
 
@@ -505,8 +489,7 @@ const NDS_MOUNT_PATTERNS = [
 
 function checkNdsPaletteBridge(root, failures) {
 	for (const usageRoot of SOURCE_USAGE_ROOTS) {
-		walkFiles(root, usageRoot, (absPath) => {
-			if (!isSourceUsageFile(absPath)) return;
+		forEachSourceUsageFile(root, usageRoot, (absPath) => {
 			const relPath = rel(root, absPath);
 			const source = readFileSync(absPath, "utf8");
 			if (!source.includes("pie-nds-icon-button")) return;
@@ -623,8 +606,7 @@ function collectInlinePaints(source) {
  */
 function checkInlineStyleLiterals(root, failures) {
 	for (const usageRoot of SOURCE_USAGE_ROOTS) {
-		walkFiles(root, usageRoot, (absPath) => {
-			if (!isSourceUsageFile(absPath)) return;
+		forEachSourceUsageFile(root, usageRoot, (absPath) => {
 			const relPath = rel(root, absPath);
 			const source = readFileSync(absPath, "utf8");
 			if (!source.includes("style")) return;

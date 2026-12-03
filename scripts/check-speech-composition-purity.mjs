@@ -23,9 +23,11 @@
  * binding, alignment, and chunk emission live in `./dom/` (the adapter).
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+
+import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const CORE_DIR = path.join(
@@ -71,24 +73,6 @@ const FORBIDDEN_IMPORT_RULES = [
 			"imports from `@pie-players/pie-section-player*` (wrong dependency direction)",
 	},
 ];
-
-function listCoreTsFiles(dir) {
-	const out = [];
-	for (const entry of readdirSync(dir)) {
-		const full = path.join(dir, entry);
-		const stat = statSync(full);
-		if (stat.isDirectory()) {
-			// The DOM adapter subtree is intentionally allowed DOM/renderer access.
-			if (full === DOM_DIR) continue;
-			out.push(...listCoreTsFiles(full));
-			continue;
-		}
-		if (stat.isFile() && full.endsWith(".ts")) {
-			out.push(full);
-		}
-	}
-	return out;
-}
 
 function rel(p) {
 	return path.relative(ROOT, p).replaceAll("\\", "/");
@@ -139,7 +123,11 @@ function collectModuleSpecifiers(sourceFile) {
 }
 
 const violations = [];
-const files = listCoreTsFiles(CORE_DIR);
+const files = walkFiles(CORE_DIR, {
+	// The DOM adapter subtree is intentionally allowed DOM/renderer access.
+	pruneDir: (dir) => dir === DOM_DIR,
+	includeFile: withExtensions(".ts"),
+});
 
 for (const file of files) {
 	// The barrel re-exports the DOM adapter as the module's public surface; it

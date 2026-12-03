@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+
+import { walkFiles } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const TARGET_DIRS = [path.join(ROOT, "apps")];
@@ -58,34 +60,15 @@ export function collectImportSpecifiers(content) {
 
 const rel = (filePath) => path.relative(ROOT, filePath).replaceAll("\\", "/");
 
-function walk(dirPath, visitor) {
-	if (!existsSync(dirPath)) return;
-	for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
-		if (
-			entry.name === "node_modules" ||
-			entry.name === "dist" ||
-			entry.name === "build" ||
-			entry.name === ".svelte-kit"
-		) {
-			continue;
-		}
-		const fullPath = path.join(dirPath, entry.name);
-		if (entry.isDirectory()) {
-			walk(fullPath, visitor);
-			continue;
-		}
-		visitor(fullPath);
-	}
-}
-
 function main() {
 	const violations = [];
 
 	for (const dir of TARGET_DIRS) {
-		walk(dir, (filePath) => {
-			const ext = path.extname(filePath);
-			if (!VALID_EXTENSIONS.has(ext)) return;
-
+		if (!existsSync(dir)) continue;
+		const sourceFiles = walkFiles(dir, {
+			includeFile: (filePath) => VALID_EXTENSIONS.has(path.extname(filePath)),
+		});
+		for (const filePath of sourceFiles) {
 			const content = readFileSync(filePath, "utf8");
 			for (const specifier of collectImportSpecifiers(content)) {
 				for (const rule of FORBIDDEN_RULES) {
@@ -98,7 +81,7 @@ function main() {
 					});
 				}
 			}
-		});
+		}
 	}
 
 	if (violations.length > 0) {

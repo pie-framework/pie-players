@@ -44,10 +44,11 @@
  * supports on its class, and the core reads the declaration.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { stripComments } from "./lib/strip-comments.mjs";
+import { walkFiles } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const TOOLKIT_SRC = path.join(ROOT, "packages", "assessment-toolkit", "src");
@@ -158,20 +159,10 @@ const SCOPED_TARGETS = [
 	},
 ];
 
-
-function collectTsFiles(dir) {
-	const out = [];
-	for (const entry of readdirSync(dir)) {
-		const abs = path.join(dir, entry);
-		if (statSync(abs).isDirectory()) {
-			out.push(...collectTsFiles(abs));
-			continue;
-		}
-		if (abs.endsWith(".d.ts")) continue;
-		if (abs.endsWith(".ts") || abs.endsWith(".svelte")) out.push(abs);
-	}
-	return out;
-}
+/** A `.ts` or `.svelte` source, declaration files left out. */
+const isCheckedSource = (filePath) =>
+	!filePath.endsWith(".d.ts") &&
+	(filePath.endsWith(".ts") || filePath.endsWith(".svelte"));
 
 function resolveTargets() {
 	const files = [];
@@ -180,7 +171,7 @@ function resolveTargets() {
 			files.push(target.file);
 			continue;
 		}
-		files.push(...collectTsFiles(target.dir));
+		files.push(...walkFiles(target.dir, { includeFile: isCheckedSource }));
 	}
 	return files;
 }

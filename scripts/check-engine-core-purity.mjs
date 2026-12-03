@@ -28,8 +28,10 @@
  * data, parameterize it through the resolver/adapter inputs.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
+
+import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const TOOLKIT_SRC = path.join(ROOT, "packages", "assessment-toolkit", "src");
@@ -58,22 +60,6 @@ const FORBIDDEN_IMPORT_PATTERNS = [
 	},
 ];
 
-function listTsFiles(dir) {
-	const out = [];
-	for (const entry of readdirSync(dir)) {
-		const full = path.join(dir, entry);
-		const stat = statSync(full);
-		if (stat.isDirectory()) {
-			out.push(...listTsFiles(full));
-			continue;
-		}
-		if (stat.isFile() && full.endsWith(".ts")) {
-			out.push(full);
-		}
-	}
-	return out;
-}
-
 function rel(p) {
 	return path.relative(ROOT, p).replaceAll("\\", "/");
 }
@@ -83,7 +69,7 @@ let totalFiles = 0;
 const labelCounts = {};
 
 for (const scope of SCOPED_DIRS) {
-	const files = listTsFiles(scope.dir);
+	const files = walkFiles(scope.dir, { includeFile: withExtensions(".ts") });
 	totalFiles += files.length;
 	labelCounts[scope.label] = files.length;
 	for (const file of files) {

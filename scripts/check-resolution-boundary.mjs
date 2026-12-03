@@ -32,8 +32,8 @@ import {
 	statSync,
 } from "node:fs";
 import path from "node:path";
-import { getWorkspaceDirs } from "./lib/pack-inspection.mjs";
 import { checkWorkspaceResolution } from "./lib/workspace-resolution.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const LABEL = "[check-resolution-boundary]";
 
@@ -152,15 +152,11 @@ function main() {
 		ancestors,
 	});
 
-	const workspaceDirs = getWorkspaceDirs({
-		root,
-		workspaceRoots: ["packages", "apps", "tools"],
-	});
-	const workspacePackages = new Map(workspaceDirs.map((dir) => [
-		JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8")).name,
-		dir,
-	]));
-	for (const dir of [root, ...workspaceDirs]) {
+	const workspace = listWorkspacePackages(root);
+	const workspacePackages = new Map(
+		workspace.map(({ name, dir }) => [name, dir]),
+	);
+	for (const dir of [root, ...workspace.map(({ dir }) => dir)]) {
 		for (const issue of checkWorkspaceResolution(path.join(dir, "package.json"), workspacePackages)) {
 			failures.push(`${path.relative(root, dir) || "."}: ${issue.dependency}: ${issue.reason}. Expected ${issue.expectedPath ?? "a declared workspace"}; found ${issue.resolvedPath ?? "no installed entry"}.`);
 		}

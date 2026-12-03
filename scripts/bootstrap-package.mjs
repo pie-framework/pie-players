@@ -46,11 +46,12 @@
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { compareSemver, parseSemver } from "./lib/fixed-versioning.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 import { resolveManifestWorkspaceRanges } from "./lib/workspace-ranges.mjs";
 import {
 	publishablePackages,
@@ -248,15 +249,13 @@ function main() {
 		);
 	}
 
-	const workspaceManifests = discoverWorkspaceManifests(rootManifest);
+	const workspaceManifests = listWorkspacePackages(ROOT)
+		.filter(({ name, manifest }) => name && manifest.version)
+		.map(({ manifestPath, manifest }) => ({ path: manifestPath, manifest }));
 	const versions = new Map(
 		workspaceManifests.map(({ manifest }) => [manifest.name, manifest.version]),
 	);
-	const publishableNames = publishablePackages(
-		ROOT,
-		rootManifest,
-		readdirSync,
-	).map((p) => p.name);
+	const publishableNames = publishablePackages(ROOT).map((p) => p.name);
 
 	const fixedSet = readFixedGroup();
 
@@ -444,30 +443,6 @@ function main() {
 			"    3. add a changeset and merge to master; the release publishes this package with\n" +
 			"       the rest of the group, via OIDC, at the next group version.\n",
 	);
-}
-
-/** Workspace manifests as { path, manifest }, for the globs the root manifest declares. */
-function discoverWorkspaceManifests(rootManifest) {
-	const found = [];
-	for (const entry of rootManifest.workspaces ?? []) {
-		if (!entry.endsWith("/*")) continue;
-		const base = path.join(ROOT, entry.slice(0, -2));
-		if (!existsSync(base)) continue;
-		for (const dir of readdirSync(base, { withFileTypes: true })) {
-			if (!dir.isDirectory()) continue;
-			const manifestPath = path.join(base, dir.name, "package.json");
-			if (!existsSync(manifestPath)) continue;
-			try {
-				const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-				if (manifest?.name && manifest?.version) {
-					found.push({ path: manifestPath, manifest });
-				}
-			} catch {
-				// Not a package directory.
-			}
-		}
-	}
-	return found;
 }
 
 /** The changesets fixed group as a set, empty when the repo versions independently. */

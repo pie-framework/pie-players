@@ -16,8 +16,11 @@ function write(root, relPath, content) {
 
 function fixture(files) {
 	const root = mkdtempSync(path.join(tmpdir(), "pie-locale-lazy-"));
+	write(root, "package.json", JSON.stringify({ workspaces: ["packages/*"] }));
 	for (const [relPath, content] of Object.entries(files)) {
 		write(root, relPath, content);
+		const [top, name] = relPath.split("/");
+		write(root, `${top}/${name}/package.json`, JSON.stringify({ name }));
 	}
 	return root;
 }

@@ -5,6 +5,8 @@ import { builtinModules } from "node:module";
 import path from "node:path";
 import ts from "typescript";
 
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
+
 /**
  * A host installs the packages a manifest declares and nothing else, so a
  * published declaration may import only what the package depends on. Two ways
@@ -29,8 +31,6 @@ import ts from "typescript";
 
 const ROOT = process.cwd();
 const DECLARATION_FILE = /\.d\.[cm]?ts$/;
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 export const isSvelteSpecifier = (specifier) =>
 	specifier === "svelte" || specifier.startsWith("svelte/");
@@ -305,35 +305,11 @@ export function findSvelteTypeImports({ dir, pkg }) {
 	return { findings, entriesChecked: entries.length };
 }
 
-export const getPublishableWorkspaceDirs = () => {
-	const rootPkg = readJson(path.join(ROOT, "package.json"));
-	const dirs = [];
-	for (const workspace of rootPkg.workspaces ?? []) {
-		if (typeof workspace !== "string") continue;
-		const parent = path.join(ROOT, workspace.slice(0, -2));
-		const candidates = !workspace.endsWith("/*")
-			? [path.join(ROOT, workspace)]
-			: existsSync(parent)
-				? readdirSync(parent, { withFileTypes: true })
-						.filter((entry) => entry.isDirectory())
-						.map((entry) => path.join(parent, entry.name))
-				: [];
-		for (const dir of candidates) {
-			const manifestPath = path.join(dir, "package.json");
-			if (existsSync(manifestPath) && readJson(manifestPath).private !== true) {
-				dirs.push(dir);
-			}
-		}
-	}
-	return dirs.sort();
-};
-
 function main() {
 	const violations = [];
 	let packages = 0;
 	let entries = 0;
-	for (const dir of getPublishableWorkspaceDirs()) {
-		const pkg = readJson(path.join(dir, "package.json"));
+	for (const { dir, manifest: pkg } of listPublishablePackages(ROOT)) {
 		const { findings, entriesChecked } = findSvelteTypeImports({ dir, pkg });
 		packages += 1;
 		entries += entriesChecked;

@@ -1,60 +1,21 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-
 import { readPublishPolicy } from "./lib/pack-inspection.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
-const ROOT_PACKAGE_JSON = path.join(ROOT, "package.json");
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 const policy = readPublishPolicy(ROOT);
 const expectedRuntimeRange = policy.svelteRuntimeDependencyRange;
 const allowedRuntimeDependencies = new Map(
 	Object.entries(policy.allowedSvelteRuntimeDependencies || {}),
 );
 
-const getWorkspacePackageManifestPaths = () => {
-	const rootPkg = readJson(ROOT_PACKAGE_JSON);
-	const workspaces = Array.isArray(rootPkg.workspaces)
-		? rootPkg.workspaces
-		: [];
-	const manifests = new Set();
-
-	for (const workspace of workspaces) {
-		if (typeof workspace !== "string") continue;
-		if (workspace.endsWith("/*")) {
-			const parent = path.join(ROOT, workspace.slice(0, -2));
-			if (!existsSync(parent)) continue;
-			for (const entry of readdirSync(parent, { withFileTypes: true })) {
-				if (!entry.isDirectory()) continue;
-				const manifestPath = path.join(parent, entry.name, "package.json");
-				if (existsSync(manifestPath)) manifests.add(manifestPath);
-			}
-			continue;
-		}
-
-		const manifestPath = path.join(ROOT, workspace, "package.json");
-		if (existsSync(manifestPath)) manifests.add(manifestPath);
-	}
-
-	return [...manifests].sort();
-};
-
 const violations = [];
-let checked = 0;
-const publishablePackageNames = new Set();
+const packages = listPublishablePackages(ROOT);
+const publishablePackageNames = new Set(packages.map(({ name }) => name));
 const allowedRuntimeDependenciesSeen = new Set();
 
-for (const manifestPath of getWorkspacePackageManifestPaths()) {
-	const manifest = readJson(manifestPath);
-	if (manifest?.private === true) continue;
-	checked += 1;
-
-	const packageName =
-		manifest.name ?? path.relative(ROOT, path.dirname(manifestPath));
-	publishablePackageNames.add(packageName);
+for (const { name: packageName, manifest } of packages) {
 	for (const dependencyBucket of ["dependencies", "optionalDependencies"]) {
 		const svelteRange = manifest?.[dependencyBucket]?.svelte;
 		if (!svelteRange) continue;
@@ -106,5 +67,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-	`[check-svelte-runtime-deps] OK: validated ${checked} publishable package(s)`,
+	`[check-svelte-runtime-deps] OK: validated ${packages.length} publishable package(s)`,
 );

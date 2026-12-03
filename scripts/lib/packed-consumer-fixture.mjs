@@ -1,38 +1,22 @@
 /** Shared tarball fixture for the Node and browser custom-element consumer checks. */
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { mapConcurrent, runPack } from "./pack-inspection.mjs";
+import { listWorkspacePackages } from "./workspace-packages.mjs";
 
 const execFileAsync = promisify(execFile);
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
-export const workspacePackageMap = (root = process.cwd()) => {
-	const rootPkg = readJson(path.join(root, "package.json"));
-	const workspaces = Array.isArray(rootPkg.workspaces)
-		? rootPkg.workspaces
-		: [];
-	const map = new Map();
 
-	for (const workspace of workspaces) {
-		if (typeof workspace !== "string" || !workspace.endsWith("/*")) continue;
-		const parent = path.join(root, workspace.slice(0, -2));
-		if (!existsSync(parent)) continue;
-		for (const dirent of readdirSync(parent, { withFileTypes: true })) {
-			if (!dirent.isDirectory()) continue;
-			const dir = path.join(parent, dirent.name);
-			const manifestPath = path.join(dir, "package.json");
-			if (!existsSync(manifestPath)) continue;
-			const pkg = readJson(manifestPath);
-			if (pkg?.name) {
-				map.set(pkg.name, { dir, pkg });
-			}
-		}
-	}
-
-	return map;
-};
+/** Package name -> `{ dir, pkg }` for every named workspace package. */
+export const workspacePackageMap = (root = process.cwd()) =>
+	new Map(
+		listWorkspacePackages(root)
+			.filter(({ name }) => name)
+			.map(({ name, dir, manifest }) => [name, { dir, pkg: manifest }]),
+	);
 
 const getInternalWorkspaceDeps = (pkg) => {
 	const names = new Set();

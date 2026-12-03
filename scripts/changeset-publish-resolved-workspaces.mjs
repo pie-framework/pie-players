@@ -1,40 +1,27 @@
 import { spawn } from "node:child_process";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
 // By path: a root dependency on a workspace package enters Turbo's global
 // hash, so every change beneath it would miss every cached task.
 import { createNpmAuthEnvironment } from "../tools/cli/lib/npm-auth-env.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 import {
 	DEP_SECTIONS,
 	resolveWorkspaceRange,
 } from "./lib/workspace-ranges.mjs";
 
 const repoRoot = process.cwd();
-const workspaceRoots = ["packages", "tools", "apps"];
 const depSections = DEP_SECTIONS;
 
-const localPackages = new Map();
-const packageJsonPaths = [];
+const versionedPackages = listWorkspacePackages(repoRoot).filter(
+	({ name, manifest }) => name && manifest.version,
+);
+const localPackages = new Map(
+	versionedPackages.map(({ name, manifest }) => [name, manifest.version]),
+);
+const packageJsonPaths = versionedPackages.map(
+	({ manifestPath }) => manifestPath,
+);
 const { env: npmEnv, cleanup: cleanupNpmEnv } = createNpmAuthEnvironment();
-
-const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
-
-for (const root of workspaceRoots) {
-	const rootDir = join(repoRoot, root);
-	for (const entry of readdirSync(rootDir, { withFileTypes: true })) {
-		if (!entry.isDirectory()) continue;
-		const pkgJsonPath = join(rootDir, entry.name, "package.json");
-		try {
-			const pkg = readJson(pkgJsonPath);
-			if (pkg?.name && pkg?.version) {
-				localPackages.set(pkg.name, pkg.version);
-				packageJsonPaths.push(pkgJsonPath);
-			}
-		} catch {
-			// Ignore non-package directories.
-		}
-	}
-}
 
 const backups = new Map();
 const changedFiles = [];

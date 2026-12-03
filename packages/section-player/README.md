@@ -542,7 +542,7 @@ carries `timestamp`, and every one except `section-navigation-change` carries
 
 | Event | Payload | Emitted when |
 | --- | --- | --- |
-| `item-selected` | `previousItemId`, `currentItemId`, `itemIndex`, `totalItems` | Item navigation within the section |
+| `item-selected` | `previousItemId`, `currentItemId`, `itemIndex`, `totalItems`, `itemLabel` (the destination item's `title`, when it has one) | Item navigation within the section |
 | `item-session-data-changed` | `itemId`, `canonicalItemId`, `session`, `intent`, `complete`, `component`, `elementId`, `sectionId`, `sessionCommitReason` | An item's response changed |
 | `item-session-meta-changed` | As above, without `session` and `intent` | An item's session metadata changed |
 | `item-complete-changed` | `itemId`, `canonicalItemId`, `complete`, `previousComplete` | An item's completion flipped |

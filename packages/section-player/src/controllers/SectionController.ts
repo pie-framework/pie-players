@@ -68,11 +68,9 @@ import type {
 	NavigationResult,
 	SectionContentKind,
 	SectionCanonicalItemViewModel,
-	SectionControllerChangeEvent,
 	SectionControllerChangeListener,
 	SectionCompositionModel,
 	SectionNavigationChangeEvent,
-	SectionAttemptSessionSlice,
 	SectionControllerInput,
 	SectionNavigationState,
 	SectionErrorEvent,
@@ -83,6 +81,7 @@ import type {
 	SessionChangedResult,
 } from "./types.js";
 import type {
+	SectionControllerEvent,
 	SectionControllerRuntimeState,
 	SectionControllerSessionState,
 } from "./toolkit-section-contracts.js";
@@ -236,7 +235,7 @@ export class SectionController implements SectionControllerHandle {
 	private reportedDegradationKeys = new Set<string>();
 	private mediaAttachWatch: ReturnType<typeof setTimeout> | null = null;
 
-	private emitChange(event: SectionControllerChangeEvent): void {
+	private emitChange(event: SectionControllerEvent): void {
 		for (const listener of Array.from(this.listeners)) {
 			try {
 				listener(event);
@@ -1276,7 +1275,7 @@ export class SectionController implements SectionControllerHandle {
 			itemSessions[canonicalId] = sessionValue;
 		}
 
-		const runtimeState: SectionAttemptSessionSlice = {
+		const runtimeState: SectionControllerRuntimeState = {
 			sectionId: this.state.input?.sectionId || "",
 			sectionIdentifier: sectionIdentifierOf(this.state.input),
 			currentItemIndex: this.state.viewModel.currentItemIndex,

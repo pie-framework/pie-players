@@ -23,6 +23,7 @@
 		"@pie-players/pie-section-player-tools-session-debugger": "workspace:*",
 		"@pie-players/pie-section-player-tools-shared": "workspace:*",
 		"@pie-players/pie-theme": "workspace:*",
+		"@pie-players/tts-server-core": "workspace:*",
 		"@pie-players/tts-server-google": "workspace:*",
 		"@pie-players/tts-server-polly": "workspace:*"
 	},

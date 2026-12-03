@@ -1,4 +1,14 @@
 <script lang="ts">
+	/**
+	 * Version combobox for one PIE element package, shared by the item and
+	 * section demos. Suggestions come from the host app's `GET /api/packages`
+	 * route, which re-exports `packageVersionsHandler` from
+	 * `@pie-players/demo-ui/server/npm-registry`.
+	 *
+	 * The listbox is `position: fixed` and follows the input on scroll and
+	 * resize, so a container that clips its overflow, such as a floating panel,
+	 * does not cut it off.
+	 */
 	import { onMount } from "svelte";
 
 	interface Props {
@@ -23,11 +33,16 @@
 	let dropdownVisible = $state(false);
 	let selectedIndex = $state(-1);
 	let containerElement: HTMLDivElement;
+	let inputWrapperElement: HTMLDivElement;
 	let debounceTimer: ReturnType<typeof setTimeout>;
 	let lastLoadedPackageName = $state("");
+	let dropdownTop = $state(0);
+	let dropdownLeft = $state(0);
+	let dropdownWidth = $state(0);
 
-	const inputId = `item-demos-element-version-input-${Math.random().toString(36).slice(2, 11)}`;
-	const listboxId = `item-demos-element-version-list-${Math.random().toString(36).slice(2, 11)}`;
+	const componentId = $props.id();
+	const inputId = `${componentId}-element-version-input`;
+	const listboxId = `${componentId}-element-version-list`;
 
 	$effect(() => {
 		searchInput = value;
@@ -82,18 +97,40 @@
 
 	const debouncedSearch = debounce(loadVersions, 300);
 
+	function updateDropdownPosition() {
+		if (!inputWrapperElement) return;
+		const rect = inputWrapperElement.getBoundingClientRect();
+		dropdownTop = rect.bottom + 4;
+		dropdownLeft = rect.left;
+		dropdownWidth = rect.width;
+	}
+
 	function handleInput() {
+		updateDropdownPosition();
 		dropdownVisible = true;
 		selectedIndex = -1;
 		debouncedSearch(searchInput);
 	}
 
 	function toggleDropdown() {
+		updateDropdownPosition();
 		dropdownVisible = !dropdownVisible;
 		if (dropdownVisible && versions.length === 0 && !loading) {
 			void loadVersions(searchInput);
 		}
 	}
+
+	$effect(() => {
+		if (!dropdownVisible) return;
+		updateDropdownPosition();
+		const handleReposition = () => updateDropdownPosition();
+		window.addEventListener("scroll", handleReposition, true);
+		window.addEventListener("resize", handleReposition);
+		return () => {
+			window.removeEventListener("scroll", handleReposition, true);
+			window.removeEventListener("resize", handleReposition);
+		};
+	});
 
 	function selectVersion(version: string) {
 		const normalized = version.trim();
@@ -151,7 +188,7 @@
 	{#if label}
 		<span class="text-xs mr-1 font-medium">{label}:</span>
 	{/if}
-	<div class="relative {compact ? 'w-44' : 'w-full'}">
+	<div class="relative {compact ? 'w-44' : 'w-full'}" bind:this={inputWrapperElement}>
 		<input
 			id={inputId}
 			type="text"
@@ -159,6 +196,7 @@
 			bind:value={searchInput}
 			oninput={handleInput}
 			onfocus={() => {
+				updateDropdownPosition();
 				dropdownVisible = true;
 			}}
 			onkeydown={handleKeyDown}
@@ -198,7 +236,8 @@
 	{#if dropdownVisible}
 		<div
 			id={listboxId}
-			class="absolute z-50 left-0 right-0 mt-1 top-full bg-base-100 border border-base-300 rounded-md shadow-xl max-h-60 overflow-y-auto"
+			class="pie-demo-version-selector__listbox bg-base-100 border border-base-300 rounded-md shadow-xl overflow-y-auto"
+			style={`top: ${dropdownTop}px; left: ${dropdownLeft}px; width: ${dropdownWidth}px;`}
 			role="listbox"
 			aria-label={`${packageName} versions`}
 		>
@@ -228,3 +267,11 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	.pie-demo-version-selector__listbox {
+		position: fixed;
+		max-height: 15rem;
+		z-index: 2147483000;
+	}
+</style>

@@ -1359,7 +1359,9 @@
 		"category": "layout",
 		"status": "deprecated",
 		"schemeParticipation": "excluded",
-		"definedIn": [],
+		"definedIn": [
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
+		],
 		"documentedIn": [
 			"docs/architecture/pie-727-theme-token-inventory.md"
 		],

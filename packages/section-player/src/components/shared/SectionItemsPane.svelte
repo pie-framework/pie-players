@@ -28,9 +28,9 @@ Items pane of a section player: renders the item cards of the current compositio
 	import "../section-player-item-card-element.js";
 	import type { ItemEntity } from "@pie-players/pie-players-shared/types";
 	import {
-		applyNdsGlyphVariant,
-		ensureFontAwesome,
-		installFontAwesomeInShadow,
+		installNdsIconButtonAssets,
+		isNdsIconButtonDefined,
+		loadNdsIconButton,
 	} from "@pie-players/pie-players-shared/ui/fontawesome";
 	import { usePromise } from "@pie-players/pie-players-shared/ui/use-promise";
 	import { EMPTY_COMPOSITION } from "./composition.js";
@@ -555,24 +555,27 @@ Items pane of a section player: renders the item cards of the current compositio
 
 	// Registers <pie-nds-icon-button> the first time the scroll hint renders as
 	// one, so the pane does not depend on the toolbar or the inline TTS control
-	// having loaded it. The import is idempotent: the bundle guards its define.
+	// having loaded it. The hint renders as one only once the tag is defined
+	// (see `loadNdsIconButton` in players-shared `ui/fontawesome`); until then,
+	// and if the load fails, it is the plain button, where an undefined tag would
+	// render no button at all.
+	let ndsIconButtonReady = $state(isNdsIconButtonDefined());
 	$effect(() => {
-		if (!useNdsIcons) return;
-		import("@pie-players/pie-players-shared/nds-icon-button").catch((error) => {
-			console.warn(
-				"[pie-section-player] <pie-nds-icon-button> failed to load; the scroll hint stays unstyled",
-				error,
-			);
+		if (!useNdsIcons || ndsIconButtonReady) return;
+		void loadNdsIconButton().then((ready) => {
+			ndsIconButtonReady = ready;
 		});
 	});
 
 	// The NDS glyph needs FontAwesome, in <head> and in whatever shadow root the
 	// pane renders in: see players-shared `ui/fontawesome`.
-	const ndsIconButtonAction = (node: HTMLElement) => {
-		ensureFontAwesome(chromeRuntimeContext?.itemPlayer?.loaderOptions);
-		installFontAwesomeInShadow(node);
-		return { destroy: applyNdsGlyphVariant(node, "fa-light") };
-	};
+	const ndsIconButtonAction = (node: HTMLElement) => ({
+		destroy: installNdsIconButtonAssets(
+			node,
+			"fa-light",
+			chromeRuntimeContext?.itemPlayer?.loaderOptions,
+		),
+	});
 
 	const SCROLL_STEP_PX = 150;
 	const scrollDown = () =>
@@ -792,7 +795,7 @@ Items pane of a section player: renders the item cards of the current compositio
 		class="pie-section-player-scroll-hint"
 		style:visibility={isScrollable ? "visible" : "hidden"}
 	>
-		{#if useNdsIcons}
+		{#if useNdsIcons && ndsIconButtonReady}
 			<!-- The NDS custom element renders the actual labeled <button>; this host only receives its bubbled click. -->
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 			<pie-nds-icon-button

@@ -133,6 +133,9 @@ const TRIGGERS = [
 			[
 				"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte",
 				"packages/section-player/src/components/shared/SectionItemsPane.svelte",
+				"packages/section-player/src/components/shared/SectionPassagesPane.svelte",
+				"packages/section-player/src/components/shared/SectionItemCard.svelte",
+				"packages/section-player/src/components/shared/SectionPassageCard.svelte",
 			].includes(file),
 	},
 	{

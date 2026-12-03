@@ -6,8 +6,8 @@
 	 *
 	 * Every mode renders the same frame, content and pane wrapper elements and
 	 * only changes their classes, roles and ids, so a splitpane crossing its
-	 * narrow breakpoint keeps the mounted panes and the items in them. The one
-	 * exception is the vertical passages wrapper, which waits for pane warmup. Swapping
+	 * narrow breakpoint keeps the mounted panes and the items in them. The
+	 * vertical passages wrapper alone waits for pane warmup. Swapping
 	 * subtrees remounted every item instead, which restarted autoplaying audio
 	 * and stopped any other media mid-play.
 	 */

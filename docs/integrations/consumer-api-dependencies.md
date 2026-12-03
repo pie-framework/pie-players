@@ -1447,10 +1447,11 @@ therefore survive to the rendered element rather than being reconstructed.
 
 The `<pie-section-player-vertical>` tag is used only by Hosts R and C, both
 internally controlled, so a splitpane-only change that skips it stays invisible
-until someone opens one of them. The splitpane renders the same pane component
-below its breakpoint (tabbed by default), which Hosts A (840px) and S (default
-1100px) reach by zoom, so a change to the shared panes reaches them in every
-mode.
+until someone opens one of them. All three layout tags render the same pane
+component, and the splitpane switches it to tabbed below its breakpoint, which
+Hosts A (840px) and S (default 1100px) reach by zoom and neither changes the
+collapse strategy. A change to the shared panes' split or tabbed mode reaches
+them; the vertical mode is still reached only by R and C.
 
 ### `pie-theme` (Hosts V, A, C, M, R, S)
 

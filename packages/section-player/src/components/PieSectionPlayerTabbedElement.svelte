@@ -90,7 +90,7 @@ Section player layout that renders a section's passages and items as two tabs, a
 	import { isOwnSectionPlayerEvent } from "./shared/section-player-own-event.js";
 	import SectionPlayerLayoutKernel from "./shared/SectionPlayerLayoutKernel.svelte";
 	import { withHostMethods } from "./shared/layout-host-methods.js";
-	import SectionPlayerTabbedContent from "./shared/SectionPlayerTabbedContent.svelte";
+	import SectionPlayerPanesContent from "./shared/SectionPlayerPanesContent.svelte";
 	import { resolveSectionId } from "@pie-players/pie-assessment-toolkit/runtime/engine";
 	import type {
 		SectionPlayerRuntimeHostContract,
@@ -242,8 +242,9 @@ Section player layout that renders a section's passages and items as two tabs, a
 	}}
 	let:layoutModel
 >
-	<SectionPlayerTabbedContent
+	<SectionPlayerPanesContent
 		{layoutModel}
+		mode="tabbed"
 		contentMaxWidthNoPassagePx={configuredContentMaxWidthNoPassagePx}
 		contentMaxWidthWithPassagePx={configuredContentMaxWidthWithPassagePx}
 		idBase={paneIdBase}

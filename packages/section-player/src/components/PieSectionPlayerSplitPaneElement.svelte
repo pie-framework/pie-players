@@ -102,12 +102,7 @@ Section player layout that renders a section's passages and items side by side w
 	import { isOwnSectionPlayerEvent } from "./shared/section-player-own-event.js";
 	import SectionPlayerLayoutKernel from "./shared/SectionPlayerLayoutKernel.svelte";
 	import { withHostMethods } from "./shared/layout-host-methods.js";
-	import SectionPlayerTabbedContent from "./shared/SectionPlayerTabbedContent.svelte";
-	import SectionPlayerVerticalContent from "./shared/SectionPlayerVerticalContent.svelte";
-	// TS language service false-positive in this workspace: Svelte component has a default export.
-	// @ts-ignore false-positive no-default-export in IDE language service for this import
-	import SectionSplitDivider from "./shared/SectionSplitDivider.svelte";
-	import { useInterfaceI18n } from "./shared/use-interface-i18n.svelte.js";
+	import SectionPlayerPanesContent from "./shared/SectionPlayerPanesContent.svelte";
 	import { untrack } from "svelte";
 	import { resolveSectionId } from "@pie-players/pie-assessment-toolkit/runtime/engine";
 	import type {
@@ -255,17 +250,11 @@ Section player layout that renders a section's passages and items side by side w
 	let leftPanelWidth = $state(initialPassageWidthPercent);
 	let splitBounds = $state<SplitBounds>({ min: 20, max: 80 });
 	let splitContainerElement = $state<HTMLDivElement | null>(null);
-	// `splitContainerElement` is inside `<pie-assessment-toolkit>`, so a context
-	// request from it reaches the published provider.
-	const interfaceI18n = useInterfaceI18n(() => splitContainerElement);
 	let anchor = $state<HTMLDivElement | null>(null);
 	let kernelRef = $state<SectionPlayerRuntimeHostContract | null>(null);
 	const paneIdBase = $derived.by(() =>
 		`pie-section-player-splitpane-${(sectionId || attemptId || "default").replace(/[^a-zA-Z0-9_-]/g, "-")}`
 	);
-	const passagesPaneId = $derived(`${paneIdBase}-passages`);
-	const itemsPaneId = $derived(`${paneIdBase}-items`);
-	const splitDividerValueText = $derived(`${Math.round(leftPanelWidth)}% passages width`);
 	const contentMaxWidths = $derived(
 		resolveContentMaxWidths(contentMaxWidthNoPassage, contentMaxWidthWithPassage),
 	);
@@ -296,7 +285,9 @@ Section player layout that renders a section's passages and items side by side w
 
 
 	$effect(() => {
-		const container = splitContainerElement;
+		// The content element stays mounted when the layout collapses, but the
+		// divider bounds only apply while the panes sit side by side.
+		const container = narrowLayout.isNarrow ? null : splitContainerElement;
 		const minRegionWidthPx = configuredSplitPaneMinRegionWidthPx;
 		if (typeof window === "undefined" || !container || typeof ResizeObserver === "undefined") {
 			return;
@@ -428,151 +419,22 @@ Section player layout that renders a section's passages and items side by side w
 	}}
 	let:layoutModel
 >
-	{#if narrowLayout.isNarrow}
-		{#if normalizedCollapseStrategy === "tabbed"}
-			<SectionPlayerTabbedContent
-				{layoutModel}
-				contentMaxWidthNoPassagePx={configuredContentMaxWidthNoPassagePx}
-				contentMaxWidthWithPassagePx={configuredContentMaxWidthWithPassagePx}
-				idBase={`${paneIdBase}-tabbed`}
-			/>
-		{:else}
-			<SectionPlayerVerticalContent
-				{layoutModel}
-				contentMaxWidthNoPassagePx={configuredContentMaxWidthNoPassagePx}
-				contentMaxWidthWithPassagePx={configuredContentMaxWidthWithPassagePx}
-			/>
-		{/if}
-	{:else}
-		<div
-			class="pie-section-player-split-frame"
-			style={`--pie-section-player-layout-max-width: ${
-				layoutModel.passages.length === 0
-					? (configuredContentMaxWidthNoPassagePx !== undefined
-						? `${configuredContentMaxWidthNoPassagePx}px`
-						: "none")
-					: (configuredContentMaxWidthWithPassagePx !== undefined
-						? `${configuredContentMaxWidthWithPassagePx}px`
-						: "none")
-			};`}
-		>
-			<div
-				class={`pie-section-player-split-content ${layoutModel.passages.length === 0 ? "pie-section-player-split-content--no-passages" : ""}`}
-				bind:this={splitContainerElement}
-				style={layoutModel.passages.length === 0
-					? "grid-template-columns: 1fr"
-					: `grid-template-columns: minmax(0, calc((100% - 0.5rem) * ${leftPanelWidth / 100})) 0.5rem minmax(0, calc((100% - 0.5rem) * ${(100 - leftPanelWidth) / 100}))`}
-			>
-				{#if layoutModel.passages.length > 0}
-					<aside
-						id={passagesPaneId}
-						class="pie-section-player-passages-pane"
-						aria-label={interfaceI18n.t("player.passagesRegionA11y")}
-					>
-						<pie-section-player-passages-pane></pie-section-player-passages-pane>
-					</aside>
-
-					<SectionSplitDivider
-						value={leftPanelWidth}
-						min={splitBounds.min}
-						max={splitBounds.max}
-						ariaLabel={interfaceI18n.t("player.resizePassagesAndItemsA11y")}
-						ariaControls={passagesPaneId}
-						ariaValueText={splitDividerValueText}
-						onResize={handleSplitResize}
-					/>
-				{/if}
-
-				<main
-					id={itemsPaneId}
-					class="pie-section-player-items-pane"
-					aria-label={interfaceI18n.t("player.itemsRegionA11y")}
-				>
-					<pie-section-player-items-pane></pie-section-player-items-pane>
-				</main>
-			</div>
-		</div>
-	{/if}
+	<SectionPlayerPanesContent
+		{layoutModel}
+		mode={narrowLayout.isNarrow ? normalizedCollapseStrategy : "split"}
+		contentMaxWidthNoPassagePx={configuredContentMaxWidthNoPassagePx}
+		contentMaxWidthWithPassagePx={configuredContentMaxWidthWithPassagePx}
+		idBase={`${paneIdBase}-tabbed`}
+		splitIdBase={paneIdBase}
+		passageWidthPercent={leftPanelWidth}
+		{splitBounds}
+		onSplitResize={handleSplitResize}
+		bind:contentElement={splitContainerElement}
+	/>
 </SectionPlayerLayoutKernel>
 
 <style>
-	.pie-section-player-split-frame {
-		width: 100%;
-		max-width: var(--pie-section-player-layout-max-width, none);
-		height: 100%;
-		min-height: 0;
-		max-height: 100%;
-		margin-inline: auto;
-		overflow: hidden;
-	}
-
-	.pie-section-player-split-content {
-		display: grid;
-		gap: 0;
-		min-height: 0;
-		width: 100%;
-		height: 100%;
-		overflow: hidden;
-	}
-
-	.pie-section-player-passages-pane,
-	.pie-section-player-items-pane {
-		height: 100%;
-		max-height: 100%;
-		min-height: 0;
-		min-width: 0;
-		overflow-y: auto;
-		overflow-x: hidden;
-		overscroll-behavior: contain;
-		/* Margin (not padding) so the gutter sits outside the scrollable
-		   region. Padding lives inside the scroll box, letting any child
-		   that uses position:sticky bleed into it as content scrolls past. */
-		margin: 0.5rem;
-		box-sizing: border-box;
-		/* Backdrop for the scroll surround behind the cards. Deliberately the
-		   canonical surface token and not --pie-passage-header-background: that
-		   is a passage header hook, and this rule also covers the items pane,
-		   which holds no passage header, so a host coloring its hosted
-		   passage-player's header used to repaint both pane backdrops. There is
-		   no pane-specific hook on purpose — the backdrop is meant to stay with
-		   the theme, which is what tracks dark themes and color schemes.
-		   --pie-background-dark resolves to #ecedf1 in the default light theme. */
-		background: var(--pie-background-dark, #ecedf1);
-		scrollbar-width: thin;
-		scrollbar-color:
-			var(--pie-scrollbar-thumb, var(--pie-border-gray, #6b7280)) var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
-	}
-
-	.pie-section-player-items-pane :global(.pie-section-player-scroll-hint) {
-	    bottom: -0.5rem;
-	}
-
-	.pie-section-player-passages-pane::-webkit-scrollbar,
-	.pie-section-player-items-pane::-webkit-scrollbar {
-		width: 0.75rem;
-		height: 0.75rem;
-	}
-
-	.pie-section-player-passages-pane::-webkit-scrollbar-track,
-	.pie-section-player-items-pane::-webkit-scrollbar-track {
-		background: var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
-		border-radius: 999px;
-	}
-
-	.pie-section-player-passages-pane::-webkit-scrollbar-thumb,
-	.pie-section-player-items-pane::-webkit-scrollbar-thumb {
-		background: var(--pie-scrollbar-thumb, var(--pie-border-gray, #6b7280));
-		border-radius: 999px;
-		border: 2px solid var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
-	}
-
-	.pie-section-player-passages-pane::-webkit-scrollbar-thumb:hover,
-	.pie-section-player-items-pane::-webkit-scrollbar-thumb:hover {
-		background: var(--pie-scrollbar-thumb-hover, var(--pie-border-dark, #4b5563));
-	}
-
 	.pie-section-player-observability-anchor {
 		display: none;
 	}
-
 </style>

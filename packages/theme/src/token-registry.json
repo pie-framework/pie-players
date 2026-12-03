@@ -994,9 +994,7 @@
 		"status": "active",
 		"schemeParticipation": "excluded",
 		"definedIn": [
-			"packages/section-player/src/components/PieSectionPlayerSplitPaneElement.svelte",
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte",
-			"packages/section-player/src/components/shared/SectionPlayerVerticalContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"docs/architecture/pie-727-theme-token-inventory.md"
@@ -1011,9 +1009,7 @@
 		"status": "active",
 		"schemeParticipation": "excluded",
 		"definedIn": [
-			"packages/section-player/src/components/PieSectionPlayerSplitPaneElement.svelte",
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte",
-			"packages/section-player/src/components/shared/SectionPlayerVerticalContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"docs/architecture/pie-727-theme-token-inventory.md"
@@ -1028,9 +1024,7 @@
 		"status": "active",
 		"schemeParticipation": "excluded",
 		"definedIn": [
-			"packages/section-player/src/components/PieSectionPlayerSplitPaneElement.svelte",
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte",
-			"packages/section-player/src/components/shared/SectionPlayerVerticalContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"docs/architecture/pie-727-theme-token-inventory.md"
@@ -1231,9 +1225,7 @@
 		"status": "active",
 		"schemeParticipation": "excluded",
 		"definedIn": [
-			"packages/section-player/src/components/PieSectionPlayerSplitPaneElement.svelte",
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte",
-			"packages/section-player/src/components/shared/SectionPlayerVerticalContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"docs/architecture/pie-727-theme-token-inventory.md"
@@ -1248,7 +1240,7 @@
 		"status": "active",
 		"schemeParticipation": "optional",
 		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"packages/section-player/README.md"
@@ -1263,7 +1255,7 @@
 		"status": "active",
 		"schemeParticipation": "optional",
 		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"packages/section-player/README.md"
@@ -1278,7 +1270,7 @@
 		"status": "active",
 		"schemeParticipation": "optional",
 		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"packages/section-player/README.md"
@@ -1293,7 +1285,7 @@
 		"status": "active",
 		"schemeParticipation": "optional",
 		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"packages/section-player/README.md"
@@ -1308,7 +1300,7 @@
 		"status": "active",
 		"schemeParticipation": "excluded",
 		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"packages/section-player/README.md"
@@ -1323,7 +1315,7 @@
 		"status": "active",
 		"schemeParticipation": "excluded",
 		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"packages/section-player/README.md"
@@ -1338,7 +1330,7 @@
 		"status": "active",
 		"schemeParticipation": "excluded",
 		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"packages/section-player/README.md"
@@ -1353,7 +1345,7 @@
 		"status": "active",
 		"schemeParticipation": "excluded",
 		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
+			"packages/section-player/src/components/shared/SectionPlayerPanesContent.svelte"
 		],
 		"documentedIn": [
 			"packages/section-player/README.md"
@@ -1367,9 +1359,7 @@
 		"category": "layout",
 		"status": "deprecated",
 		"schemeParticipation": "excluded",
-		"definedIn": [
-			"packages/section-player/src/components/shared/SectionPlayerTabbedContent.svelte"
-		],
+		"definedIn": [],
 		"documentedIn": [
 			"docs/architecture/pie-727-theme-token-inventory.md"
 		],

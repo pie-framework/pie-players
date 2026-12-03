@@ -1730,23 +1730,11 @@
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
-							"pie-section-player-items-pane",
-							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
-							"pie-section-player-passages-pane",
-							"pie-section-player-passages-section",
 							"pie-section-player-split-divider-handle",
-							"pie-section-player-split-frame",
-							"pie-section-player-tab-panel",
-							"pie-section-player-tab-panel--items",
-							"pie-section-player-tab-panel--passages",
-							"pie-section-player-tabbed-content",
-							"pie-section-player-tabbed-frame",
-							"pie-section-player-tabs",
-							"pie-section-player-vertical-content",
-							"pie-section-player-vertical-frame"
+							"pie-section-player-tabs"
 						]
 					}
 				},
@@ -2377,11 +2365,7 @@
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
-							"pie-section-player-tab-panel",
-							"pie-section-player-tab-panel--items",
-							"pie-section-player-tab-panel--passages",
-							"pie-section-player-tabbed-content",
-							"pie-section-player-tabbed-frame",
+							"pie-section-player-split-divider-handle",
 							"pie-section-player-tabs"
 						]
 					}
@@ -2973,18 +2957,48 @@
 						{
 							"name": "--pie-section-player-card-radius",
 							"description": "Public card radius hook shared by item and passage cards; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-section-player-tab-active-background",
+							"description": "Public tab active-state background hook; hosts must preserve contrast with --pie-section-player-tab-active-color."
+						},
+						{
+							"name": "--pie-section-player-tab-active-color",
+							"description": "Public tab active-state foreground hook; hosts must preserve contrast with --pie-section-player-tab-active-background."
+						},
+						{
+							"name": "--pie-section-player-tab-background",
+							"description": "Public ordinary tab background hook; default remains transparent and should inherit accessible surrounding surfaces."
+						},
+						{
+							"name": "--pie-section-player-tab-color",
+							"description": "Public ordinary tab foreground hook; hosts must preserve text contrast against ordinary tab backgrounds."
+						},
+						{
+							"name": "--pie-section-player-tab-gap",
+							"description": "Public tabbed-frame spacing hook; values must not reduce perceivable target separation below WCAG expectations."
+						},
+						{
+							"name": "--pie-section-player-tab-padding-block",
+							"description": "Public tab block padding hook; hosts should preserve keyboard target size when overriding."
+						},
+						{
+							"name": "--pie-section-player-tab-track-padding",
+							"description": "Public tab track padding hook; hosts should preserve target size and visible grouping when overriding."
+						},
+						{
+							"name": "--pie-section-player-tab-track-radius",
+							"description": "Public tab track radius hook; geometry-only override with no color contrast impact."
 						}
 					],
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
-							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
-							"pie-section-player-passages-section",
-							"pie-section-player-vertical-content",
-							"pie-section-player-vertical-frame"
+							"pie-section-player-split-divider-handle",
+							"pie-section-player-tabs"
 						]
 					}
 				},

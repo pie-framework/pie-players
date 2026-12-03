@@ -54,7 +54,7 @@ test.describe("assessment toolkit observability integration", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -123,7 +123,7 @@ test.describe("assessment toolkit observability integration", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();

@@ -1,23 +1,52 @@
 <script lang="ts">
+	/**
+	 * The passages and items panes of a section player layout, side by side
+	 * (`split`), as a Passage and a Questions tab (`tabbed`), or stacked in one
+	 * column (`vertical`).
+	 *
+	 * Every mode renders the same frame, content and pane wrapper elements and
+	 * only changes their classes, roles and ids, so a splitpane crossing its
+	 * narrow breakpoint keeps the mounted panes and the items in them. Swapping
+	 * subtrees remounted every item instead, which restarted autoplaying audio
+	 * and stopped any other media mid-play.
+	 */
 	import { untrack } from "svelte";
+	// @ts-ignore false-positive no-default-export in IDE language service for this import
+	import SectionSplitDivider from "./SectionSplitDivider.svelte";
 	import { useInterfaceI18n } from "./use-interface-i18n.svelte.js";
 
 	type LayoutModel = {
 		passages: unknown[];
+		paneElementsLoaded: boolean;
 	};
 
+	type PanesMode = "split" | "tabbed" | "vertical";
 	type TabKey = "passage" | "items";
 
 	let {
 		layoutModel,
+		mode,
 		contentMaxWidthNoPassagePx = undefined as number | undefined,
 		contentMaxWidthWithPassagePx = undefined as number | undefined,
 		idBase = "pie-section-player-tabbed",
+		splitIdBase = "pie-section-player-splitpane",
+		passageWidthPercent = 50,
+		splitBounds = { min: 20, max: 80 },
+		onSplitResize = undefined,
+		contentElement = $bindable(null),
 	}: {
 		layoutModel: LayoutModel;
+		mode: PanesMode;
 		contentMaxWidthNoPassagePx?: number;
 		contentMaxWidthWithPassagePx?: number;
+		/** Base of the tab and tab panel ids in `tabbed` mode. */
 		idBase?: string;
+		/** Base of the pane ids in `split` mode. */
+		splitIdBase?: string;
+		passageWidthPercent?: number;
+		splitBounds?: { min: number; max: number };
+		onSplitResize?: (next: number) => void;
+		contentElement?: HTMLDivElement | null;
 	} = $props();
 
 	let frameElement = $state<HTMLDivElement | null>(null);
@@ -36,6 +65,11 @@
 	});
 
 	const hasPassages = $derived(layoutModel.passages.length > 0);
+	const isSplit = $derived(mode === "split");
+	const isTabbed = $derived(mode === "tabbed");
+	const showPassages = $derived(
+		hasPassages && (mode !== "vertical" || layoutModel.paneElementsLoaded),
+	);
 	const layoutMaxWidthPx = $derived(
 		hasPassages ? contentMaxWidthWithPassagePx : contentMaxWidthNoPassagePx,
 	);
@@ -43,7 +77,48 @@
 	const itemsTabId = $derived(`${idBase}-tab-items`);
 	const passagePanelId = $derived(`${idBase}-panel-passage`);
 	const itemsPanelId = $derived(`${idBase}-panel-items`);
+	const passagesPaneId = $derived(`${splitIdBase}-passages`);
+	const itemsPaneId = $derived(`${splitIdBase}-items`);
 	const selectedTab = $derived(hasPassages ? activeTab : "items");
+	const splitDividerValueText = $derived(
+		`${Math.round(passageWidthPercent)}% passages width`,
+	);
+
+	const frameClass = $derived(
+		isSplit
+			? "pie-section-player-split-frame"
+			: isTabbed
+				? "pie-section-player-tabbed-frame"
+				: "pie-section-player-vertical-frame",
+	);
+	const contentClass = $derived(
+		isSplit
+			? `pie-section-player-split-content ${hasPassages ? "" : "pie-section-player-split-content--no-passages"}`
+			: isTabbed
+				? "pie-section-player-tabbed-content"
+				: "pie-section-player-vertical-content",
+	);
+	const contentStyle = $derived(
+		!isSplit
+			? undefined
+			: hasPassages
+				? `grid-template-columns: minmax(0, calc((100% - 0.5rem) * ${passageWidthPercent / 100})) 0.5rem minmax(0, calc((100% - 0.5rem) * ${(100 - passageWidthPercent) / 100}))`
+				: "grid-template-columns: 1fr",
+	);
+	const passagesClass = $derived(
+		isSplit
+			? "pie-section-player-passages-pane"
+			: isTabbed
+				? "pie-section-player-tab-panel pie-section-player-tab-panel--passages"
+				: "pie-section-player-passages-section",
+	);
+	const itemsClass = $derived(
+		isSplit
+			? "pie-section-player-items-pane"
+			: isTabbed
+				? "pie-section-player-tab-panel pie-section-player-tab-panel--items"
+				: "pie-section-player-items-section",
+	);
 
 	function setActiveTab(tab: TabKey) {
 		if (tab === "passage" && !hasPassages) return;
@@ -83,17 +158,21 @@
 			}
 		}
 	}
+
+	function handleSplitResize(next: number) {
+		onSplitResize?.(next);
+	}
 </script>
 
 <div
 	bind:this={frameElement}
-	class="pie-section-player-tabbed-frame"
+	class={frameClass}
 	style={`--pie-section-player-layout-max-width: ${
 		layoutMaxWidthPx !== undefined ? `${layoutMaxWidthPx}px` : "none"
 	};`}
 >
-	<div class="pie-section-player-tabbed-content">
-		{#if hasPassages}
+	<div bind:this={contentElement} class={contentClass} style={contentStyle}>
+		{#if isTabbed && hasPassages}
 			<div class="pie-section-player-tabs" role="tablist" aria-label={interfaceI18n.t("player.sectionTabsA11y")}>
 				<button
 					bind:this={passageTabButton}
@@ -128,24 +207,38 @@
 			</div>
 		{/if}
 
-		{#if hasPassages}
+		{#if showPassages}
 			<div
-				id={passagePanelId}
-				class="pie-section-player-tab-panel pie-section-player-tab-panel--passages"
-				role="tabpanel"
-				aria-labelledby={passageTabId}
-				hidden={selectedTab !== "passage"}
+				id={isSplit ? passagesPaneId : isTabbed ? passagePanelId : undefined}
+				class={passagesClass}
+				role={isSplit ? "complementary" : isTabbed ? "tabpanel" : "region"}
+				aria-label={isTabbed ? undefined : interfaceI18n.t("player.passagesRegionA11y")}
+				aria-labelledby={isTabbed ? passageTabId : undefined}
+				hidden={isTabbed && selectedTab !== "passage"}
 			>
 				<pie-section-player-passages-pane></pie-section-player-passages-pane>
 			</div>
+
+			{#if isSplit}
+				<SectionSplitDivider
+					value={passageWidthPercent}
+					min={splitBounds.min}
+					max={splitBounds.max}
+					ariaLabel={interfaceI18n.t("player.resizePassagesAndItemsA11y")}
+					ariaControls={passagesPaneId}
+					ariaValueText={splitDividerValueText}
+					onResize={handleSplitResize}
+				/>
+			{/if}
 		{/if}
 
 		<div
-			id={itemsPanelId}
-			class="pie-section-player-tab-panel pie-section-player-tab-panel--items"
-			role="tabpanel"
-			aria-labelledby={hasPassages ? itemsTabId : undefined}
-			hidden={hasPassages && selectedTab !== "items"}
+			id={isSplit ? itemsPaneId : isTabbed ? itemsPanelId : undefined}
+			class={itemsClass}
+			role={isSplit ? "main" : isTabbed ? "tabpanel" : "region"}
+			aria-label={isTabbed ? undefined : interfaceI18n.t("player.itemsRegionA11y")}
+			aria-labelledby={isTabbed && hasPassages ? itemsTabId : undefined}
+			hidden={isTabbed && hasPassages && selectedTab !== "items"}
 		>
 			<pie-section-player-items-pane></pie-section-player-items-pane>
 		</div>
@@ -153,7 +246,10 @@
 </div>
 
 <style>
-	.pie-section-player-tabbed-frame {
+	/* Frames: one per mode, on the same element. */
+	.pie-section-player-split-frame,
+	.pie-section-player-tabbed-frame,
+	.pie-section-player-vertical-frame {
 		width: 100%;
 		max-width: var(--pie-section-player-layout-max-width, none);
 		height: 100%;
@@ -163,6 +259,81 @@
 		overflow: hidden;
 	}
 
+	/* Split mode */
+	.pie-section-player-split-content {
+		display: grid;
+		gap: 0;
+		min-height: 0;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.pie-section-player-passages-pane,
+	.pie-section-player-items-pane {
+		height: 100%;
+		max-height: 100%;
+		min-height: 0;
+		min-width: 0;
+		overflow-y: auto;
+		overflow-x: hidden;
+		overscroll-behavior: contain;
+		/* Margin (not padding) so the gutter sits outside the scrollable
+		   region. Padding lives inside the scroll box, letting any child
+		   that uses position:sticky bleed into it as content scrolls past. */
+		margin: 0.5rem;
+		box-sizing: border-box;
+		/* Backdrop for the scroll surround behind the cards. Deliberately the
+		   canonical surface token and not --pie-passage-header-background: that
+		   is a passage header hook, and this rule also covers the items pane,
+		   which holds no passage header, so a host coloring its hosted
+		   passage-player's header used to repaint both pane backdrops. There is
+		   no pane-specific hook on purpose — the backdrop is meant to stay with
+		   the theme, which is what tracks dark themes and color schemes.
+		   --pie-background-dark resolves to #ecedf1 in the default light theme. */
+		background: var(--pie-background-dark, #ecedf1);
+		scrollbar-width: thin;
+		scrollbar-color:
+			var(--pie-scrollbar-thumb, var(--pie-border-gray, #6b7280)) var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
+	}
+
+	.pie-section-player-items-pane :global(.pie-section-player-scroll-hint) {
+	    bottom: -0.5rem;
+	}
+
+	/* Vertical mode */
+	.pie-section-player-vertical-content {
+		height: 100%;
+		max-height: 100%;
+		min-height: 0;
+		min-width: 0;
+		overflow-y: auto;
+		overflow-x: hidden;
+		overscroll-behavior: contain;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 0.5rem;
+		box-sizing: border-box;
+		background: var(--pie-background-dark, #ecedf1);
+		scrollbar-width: thin;
+		scrollbar-color:
+			var(--pie-scrollbar-thumb, var(--pie-border-gray, #6b7280)) var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
+	}
+
+	.pie-section-player-passages-section,
+	.pie-section-player-items-section {
+		min-height: 0;
+		/* Prevent flexbox from compressing content sections.
+		   Let the vertical container own scrolling instead. */
+		flex: 0 0 auto;
+	}
+
+	.pie-section-player-passages-section {
+		width: 100%;
+	}
+
+	/* Tabbed mode */
 	.pie-section-player-tabbed-content {
 		height: 100%;
 		max-height: 100%;
@@ -269,26 +440,6 @@
 			var(--pie-scrollbar-thumb, var(--pie-border-gray, #6b7280)) var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
 	}
 
-	.pie-section-player-tab-panel::-webkit-scrollbar {
-		width: 0.75rem;
-		height: 0.75rem;
-	}
-
-	.pie-section-player-tab-panel::-webkit-scrollbar-track {
-		background: var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
-		border-radius: 999px;
-	}
-
-	.pie-section-player-tab-panel::-webkit-scrollbar-thumb {
-		background: var(--pie-scrollbar-thumb, var(--pie-border-gray, #6b7280));
-		border-radius: 999px;
-		border: 2px solid var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
-	}
-
-	.pie-section-player-tab-panel::-webkit-scrollbar-thumb:hover {
-		background: var(--pie-scrollbar-thumb-hover, var(--pie-border-dark, #4b5563));
-	}
-
 	.pie-section-player-tab-panel[hidden] {
 		display: none;
 	}
@@ -296,5 +447,38 @@
 	.pie-section-player-tab-panel :global(.pie-section-player-passages-pane),
 	.pie-section-player-tab-panel :global(.pie-section-player-items-pane) {
 		height: 100%;
+	}
+
+	/* Scrollbars of every scroll surface above. */
+	.pie-section-player-passages-pane::-webkit-scrollbar,
+	.pie-section-player-items-pane::-webkit-scrollbar,
+	.pie-section-player-vertical-content::-webkit-scrollbar,
+	.pie-section-player-tab-panel::-webkit-scrollbar {
+		width: 0.75rem;
+		height: 0.75rem;
+	}
+
+	.pie-section-player-passages-pane::-webkit-scrollbar-track,
+	.pie-section-player-items-pane::-webkit-scrollbar-track,
+	.pie-section-player-vertical-content::-webkit-scrollbar-track,
+	.pie-section-player-tab-panel::-webkit-scrollbar-track {
+		background: var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
+		border-radius: 999px;
+	}
+
+	.pie-section-player-passages-pane::-webkit-scrollbar-thumb,
+	.pie-section-player-items-pane::-webkit-scrollbar-thumb,
+	.pie-section-player-vertical-content::-webkit-scrollbar-thumb,
+	.pie-section-player-tab-panel::-webkit-scrollbar-thumb {
+		background: var(--pie-scrollbar-thumb, var(--pie-border-gray, #6b7280));
+		border-radius: 999px;
+		border: 2px solid var(--pie-scrollbar-track, var(--pie-background-dark, #d1d5db));
+	}
+
+	.pie-section-player-passages-pane::-webkit-scrollbar-thumb:hover,
+	.pie-section-player-items-pane::-webkit-scrollbar-thumb:hover,
+	.pie-section-player-vertical-content::-webkit-scrollbar-thumb:hover,
+	.pie-section-player-tab-panel::-webkit-scrollbar-thumb:hover {
+		background: var(--pie-scrollbar-thumb-hover, var(--pie-border-dark, #4b5563));
 	}
 </style>

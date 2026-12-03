@@ -532,9 +532,10 @@ not reported.
 
 ### Stock layouts
 
-Split-pane, vertical, tabbed (through `SectionPlayerTabbedContent` and
-`SectionPlayerVerticalContent`) and the kernel host's default body all place the
-same two panes. A new stock layout element is a `shadow: "none"` custom element
+Split-pane, vertical, tabbed (all three through `SectionPlayerPanesContent`) and
+the kernel host's default body all place the same two panes. The split-pane element
+switches `SectionPlayerPanesContent` between modes at its narrow breakpoint, so the
+pane nodes, and the items in them, stay mounted across it. A new stock layout element is a `shadow: "none"` custom element
 that renders `SectionPlayerLayoutKernel` with its own `sourceCe` and places the
 panes in its markup, plus its registration in `src/pie-section-player.ts`.
 

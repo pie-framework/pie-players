@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import { execSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -9,6 +8,7 @@ import {
 	highestTaggedVersion,
 	parseSemver,
 } from "./lib/fixed-versioning.mjs";
+import { npmView } from "./lib/npm-registry.mjs";
 
 const ROOT = process.cwd();
 const CHANGESET_CONFIG_PATH = path.join(ROOT, ".changeset", "config.json");
@@ -63,26 +63,19 @@ const UNPUBLISHED = Symbol("unpublished");
 
 /** The version a package's releases continue from: its highest dist-tag (`highestTaggedVersion`). */
 const fetchPublishedVersion = (pkgName) => {
-	try {
-		const out = execSync(`npm view "${pkgName}" dist-tags --json`, {
-			cwd: ROOT,
-			stdio: "pipe",
-		})
-			.toString("utf8")
-			.trim();
-		return highestTaggedVersion(JSON.parse(out));
-	} catch (error) {
-		const detail = error.stderr?.toString()?.trim() || error.message || "";
-		// A package added in this change has nothing on npm yet, which is not a
-		// versioning problem — it is what adding a publishable package looks like
-		// before its first release. Only a 404 is treated this way; a network or
-		// auth failure still stops the gate, because "cannot tell" must not read as
-		// "fine".
-		if (/E404|404 Not Found/.test(detail)) return UNPUBLISHED;
+	const result = npmView(pkgName, ["dist-tags"], { cwd: ROOT });
+	// A package added in this change has nothing on npm yet, which is not a
+	// versioning problem — it is what adding a publishable package looks like
+	// before its first release. Only a 404 is treated this way; a network or
+	// auth failure still stops the gate, because "cannot tell" must not read as
+	// "fine".
+	if (result.status === "unpublished") return UNPUBLISHED;
+	if (result.status === "error") {
 		fail(
-			`Failed to read published version for ${pkgName} from npm: ${detail}`,
+			`Failed to read published version for ${pkgName} from npm: ${result.detail}`,
 		);
 	}
+	return highestTaggedVersion(result.value);
 };
 
 /**
@@ -93,22 +86,17 @@ const fetchPublishedVersion = (pkgName) => {
  * packages would double the registry round trips this gate already makes for no added signal.
  */
 const fetchPublishedVersions = (pkgName) => {
-	try {
-		const out = execSync(`npm view "${pkgName}" versions --json`, {
-			cwd: ROOT,
-			stdio: "pipe",
-		})
-			.toString("utf8")
-			.trim();
-		const parsed = JSON.parse(out);
-		// npm collapses a single-version package to a bare string.
-		if (typeof parsed === "string") return [parsed];
-		if (Array.isArray(parsed)) return parsed.map(String);
-		return null;
-	} catch (error) {
-		const detail = error.stderr?.toString()?.trim() || error.message || "";
-		fail(`Failed to read published versions for ${pkgName} from npm: ${detail}`);
+	const result = npmView(pkgName, ["versions"], { cwd: ROOT });
+	if (result.status !== "found") {
+		fail(
+			`Failed to read published versions for ${pkgName} from npm: ${result.detail}`,
+		);
 	}
+	const { value } = result;
+	// npm collapses a single-version package to a bare string.
+	if (typeof value === "string") return [value];
+	if (Array.isArray(value)) return value.map(String);
+	return null;
 };
 
 const publishablePackages = discoverPublishablePackages();

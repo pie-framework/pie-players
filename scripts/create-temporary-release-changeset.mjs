@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
-import { execSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { highestTaggedVersion } from "./lib/fixed-versioning.mjs";
+import { npmView } from "./lib/npm-registry.mjs";
 
 const ROOT = process.cwd();
 const PACKAGE_ROOT = path.join(ROOT, "packages");
@@ -54,21 +54,14 @@ const discoverPublishablePackages = () => {
  */
 const releaseAlreadyPending = (packages) => {
 	for (const pkg of packages) {
-		let published;
-		try {
-			published = highestTaggedVersion(
-				JSON.parse(
-					execSync(`npm view "${pkg.name}" dist-tags --json`, {
-						cwd: ROOT,
-						stdio: "pipe",
-					}).toString("utf8"),
-				),
+		const result = npmView(pkg.name, ["dist-tags"], { cwd: ROOT });
+		if (result.status === "unpublished") continue;
+		if (result.status === "error") {
+			fail(
+				`Failed to read published version for ${pkg.name} from npm: ${result.detail}`,
 			);
-		} catch (error) {
-			const detail = error.stderr?.toString()?.trim() || error.message || "";
-			if (/E404|404 Not Found/.test(detail)) continue;
-			fail(`Failed to read published version for ${pkg.name} from npm: ${detail}`);
 		}
+		const published = highestTaggedVersion(result.value);
 		if (!published) continue;
 		return published !== pkg.version
 			? { pending: true, name: pkg.name, local: pkg.version, published }

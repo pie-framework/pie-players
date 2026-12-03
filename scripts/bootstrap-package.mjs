@@ -45,12 +45,13 @@
  * so the ambient interactive session is the only path that reliably works.
  */
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { compareSemver, parseSemver } from "./lib/fixed-versioning.mjs";
+import { npmView } from "./lib/npm-registry.mjs";
 import { resolveManifestWorkspaceRanges } from "./lib/workspace-ranges.mjs";
 import {
 	publishablePackages,
@@ -58,7 +59,7 @@ import {
 	repositorySlug,
 } from "./lib/trusted-publishers.mjs";
 
-/** Sentinel for a name the registry has never seen. Mirrors check-fixed-versioning.mjs. */
+/** Sentinel for a name the registry has never seen (npmView's "unpublished"). */
 export const UNPUBLISHED = Symbol("unpublished");
 
 /**
@@ -488,39 +489,32 @@ function readFixedGroup() {
  * hand-built publish over a version the release already owns.
  */
 function fetchPublished(pkgName) {
-	try {
-		const out = execFileSync(
-			"npm",
-			["view", pkgName, "versions", "repository.url", "--json"],
-			{
-				cwd: ROOT,
-				encoding: "utf8",
-				stdio: ["ignore", "pipe", "pipe"],
-			},
-		).trim();
-		const parsed = JSON.parse(out);
-		// npm unwraps the result to the bare `versions` value when the manifest names no repository.
-		const fields =
-			parsed && typeof parsed === "object" && !Array.isArray(parsed)
-				? parsed
-				: { versions: parsed };
-		const versions = [fields.versions ?? []].flat().map(String);
-		if (versions.length === 0) return UNPUBLISHED;
-		const url = fields["repository.url"];
-		return {
-			versions,
-			repository: repositorySlug({
-				repository: { url: typeof url === "string" ? url : "" },
-			}),
-		};
-	} catch (error) {
-		const detail = error.stderr?.toString()?.trim() || error.message || "";
-		if (/E404|404 Not Found/.test(detail)) return UNPUBLISHED;
+	const result = npmView(pkgName, ["versions", "repository.url"], {
+		cwd: ROOT,
+	});
+	if (result.status === "unpublished") return UNPUBLISHED;
+	// npm found the name but printed nothing: that is no answer, not a new package.
+	if (result.status === "error" || result.value === undefined) {
 		fail(
 			`failed to read the published version of ${pkgName} from npm.`,
-			detail,
+			result.detail ?? "npm printed nothing.",
 		);
 	}
+	const parsed = result.value;
+	// npm unwraps the result to the bare `versions` value when the manifest names no repository.
+	const fields =
+		parsed && typeof parsed === "object" && !Array.isArray(parsed)
+			? parsed
+			: { versions: parsed };
+	const versions = [fields.versions ?? []].flat().map(String);
+	if (versions.length === 0) return UNPUBLISHED;
+	const url = fields["repository.url"];
+	return {
+		versions,
+		repository: repositorySlug({
+			repository: { url: typeof url === "string" ? url : "" },
+		}),
+	};
 }
 
 /**
@@ -531,19 +525,11 @@ function fetchPublished(pkgName) {
  * republishing the same version.
  */
 function isVersionPublished(name, range) {
-	const res = spawnSync(
-		"npm",
-		["view", `${name}@${range}`, "version", "--json"],
-		{
-			cwd: ROOT,
-			encoding: "utf8",
-			stdio: ["ignore", "pipe", "pipe"],
-		},
-	);
-	if (res.status !== 0) return false;
-	const raw = (res.stdout ?? "").trim();
-	// An unsatisfiable range exits 0 with empty output rather than erroring.
-	return raw.length > 0 && raw !== "[]";
+	const result = npmView(`${name}@${range}`, ["version"], { cwd: ROOT });
+	if (result.status !== "found") return false;
+	// Some npm versions answer an unsatisfiable range with no output instead of an E404.
+	const { value } = result;
+	return value !== undefined && !(Array.isArray(value) && value.length === 0);
 }
 
 function npmWhoami() {

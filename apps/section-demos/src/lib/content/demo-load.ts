@@ -23,6 +23,12 @@ export type DemoRouteData = {
 	activeDemoPageId: string;
 	section: AssessmentSection | null;
 	elementOverrides: ElementOverrides;
+	/**
+	 * The element versions `section` loads at: the `?player` strategy's, then
+	 * the URL's overrides. A page that gets its section from elsewhere, as the
+	 * session demo does from its server, applies them to that section too.
+	 */
+	elementVersions: ElementOverrides;
 	aggregatedElements: Record<string, string>;
 };
 
@@ -50,10 +56,8 @@ export function loadDemoRouteDataById(demoId: string, url: URL): DemoRouteData {
 	const elementOverrides = allowElementVersionOverrides
 		? parseElementOverridesFromUrl(url.searchParams)
 		: {};
-	const section = applyOverridesToSection(rawSection, {
-		...strategyVersions,
-		...elementOverrides,
-	});
+	const elementVersions = { ...strategyVersions, ...elementOverrides };
+	const section = applyOverridesToSection(rawSection, elementVersions);
 	const aggregatedElements = allowElementVersionOverrides
 		? aggregateElementsAcrossPages(
 				demoPages.map((page) => ({
@@ -70,6 +74,7 @@ export function loadDemoRouteDataById(demoId: string, url: URL): DemoRouteData {
 		activeDemoPageId: activeDemoPage?.id || "",
 		section,
 		elementOverrides,
+		elementVersions,
 		aggregatedElements,
 	};
 }

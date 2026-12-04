@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import type { ToolkitCoordinator } from "@pie-players/pie-assessment-toolkit";
 import type {
 	AssessmentControllerHandle,
@@ -246,7 +246,7 @@ for (const failure of ["plan", "load"] as const) {
 			controller: null, waited: null, phase: "error", ready: [], hooks: [], errors: 1,
 			errorHooks: [failure === "plan" ? "delivery-plan-create" : "session-load"],
 		});
-		const axe = await new AxeBuilder({ page }).include("[data-pie-assessment-fixture]").disableRules(mediaDisabledAxeRules()).analyze();
+		const axe = await axeBuilder(page).include("[data-pie-assessment-fixture]").analyze();
 		await checkMedia(page, "[data-pie-assessment-fixture]");
 		expect(axe.violations).toEqual([]);
 		await host.screenshot({ path: test.info().outputPath(`${failure}-error.png`) });

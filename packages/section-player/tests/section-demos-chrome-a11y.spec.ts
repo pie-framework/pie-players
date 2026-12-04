@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import { openDemoMenuIfCollapsed } from "../../../test-support/demo-menu";
 
 const DEMO_PATH = "/tts-ssml?mode=candidate&layout=splitpane";
@@ -29,8 +29,7 @@ test.describe("section demos chrome accessibility", () => {
 		await eventToggle.click();
 		await instrumentationToggle.click();
 
-		const axeResults = await new AxeBuilder({ page })
-			.disableRules(["region", ...mediaDisabledAxeRules()])
+		const axeResults = await axeBuilder(page, { disableRules: ["region"] })
 			// vite-error-overlay is the dev-server crash overlay — not product surface.
 			.exclude("vite-error-overlay")
 			.analyze();

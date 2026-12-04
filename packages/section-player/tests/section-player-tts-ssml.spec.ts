@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { DAISYUI_THEME_CATALOG, listPieColorSchemes } from "@pie-players/pie-theme";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import { contrastRatio, resolveColors } from "../../../test-support/contrast";
 import { expectUsableTarget } from "../../../test-support/control-sizing";
 import {
@@ -333,10 +333,8 @@ test.describe("section player demo tts-ssml", () => {
 			await expect(fast).toBeFocused();
 			await expect(fast).toHaveAttribute("aria-checked", "true");
 			await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-			const results = await new AxeBuilder({ page })
+			const results = await axeBuilder(page)
 				.include("pie-section-player-splitpane")
-				.withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-				.disableRules(mediaDisabledAxeRules())
 				.analyze();
 			await checkMedia(page, "pie-section-player-splitpane");
 			expect(results.violations.filter(v => !isKnownA11yBaselineDebt(v))).toEqual([]);
@@ -2135,8 +2133,7 @@ test.describe("section player demo tts-ssml", () => {
 		await gotoDemo(page);
 
 		// Baseline automated a11y scan (fail on serious / critical issues).
-		const axeResults = await new AxeBuilder({ page })
-			.disableRules(["region", ...mediaDisabledAxeRules()])
+		const axeResults = await axeBuilder(page, { disableRules: ["region"] })
 			// vite-error-overlay is the dev-server crash overlay — not product surface.
 			.exclude("vite-error-overlay")
 			.analyze();

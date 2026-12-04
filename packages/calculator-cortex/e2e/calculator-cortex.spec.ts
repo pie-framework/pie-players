@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import { contrastRatio } from "../../../test-support/contrast";
 
 const modes = [
@@ -557,14 +557,13 @@ for (const theme of ["light", "dark"] as const)
 			await page.waitForFunction(() => window.__cortexReady === true);
 			await page.locator("#theme").selectOption(theme);
 			await page.waitForFunction(() => window.__cortexReady === true);
-			const results = await new AxeBuilder({ page })
-				.withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+			const results = await axeBuilder(page, {
 				// MathLive intentionally implements its editable custom element with a
 				// single named keyboard sink in its open shadow root. Axe treats the host's
 				// ElementInternals semantics as a second control even after the host is
 				// removed from the tab order, producing a nested-control false positive.
-				.disableRules(["nested-interactive", ...mediaDisabledAxeRules()])
-				.analyze();
+				disableRules: ["nested-interactive"],
+			}).analyze();
 			await checkMedia(page, "body");
 			const material = results.violations.filter(
 				(violation) =>

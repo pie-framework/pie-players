@@ -40,7 +40,8 @@
 	"types": "./dist/index.d.ts",
 	"scripts": {
 		"build": "vite build",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json",
+		"test": "bun test tests",
 		"check": "svelte-check --tsconfig ./tsconfig.json --compiler-warnings options_missing_custom_element:ignore"
 	},
 	"devDependencies": {

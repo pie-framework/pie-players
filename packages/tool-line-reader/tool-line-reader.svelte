@@ -46,7 +46,10 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		type OverlayTapTarget,
 		resolveContainingBlockRect
 	} from '@pie-players/pie-players-shared';
-	import { OverlayPlacementControls } from '@pie-players/pie-players-shared/components/overlay-placement';
+	import {
+		createLiveAnnouncer,
+		OverlayPlacementControls,
+	} from '@pie-players/pie-players-shared/components/overlay-placement';
 	import { resolveInterfaceI18n } from '@pie-players/pie-players-shared/i18n/provider';
 	import { onMount, untrack } from 'svelte';
 
@@ -96,6 +99,11 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 	// Interface locale, re-derived on every context republish.
 	const interfaceI18n = $derived(resolveInterfaceI18n(runtimeContext));
 	let announceText = $state('');
+	// The live region's timing, shared with the other tools placed over content.
+	const liveRegion = createLiveAnnouncer((text) => {
+		announceText = text;
+	});
+	const announce = liveRegion.announce;
 
 	const registration = createToolCoordinatorRegistration('Line Reader', ZIndexLayer.TOOL);
 
@@ -125,19 +133,6 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 			runtimeContext = value;
 		});
 	});
-
-	// One timer for the live region, so an earlier announcement's clear cannot
-	// blank a later one.
-	let announceTimer: ReturnType<typeof setTimeout> | null = null;
-
-	function announce(message: string) {
-		if (announceTimer !== null) clearTimeout(announceTimer);
-		announceText = message;
-		announceTimer = setTimeout(() => {
-			announceText = '';
-			announceTimer = null;
-		}, 1000);
-	}
 
 	function clampPaneHeight(value: number) {
 		return Math.max(MIN_PANE_HEIGHT, Math.min(MAX_PANE_HEIGHT, value));
@@ -481,7 +476,7 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 
 	onMount(() => {
 		return () => {
-			if (announceTimer !== null) clearTimeout(announceTimer);
+			liveRegion.dispose();
 			gesture.release();
 			registration.release();
 		};

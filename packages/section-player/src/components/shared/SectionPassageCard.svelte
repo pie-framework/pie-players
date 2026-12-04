@@ -105,13 +105,12 @@ Passage card of a section player: renders a passage's heading, `<pie-item-toolba
 	>(null);
 	let contextCardTitleFormatter = $state<SectionPlayerCardTitleFormatter | null>(null);
 	let contextConnected = $state(false);
-	// Stable id for aria-labelledby wiring between the host and the card heading.
-	const headingId = untrack(
-		() =>
-			`pie-section-player-passage-card-heading-${
-				passage?.id ?? Math.random().toString(36).slice(2, 10)
-			}`,
-	);
+	// The heading's id, which the lead and media regions and the media resize
+	// handle's `aria-controls` build on. From `$props.id()` rather than the
+	// passage's id, so it is unique on the page: two players can show the same
+	// passage.
+	const cardUid = $props.id();
+	const headingId = `pie-section-player-passage-card-heading-${cardUid}`;
 	// Context is the canonical source for shared render wiring while connected.
 	// Props are explicit fallback when context is unavailable.
 	const effectiveResolvedPlayerTag = $derived(

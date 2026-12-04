@@ -93,12 +93,16 @@
 	const layoutMaxWidthPx = $derived(
 		hasPassages ? contentMaxWidthWithPassagePx : contentMaxWidthNoPassagePx,
 	);
-	const passageTabId = $derived(`${idBase}-tab-passage`);
-	const itemsTabId = $derived(`${idBase}-tab-items`);
-	const passagePanelId = $derived(`${idBase}-panel-passage`);
-	const itemsPanelId = $derived(`${idBase}-panel-items`);
-	const passagesPaneId = $derived(`${splitIdBase}-passages`);
-	const itemsPaneId = $derived(`${splitIdBase}-items`);
+	// The tabs, their panels and the passages divider name each other by these
+	// ids. The bases carry the section; `$props.id()` keeps the ids unique on the
+	// page, where two players can show the same section.
+	const panesUid = $props.id();
+	const passageTabId = $derived(`${idBase}-${panesUid}-tab-passage`);
+	const itemsTabId = $derived(`${idBase}-${panesUid}-tab-items`);
+	const passagePanelId = $derived(`${idBase}-${panesUid}-panel-passage`);
+	const itemsPanelId = $derived(`${idBase}-${panesUid}-panel-items`);
+	const passagesPaneId = $derived(`${splitIdBase}-${panesUid}-passages`);
+	const itemsPaneId = $derived(`${splitIdBase}-${panesUid}-items`);
 	const selectedTab = $derived(hasPassages ? activeTab : "items");
 	const splitDividerValueText = $derived(
 		`${Math.round(passageWidthPercent)}% passages width`,

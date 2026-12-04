@@ -37,12 +37,9 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		makeUniqueTags,
 	} from "@pie-players/pie-players-shared";
 	import type { ConfigEntity, Env, PieModel } from "@pie-players/pie-players-shared";
-	import { onMount, untrack } from "svelte";
-	import {
-		createPieI18n,
-		DEFAULT_LOCALE,
-	} from "@pie-players/pie-players-shared/i18n";
+	import { onMount } from "svelte";
 	import type { I18nProvider } from "@pie-players/pie-players-shared/i18n";
+	import { useInterfaceI18n } from "@pie-players/pie-players-shared/ui/interface-i18n";
 
 	type ItemConfigLike = {
 		elements?: Record<string, string>;
@@ -92,46 +89,33 @@ A floating, draggable debug panel for one item player: a host passes it the play
 	} = $props();
 	// Interface locale for this panel's own chrome. The JSON payloads it dumps are
 	// data, not message content, and stay as authored. The `i18n` prop takes the
-	// player's provider; built here, it resolves `en-US`.
-	const ownedInterfaceI18n = createPieI18n();
-	const interfaceI18n = $derived(i18n ?? ownedInterfaceI18n);
-	let interfaceI18nVersion = $state(0);
-	$effect(() => {
-		const provider = interfaceI18n;
-		return provider.subscribe?.(() => {
-			interfaceI18nVersion += 1;
-		});
-	});
-	$effect(() => {
-		const requested = typeof locale === "string" ? locale.trim() : "";
-		const provider = interfaceI18n;
-		// Same rule as the player whose data this panel shows: the `locale`
-		// attribute drives, and a supplied provider is never auto-driven.
-		if (!requested && provider !== ownedInterfaceI18n) return;
-		untrack(() => {
-			void Promise.resolve(
-				provider.setLocale(requested || DEFAULT_LOCALE),
-			).catch(() => {});
-		});
-	});
+	// player's provider; built here, it resolves `en-US`. The rules are the
+	// player's, from the same helper: the `locale` attribute drives, a supplied
+	// provider its owner already asked for that locale is left alone, and a
+	// failed catalog load is reported on this element.
+	const interfaceLocale = useInterfaceI18n(
+		$host(),
+		"pie-item-player-session-debugger",
+		() => ({ i18n, locale }),
+	);
 	const t = $derived.by(() => {
-		void interfaceI18nVersion;
+		const messages = interfaceLocale.messages;
 		return {
-			sessionData: interfaceI18n.t("debug.sessionData"),
-			session: interfaceI18n.t("debug.session"),
-			filteredModel: interfaceI18n.t("debug.filteredModel"),
-			environment: interfaceI18n.t("debug.environment"),
-			close: interfaceI18n.t("common.close"),
-			closePanel: interfaceI18n.t("toolkit.closePanelA11y"),
-			resizeWindow: interfaceI18n.t("toolkit.resizeWindow"),
-			dragPanel: interfaceI18n.t("debug.dragItemSessionPanelA11y"),
-			tabs: interfaceI18n.t("debug.debuggerTabsA11y"),
-			sessionJson: interfaceI18n.t("debug.sessionDataJsonA11y"),
-			environmentJson: interfaceI18n.t("debug.environmentJsonA11y"),
-			filteredModelJson: interfaceI18n.t("debug.filteredModelJsonA11y"),
-			noSessionYet: interfaceI18n.t("debug.noItemSessionYet"),
-			locale: interfaceI18n.getLocale(),
-			direction: interfaceI18n.getDirection?.() ?? "ltr",
+			sessionData: messages.t("debug.sessionData"),
+			session: messages.t("debug.session"),
+			filteredModel: messages.t("debug.filteredModel"),
+			environment: messages.t("debug.environment"),
+			close: messages.t("common.close"),
+			closePanel: messages.t("toolkit.closePanelA11y"),
+			resizeWindow: messages.t("toolkit.resizeWindow"),
+			dragPanel: messages.t("debug.dragItemSessionPanelA11y"),
+			tabs: messages.t("debug.debuggerTabsA11y"),
+			sessionJson: messages.t("debug.sessionDataJsonA11y"),
+			environmentJson: messages.t("debug.environmentJsonA11y"),
+			filteredModelJson: messages.t("debug.filteredModelJsonA11y"),
+			noSessionYet: messages.t("debug.noItemSessionYet"),
+			locale: messages.getLocale(),
+			direction: messages.getDirection?.() ?? "ltr",
 		};
 	});
 

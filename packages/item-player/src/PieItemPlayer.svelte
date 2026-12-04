@@ -245,20 +245,16 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 	import type { PieItemPlayerErrorDetail } from "@pie-players/pie-players-shared/types";
 	import { PieItemPlayer as PieItemRenderer, PieSpinner } from "@pie-players/pie-players-shared/components";
 	import {
-		createPieI18n,
-		DEFAULT_LOCALE,
 		defaultContentLanguage,
 		hostChoseInterfaceLocale,
-		isLocaleRequested,
 		localeDirection,
 		requestedInterfaceLocale,
-		resolveInterfaceI18n,
-		reportInterfaceLocaleLoadError,
 		stampContentLanguage,
 		stampInterfaceLocale,
 		undeclaredDirectionMismatch,
 	} from "@pie-players/pie-players-shared/i18n";
 	import type { I18nProvider } from "@pie-players/pie-players-shared/i18n";
+	import { useInterfaceI18n } from "@pie-players/pie-players-shared/ui/interface-i18n";
 	import { onDestroy, tick, untrack } from "svelte";
 	import { isPlainRecord } from "@pie-players/pie-players-shared/object";
 	// The shared content stylesheet is NOT imported here. In this package's
@@ -1049,50 +1045,30 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 	 * composition for a standalone player, the section's provider for the item
 	 * players a section mounts.
 	 *
-	 * The version counter is the change signal. `setLocale` resolves a dynamic
-	 * import, so a locale set at first paint lands a tick later; without a read of
-	 * the counter every label would pin the English it first rendered. Keyed on
-	 * the provider, so a swap of the property resubscribes; `subscribe` is
-	 * optional on the contract, and a provider without one has no change signal
-	 * of its own.
+	 * `useInterfaceI18n` applies the rules. The `locale` attribute is the only
+	 * locale driver: with none set, a provider built here resolves `en-US`, and
+	 * one that was supplied keeps the locale its owner set, the section's shared
+	 * provider above all. A supplied provider its owner already asked for this
+	 * locale (a list row's, a section's) is left alone, so a failed load reports
+	 * once. A failed catalog load must not take the player down, since every key
+	 * still resolves through the English fallback chain: it is reported on the
+	 * player, like the toolkit reports its own, so a host can tell
+	 * English-because-requested from English-because-failed. Failed loads are not
+	 * cached, so a later change of `locale` back to it retries.
+	 *
+	 * `interfaceMessages` is the change signal: a fresh facade on every locale
+	 * change and catalog load, where the provider keeps its identity. `setLocale`
+	 * resolves a dynamic import, so a locale set at first paint lands a tick
+	 * later, and a reader that does not read the facade pins the English it first
+	 * rendered.
 	 */
-	const ownedInterfaceI18n = createPieI18n();
-	const interfaceI18n = $derived(i18n ?? ownedInterfaceI18n);
-	let interfaceI18nVersion = $state(0);
-	$effect(() => {
-		const provider = interfaceI18n;
-		return provider.subscribe?.(() => {
-			interfaceI18nVersion += 1;
-		});
-	});
-	$effect(() => {
-		const requested = typeof locale === "string" ? locale.trim() : "";
-		const provider = interfaceI18n;
-		// The `locale` attribute is the only locale driver. With none set, a
-		// provider built here resolves `en-US`; one that was supplied keeps the
-		// locale its owner set — the section's shared provider, above all.
-		if (!requested && provider !== ownedInterfaceI18n) return;
-		// A supplied provider its owner already asked for this locale (a list
-		// row's, a section's) is left alone, so a failed load reports once.
-		if (
-			requested &&
-			provider !== ownedInterfaceI18n &&
-			isLocaleRequested(provider, requested)
-		)
-			return;
-		untrack(() => {
-			// A failed catalog load must not take the player down: every key still
-			// resolves through the English fallback chain. It is reported, like
-			// the toolkit reports its own, so a host can tell English-because-
-			// requested from English-because-failed; failed loads are not cached,
-			// so a later change of `locale` back to it retries.
-			void Promise.resolve(
-				provider.setLocale(requested || DEFAULT_LOCALE),
-			).catch((error) => {
-				reportInterfaceLocaleLoadError(hostElement, "pie-item-player", error);
-			});
-		});
-	});
+	const interfaceLocale = useInterfaceI18n(
+		() => hostElement,
+		"pie-item-player",
+		() => ({ i18n, locale }),
+	);
+	const interfaceI18n = $derived(interfaceLocale.provider);
+	const interfaceMessages = $derived(interfaceLocale.messages);
 	// The content root carries the content language the delivery declares, so
 	// a screen reader takes the content's voice rules and RTL content lays out
 	// right to left. Undeclared content takes the default `content-language`
@@ -1112,13 +1088,13 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 	// `locale` of its own (the shell above is the stamped ancestor), and a host
 	// that passes no locale keeps today's attributes: the stamp follows a
 	// requested locale only, and the host's own `lang`/`dir` are never removed
-	// unless this effect wrote them. Reads the version counter, not just the
-	// provider: `getLocale` moves once the requested catalog is resident, and
-	// the stamp must name the locale that rendered.
+	// unless this effect wrote them. Reads the facade, not just the provider:
+	// `getLocale` moves once the requested catalog is resident, and the stamp
+	// must name the locale that rendered.
 	let interfaceStampTarget: HTMLElement | null = null;
 	$effect(() => {
 		const requested = typeof locale === "string" ? locale.trim() : "";
-		void interfaceI18nVersion;
+		void interfaceMessages;
 		const target = customElementHost ?? hostElement;
 		if (!requested) {
 			if (interfaceStampTarget) {
@@ -1152,13 +1128,6 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 			`[pie-item-player] Content that declares no language reads ${mismatch.script.toUpperCase()} but is laid out ${mismatch.stamped.toUpperCase()} from the default content language "${contentLanguageDefault}". Declare the language in env.locale or the markup's lang.`,
 		);
 	}
-	// A fresh facade on every catalog load. The provider's identity does not
-	// move when its catalog does, and a `$derived` that re-evaluates to the same
-	// object does not re-run its readers, so the labels built from the provider
-	// itself would pin whatever rendered before the load.
-	const interfaceMessages = $derived(
-		(void interfaceI18nVersion, resolveInterfaceI18n({ i18n: interfaceI18n })),
-	);
 
 	/**
 	 * `baseHeadingLevel` / `includeSrHeading` are host surface, not a transform
@@ -1926,11 +1895,11 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 	// The interface locale, on the host-neutral channel the elements read
 	// (`interfaceLocaleContext`): the host's requested tag, which elements
 	// resolve against their own catalogs, from the moment `locale` is set and
-	// whatever the players' own catalog load does. The version counter
-	// covers a supplied provider's request moving. A new object only when the
-	// tag changes, so subscribers are not re-fired by every catalog load.
+	// whatever the players' own catalog load does. Reading the facade covers a
+	// supplied provider's request moving. A new object only when the tag
+	// changes, so subscribers are not re-fired by every catalog load.
 	const interfaceLocaleTag = $derived.by(() => {
-		void interfaceI18nVersion;
+		void interfaceMessages;
 		return requestedInterfaceLocale({ locale, i18n: interfaceI18n });
 	});
 	const interfaceLocaleContextValue = $derived<InterfaceLocaleContextValue>({
@@ -1943,7 +1912,7 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 	// provider, so this player answers only what the toolkit above it would.
 	let answersInterfaceLocale = $state(false);
 	$effect(() => {
-		void interfaceI18nVersion;
+		void interfaceMessages;
 		if (hostChoseInterfaceLocale({ locale, i18n })) {
 			answersInterfaceLocale = true;
 		}

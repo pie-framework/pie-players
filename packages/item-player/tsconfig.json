@@ -9,6 +9,9 @@
 		"paths": {
 			"@pie-players/pie-players-shared/components": [
 				"../players-shared/src/components/index.ts"
+			],
+			"@pie-players/pie-players-shared/ui/interface-i18n": [
+				"../players-shared/src/ui/interface-i18n.svelte.ts"
 			]
 		},
 		"composite": false,

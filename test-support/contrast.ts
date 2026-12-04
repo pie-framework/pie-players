@@ -2,14 +2,14 @@ import type { Page } from "@playwright/test";
 import {
 	type Srgb,
 	contrastRatio as wcagContrastRatio,
-} from "../packages/theme/src/contrast-ratio";
+} from "../packages/theme/src/contrast";
 
 /**
- * WCAG contrast for tests, on the maths pie-theme ships (`contrast-ratio`).
+ * WCAG contrast for tests, on pie-theme's own maths (`src/contrast.ts`).
  *
- * Imported by relative path rather than as `@pie-players/pie-theme`, as the
- * rest of `test-support` reaches workspace sources: the unit tests that use it
- * live in packages that do not depend on pie-theme.
+ * Imported by relative path, as the rest of `test-support` reaches workspace
+ * sources: pie-theme exports no entry for the maths, and the unit tests that
+ * use it live in packages that do not depend on pie-theme.
  *
  * A Playwright spec reads computed colours in the page and resolves them with
  * `resolveColors`, because Chromium computes a theme colour as `oklch()` or

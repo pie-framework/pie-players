@@ -6,7 +6,7 @@ import path from "node:path";
 import {
 	contrastRatio as themeContrastRatio,
 	relativeLuminance,
-} from "../../packages/theme/src/contrast-ratio.ts";
+} from "../../packages/theme/src/contrast.ts";
 import {
 	contrastRatio,
 	parseColor,
@@ -17,6 +17,19 @@ const REPO_ROOT = path.resolve(import.meta.dir, "../..");
 
 /** The one file allowed to linearise sRGB channels for WCAG luminance. */
 const OWNER = "packages/theme/src/contrast.ts";
+
+/**
+ * Copies kept outside pie-theme. The theme exports no entry for its contrast
+ * maths, and before 1.0 removing a copy is not reason enough for new public
+ * API, so code that reaches the theme only through its public entries keeps its
+ * own copy until an entry is approved.
+ */
+const KEPT_COPIES = new Set([
+	// The toolkit's TTS highlight styling, which ships in the toolkit's dist.
+	"packages/assessment-toolkit/src/services/HighlightCoordinator.ts",
+	// A demo imports only what a host could.
+	"apps/section-demos/src/routes/hover-contrast/+page.svelte",
+]);
 
 describe("parseColor", () => {
 	test("reads short and long hex", () => {
@@ -130,8 +143,8 @@ describe("resolveColors", () => {
 	});
 });
 
-describe("WCAG luminance has one implementation", () => {
-	test("no code outside the theme linearises sRGB channels itself", () => {
+describe("WCAG luminance is not copied again", () => {
+	test("no code outside the theme linearises sRGB channels but the kept copies", () => {
 		const listed = spawnSync(
 			"git",
 			[
@@ -153,16 +166,26 @@ describe("WCAG luminance has one implementation", () => {
 
 		// 12.92 is the slope of the sRGB transfer function's linear segment, which
 		// every copy of the luminance maths spells out.
+		const spellsOutCurve = (file) =>
+			existsSync(path.join(REPO_ROOT, file)) &&
+			/\b12\.92\b/.test(readFileSync(path.join(REPO_ROOT, file), "utf8"));
 		const copies = files.filter(
 			(file) =>
 				file !== OWNER &&
 				file !== "scripts/tests/contrast.test.mjs" &&
-				existsSync(path.join(REPO_ROOT, file)) &&
-				/\b12\.92\b/.test(readFileSync(path.join(REPO_ROOT, file), "utf8")),
+				!KEPT_COPIES.has(file) &&
+				spellsOutCurve(file),
 		);
 		expect(
 			copies,
-			"Import contrastRatio from @pie-players/pie-theme/contrast-ratio, or from test-support/contrast.ts in a test",
+			"In a test, use test-support/contrast.ts; inside pie-theme, import ./contrast.js",
+		).toEqual([]);
+
+		// A kept copy that is gone, or no longer spells out the curve, comes off
+		// the list.
+		expect(
+			[...KEPT_COPIES].filter((file) => !spellsOutCurve(file)),
+			"Remove these from KEPT_COPIES",
 		).toEqual([]);
 	});
 });

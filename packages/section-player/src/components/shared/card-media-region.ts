@@ -44,29 +44,3 @@ export function clampMediaRegionPercent(
 	if (!Number.isFinite(value)) return MEDIA_REGION_DEFAULT_PERCENT;
 	return Math.max(min, Math.min(max, value));
 }
-
-/**
- * Convert a pointer drag into a media-region width percentage.
- *
- * Container-relative, unlike the passage/items divider's fixed 0.1%-per-pixel
- * factor: the same drag has to mean the same thing in a wide card and a narrow
- * one. The region is on the right, so dragging left grows it.
- */
-export function mediaRegionPercentFromDrag(args: {
-	startPercent: number;
-	deltaX: number;
-	containerWidthPx: number;
-	min?: number;
-	max?: number;
-}): number {
-	const width = args.containerWidthPx;
-	if (!Number.isFinite(width) || width <= 0) {
-		return clampMediaRegionPercent(args.startPercent, args.min, args.max);
-	}
-	const deltaPercent = (args.deltaX / width) * 100;
-	return clampMediaRegionPercent(
-		args.startPercent - deltaPercent,
-		args.min,
-		args.max,
-	);
-}

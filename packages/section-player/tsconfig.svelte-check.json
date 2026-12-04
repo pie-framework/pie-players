@@ -11,6 +11,9 @@
 			"@pie-players/pie-players-shared/types": [
 				"../players-shared/dist/types/index.d.ts"
 			],
+			"@pie-players/pie-players-shared/components/split-divider": [
+				"../players-shared/src/components/split-divider/index.ts"
+			],
 			"@pie-players/pie-players-shared/ui/use-promise": [
 				"../players-shared/src/ui/use-promise.svelte.ts"
 			]

@@ -236,6 +236,7 @@
 					value={passageWidthPercent}
 					min={splitBounds.min}
 					max={splitBounds.max}
+					container={contentElement}
 					ariaLabel={interfaceI18n.t("player.resizePassagesAndItemsA11y")}
 					ariaControls={passagesPaneId}
 					ariaValueText={splitDividerValueText}

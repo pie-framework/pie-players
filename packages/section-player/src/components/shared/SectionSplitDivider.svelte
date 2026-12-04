@@ -1,10 +1,22 @@
 <script lang="ts">
+	/**
+	 * Resize handle between the split layout's passages and items panes. `value`
+	 * is the passages pane's share of the width, and that pane is the one before
+	 * the divider.
+	 *
+	 * The drag, keyboard and Escape behaviour are `useSplitDivider`'s, shared with
+	 * the card's media divider and the item player's. The markup and styles are
+	 * this layout's.
+	 */
+	import { useSplitDivider } from "@pie-players/pie-players-shared/components/split-divider";
+
 	let {
 		value = 50,
 		min = 20,
 		max = 80,
 		step = 5,
 		disabled = false,
+		container = null as HTMLElement | null,
 		ariaLabel = "Resize panels",
 		ariaControls = "",
 		ariaValueText = "",
@@ -15,6 +27,8 @@
 		max?: number;
 		step?: number;
 		disabled?: boolean;
+		/** The panes' grid, whose width a drag is measured against. */
+		container?: HTMLElement | null;
 		ariaLabel?: string;
 		ariaControls?: string;
 		ariaValueText?: string;
@@ -22,77 +36,22 @@
 		onResize?: (value: number) => void;
 	} = $props();
 
-	let dragging = $state(false);
-	let startX = 0;
-	let startValue = 0;
-
-	function clamp(next: number): number {
-		return Math.max(min, Math.min(max, next));
-	}
-
-	function startDrag(event: MouseEvent) {
-		if (disabled) return;
-		event.preventDefault();
-		dragging = true;
-		startX = event.clientX;
-		startValue = value;
-	}
-
-	function onMouseMove(event: MouseEvent) {
-		if (!dragging) return;
-		const deltaPx = event.clientX - startX;
-		// Divider math stays in wrappers; here we emit a bounded percentage hint.
-		const next = clamp(startValue + deltaPx * 0.1);
-		onResize?.(next);
-	}
-
-	function onMouseUp() {
-		if (!dragging) return;
-		dragging = false;
-	}
-
-	function onKeyDown(event: KeyboardEvent) {
-		if (disabled) return;
-		if (
-			event.key !== "ArrowLeft" &&
-			event.key !== "ArrowRight" &&
-			event.key !== "Escape" &&
-			event.key !== "Home" &&
-			event.key !== "End"
-		) {
-			return;
-		}
-		event.preventDefault();
-		if (event.key === "Escape") {
-			return;
-		}
-		let next = value;
-		if (event.key === "Home") {
-			next = min;
-		} else if (event.key === "End") {
-			next = max;
-		} else {
-			const delta = event.key === "ArrowLeft" ? -step : step;
-			next = clamp(value + delta);
-		}
-		onResize?.(next);
-	}
-
-	$effect(() => {
-		if (!dragging) return;
-		window.addEventListener("mousemove", onMouseMove);
-		window.addEventListener("mouseup", onMouseUp);
-		return () => {
-			window.removeEventListener("mousemove", onMouseMove);
-			window.removeEventListener("mouseup", onMouseUp);
-		};
+	const divider = useSplitDivider({
+		value: () => value,
+		min: () => min,
+		max: () => max,
+		step: () => step,
+		container: () => container,
+		pane: "start",
+		disabled: () => disabled,
+		onresize: (next) => onResize?.(next),
 	});
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-	class={`pie-section-player-split-divider ${dragging ? "pie-section-player-split-divider--dragging" : ""}`}
+	class={`pie-section-player-split-divider ${divider.dragging ? "pie-section-player-split-divider--dragging" : ""}`}
 	role="separator"
 	aria-orientation="vertical"
 	aria-label={ariaLabel}
@@ -103,8 +62,8 @@
 	aria-valuetext={ariaValueText || undefined}
 	aria-disabled={disabled ? "true" : undefined}
 	tabindex={disabled ? undefined : 0}
-	onmousedown={startDrag}
-	onkeydown={onKeyDown}
+	onpointerdown={divider.pointerdown}
+	onkeydown={divider.keydown}
 >
 	<span class="pie-section-player-split-divider-handle"></span>
 </div>

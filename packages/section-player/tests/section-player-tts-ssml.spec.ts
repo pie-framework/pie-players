@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { DAISYUI_THEME_CATALOG, listPieColorSchemes } from "@pie-players/pie-theme";
 import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { contrastRatio, resolveColors } from "../../../test-support/contrast";
 import { expectUsableTarget } from "../../../test-support/control-sizing";
 import { withBrowserZoom } from "../../../test-support/browser-zoom";
 import {
@@ -853,73 +854,74 @@ test.describe("section player demo tts-ssml", () => {
 					requestAnimationFrame(() => requestAnimationFrame(resolve)),
 				);
 			}, palette);
-			const result = await panel.evaluate(async (element) => {
+			const painted = await panel.evaluate(async (element) => {
 				await Promise.all(
 					element
 						.getAnimations({ subtree: true })
 						.map((animation) => animation.finished.catch(() => undefined)),
 				);
-				const canvas = document.createElement("canvas");
-				canvas.width = canvas.height = 1;
-				const context = canvas.getContext("2d", { willReadFrequently: true });
-				if (!context) throw new Error("Canvas color parser unavailable");
-				const parse = (value: string) => {
-					context.clearRect(0, 0, 1, 1);
-					context.fillStyle = value;
-					context.fillRect(0, 0, 1, 1);
-					return [...context.getImageData(0, 0, 1, 1).data];
-				};
-				const ratio = (foreground: string, background: string) => {
-					const luminance = (value: string) => {
-						const [r, g, b] = parse(value)
-							.slice(0, 3)
-							.map((channel) => {
-								const v = channel / 255;
-								return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-							});
-						return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-					};
-					const a = luminance(foreground),
-						b = luminance(background);
-					return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-				};
-				const background = getComputedStyle(element).backgroundColor;
-				const pageBackground = getComputedStyle(element)
-					.getPropertyValue("--pie-background")
-					.trim();
-				const surface = getComputedStyle(element)
-					.getPropertyValue("--pie-surface")
-					.trim();
-				const controls = [
-					...element.querySelectorAll<HTMLElement>("button:not(:disabled)"),
-				].map((control) => {
-					const style = getComputedStyle(control);
-					const fill =
-						parse(style.backgroundColor)[3] === 0
-							? background
-							: style.backgroundColor;
-					const focused = control.matches(":focus-visible");
-					return {
-						name: control.getAttribute("aria-label"),
-						minimum: control.getAttribute("role") === "radio" ? 4.5 : 3,
-						ratio: ratio(style.color, fill),
-						focused,
-						outlineStyle: style.outlineStyle,
-						focusRatio: focused ? ratio(style.outlineColor, background) : null,
-						pageFocusRatio: focused ? ratio(style.outlineColor, pageBackground) : null,
-					};
-				});
+				const style = getComputedStyle(element);
 				return {
-					background,
-					surface,
-					followsSurface:
-						JSON.stringify(parse(background)) ===
-						JSON.stringify(parse(surface)),
-					controls,
+					background: style.backgroundColor,
+					pageBackground: style.getPropertyValue("--pie-background").trim(),
+					surface: style.getPropertyValue("--pie-surface").trim(),
+					controls: [
+						...element.querySelectorAll<HTMLElement>("button:not(:disabled)"),
+					].map((control) => {
+						const controlStyle = getComputedStyle(control);
+						return {
+							name: control.getAttribute("aria-label"),
+							minimum: control.getAttribute("role") === "radio" ? 4.5 : 3,
+							color: controlStyle.color,
+							fill: controlStyle.backgroundColor,
+							outline: controlStyle.outlineColor,
+							focused: control.matches(":focus-visible"),
+							outlineStyle: controlStyle.outlineStyle,
+						};
+					}),
 				};
 			});
+			expect(painted.surface, palette.id).not.toBe("");
+			const [background, pageBackground, surface] = await resolveColors(page, [
+				painted.background,
+				painted.pageBackground,
+				painted.surface,
+			]);
+			const controlColors = await resolveColors(
+				page,
+				painted.controls.flatMap((control) => [
+					control.color,
+					control.fill,
+					control.outline,
+				]),
+			);
+			const result = {
+				background: painted.background,
+				surface: painted.surface,
+				followsSurface: JSON.stringify(background) === JSON.stringify(surface),
+				controls: painted.controls.map((control, index) => {
+					const [ink, ownFill, outline] = controlColors.slice(
+						index * 3,
+						index * 3 + 3,
+					);
+					// A control with no fill of its own shows the panel through it.
+					const fill = ownFill.a === 0 ? background : ownFill;
+					return {
+						name: control.name,
+						minimum: control.minimum,
+						ratio: contrastRatio(ink, fill),
+						focused: control.focused,
+						outlineStyle: control.outlineStyle,
+						focusRatio: control.focused
+							? contrastRatio(outline, background)
+							: null,
+						pageFocusRatio: control.focused
+							? contrastRatio(outline, pageBackground)
+							: null,
+					};
+				}),
+			};
 			evidence.push({ id: palette.id, ...result });
-			expect(result.surface, palette.id).not.toBe("");
 			expect(result.followsSurface, palette.id).toBe(true);
 			expect(result.controls.length, palette.id).toBeGreaterThanOrEqual(4);
 			for (const control of result.controls) {

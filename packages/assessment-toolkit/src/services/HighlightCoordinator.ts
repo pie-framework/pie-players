@@ -19,6 +19,10 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API
  */
 
+import {
+	contrastRatio,
+	relativeLuminance,
+} from "@pie-players/pie-theme/contrast-ratio";
 import { observePieThemeChanges } from "@pie-players/pie-theme/theme-observer";
 import type { HighlightCoordinatorApi } from "./interfaces.js";
 import { RangeSerializer, type SerializedRange } from "./RangeSerializer.js";
@@ -27,6 +31,9 @@ import {
 	composedParentElement,
 	isShadowRootNode,
 } from "./tts/flat-tree.js";
+
+/** The theme's contrast maths takes `{ r, g, b }`; the TTS styling keeps colours as `[r, g, b]`. */
+const rgb = ([r, g, b]: [number, number, number]) => ({ r, g, b });
 
 /**
  * Highlight types
@@ -496,28 +503,6 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		return null;
 	}
 
-	private relativeLuminance([r, g, b]: [number, number, number]): number {
-		const toLinear = (channel: number) => {
-			const n = channel / 255;
-			return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
-		};
-		const lr = toLinear(r);
-		const lg = toLinear(g);
-		const lb = toLinear(b);
-		return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
-	}
-
-	private contrastRatio(
-		a: [number, number, number],
-		b: [number, number, number],
-	): number {
-		const la = this.relativeLuminance(a);
-		const lb = this.relativeLuminance(b);
-		const lighter = Math.max(la, lb);
-		const darker = Math.min(la, lb);
-		return (lighter + 0.05) / (darker + 0.05);
-	}
-
 	private blend(
 		fg: [number, number, number],
 		bg: [number, number, number],
@@ -572,8 +557,8 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		// 2.4:1 against the text wins; otherwise the best weighted score.
 		for (const opacity of opacityCandidates) {
 			const blended = this.blend(accent, background, opacity);
-			const backgroundDelta = this.contrastRatio(blended, background);
-			const textContrast = this.contrastRatio(blended, text);
+			const backgroundDelta = contrastRatio(rgb(blended), rgb(background));
+			const textContrast = contrastRatio(rgb(blended), rgb(text));
 			const score = backgroundDelta * 1.2 + textContrast * 0.8;
 			if (backgroundDelta >= 1.25 && textContrast >= 2.4) {
 				selectedOpacity = opacity;
@@ -601,9 +586,9 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 			background,
 			underlineOpacity,
 		);
-		const underlineDelta = this.contrastRatio(underlineBlend, background);
+		const underlineDelta = contrastRatio(rgb(underlineBlend), rgb(background));
 		const fallbackUnderline: [number, number, number] =
-			this.relativeLuminance(background) > 0.45 ? [0, 0, 0] : [255, 255, 255];
+			relativeLuminance(rgb(background)) > 0.45 ? [0, 0, 0] : [255, 255, 255];
 		const finalUnderline =
 			underlineDelta >= 1.35 ? underlineColor : fallbackUnderline;
 

@@ -57,6 +57,11 @@
   resolveProviderVariables
   unregisterPieThemeProvider
 
+./contrast-ratio
+  type Srgb
+  contrastRatio
+  relativeLuminance
+
 ./theme-element
   PieThemeElement
   definePieTheme

@@ -99,6 +99,19 @@ const stop = observePieThemeChanges(apply);
 or a `<pie-theme>` host and when a `<pie-theme>` mounts. `readPieElementTheme`
 returns `null` where no canvas is available to resolve a colour.
 
+`contrast-ratio` is side-effect-free as well. It holds the WCAG maths the theme
+checks its own pairs with, for code that checks a colour pair it has already
+resolved to 8-bit sRGB:
+
+```ts
+import { contrastRatio } from "@pie-players/pie-theme/contrast-ratio";
+
+contrastRatio({ r: 31, g: 31, b: 31 }, { r: 255, g: 255, b: 255 }); // 16.48
+```
+
+`relativeLuminance` gives one colour's luminance. Both ignore alpha, so
+composite a translucent colour over its backdrop first.
+
 The four stylesheet artifacts are available at both their package export and
 literal `dist` paths:
 

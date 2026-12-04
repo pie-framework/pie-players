@@ -30,6 +30,11 @@
 			"import": "./dist/theme-observer.js",
 			"default": "./dist/theme-observer.js"
 		},
+		"./contrast-ratio": {
+			"types": "./dist/contrast-ratio.d.ts",
+			"import": "./dist/contrast-ratio.js",
+			"default": "./dist/contrast-ratio.js"
+		},
 		"./token-registry.json": "./dist/token-registry.json",
 		"./tokens.css": "./dist/tokens.css",
 		"./color-schemes.css": "./dist/color-schemes.css",

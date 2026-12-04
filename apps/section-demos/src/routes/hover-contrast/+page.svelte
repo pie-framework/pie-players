@@ -10,6 +10,7 @@
 		type DaisySlot,
 		type ThemeVariables,
 	} from '@pie-players/pie-theme';
+	import { contrastRatio } from '@pie-players/pie-theme/contrast-ratio';
 	import { onMount } from 'svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 
@@ -69,21 +70,11 @@
 	let unmeasurable = $state(false);
 	let probeHost = $state<HTMLDivElement>();
 
-	function luminance(color: { r: number; g: number; b: number }): number {
-		const channel = (value: number) => {
-			const c = value / 255;
-			return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-		};
-		return 0.2126 * channel(color.r) + 0.7152 * channel(color.g) + 0.0722 * channel(color.b);
-	}
-
 	function ratio(measure: ColorMeasure, a: string, b: string): number {
 		const x = measure(a);
 		const y = measure(b);
 		if (!x || !y) return Number.NaN;
-		const lx = luminance(x);
-		const ly = luminance(y);
-		return (Math.max(lx, ly) + 0.05) / (Math.min(lx, ly) + 0.05);
+		return contrastRatio(x, y);
 	}
 
 	function measurePalette(measure: ColorMeasure, palette: Palette): Measured {

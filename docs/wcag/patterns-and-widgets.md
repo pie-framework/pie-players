@@ -126,9 +126,10 @@ In the integrated section player, landmarks give users fast navigation between:
 A landmark goes only where it adds navigational value; modal content gets no
 extra landmark.
 
-PIE implements: the split-pane layout puts passages in a labeled `<aside>` and
-items in a labeled `<main>`, and the section shell puts section tools in a
-labeled `<aside>`.
+PIE implements: the split-pane layout puts passages in a labeled
+`complementary` region and items in a labeled `main` region, on `<div>`s so the
+panes keep their nodes when the layout collapses to tabs or one column, and the
+section shell puts section tools in a labeled `<aside>`.
 
 ### Accessible Names
 

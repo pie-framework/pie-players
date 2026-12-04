@@ -90,7 +90,7 @@ Section player layout that renders a section's passages above its items in one c
 	import { isOwnSectionPlayerEvent } from "./shared/section-player-own-event.js";
 	import SectionPlayerLayoutKernel from "./shared/SectionPlayerLayoutKernel.svelte";
 	import { withHostMethods } from "./shared/layout-host-methods.js";
-	import SectionPlayerVerticalContent from "./shared/SectionPlayerVerticalContent.svelte";
+	import SectionPlayerPanesContent from "./shared/SectionPlayerPanesContent.svelte";
 	import { resolveSectionId } from "@pie-players/pie-assessment-toolkit/runtime/engine";
 	import type {
 		SectionPlayerRuntimeHostContract,
@@ -148,7 +148,6 @@ Section player layout that renders a section's passages above its items in one c
 	const narrowLayout = createNarrowLayoutWatch(() => clampedBreakpoint);
 
 
-	const effectiveToolbarPosition = $derived(narrowLayout.isNarrow ? "top" : toolbarPosition);
 	const contentMaxWidths = $derived(
 		resolveContentMaxWidths(contentMaxWidthNoPassage, contentMaxWidthWithPassage),
 	);
@@ -223,7 +222,8 @@ Section player layout that renders a section's passages above its items in one c
 	{debug}
 	{baseHeadingLevel}
 	{showToolbar}
-	toolbarPosition={effectiveToolbarPosition}
+	{toolbarPosition}
+	toolbarCollapsed={narrowLayout.isNarrow}
 	{toolRegistry}
 	{sectionHostButtons}
 	{itemHostButtons}
@@ -239,8 +239,9 @@ Section player layout that renders a section's passages above its items in one c
 	}}
 	let:layoutModel
 >
-	<SectionPlayerVerticalContent
+	<SectionPlayerPanesContent
 		{layoutModel}
+		mode="vertical"
 		contentMaxWidthNoPassagePx={configuredContentMaxWidthNoPassagePx}
 		contentMaxWidthWithPassagePx={configuredContentMaxWidthWithPassagePx}
 	/>

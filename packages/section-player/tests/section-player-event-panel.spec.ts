@@ -364,7 +364,7 @@ test.describe("section player controller event panel", () => {
 		const panel = await openEventPanel(page);
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -539,7 +539,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -551,7 +551,7 @@ test.describe("section player controller event panel", () => {
 			}),
 		).toHaveCount(0);
 		const secondSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.nth(1);
 		await secondSelectable.click();
@@ -571,7 +571,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 		await assertChoiceSelectionKeepsPaneScroll({
 			page,
-			paneSelector: "main.pie-section-player-items-pane",
+			paneSelector: ".pie-section-player-items-pane[role='main']",
 		});
 	});
 
@@ -592,7 +592,7 @@ test.describe("section player controller event panel", () => {
 		const beforeTokens = await getItemShellIdentityTokens(page);
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -631,7 +631,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -668,7 +668,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 		const panel = await openInstrumentationPanel(page);
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();

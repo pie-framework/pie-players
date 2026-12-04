@@ -18,11 +18,7 @@ import { describe, expect, test } from "bun:test";
  * through that token painted an invisible scrollbar on both panes for one such
  * host (0.3.68).
  */
-const PANES = [
-	"../src/components/PieSectionPlayerSplitPaneElement.svelte",
-	"../src/components/shared/SectionPlayerTabbedContent.svelte",
-	"../src/components/shared/SectionPlayerVerticalContent.svelte",
-];
+const PANES = ["../src/components/shared/SectionPlayerPanesContent.svelte"];
 
 const EXPECTED_CHAINS = [
 	"var(--pie-scrollbar-thumb, var(--pie-border-gray, #6b7280))",

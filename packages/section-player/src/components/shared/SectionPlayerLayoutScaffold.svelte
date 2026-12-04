@@ -40,6 +40,7 @@
 		attemptId = "",
 		showToolbar = "false" as boolean | string | null | undefined,
 		toolbarPosition = "right",
+		toolbarCollapsed = false,
 		enabledTools = "",
 		toolRegistry = null as ToolRegistry | null,
 		sectionHostButtons = [] as ToolbarItem[],
@@ -61,6 +62,7 @@
 		attemptId?: string;
 		showToolbar?: boolean | string | null | undefined;
 		toolbarPosition?: string;
+		toolbarCollapsed?: boolean;
 		enabledTools?: string;
 		toolRegistry?: ToolRegistry | null;
 		sectionHostButtons?: ToolbarItem[];
@@ -303,6 +305,7 @@
 		bind:this={shellElement}
 		show-toolbar={normalizedShowToolbar}
 		toolbar-position={toolbarPosition}
+		toolbar-collapsed={toolbarCollapsed}
 		enabled-tools={enabledTools}
 		{toolRegistry}
 		{sectionHostButtons}

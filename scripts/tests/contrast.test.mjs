@@ -19,16 +19,21 @@ const REPO_ROOT = path.resolve(import.meta.dir, "../..");
 const OWNER = "packages/theme/src/contrast.ts";
 
 /**
- * Copies kept outside pie-theme. The theme exports no entry for its contrast
- * maths, and before 1.0 removing a copy is not reason enough for new public
- * API, so code that reaches the theme only through its public entries keeps its
- * own copy until an entry is approved.
+ * Files allowed to spell out the curve anyway. Outside pie-theme these are
+ * copies: the theme exports no entry for its contrast maths, and before 1.0
+ * removing a copy is not reason enough for new public API, so code that reaches
+ * the theme only through its public entries keeps its own copy until an entry
+ * is approved. Inside pie-theme, only code that needs the curve for something
+ * other than WCAG luminance.
  */
 const KEPT_COPIES = new Set([
 	// The toolkit's TTS highlight styling, which ships in the toolkit's dist.
 	"packages/assessment-toolkit/src/services/HighlightCoordinator.ts",
 	// A demo imports only what a host could.
 	"apps/section-demos/src/routes/hover-contrast/+page.svelte",
+	// Converts between colour spaces, both ways and on unrounded channels:
+	// CSS Color 4's transfer curve, not a WCAG luminance.
+	"packages/theme/src/css-color.ts",
 ]);
 
 describe("parseColor", () => {

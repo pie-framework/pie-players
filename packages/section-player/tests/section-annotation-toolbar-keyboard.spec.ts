@@ -1,4 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+	installFakeSpeech,
+	speechCalls,
+} from "../../../test-support/browser-speech";
 import { expectDemoChromeReady } from "../../../test-support/demo-menu";
 
 /**
@@ -241,42 +245,8 @@ test.describe("annotation toolbar keyboard access", () => {
 	test("reading a selection aloud keeps the strip and the read going", async ({
 		page,
 	}) => {
-		// Speech that lasts until cancelled, counting the cancels.
-		await page.addInitScript(() => {
-			if (!("speechSynthesis" in window)) return;
-			const record = { spoken: 0, cancelled: 0 };
-			(window as unknown as { __pieSpeech: typeof record }).__pieSpeech = record;
-			const original = window.speechSynthesis;
-			let active: SpeechSynthesisUtterance | null = null;
-			Object.defineProperty(window, "speechSynthesis", {
-				configurable: true,
-				value: {
-					...original,
-					getVoices: () => original.getVoices(),
-					speak: (utterance: SpeechSynthesisUtterance) => {
-						record.spoken += 1;
-						active = utterance;
-						utterance.onstart?.(new Event("start") as SpeechSynthesisEvent);
-					},
-					cancel: () => {
-						record.cancelled += 1;
-						active?.onend?.(new Event("end") as SpeechSynthesisEvent);
-						active = null;
-					},
-					pause: () => {},
-					resume: () => {},
-					get speaking() {
-						return active !== null;
-					},
-					get paused() {
-						return false;
-					},
-					get pending() {
-						return false;
-					},
-				},
-			});
-		});
+		// Speech that lasts until cancelled.
+		await installFakeSpeech(page, { utteranceMs: "held" });
 		await gotoDemo(page);
 		await selectPassageText(page);
 		await expect(strip(page)).toBeVisible();
@@ -294,12 +264,13 @@ test.describe("annotation toolbar keyboard access", () => {
 		await expect(read).toBeFocused();
 		await page.keyboard.press("Enter");
 
-		const speech = () =>
-			page.evaluate(
-				() =>
-					(window as unknown as { __pieSpeech: { spoken: number; cancelled: number } })
-						.__pieSpeech,
-			);
+		const speech = async () => {
+			const calls = await speechCalls(page);
+			return {
+				spoken: calls.filter((call) => call.type === "speak").length,
+				cancelled: calls.filter((call) => call.type === "cancel").length,
+			};
+		};
 		await expect
 			.poll(async () => (await speech()).spoken, { timeout: 20_000 })
 			.toBeGreaterThan(0);

@@ -1,4 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
+import {
+	installFakeSpeech,
+	spokenTexts,
+} from "../../../test-support/browser-speech";
 
 /**
  * The assessment demos speak through the text-to-speech provider their
@@ -105,14 +109,13 @@ async function mockTtsServer(
 }
 
 /**
- * Records media playback and browser utterances, and fakes utterance events: an
- * utterance starts when spoken and ends shortly after.
+ * Records media playback without replacing it, and stands in for browser speech
+ * with utterances that end shortly after they start.
  */
 async function recordSpeech(page: Page): Promise<void> {
 	await page.addInitScript(() => {
 		const played: Array<{ src: string; ended: boolean }> = [];
-		const spoken: string[] = [];
-		Object.assign(window, { __played: played, __spoken: spoken });
+		Object.assign(window, { __played: played });
 
 		const play = HTMLMediaElement.prototype.play;
 		HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
@@ -123,43 +126,8 @@ async function recordSpeech(page: Page): Promise<void> {
 			});
 			return play.call(this);
 		};
-
-		const synth = window.speechSynthesis;
-		let current: SpeechSynthesisUtterance | null = null;
-		let timer: number | undefined;
-		const end = () => {
-			window.clearTimeout(timer);
-			const utterance = current;
-			current = null;
-			utterance?.onend?.(new Event("end") as SpeechSynthesisEvent);
-		};
-		Object.defineProperty(window, "speechSynthesis", {
-			configurable: true,
-			value: {
-				getVoices: () => synth.getVoices(),
-				speak(utterance: SpeechSynthesisUtterance) {
-					end();
-					current = utterance;
-					spoken.push(utterance.text);
-					utterance.onstart?.(new Event("start") as SpeechSynthesisEvent);
-					timer = window.setTimeout(end, 300);
-				},
-				cancel: end,
-				pause() {},
-				resume() {},
-				get speaking() {
-					return current !== null;
-				},
-				get pending() {
-					return false;
-				},
-				get paused() {
-					return false;
-				},
-				onvoiceschanged: null,
-			},
-		});
 	});
+	await installFakeSpeech(page, { utteranceMs: 300 });
 }
 
 function collectConsole(page: Page): string[] {
@@ -199,8 +167,7 @@ const played = (page: Page) =>
 			).__played,
 	);
 
-const spoken = (page: Page) =>
-	page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
+const spoken = (page: Page) => spokenTexts(page);
 
 const providerGapLines = (lines: string[]) =>
 	lines.filter((line) =>

@@ -1,7 +1,7 @@
-import { valid as validSemver } from "semver";
 
 import { parsePackageName } from "../pie/utils.js";
 import type { ElementMap } from "./ElementLoader.js";
+import { validSemver } from "./semver.js";
 
 /** Host policy for executable packages named by `config.elements`. */
 export type ElementPackagePolicy = {

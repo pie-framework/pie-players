@@ -448,7 +448,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 		},
 		{
 			id: "rose-on-green",
-			name: "Rose on Green",
+			name: "Dark Rose on Green",
 			description: "Color blind friendly (protanopia/deuteranopia)",
 			variables: {
 				"--pie-text": "#3d0022",

@@ -1,5 +1,17 @@
 # @pie-players/pie-tool-annotation-toolbar
 
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- Updated dependencies [effc992]
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [7a1a629]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.13
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
@@ -35,9 +47,9 @@
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 - Updated dependencies [e566569]
 - Updated dependencies [022bb44]
@@ -95,7 +107,7 @@
   and debugger custom elements, sharing their inputs with the current Svelte components.
   Properties remain optional until mount. The calculator wrapper re-exports the
   provider-neutral calculator element interface.
-  
+
   Existing tags, inputs, runtime exports and filenames stay the same. Hosts can import
   the native types and use document.createElement/querySelector without requiring
   Svelte declarations or casting to copied interfaces.
@@ -258,15 +270,15 @@
 
 - d58f703: The annotation toolbar's read-aloud reads spoken cards. A `data-catalog-idref` node the selection holds whole reads its card, from the cards the selection's shell registered and then the assessment's, as tts-inline reads it; a selection holding part of a node reads the selected text. `speakRange` takes a `catalogContext`, and `catalogContextHolding` gives a tool serving several shells the context of the shell holding a node. The read button stays focused while it reads; it used to disable itself, which dismissed the strip and stopped the read a frame after it started.
 - c6b509c: Each section-player input has one tier: `nds-icons`, `locale` and `tool-config-strictness` are layout attributes only, and `assessmentId`, `onFrameworkError`, `onStageChange`, `onLoadingComplete` and tool config are `runtime` keys only, so a host that sets `assessment-id` or a callback property on a layout element moves it into `runtime`. The toolkit's `pnp-enforcement` attribute is gone; set `tools.pnpEnforcement`. Layout elements drop `selectComposition`, `selectNavigation`, `selectReadiness` and the readiness-phase types; read `getSnapshot()` and listen for `pie-stage-change`. The section player's entries are the root, `./browser`, the splitpane component subpath, `./contracts/runtime-host-contract`, `./contracts/host-hooks`, `./policies` and `./item-section`; a host importing another component subpath imports the root. The layout-contract constants, `SECTION_PLAYER_PUBLIC_EVENTS`, `isPreloadEnabled` and `isTelemetryEnabled` are removed; read `resolveSectionPlayerPolicies(policies)`. The toolkit's `./runtime/engine` no longer exports `createReadinessDetail`, `resolveOnFrameworkError`, `DEFAULT_ASSESSMENT_ID` or `EffectiveRuntime`.
-  
+
   `ToolkitCoordinatorApi` drops `getServiceBundle`, `getInitStatus`, `isToolEnabled`, `registerToolContextResolver` and `setToolContextResolvers`, and the toolkit element drops `getServiceBundle()`; read the coordinator's service properties, `isReady()` and `getToolConfig()`, and pass resolvers as `runtime.toolContextResolvers`. A host-supplied coordinator must implement `onReadyChange`. `ToolkitInitStatus` and `ToolkitServiceBundle` are removed. `createEmptyPersonalNeedsProfile` moves to `@pie-players/pie-default-tool-loaders`, which drops `registerPackagedTools`, `registerDefaultToolModuleLoaders`, `PACKAGED_TOOL_ORDER`, `PACKAGED_TOOL_PLACEMENT`, `UNIVERSAL_SUPPORTS_PRESET` and the re-exported `ToolModuleLoader`. The policy source-tag types, `ToolPolicyEntry.sources` and `ToolPolicyDiagnostic.source` are removed; a decision's `rule` and a diagnostic's `details` carry attribution, and `"tts"` is no longer special-cased as a tool id. A profile's `prohibitedSupports` now outranks item and district requirements, so PNP precedence is one order: district block, `false` override, item restriction, prohibition, `true` override, item requirement, district requirement, profile support. `stimulusRefs` is removed from the shared types, and `toolConfigs` and `toolParameters` are object-valued records. `@pie-players/pie-tool-calculator-shared` drops its root entry; import `/calculator-element`. The PNP debugger and TTS settings panels dispatch `close` from the host element, without bubbling.
-  
+
   Text-to-speech names a server provider one way: `backend: "server"` with `serverProvider: "polly" | "google" | "custom"`, so a host setting `backend: "polly"` or `"google"` moves the name to `serverProvider`, and a string `provider` is rejected. Keys nested under `settings` are no longer read; move them, `mathSpeech` included, to the top level. `TextToSpeechToolProviderConfig` is closed and exported in place of `ToolConfig` and `TTSToolConfig`. `TTSFeature` and `ITTSProvider.supportsFeature` are removed; a custom provider deletes the method. `DEFAULT_TTS_SPEED_OPTIONS`, `normalizeTTSSpeedOptions`, `resolveRuntimeProvider`, `resolveTTSBackend`, `resolveTransportMode` and `BrowserVoiceTraits` leave `./tools/registration`. `TtsServiceApi.onStateChange(callback)` returns its unsubscribe function and `offStateChange` is removed, and `bindTtsAudioHandoff` drops `listenerId`. A custom highlight coordinator implements `highlightTTSWordElement` and `highlightTTSSentenceElements`; `clearAll` leaves the interface. `TTSService.initialize` rejects when its provider fails to start, and the coordinator owns the browser fallback, reported as `pie-tool-init-fallback`. `<pie-tool-tts-inline>` defaults `layoutMode` to `left-aligned`, and reads `--pie-button-border` and `--pie-button-hover-bg` in place of `--pie-button-border-color` and `--pie-button-hover-background-color`. The annotation toolbar offers read-aloud only when a toolbar hosts `textToSpeech`. `--pie-background-light` leaves the theme token registry, the assessment player's navigation reads `--pie-background` in its place, and the dictionary and picture-dictionary panels read `--pie-secondary-background`. `PieThemeTokenScope` drops `"unsupported"` and `PieThemeTokenStatus` drops `"intentional-gap"`, which no entry uses.
 - 1ec8e34: `<pie-item-scope>`, from `@pie-players/pie-assessment-toolkit/components/item-scope-element`, holds a plain item player for the toolkit's tools: the toolbar inside it takes the item from it, read-aloud reads its content region, and the toolkit files the item's accessibility catalogs. It publishes through `createShellScope`, as `<pie-item-shell>` and `<pie-passage-shell>` now do, and registers once it finds its toolkit, so it may mount first. The shells now republish a changed scope to tools already subscribed, which kept the first value before.
-  
+
   A tool whose provider fails to start now reports itself unavailable and leaves the section on screen, unless policy grants it as an accommodation; a server speech provider that browser speech replaces is never fatal. `lazyInit` is honoured: text-to-speech starts at the first speak, or at composition when policy grants it, and `<pie-assessment-toolkit>`'s `lazy-init` now defaults to `false`, which is when every host's speech already started. A speak before speech has started starts it, and the read-aloud tools show the interface catalog's message when it cannot. `<pie-assessment-toolkit>` emits `runtime-ready` once per coordinator, and without a section its stage chain ends at `engine-ready` and it no longer emits a null `composition-changed`. A section completes loading once every registered item has loaded, and holds a load that arrives before its registration. The section player's error state resets on a section or attempt change for section-scoped failures, and the missing-provider check follows coordinator readiness instead of polling. `<pie-item-toolbar>` takes its registry from its toolkit, and the toolkit warns once per page about an unclaimed registration, a toolbar whose registry is empty and a scope no toolkit answers.
 - cf199c9: Read-aloud has one entry: `ttsService.speak(target, options)` reads a DOM range or element, with spoken cards, math speech and `data-tts-suppress` applied the same way on every path. `speak(text)` and `speakRange` are removed; a caller passes the element or range it read. `TTSService.dispose()` is added, and the coordinator's dispose calls it.
-  
+
   A new speak stops a recorded clip still playing, a pause between two parts of a read holds the next part, and a superseded server read no longer logs an error. The server provider sends the language a read names, except that a host's `lang_id` wins on the custom transport, and text over a provider's `maxTextLength` is read in pieces. A toolbar read names a language only when the toolbar's `language` or the host's `content-language` does, and `ToolbarContext.language` is otherwise absent. Two toolkits on one page share the page's highlights, and a theme change keeps the read-aloud colors adapted to the content.
 - f80f159: Read-aloud, its highlighting and the annotation toolbar reach content rendered into open shadow roots, in rendering order, with highlight styles adopted into each shadow root and annotations that round-trip through them. Read-aloud reads a shell's `data-region="content"` region, and the annotation toolbar opens only for a selection inside one, so a card's header, lead surfaces and media no longer offer it. Content language is the nearest `lang` between the read content and its shell, else the new `content-language` attribute on `pie-assessment-toolkit` (`runtime.contentLanguage` on the section-player layouts), else `en-US`; it picks catalog cards, and the browser voice's language when markup or the host names it, the voice otherwise following the browser's language as before. `resolveContentRegion` is exported from `@pie-players/pie-assessment-toolkit/tools/registration`.
 - 36e2770: `pie-assessment-toolkit` takes `isolation` as an attribute, and a `coordinator` passed to a nested toolkit wins over the outer one's. The calculator starts its provider under the toolkit's tool failure policy. Selection read-aloud and math control names take the content language, `en-US` unless markup or the host names another. A toolkit without a section starts its coordinator at the first item scope that registers, rebuilds it from inputs changed before then and reports later changes, and adopts a `toolRegistry` set after mount in place; the toolbar's empty-registry warning waits 10 s for one.
@@ -344,7 +356,7 @@
   `@pie-players/pie-item-player`, so a page with both players defines one
   `pie-item-player` and fetches one MathJax module. The toolkit's `sideEffects`
   lists only its custom elements.
-  
+
   The section player's `./contracts/*` and `./policies` subpaths register no
   element and import in Node. Each exports only its own module's names, so import
   anything else from the package root. `pie-players-shared` drops
@@ -507,14 +519,14 @@
 
 - 5a41616: Trigger the annotation toolbar from the selection itself, and give its
   `role="toolbar"` the key model that role promises.
-  
+
   The toolbar was shown from `mouseup` and `touchend` only. A selection that arrived
   any other way produced nothing, so highlight, underline, remove-annotation and
   read-aloud-selection had no keyboard route at all — WCAG 2.2 SC 2.1.1. The strip
   also declared `role="toolbar"` while leaving every button its own tab stop, so the
   arrow keys the role advertises did nothing and the control set cost as many tab
   stops as it had buttons.
-  
+
   `selectionchange` is now the trigger, coalesced per animation frame. Pointer
   gestures suppress the show between `pointerdown` and release, so dragging a
   selection no longer drags a toolbar across the text mid-gesture; the suppression is
@@ -524,7 +536,7 @@
   instead of dismissing it — the previous behaviour dismissed on the very keystroke
   that scrolled a selection into view — and withdraws it only once the selection's
   rect leaves the viewport entirely.
-  
+
   The strip is now a single tab stop with a roving tabindex over whatever controls are
   rendered, which is conditional: read-aloud is absent without a TTS service and
   remove-annotation exists only over an existing annotation. Arrow keys are logical
@@ -535,15 +547,15 @@
   leaves the selection intact. Outside-click dismissal reads `composedPath()`, since a
   document-level listener sees the retargeted host and `contains` reported false for
   the strip's own buttons — dismissing on the click that was activating one.
-  
+
   One limit this does not remove, and cannot: Chromium does not extend a selection
   with Shift+Arrow in non-editable content unless caret browsing is on, an OS-level
   toggle absent on mobile. Screen reader users reach the toolbar, because JAWS and
   NVDA set a real DOM selection in browse mode and `selectionchange` observes it, and
   pointer and touch users are unaffected. A sighted keyboard-only user still cannot
-  originate the selection. Any capability offered *only* through this strip is
+  originate the selection. Any capability offered _only_ through this strip is
   therefore unreachable for them and needs a second entry point.
-  
+
   Covered by `packages/tool-annotation-toolbar/tests/selection-keyboard.test.ts` for
   the navigation, bounds and gesture-suppression logic, and by
   `packages/section-player/tests/section-annotation-toolbar-keyboard.spec.ts` for the
@@ -552,7 +564,7 @@
   no longer dispatches a synthetic `mouseup` to get the strip on screen; that it
   needed one was the defect.
 - 00b8a71: Localize player and tool chrome, with Dutch as the first complete locale.
-  
+
   A host sets one attribute — `locale="nl-NL"` on `pie-item-player` or a
   section-player layout element, or `runtime.locale`, which wins — and every string
   the suite renders itself follows it: toolbar labels, tool panels, player status
@@ -563,7 +575,7 @@
   rendered-string change reaches live delivery on a host's next install with no
   build signal on their side, so a host that opts into nothing must keep exactly
   the chrome it has.
-  
+
   Interface locale is the deployment's fact and no element can know it, so it travels
   as a composition context rather than through `model`: the toolkit publishes the
   resolved locale and one provider on its runtime context, and every capability
@@ -574,13 +586,13 @@
   component that finds no publisher falls back to an English-only default provider
   rather than rendering raw message keys, which is what keeps tools working in
   `print-player`, in Studio preview and in a bare harness.
-  
+
   Content language is untouched and remains a separate concern on a separate
   channel. QTI 3's implementation guide states the independence directly: a
   candidate may choose an interface language which may or may not also be the
   language of the content. Conflating the two is why classic PIE renders Spanish
   widget chrome for a Spanish item.
-  
+
   `@pie-players/pie-players-shared/i18n` is rebuilt around that. Catalogs are
   TypeScript modules keyed by full BCP-47 tag, replacing JSON keyed by bare
   language: the English catalog's shape now generates the `MessageKey` union, so a
@@ -596,19 +608,19 @@
   `withLocale()` for two players rendering different locales from one provider, and
   it no longer writes `lang`/`dir` to `document.documentElement`, which an embedded
   player has no business doing. Components stamp their own host instead.
-  
+
   The module split is what keeps this off the wire. `i18n/types` is type-only and
   erases; `i18n/provider` carries the 5 KB English catalog; the dynamic loader map
   lives in `i18n/catalogs`, which players import and tools do not. Since every
   player and tool `vite.config.ts` sets `external: []`, that boundary is the
   difference between one locale chunk and eighteen tool bundles each carrying a
   catalog they will never load.
-  
+
   `ToolRegistration` gains optional `nameKey` and `descriptionKey` beside the
   still-required `name` and `description`. The keys are supplied by
   `default-tool-loaders`, which owns the packaged capability set, and a
   host-authored registration with no keys renders its `name` verbatim.
-  
+
   The English catalog does enumerate a `tools.<capability>` namespace per packaged
   capability, so `default-tool-loaders` is not the only file naming them.
   `check:capability-neutrality` is unaffected: what it protects is core not
@@ -617,7 +629,7 @@
   catalog per capability would satisfy the letter of it and cost both the
   single-reference coverage check and the bundle boundary that keeps locale strings
   out of eighteen tool bundles.
-  
+
   English output is byte-identical. Every English catalog value reproduces the
   literal it replaced exactly, punctuation and inconsistencies included, because
   fixed lockstep patch-only versioning puts a reworded string into a host's live
@@ -629,7 +641,7 @@
   Case button label, the lowercase announcement and the raw state token in the
   accessible name. Improving any of these strings is a separate change with its own
   entry.
-  
+
   `en-US` and `nl-NL` are complete at 402 keys, and they are the only locales
   shipped. The pre-adoption `es`/`zh`/`ar` catalogs are deleted rather than
   re-keyed: 76 of their 142 keys named UI this codebase does not render — a
@@ -640,11 +652,11 @@
   them could load outside a bundler in any version through `0.3.67`; and nothing
   read them, here or in any consumer checkout. Machine-filling the gap would ship
   strings nobody has read, to learners.
-  
+
   `check:i18n-coverage` now runs in the pre-commit and CI gates: a locale declared
   complete must stay at 100%, a locale mid-translation can be listed as carried and
   is reported without gating, and either fails on a key English no longer defines.
-  
+
   The pre-adoption i18n layer is replaced rather than versioned alongside.
   `BUNDLED_TRANSLATIONS`, `loadTranslations`, `SimpleI18n.tn()` and two Svelte
   composables are gone. A grep of all three consumer checkouts finds no call site
@@ -653,22 +665,22 @@
   parallel implementation of the kind that produced `I18nService` as a copy of
   `SimpleI18n`.
 - 0dc9c96: Selecting a word now offers a dictionary lookup on the annotation strip, and the panel opens already answered.
-  
+
   The mechanism is a capability-agnostic one, because a selection gateway cannot name the tool it opens. `ToolkitCoordinator` gains `requestTool` / `canRequestTool` / `registerToolRequestTarget`: a surface names an unscoped tool id, and the toolbar hosting that tool turns it into a scoped instance, applies the request's params and shows it. Resolution is a claim rather than a broadcast — a broadcast would open a panel in every toolbar whose scope contains the selection, which in a section player is the item card's and the section's both. Params layer over the host's own, so a request carrying a term leaves a configured endpoint in place, and they arrive through `getToolRenderParams`, which means a tool needs nothing new to receive one.
-  
+
   The strip renders host-supplied `selectionActions` and knows nothing about what they do; the pairing to the two dictionaries lives in the composition layer, which is the only layer allowed to name capabilities. A host can contribute an action for a capability PIE does not ship. An action whose tool no toolbar hosts is absent rather than present and inert.
-  
+
   Acting on a selection now latches the strip down for that selection. The selection itself survives on purpose — the learner's place in the text is not ours to clear — and opening a panel moves focus, which fires `selectionchange`: without the latch the strip came straight back over the definition it had just fetched. Escape, focus leaving and an outside click do not latch, and Shift+F10 clears one, so dismissing never costs a learner the strip for good.
-  
+
   The door is a shortcut, not the way in. Chromium will not extend a selection with Shift+Arrow in non-editable content unless caret browsing is on, an OS toggle absent on mobile, so a sighted keyboard-only learner cannot originate a selection at all. Both dictionaries keep their toolbar button and their own term field.
-  
+
   Fixes both dictionary toolbar buttons rendering blank: `book-open` and `photo` had no entry in the toolbar's icon map, so an icon-only button drew nothing. The map moves to `services/tool-icons.ts` and is exported through `tools/internal`, so a gateway button and the toolbar button for one tool draw the same shape.
 - 2d680c8: The selection strip no longer places its own controls off screen.
-  
+
   `toolbarAnchor` returned the selection's horizontal centre and the stylesheet shifted the strip by half a width and a full height. Nothing clamped the result, and nothing kept the arithmetic and the transform agreed — so clamping was not expressible at all. Measured against a passage in the split-pane layout: a selection starting 25px from the viewport edge placed a 353px strip at `x ≈ -109`, putting its first highlight swatches where no pointer can reach them. The vertical case is the more common one, because extending a selection past the fold scrolls it to the top of the viewport.
-  
+
   The anchor now returns the strip's top-left, clamped inside a 4px margin on every edge, and there is no transform to undo it. It flips below the selection only when the strip genuinely does not fit above — above is the preference, since it keeps the strip clear of the text being read — and clamps rather than flipping into a second overflow when neither side fits. A strip wider than the viewport pins to the leading edge, where its first control is.
-  
+
   Placement needs the rendered size, so the first pass places an unmeasured strip and an effect corrects it in the same frame; that correction is what makes the clamp active on the pass that can actually push a control off screen.
 - Updated dependencies [2d8ce6a]
 - Updated dependencies [27284f8]
@@ -800,7 +812,6 @@
 
   `@pie-players/pie-theme` then hands the last word back to palettes that do choose
   a boundary colour deliberately:
-
   - `[data-theme="dark"]` and `pie-theme[theme="dark"]` pin the dark arm,
     `#949494`. `light-dark()` keys off the declared `color-scheme`, which pie-theme
     does not set, so without this a pie-theme dark page would take the light arm.
@@ -860,7 +871,6 @@
 
   Two host overrides stop having their old effect, which is the point of the change
   rather than a side effect of it:
-
   - Setting `--pie-border` no longer recolours the annotation toolbar outline; set
     `--pie-tool-annotation-toolbar-border`.
   - Setting `--pie-primary` no longer recolours the annotation underline; set
@@ -886,7 +896,6 @@
   Those blocks now live with the rules they modify, covering all five annotation
   swatches including orange. Two corrections were made rather than copying the old
   file forward:
-
   - The recovered stylesheet used `@media (prefers-contrast: high)`. `high` is not
     a valid value for that feature (the keywords are `no-preference`, `more`,
     `less`, `custom`), so an invalid query evaluates to `not all` and the block

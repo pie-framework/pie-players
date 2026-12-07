@@ -64,6 +64,7 @@
 	--pie-tertiary-light: #d0e2f0;
 	--pie-text: black;
 	--pie-tool-annotation-toolbar-border: #5c5c5c;
+	--pie-tts-highlight-accent: #ffa000;
 	--pie-white: #ffffff;
 }
 
@@ -140,6 +141,7 @@
 	--pie-tertiary-light: #99ffff;
 	--pie-text: #ffffff;
 	--pie-tool-annotation-toolbar-border: #949494;
+	--pie-tts-highlight-accent: #ffa000;
 	--pie-white: #000000;
 }
 

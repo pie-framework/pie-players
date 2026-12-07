@@ -2177,6 +2177,19 @@ the item's colours or the element's fallbacks, the hover from the
 `--pie-background-dark` the adapter sets on the same element, or the inverted
 states under a dark shell palette.
 
+On 2026-12-07 `--pie-highlight` became a `canonical-semantic`, `required`
+registry entry for the fill behind marked text that keeps the page's own ink.
+Both base themes and every built-in scheme set it to
+`var(--pie-annotation-yellow-highlight)`, so it resolves to the yellow
+annotation fill, a host palette's own and the fill a palette takes from its
+polarity included. It changes no existing value. No checkout sets or reads it,
+and none sets the yellow fill it follows. Host R's inspector lists it under
+`surface` with no edit on its side, and its `tokens.css` import gains the
+declaration. Host M's adapter supplies neither name, so it takes the yellow fill
+the polarity of its shell palette picks. Its first reader is pie-elements-ng's
+select-text tokenizer in authoring, which falls back to the fill it painted
+before.
+
 Host M sets thirteen, all `canonical-semantic`, through its provider adapter, so
 they land as values on its `<pie-theme>` element rather than through a
 stylesheet. Eleven are read from the shell's palette properties —

@@ -1,5 +1,9 @@
 # @pie-players/pie-section-player-tools-instrumentation-debugger
 
+## 1.0.0-beta.13
+
+No changes in this release.
+
 ## 1.0.0-beta.12
 
 No changes in this release.
@@ -18,9 +22,9 @@ No changes in this release.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 
 ## 1.0.0-beta.9
@@ -38,19 +42,19 @@ No changes in this release.
   one home: `@pie-players/pie-assessment-toolkit/tools/registration`. The
   composition layer, the section player's card media region and print re-export or
   import them from there instead of defining the same string again.
-  
+
   This repairs print-player's published types, which imported
   `@pie-players/pie-default-tool-loaders` — a package print-player does not
   declare, so a host type-checking print-player alone failed with TS2307 under
   `skipLibCheck: false` and silently typed the constant `any` under
   `skipLibCheck: true`. Its surface is unchanged: the constant is still exported
   from the package root.
-  
+
   The instrumentation debugger and TTS settings panels promote
   `@pie-players/pie-players-shared` and `@pie-players/pie-assessment-toolkit`
   respectively from devDependencies to dependencies: their published declarations
   reference them, so a host type-checking a panel needs them installed.
-  
+
   `check-svelte-type-imports` now enforces the whole rule its header claimed: a
   published declaration reachable from a type entry may import only svelte-free
   and declared-dependency specifiers. It found and this change repairs the two
@@ -76,7 +80,7 @@ No changes in this release.
   and debugger custom elements, sharing their inputs with the current Svelte components.
   Properties remain optional until mount. The calculator wrapper re-exports the
   provider-neutral calculator element interface.
-  
+
   Existing tags, inputs, runtime exports and filenames stay the same. Hosts can import
   the native types and use document.createElement/querySelector without requiring
   Svelte declarations or casting to copied interfaces.
@@ -128,7 +132,6 @@ No changes in this release.
 ### Patch Changes
 
 - ad05203: Remove deprecated surfaces.
-  
   - `pie-item-player` drops `customClassname`, `bundleHost`, `bundleEndpoints`, `disableBundler` and `reFetchBundle`; use `customClassName`, `loaderOptions.bundleHost` and `strategy="preloaded"`.
   - `pie-item-player` drops `updateElementModel()`; reassign `config` instead.
   - `scorePieItem` drops `outcomeArguments` and always calls `outcome(model, session, env)`.
@@ -150,7 +153,7 @@ No changes in this release.
 - 598ac56: Published type declarations no longer import `svelte`, which a host without
   Svelte cannot resolve: under `skipLibCheck: false` its type-check failed with
   TS2307.
-  
+
   The section-player debugger and TTS settings panels, `tool-answer-eliminator`,
   the inline calculators and `tool-tts-inline` now declare nothing from their root
   entry, because importing one only registers its element. A TypeScript import of
@@ -246,7 +249,7 @@ No changes in this release.
 ### Patch Changes
 
 - 951c222: Put the debug and inspection panels on the `--pie-*` contract.
-  
+
   Every panel read DaisyUI's own `--color-*` slots — `--color-base-100`,
   `--color-base-200`, `--color-base-300`, `--color-base-content`, `--color-primary`
   and the state slots. That is the supported flow reversed: DaisyUI is meant to feed
@@ -255,7 +258,7 @@ No changes in this release.
   none, but never the colour scheme the tester selected. Inspecting a section under
   White on Black meant a white panel over a dark page. Several surfaces were mixed
   toward `white` explicitly, so they stayed light however the slot resolved.
-  
+
   Panel surfaces are now `--pie-text` on `--pie-background-dark`, the pair the
   contract certifies for a recessed surface. Not `--pie-background`, which is what
   `--color-base-100` maps to: a floating panel needs an opaque surface, and the light
@@ -263,7 +266,7 @@ No changes in this release.
   backdrop shows through. Panel chrome — headers, buttons, tabs, table headers, code
   blocks — takes the `--pie-button-*` family, with `--pie-button-active-bg` kept
   paired with `--pie-button-color` since that is the only ink certified against it.
-  
+
   Selected and destructive states moved from tinted fills to the boundary, so labels
   sit on a certified pair: `--pie-incorrect` for destructive, `--pie-missing` for
   warning, `--pie-tertiary` for informational, each of which clears 4.5:1 against the
@@ -271,7 +274,7 @@ No changes in this release.
   design and are documented where they sit: drop shadows, and the TTS modal's scrim,
   which recedes the page behind it and would wash it out if it followed an ink that
   inverts to white under a dark scheme.
-  
+
   A source guard holds the boundary — no panel may read a DaisyUI slot or paint a
   colour with no `--pie-*` token — and a Playwright case checks that the tokens
   resolve to something legible once a panel is mounted in a themed page. Its
@@ -279,7 +282,7 @@ No changes in this release.
   scheme: the contrast ratios passed on the old version too, because the panel was
   white on both.
 - 00b8a71: Localize player and tool chrome, with Dutch as the first complete locale.
-  
+
   A host sets one attribute — `locale="nl-NL"` on `pie-item-player` or a
   section-player layout element, or `runtime.locale`, which wins — and every string
   the suite renders itself follows it: toolbar labels, tool panels, player status
@@ -290,7 +293,7 @@ No changes in this release.
   rendered-string change reaches live delivery on a host's next install with no
   build signal on their side, so a host that opts into nothing must keep exactly
   the chrome it has.
-  
+
   Interface locale is the deployment's fact and no element can know it, so it travels
   as a composition context rather than through `model`: the toolkit publishes the
   resolved locale and one provider on its runtime context, and every capability
@@ -301,13 +304,13 @@ No changes in this release.
   component that finds no publisher falls back to an English-only default provider
   rather than rendering raw message keys, which is what keeps tools working in
   `print-player`, in Studio preview and in a bare harness.
-  
+
   Content language is untouched and remains a separate concern on a separate
   channel. QTI 3's implementation guide states the independence directly: a
   candidate may choose an interface language which may or may not also be the
   language of the content. Conflating the two is why classic PIE renders Spanish
   widget chrome for a Spanish item.
-  
+
   `@pie-players/pie-players-shared/i18n` is rebuilt around that. Catalogs are
   TypeScript modules keyed by full BCP-47 tag, replacing JSON keyed by bare
   language: the English catalog's shape now generates the `MessageKey` union, so a
@@ -323,19 +326,19 @@ No changes in this release.
   `withLocale()` for two players rendering different locales from one provider, and
   it no longer writes `lang`/`dir` to `document.documentElement`, which an embedded
   player has no business doing. Components stamp their own host instead.
-  
+
   The module split is what keeps this off the wire. `i18n/types` is type-only and
   erases; `i18n/provider` carries the 5 KB English catalog; the dynamic loader map
   lives in `i18n/catalogs`, which players import and tools do not. Since every
   player and tool `vite.config.ts` sets `external: []`, that boundary is the
   difference between one locale chunk and eighteen tool bundles each carrying a
   catalog they will never load.
-  
+
   `ToolRegistration` gains optional `nameKey` and `descriptionKey` beside the
   still-required `name` and `description`. The keys are supplied by
   `default-tool-loaders`, which owns the packaged capability set, and a
   host-authored registration with no keys renders its `name` verbatim.
-  
+
   The English catalog does enumerate a `tools.<capability>` namespace per packaged
   capability, so `default-tool-loaders` is not the only file naming them.
   `check:capability-neutrality` is unaffected: what it protects is core not
@@ -344,7 +347,7 @@ No changes in this release.
   catalog per capability would satisfy the letter of it and cost both the
   single-reference coverage check and the bundle boundary that keeps locale strings
   out of eighteen tool bundles.
-  
+
   English output is byte-identical. Every English catalog value reproduces the
   literal it replaced exactly, punctuation and inconsistencies included, because
   fixed lockstep patch-only versioning puts a reworded string into a host's live
@@ -356,7 +359,7 @@ No changes in this release.
   Case button label, the lowercase announcement and the raw state token in the
   accessible name. Improving any of these strings is a separate change with its own
   entry.
-  
+
   `en-US` and `nl-NL` are complete at 402 keys, and they are the only locales
   shipped. The pre-adoption `es`/`zh`/`ar` catalogs are deleted rather than
   re-keyed: 76 of their 142 keys named UI this codebase does not render — a
@@ -367,11 +370,11 @@ No changes in this release.
   them could load outside a bundler in any version through `0.3.67`; and nothing
   read them, here or in any consumer checkout. Machine-filling the gap would ship
   strings nobody has read, to learners.
-  
+
   `check:i18n-coverage` now runs in the pre-commit and CI gates: a locale declared
   complete must stay at 100%, a locale mid-translation can be listed as carried and
   is reported without gating, and either fails on a key English no longer defines.
-  
+
   The pre-adoption i18n layer is replaced rather than versioned alongside.
   `BUNDLED_TRANSLATIONS`, `loadTranslations`, `SimpleI18n.tn()` and two Svelte
   composables are gone. A grep of all three consumer checkouts finds no call site

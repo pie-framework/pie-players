@@ -1,5 +1,20 @@
 # @pie-players/lti-demos
 
+## 0.1.38-beta.13
+
+### Patch Changes
+
+- Updated dependencies [effc992]
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [7a1a629]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.13
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+  - @pie-players/pie-assessment-player@1.0.0-beta.13
+  - @pie-players/pie-default-tool-loaders@1.0.0-beta.13
+  - @pie-players/demo-ui@0.1.3-beta.13
+
 ## 0.1.38-beta.12
 
 ### Patch Changes

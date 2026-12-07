@@ -2281,12 +2281,16 @@ Developer dialog for the section player demos that configures the toolkit's text
 	}
 
 	/*
-	 * The spoken-word highlight. `--pie-missing` is the warning colour in this
-	 * contract, and the share stays a mix so the ink underneath still shows through
-	 * -- the highlight marks position, it does not carry the text.
+	 * The spoken-word highlight, in the colour the reader paints: the highlight
+	 * coordinator writes it on the document, chosen against the page and its ink.
+	 * Until it has, the read-along accent as a mix, so the ink underneath still
+	 * shows through -- the highlight marks position, it does not carry the text.
 	 */
 	.pie-tts-preview-active {
-		background: color-mix(in srgb, var(--pie-missing, #d32f2f) 40%, transparent);
+		background: var(
+			--pie-tts-word-highlight,
+			color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 40%, transparent)
+		);
 		border-radius: 0.15rem;
 	}
 </style>

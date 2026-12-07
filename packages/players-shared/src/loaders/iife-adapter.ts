@@ -41,7 +41,6 @@ import {
 import {
 	BundleIntegrityError,
 	type BundleIntegrityFailure,
-	diagnoseIntegrity,
 	indexIntegrity,
 	integrityEventTarget,
 	integrityRefusal,
@@ -49,6 +48,7 @@ import {
 	lookupIntegrity,
 	reportBundleIntegrityFailure,
 	reportBundleIntegrityUnchecked,
+	verifyIntegrityBytes,
 } from "./bundle-integrity.js";
 import type { ElementMap } from "./ElementLoader.js";
 import {
@@ -62,10 +62,12 @@ import {
 /**
  * Bundle-build retry status emitted while a bundle is being built or after
  * it completes. Hosts that display a "bundle is building…" UI subscribe via
- * `onBundleRetryStatus` and read each transition.
+ * `onBundleRetryStatus` and read each transition. `failed` ends the retries
+ * early: the bundle host answered with a client error or a failed compile,
+ * which retrying cannot change, and `reason` carries its message.
  */
 export type IifeBundleRetryStatus = {
-	state: "retrying" | "completed" | "timeout" | "cancelled";
+	state: "retrying" | "completed" | "timeout" | "failed" | "cancelled";
 	url: string;
 	attempt: number;
 	elapsedMs: number;
@@ -260,29 +262,52 @@ export function createIifeBackend(config: IifeBackendConfig): IifeBackend {
 				}
 				return;
 			} catch (error) {
-				if (integrity) {
-					const diagnosis = await diagnoseIntegrity(
+				const { answer, mismatch } = await inspectFailedBundle(
+					url,
+					integrity,
+					doc.defaultView as Window | null,
+				);
+				if (integrity && mismatch) {
+					const failure: BundleIntegrityFailure = {
 						url,
-						integrity,
-						doc.defaultView as Window | null,
-					);
-					if (diagnosis.verdict === "mismatch") {
-						const failure: BundleIntegrityFailure = {
-							url,
-							cause: "mismatch",
-							expected: integrity,
-							actual: diagnosis.actual,
-						};
-						reportIntegrityFailure(failure, doc);
-						throw new BundleIntegrityError(failure);
-					}
+						cause: "mismatch",
+						expected: integrity,
+						actual: mismatch,
+					};
+					reportIntegrityFailure(failure, doc);
+					throw new BundleIntegrityError(failure);
 				}
 				const elapsedMs = Date.now() - startedAt;
 				const remainingMs = timeoutMs - elapsedMs;
-				const reason = errorMessage(error);
+				const reason = answer?.reason ?? errorMessage(error);
+				if (answer?.definitive) {
+					config.onBundleRetryStatus?.({
+						state: "failed",
+						url,
+						attempt,
+						elapsedMs,
+						timeoutMs,
+						reason,
+					});
+					trackRetryEvent("pie-iife-bundle-retry-failed", {
+						url,
+						attempt,
+						elapsedMs,
+						timeoutMs,
+						lastError: reason,
+					});
+					trackRetryError(new Error(reason), {
+						url,
+						attempt,
+						elapsedMs,
+						timeoutMs,
+						lastError: reason,
+					});
+					throw new Error(reason);
+				}
 				if (remainingMs <= 0) {
 					const timeoutError = new Error(
-						`IIFE bundle load timed out after ${timeoutMs}ms: ${url}`,
+						`IIFE bundle load timed out after ${timeoutMs}ms (last: ${reason}): ${url}`,
 					);
 					config.onBundleRetryStatus?.({
 						state: "timeout",
@@ -308,7 +333,7 @@ export function createIifeBackend(config: IifeBackendConfig): IifeBackend {
 					});
 					throw timeoutError;
 				}
-				const nextDelay = Math.min(retryDelayMs, remainingMs);
+				const nextDelay = Math.min(jitter(retryDelayMs), remainingMs);
 				config.onBundleRetryStatus?.({
 					state: "retrying",
 					url,
@@ -588,6 +613,177 @@ function defaultLoadBundleScript(
 	});
 }
 
+/**
+ * Client errors that do not end the retries: a later request can turn them
+ * around, or, for 401 and 403, the request that drew them was not the
+ * script's. A classic `<script>` sends the page's cookies to any origin and no
+ * `Origin` header; a CORS `fetch` can send cookies only to its own origin.
+ */
+const UNSETTLED_CLIENT_STATUSES = new Set([401, 403, 408, 425, 429]);
+
+const MAX_BUNDLE_MESSAGE_LENGTH = 300;
+
+/**
+ * How long the adapter waits on its request for a failed bundle's answer.
+ * A hung request leaves the retry as it was.
+ */
+const BUNDLE_INSPECTION_TIMEOUT_MS = 10_000;
+
+/** Allowance past the retry window for the attempt that discovers it ended. */
+const FINAL_ATTEMPT_ALLOWANCE_MS = BUNDLE_INSPECTION_TIMEOUT_MS + 5_000;
+
+/**
+ * How long a bundle load under `bundleRetry` can take: its retry window, plus
+ * the attempt after which the adapter reports that the window ended. The
+ * loader's outer deadline defaults to it, so the adapter's reason, which
+ * carries the bundle host's answer, is the one reported.
+ */
+export function iifeLoadBudgetMs(
+	bundleRetry: IifeBundleRetryConfig | undefined,
+): number {
+	return resolveBundleRetryConfig(bundleRetry).timeoutMs + FINAL_ATTEMPT_ALLOWANCE_MS;
+}
+
+type FailedBundleInspection = {
+	/**
+	 * The bundle host's answer to a non-2xx response. Definitive, ending the
+	 * retries, for a client error outside `UNSETTLED_CLIENT_STATUSES` or a body
+	 * reporting a failed compile; a server error otherwise may be the host still
+	 * building or briefly down, so it is retried under the host's message.
+	 */
+	answer?: { definitive: boolean; reason: string };
+	/** The served bytes' digest, when `integrity` was set and they differ. */
+	mismatch?: string;
+};
+
+type InspectionScope = {
+	fetch?: (input: string, init?: RequestInit) => Promise<Response>;
+	crypto?: { subtle?: SubtleCrypto };
+};
+
+/**
+ * Request a bundle whose `<script>` failed once more, to learn why: a
+ * `<script>` error carries no status, and the browser blocks a JSON error body
+ * as script. One request serves both questions: a 2xx is digested when the
+ * load carried a hash, and a non-2xx is read for the bundle host's message.
+ *
+ * The request revalidates with the host, so a stored error answer cannot hide
+ * a build that has since finished, and cached bytes are not downloaded again.
+ * A 2xx without a hash to check is not read. Nothing is learned when the
+ * answer is unreadable (no `fetch`, a network failure or timeout, a host
+ * without CORS headers), which leaves the retry as it was.
+ *
+ * A document without a window is read only to check a hash, through the
+ * global scope.
+ */
+async function inspectFailedBundle(
+	url: string,
+	integrity: string | undefined,
+	scope: InspectionScope | null | undefined,
+): Promise<FailedBundleInspection> {
+	const resolvedScope =
+		scope ?? (integrity ? (globalThis as InspectionScope) : undefined);
+	if (typeof resolvedScope?.fetch !== "function") return {};
+	const controller =
+		typeof AbortController === "function" ? new AbortController() : undefined;
+	const timer = controller
+		? setTimeout(() => controller.abort(), BUNDLE_INSPECTION_TIMEOUT_MS)
+		: undefined;
+	try {
+		const response = await resolvedScope.fetch(url, {
+			mode: "cors",
+			credentials: "same-origin",
+			cache: "no-cache",
+			signal: controller?.signal,
+		});
+		if (response.ok) {
+			if (!integrity) {
+				response.body?.cancel().catch(() => {});
+				return {};
+			}
+			const diagnosis = await verifyIntegrityBytes(
+				await response.arrayBuffer(),
+				integrity,
+				resolvedScope,
+			);
+			return diagnosis.verdict === "mismatch"
+				? { mismatch: diagnosis.actual }
+				: {};
+		}
+		const { message, compileFailed } = readBundleHostError(
+			await response.text(),
+		);
+		const { status } = response;
+		const clientError =
+			status >= 400 && status < 500 && !UNSETTLED_CLIENT_STATUSES.has(status);
+		return {
+			answer: {
+				definitive: clientError || compileFailed,
+				reason: message ? `HTTP ${status}: ${message}` : `HTTP ${status}`,
+			},
+		};
+	} catch {
+		return {};
+	} finally {
+		if (timer) clearTimeout(timer);
+	}
+}
+
+/**
+ * The message in a bundle host's JSON error body, its `message`, else the
+ * first of its `errors`, else of its `warnings`, and whether it reports a
+ * failed compile.
+ */
+function readBundleHostError(body: string): {
+	message?: string;
+	compileFailed: boolean;
+} {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(body);
+	} catch {
+		return { compileFailed: false };
+	}
+	if (!parsed || typeof parsed !== "object") return { compileFailed: false };
+	const { message, errors, warnings, compilationSuccessful } = parsed as {
+		message?: unknown;
+		errors?: unknown;
+		warnings?: unknown;
+		compilationSuccessful?: unknown;
+	};
+	const compileFailed = compilationSuccessful === false;
+	if (typeof message === "string" && message.trim()) {
+		return { message: truncate(message.trim()), compileFailed };
+	}
+	const errorMessages = messagesOf(errors);
+	if (errorMessages.length === 0) errorMessages.push(...messagesOf(warnings));
+	const prefix = compileFailed ? "bundle compilation failed" : "";
+	if (errorMessages.length === 0) {
+		return { message: prefix || undefined, compileFailed };
+	}
+	const more =
+		errorMessages.length > 1 ? ` (and ${errorMessages.length - 1} more)` : "";
+	const first = `${truncate(errorMessages[0].trim())}${more}`;
+	return { message: prefix ? `${prefix}: ${first}` : first, compileFailed };
+}
+
+function messagesOf(entries: unknown): string[] {
+	if (!Array.isArray(entries)) return [];
+	return entries
+		.map((entry) =>
+			typeof entry === "string"
+				? entry
+				: (entry as { message?: unknown } | null)?.message,
+		)
+		.filter((entry): entry is string => typeof entry === "string" && !!entry.trim());
+}
+
+function truncate(text: string): string {
+	return text.length > MAX_BUNDLE_MESSAGE_LENGTH
+		? `${text.slice(0, MAX_BUNDLE_MESSAGE_LENGTH)}…`
+		: text;
+}
+
 function readPieModule(): Record<string, any> | undefined {
 	const maybeWindow = (
 		globalThis as { window?: { pie?: { default?: unknown } } }
@@ -648,6 +844,14 @@ function resolveBundleRetryConfig(
 			? configured.timeoutMs
 			: DEFAULT_IIFE_BUNDLE_RETRY_CONFIG.timeoutMs;
 	return { retryDelayMs, timeoutMs };
+}
+
+/**
+ * A retry delay spread over ±20%, so players that failed together do not
+ * request the bundle host in lockstep.
+ */
+function jitter(delayMs: number): number {
+	return Math.round(delayMs * (0.8 + Math.random() * 0.4));
 }
 
 function waitMs(ms: number): Promise<void> {

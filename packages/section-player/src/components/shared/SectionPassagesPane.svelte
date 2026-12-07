@@ -8,7 +8,7 @@
 
 <!--
 @component
-Passages pane of a section player: renders the passage cards of the current section, the timed-media stimulus first, with a loading message until the section's elements load. It takes no attributes or properties: it reads the section player it sits in from a context the kernel publishes, so it renders at any depth below one and renders nothing outside one. Only the first connected passages pane of a section player renders.
+Passages pane of a section player: renders the passage cards of the current section, the timed-media stimulus first, with a loading message until the section's elements load and an error message if they fail to. It takes no attributes or properties: it reads the section player it sits in from a context the kernel publishes, so it renders at any depth below one and renders nothing outside one. Only the first connected passages pane of a section player renders.
 -->
 
 <script lang="ts">
@@ -46,7 +46,11 @@ Passages pane of a section player: renders the passage cards of the current sect
 	// The one passages pane of this section player that renders.
 	const active = $derived(layout?.activePanes.passages === paneHost);
 	const passages = $derived(layout?.passages ?? NO_PASSAGES);
-	const elementsLoaded = $derived(layout?.elementsLoaded === true);
+	// A kernel from a copy that predates `elementsWarmup` publishes only
+	// `elementsLoaded`.
+	const elementsWarmup = $derived(
+		layout?.elementsWarmup ?? (layout?.elementsLoaded ? "loaded" : "pending"),
+	);
 	const resolvedPlayerEnv = $derived(layout?.resolvedPlayerEnv ?? NO_ENTRIES);
 	const resolvedPlayerAttributes = $derived(
 		layout?.resolvedPlayerAttributes ?? NO_ENTRIES,
@@ -97,12 +101,16 @@ Passages pane of a section player: renders the passage cards of the current sect
 <!-- Empty for a section without passages, so a layout can keep the pane mounted
      for every section. -->
 {#if active && passages.length > 0}
-	{#if !elementsLoaded}
+	{#if elementsWarmup !== "loaded"}
 		<div class="pie-section-player-content-card" bind:this={loadingCard}>
 			<div
 				class="pie-section-player-content-card-body pie-section-player-passage-content pie-section-player__passage-content"
 			>
-				{interfaceI18n.t("player.loadingPassage")}
+				{interfaceI18n.t(
+					elementsWarmup === "failed"
+						? "player.sectionLoadError"
+						: "player.loadingPassage",
+				)}
 			</div>
 		</div>
 	{:else}

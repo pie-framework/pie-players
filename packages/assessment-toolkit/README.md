@@ -1197,20 +1197,34 @@ Reading highlights resolve through five `component-public` tokens registered in
 
 | Custom property | Default | Description |
 | --- | --- | --- |
-| `--pie-tts-word-highlight` | `--pie-missing` at 68% | Fill behind the current word |
-| `--pie-tts-sentence-highlight` | `--pie-missing` at 38% | Fill behind the current sentence |
+| `--pie-tts-word-highlight` | `--pie-tts-highlight-accent` at 68% | Fill behind the current word |
+| `--pie-tts-sentence-highlight` | `--pie-tts-highlight-accent` at 38% | Fill behind the current sentence |
 | `--pie-tts-line-highlight` | `--pie-tts-sentence-highlight` | Fill behind the current line |
 | `--pie-tts-word-underline` | `--pie-text` at 70% | Underline marking the current word |
 | `--pie-tts-word-shadow` | `--pie-text` at 35% | Shadow carrying the word over its fill |
 
-The coordinator derives all five from the active theme's `--pie-missing`,
-`--pie-text` and `--pie-background`. `--pie-missing` is the theme's
-missing-response feedback color, which reading highlights reuse as their accent.
-Opacities are clamped to a legible band, and the underline color is picked by
-background luminance so the cue survives a dark scheme. The coordinator writes
-the five inline on the document element. Inline styles outrank any author
-selector, so a host override takes `!important` and owns the contrast the
-derivation was maintaining, across every scheme it ships.
+The coordinator derives all five from the active theme's
+`--pie-tts-highlight-accent`, `--pie-text` and `--pie-background`. The accent is
+a theme token of its own, apart from the feedback colours: every Base Theme and
+color scheme sets amber (`#ffa000`), and Black on rose and Black on violet a
+darker amber (`#a35f00`), since amber barely shows on those pages. The
+coordinator picks the opacities. Every word boundary repaints the sentence band
+before the word, so the word shows over the band. The text keeps 4.5:1 against
+the band and against the word on it (WCAG 2.2 SC 1.4.3), and the band holds
+1.25:1 against the page so it shows. The underline color is picked by
+background luminance so the cue survives a dark scheme.
+
+A host theme that sets `--pie-tts-highlight-accent` gets the same opacity
+search, so its text keeps 4.5:1 whatever accent it picks, as long as its own
+ink holds 4.5:1 against its page; an accent too close to the page shows faintly
+rather than costing the text its contrast. A color set through
+`updateTTSHighlightStyle(color, opacity)` keeps the same floors, with `opacity`
+as the word's where the text allows it.
+
+The coordinator writes the five inline on the document element. Inline styles
+outrank any author selector, so a host override of those five takes
+`!important` and owns the contrast the derivation was maintaining, across every
+scheme it ships.
 
 ### Item toolbar button tokens
 

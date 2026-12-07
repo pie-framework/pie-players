@@ -62,8 +62,15 @@ export type SectionPlayerLayoutContext = {
 	itemHostButtons: ToolbarItem[];
 	passageHostButtons: ToolbarItem[];
 	/**
-	 * Whether the items pane's element pre-warm has resolved for the current
-	 * composition; the passages pane shows its loading card until it has.
+	 * Where the items pane's element pre-warm stands for the current
+	 * composition; the passages pane shows its loading card while it is
+	 * pending and its error card once it failed.
+	 */
+	elementsWarmup: SectionPlayerPaneWarmup;
+	/**
+	 * `elementsWarmup === "loaded"`. Kept for a pane from a copy of this
+	 * package that predates `elementsWarmup`: the context key is global so
+	 * that copies can share it.
 	 */
 	elementsLoaded: boolean;
 	/** The pane of each kind that renders. */

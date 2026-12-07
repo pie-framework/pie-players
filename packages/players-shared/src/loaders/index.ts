@@ -61,6 +61,7 @@ export type {
 	EnsureRegisteredOptions,
 	EsmBackendConfig,
 	IifeBackendConfig,
+	MissingBrowserEsm,
 	RegistrationFailureReason,
 } from "./element-loader.js";
 export {

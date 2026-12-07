@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 const componentSource = await Bun.file(
 	new URL(
-		"../src/components/shared/SectionPlayerTabbedContent.svelte",
+		"../src/components/shared/SectionPlayerPanesContent.svelte",
 		import.meta.url,
 	),
 ).text();
@@ -12,12 +12,6 @@ const itemCardSource = await Bun.file(
 const passageCardSource = await Bun.file(
 	new URL(
 		"../src/components/shared/SectionPassageCard.svelte",
-		import.meta.url,
-	),
-).text();
-const splitPaneSource = await Bun.file(
-	new URL(
-		"../src/components/PieSectionPlayerSplitPaneElement.svelte",
 		import.meta.url,
 	),
 ).text();
@@ -48,7 +42,7 @@ const cardTokens = [
  * Comments are stripped first — one of them names the token being ruled out.
  */
 const paneRule =
-	splitPaneSource
+	componentSource
 		.replace(/\/\*[\s\S]*?\*\//g, "")
 		.match(
 			/\.pie-section-player-passages-pane,\s*\.pie-section-player-items-pane\s*\{[\s\S]*?\}/,

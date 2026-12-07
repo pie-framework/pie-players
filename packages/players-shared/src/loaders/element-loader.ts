@@ -37,12 +37,14 @@ import {
 import {
 	clearPackageMetadataRequests,
 	createEsmBackend,
+	describeMissingBrowserEsm,
 	type EsmBackendConfig,
 } from "./esm-adapter.js";
 import {
 	createIifeBackend,
 	findIifeElementMapConflict,
 	type IifeBackendConfig,
+	iifeLoadBudgetMs,
 } from "./iife-adapter.js";
 import {
 	assertElementPackagesAllowed,
@@ -55,6 +57,7 @@ export type {
 	ElementLoaderBackend,
 	ElementMap,
 	ElementTag,
+	MissingBrowserEsm,
 	RegistrationFailureReason,
 } from "./element-loader-types.js";
 export { AdapterFailure } from "./element-loader-types.js";
@@ -81,6 +84,19 @@ export class ElementLoaderError extends Error {
 	}
 }
 
+/**
+ * Recognizes an `ElementLoaderError` from any copy of this module: a player
+ * that bundles its own copy throws errors another copy's `instanceof` rejects.
+ */
+function isElementLoaderError(error: unknown): error is ElementLoaderError {
+	return (
+		error instanceof ElementLoaderError ||
+		(error instanceof Error &&
+			error.name === "ElementLoaderError" &&
+			(error as Partial<ElementLoaderError>).reasons instanceof Map)
+	);
+}
+
 const describeRegistrationFailure = (
 	reason: RegistrationFailureReason,
 ): string => {
@@ -102,8 +118,40 @@ const describeRegistrationFailure = (
 			return `${reason.packageName} exports no element class`;
 		case "package-not-in-bundle":
 			return `${reason.packageName} is not in the bundle, which holds ${reason.availablePackages.join(", ") || "no packages"}`;
+		case "no-browser-esm":
+			return describeMissingBrowserEsm(reason);
+		default: {
+			// A reason from another copy of this module can carry a kind this
+			// copy predates.
+			const unknown = reason as { kind: string; cause?: unknown };
+			return typeof unknown.cause === "string"
+				? unknown.cause
+				: `failed to register (${unknown.kind})`;
+		}
 	}
 };
+
+/**
+ * An `ElementLoaderError`'s message: why the tags failed, each distinct
+ * reason once, then the tags. A timeout names its tag, the only reason that
+ * does not name its package.
+ */
+function registrationFailureMessage(
+	unregistered: Set<ElementTag>,
+	reasons: Map<ElementTag, RegistrationFailureReason>,
+): string {
+	const clauses = new Set<string>();
+	for (const tag of unregistered) {
+		const reason = reasons.get(tag);
+		if (!reason) continue;
+		clauses.add(
+			reason.kind === "timeout"
+				? `${tag} ${describeRegistrationFailure(reason)}`
+				: describeRegistrationFailure(reason),
+		);
+	}
+	return `Element registration failed: ${[...clauses].join("; ")} (missing tags: ${[...unregistered].join(", ")})`;
+}
 
 /**
  * Why each tag of an `ElementLoaderError` failed to register, one clause per
@@ -113,7 +161,7 @@ const describeRegistrationFailure = (
 export function describeRegistrationFailures(
 	error: unknown,
 ): string | undefined {
-	if (!(error instanceof ElementLoaderError)) return undefined;
+	if (!isElementLoaderError(error)) return undefined;
 	return [...error.reasons]
 		.map(
 			([tag, reason]) =>
@@ -216,15 +264,22 @@ export type EnsureRegisteredOptions = {
 	 * `AdapterFailure` with `kind: "timeout"` reasons for every requested
 	 * tag — surfacing as a normal `ElementLoaderError` to the caller.
 	 *
-	 * Defaults to `DEFAULT_IIFE_BUNDLE_RETRY_CONFIG.timeoutMs` so
-	 * adapter-internal retry windows (IIFE bundle-build polling) fit
-	 * inside the same overall budget.
+	 * Defaults to `DEFAULT_IIFE_BUNDLE_RETRY_CONFIG.timeoutMs`. For an IIFE
+	 * backend config it defaults to that config's retry window plus one
+	 * attempt, so the adapter ends its own retries first and its reason,
+	 * carrying the bundle host's answer, is the one reported.
 	 */
 	loadTimeoutMs?: number;
 };
 
 const DEFAULT_WHEN_DEFINED_TIMEOUT_MS = 5000;
 const DEFAULT_LOAD_TIMEOUT_MS = DEFAULT_IIFE_BUNDLE_RETRY_CONFIG.timeoutMs;
+
+function defaultLoadTimeoutMs(backend: BackendOption): number {
+	return isIifeConfig(backend)
+		? iifeLoadBudgetMs(backend.bundleRetry)
+		: DEFAULT_LOAD_TIMEOUT_MS;
+}
 
 // Requests share a backend call by both the original map and the unresolved
 // subset, so incremental registration does not change an in-flight identity.
@@ -284,7 +339,8 @@ export async function ensureRegistered(
 	const tags = Object.keys(unresolvedElements);
 	const timeoutMs =
 		options.whenDefinedTimeoutMs ?? DEFAULT_WHEN_DEFINED_TIMEOUT_MS;
-	const loadTimeoutMs = options.loadTimeoutMs ?? DEFAULT_LOAD_TIMEOUT_MS;
+	const loadTimeoutMs =
+		options.loadTimeoutMs ?? defaultLoadTimeoutMs(options.backend);
 
 	const dedupKey = buildDedupKey(options.backend, unresolvedElements);
 	const existing = inFlightRequests.get(dedupKey);
@@ -379,7 +435,7 @@ async function runEnsureRegistered(
 
 	if (unregistered.size > 0) {
 		throw new ElementLoaderError(
-			`Element registration failed; missing tags: ${[...unregistered].join(", ")}`,
+			registrationFailureMessage(unregistered, reasons),
 			unregistered,
 			reasons,
 		);
@@ -724,6 +780,7 @@ export const __testing = {
 	inFlightCount(): number {
 		return inFlightRequests.size;
 	},
+	defaultLoadTimeoutMs,
 	dedupKeyFor(elements: ElementMap, backend: BackendOption): string {
 		return buildDedupKey(backend, elements);
 	},

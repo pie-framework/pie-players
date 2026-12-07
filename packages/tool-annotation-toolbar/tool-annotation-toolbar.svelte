@@ -1075,12 +1075,12 @@ capability's registration supplies `enabled` and `selectionActions`.
 		   and light-dark() is the mechanism. #5c5c5c holds 5.22:1 as the worst
 		   case on the light surfaces, #949494 holds 3.56:1 on the dark ones.
 
-		   light-dark() keys off the declared color-scheme, so every dark DaisyUI
-		   theme takes the dark value, not only the one named "dark". Palettes
-		   that pick their own boundary colour -- the data-color-scheme
-		   accessibility schemes -- set the token themselves in
-		   @pie-players/pie-theme, which is why this is a token and not a literal;
-		   several of their backgrounds are mid-tone and defeat both greys. */
+		   light-dark() keys off the declared color-scheme, which is what a page
+		   with no <pie-theme> gets. Under <pie-theme> the token is always set:
+		   each Base Theme writes its own grey, the DaisyUI adapter picks the one
+		   matching the page's polarity, and the data-color-scheme accessibility
+		   schemes set their own boundary colour, since several of their
+		   backgrounds are mid-tone and defeat both greys. */
 		border: 1px solid
 			var(--pie-tool-annotation-toolbar-border, light-dark(#5c5c5c, #949494));
 		box-shadow: 0 10px 25px -8px rgb(0 0 0 / 0.3);

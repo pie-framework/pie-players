@@ -40,7 +40,7 @@ no element is mounted and the normal cascade applies.
 
 ![Theme resolution: the base theme, provider output, color scheme and variables merge in order, each overwriting the tokens set before it; the provider reads the host stylesheet's palette through getComputedStyle, and the scheme comes from the registered color schemes; the result is written inline on the target, the html element under scope document or the pie-theme element under scope self, which also carries data-theme, data-color-scheme and color-scheme; PIE content inherits the tokens](../img/theming-resolution-order.excalidraw.svg)
 
-Four overlays merge in order, each overwriting tokens the previous one set.
+Five overlays merge in order, each overwriting tokens the previous one set.
 
 1. **Base theme.** `theme="light|dark|auto"`, where `auto` follows
    `prefers-color-scheme`. There are exactly two base palettes. Any other theme
@@ -49,12 +49,14 @@ Four overlays merge in order, each overwriting tokens the previous one set.
    match on.
 2. **Provider output.** Colors derived from whatever palette the host page
    already has.
-3. **Color scheme.** A resolved accommodation, replacing the palette it
-   participates in.
-4. **`variables`.** A JSON object on the element, for deliberate per-instance
-   overrides.
+3. **`palette`.** A JSON object on the element with the host's own token
+   values, such as the answer states it wants in the default scheme.
+4. **Color scheme.** A resolved accommodation, replacing the palette it
+   participates in, the provider's and the host's `palette` alike.
+5. **`variables`.** A JSON object on the element, for deliberate per-instance
+   overrides that hold under a scheme too.
 
-While forced colors are active, a fifth layer maps the state tokens — focus
+While forced colors are active, a sixth layer maps the state tokens — focus
 outlines, borders and marks, disabled — to system colors above `variables`,
 since the browser forces literal colors anyway and only a system color keeps a
 state visible. See
@@ -83,7 +85,7 @@ canonical palette is the reproducible one.
 - A provider id names one explicitly.
 
 One adapter ships: `daisyui`. It reads twelve DaisyUI slots off the target with
-`getComputedStyle` and maps them onto 49 `--pie-*` tokens through
+`getComputedStyle` and maps them onto 58 `--pie-*` tokens through
 `DAISYUI_PIE_TOKEN_MAP`, which is the sole source for that mapping.
 
 It corrects as it maps, and that is why the integration is an adapter rather

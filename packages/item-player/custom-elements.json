@@ -822,9 +822,9 @@
 						{
 							"name": "bundle-retry-status",
 							"type": {
-								"text": "CustomEvent<{ state: \"retrying\" | \"completed\" | \"timeout\" | \"cancelled\"; url: string; attempt: number; elapsedMs: number; timeoutMs: number; retryDelayMs?: number; reason?: string }>"
+								"text": "CustomEvent<{ state: \"retrying\" | \"completed\" | \"timeout\" | \"failed\" | \"cancelled\"; url: string; attempt: number; elapsedMs: number; timeoutMs: number; retryDelayMs?: number; reason?: string }>"
 							},
-							"description": "Under the `iife` strategy, as a bundle request is retried, completes, times out or is cancelled."
+							"description": "Under the `iife` strategy, as a bundle request is retried, completes, times out, fails for good or is cancelled."
 						},
 						{
 							"name": "session-snapshot-available",

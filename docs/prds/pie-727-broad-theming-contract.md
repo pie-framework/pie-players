@@ -154,7 +154,7 @@ interface ThemeResolution {
   resolvedScheme: PieColorSchemeDescriptor | null;
   status: PieThemeResolutionStatus;
   variables: Readonly<ThemeVariables>;
-  /** The CSS `color-scheme` keyword the resolution implies; `null` without a scheme. */
+  /** The CSS `color-scheme` keyword the resolution implies: a scheme's polarity, `dark` for the dark base, `null` otherwise. */
   colorScheme: "light" | "dark" | null;
   diagnostics: readonly PieThemeDiagnostic[];
 }

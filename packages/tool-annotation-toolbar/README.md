@@ -71,8 +71,9 @@ The toolbar takes its surface and text from the canonical `--pie-background` and
 | `--pie-annotation-blue-highlight`      | `#d3f0fb`                      | Blue highlight fill and its swatch                 |
 | `--pie-annotation-green-highlight`     | `#d3f0e2`                      | Green highlight fill and its swatch                |
 | `--pie-annotation-orange-highlight`    | `#ffd280`                      | Orange highlight fill, which no swatch offers      |
+| `--pie-annotation-highlight-color`     | unset                          | Highlighted text where a region swaps the ink      |
 
-All eight are registered `component-public` tokens.
+All nine are registered `component-public` tokens.
 
 The underline tokens are applied by `HighlightCoordinator` in `@pie-players/pie-assessment-toolkit`, which owns the `::highlight()` rules. They exist as a pair because one value cannot serve both surfaces — `#4221d5` is 2.41:1 on black and `#9c89ec` is 2.85:1 on white — and as two separate tokens so overriding one never silently moves the other. Under `data-theme="light"` and `data-theme="dark"` the underline reads only its own token, because a theme accent is chosen against one background and is illegible on the other. Under any other `data-theme` value, such as a host or DaisyUI palette, it reads `--pie-annotation-underline` and falls back to that palette's `--pie-primary`.
 
@@ -88,7 +89,7 @@ Those per-scheme values arrive by either delivery route: `<pie-theme scheme="…
 
 Hosts may override the outline and underline tokens, but must keep 3:1 against both the toolbar surface and the content behind it.
 
-The highlight tokens are applied by `HighlightCoordinator` too, and each swatch paints the same token as the fill it applies. A highlighted run keeps the page's own ink, so the fill carries the contrast: every fill is opaque, and every Base Theme and `data-color-scheme` palette sets the five by its polarity. The defaults above are the light set, which the light Base Theme and light schemes use; the dark Base Theme and the dark schemes use `#534600`, `#1b3726`, `#003d66`, `#531f2c` and `#5c3b00`. The fill therefore follows the active scheme whatever the operating system prefers. A host overriding one keeps 4.5:1 between its `--pie-text` and the fill. A provider palette or registered color scheme that leaves a fill unset gets it from the set matching its own page, and a registration receipt reports any fill that misses 4.5:1.
+The highlight tokens are applied by `HighlightCoordinator` too, and each swatch paints the same token as the fill it applies. A highlighted run keeps its own text colour, so the fill carries the contrast against the page's ink: every fill is opaque, and every Base Theme and `data-color-scheme` palette sets the five by its polarity. The defaults above are the light set, which the light Base Theme and light schemes use; the dark Base Theme and the dark schemes use `#534600`, `#1b3726`, `#003d66`, `#531f2c` and `#5c3b00`. The fill therefore follows the active scheme whatever the operating system prefers. A host overriding one keeps 4.5:1 between its `--pie-text` and the fill. A provider palette or registered color scheme that leaves a fill unset gets it from the set matching its own page, the scheme's over any a provider sets, and a registration receipt reports any fill that misses 4.5:1. A region that swaps the ink, such as a selected answer that inverts it or an authored shade under a color scheme, sets `--pie-annotation-highlight-color` to the page's ink, and highlighted text there takes it; a host's own inverted region does the same.
 
 ## Architecture
 

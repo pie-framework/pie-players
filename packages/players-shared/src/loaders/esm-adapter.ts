@@ -13,11 +13,6 @@
  * call `customElements.define`.
  */
 
-import {
-	compare as compareSemver,
-	major as semverMajor,
-	minor as semverMinor,
-} from "semver";
 
 import { defineCustomElementSafely } from "../pie/custom-element-define.js";
 import type { InstrumentationProvider } from "../instrumentation/types.js";
@@ -51,6 +46,7 @@ import {
 	type BackendContext,
 	type ElementLoaderBackend,
 	type ElementTag,
+	type MissingBrowserEsm,
 	type RegistrationFailureReason,
 } from "./element-loader-types.js";
 import { isExactSemver } from "./element-package-policy.js";
@@ -59,6 +55,7 @@ import {
 	isScopedPackageSpec,
 } from "./element-package-spec.js";
 import { forwardMathjaxEvents } from "./mathjax-events.js";
+import { compareSemver, semverMajor, semverMinor } from "./semver.js";
 import { isPlainRecord } from "../object/index.js";
 
 /** View configuration: how a PIE package's subpath maps to a tag suffix. */
@@ -213,7 +210,7 @@ export function createEsmBackend(config: EsmBackendConfig): EsmBackend {
 	/** Packages whose editor-runtime variant this backend loads. */
 	const editorRuntimeVariants = new Map<string, EditorRuntimeVariant>();
 	/** Packages that do not publish the browser ESM exports this backend loads. */
-	const unpublishedPackages = new Map<string, string>();
+	const unpublishedPackages = new Map<string, MissingBrowserEsm>();
 	/** Windows whose MathJax events this backend forwards. */
 	const mathjaxEventViews = new WeakSet<Window>();
 	let sharedDependencyVersions: Record<string, string> = {};
@@ -318,10 +315,10 @@ export function createEsmBackend(config: EsmBackendConfig): EsmBackend {
 				reportSharedDependencyError(err);
 				throw err;
 			}
-			for (const [pkg, cause] of importMapResult.unpublished) {
-				unpublishedPackages.set(pkg, cause);
+			for (const [pkg, missing] of importMapResult.unpublished) {
+				unpublishedPackages.set(pkg, missing);
 				if (typeof console !== "undefined" && console.error) {
-					console.error(`[pie-esm] ${cause}`);
+					console.error(`[pie-esm] ${describeMissingBrowserEsm(missing)}`);
 				}
 			}
 			const editorRuntime =
@@ -411,6 +408,12 @@ export function createEsmBackend(config: EsmBackendConfig): EsmBackend {
 					return;
 				}
 
+				const unpublished = unpublishedPackages.get(packageVersion);
+				if (unpublished) {
+					reasons.set(tag, { kind: "no-browser-esm", tag, ...unpublished });
+					return;
+				}
+
 				const specifier = resolveElementSpecifier(
 					packageName,
 					packageVersion,
@@ -419,17 +422,6 @@ export function createEsmBackend(config: EsmBackendConfig): EsmBackend {
 					cdnProvider,
 					view,
 				);
-
-				const unpublished = unpublishedPackages.get(packageVersion);
-				if (unpublished) {
-					reasons.set(tag, {
-						kind: "module-load-failed",
-						tag,
-						specifier,
-						cause: unpublished,
-					});
-					return;
-				}
 
 				const variant = editorRuntimeVariants.get(packageVersion);
 				let ElementClass: unknown;
@@ -1336,7 +1328,7 @@ function resolveEsmViewConfig(
 }
 
 /**
- * Why a package cannot load this view as browser ESM, or `undefined` when its
+ * The browser export a package lacks for this view, or `undefined` when its
  * metadata publishes every export the view needs or names no exports.
  */
 function missingBrowserEsmExport(
@@ -1345,8 +1337,9 @@ function missingBrowserEsmExport(
 	viewConfig: ViewConfig,
 	loadControllers: boolean,
 	viewName: string,
-): string | undefined {
+): MissingBrowserEsm | undefined {
 	if (!metadata?.exports) return undefined;
+	const exports = metadata.exports;
 
 	const requiredExports = new Set<string>([
 		`./browser/${browserViewName(viewConfig, viewName)}`,
@@ -1363,12 +1356,29 @@ function missingBrowserEsmExport(
 		requiredExports.add("./browser/controller");
 	}
 
-	for (const exportKey of requiredExports) {
-		if (!(exportKey in metadata.exports)) {
-			return `${packageVersion} does not publish browser ESM export ${exportKey}; use IIFE/preloaded mode or publish browser ESM artifacts first`;
-		}
+	const missingExport = [...requiredExports].find(
+		(exportKey) => !(exportKey in exports),
+	);
+	if (!missingExport) return undefined;
+	return {
+		packageVersion,
+		missingExport,
+		browserExports: Object.keys(exports).filter((key) =>
+			key.startsWith("./browser/"),
+		),
+	};
+}
+
+/**
+ * What a package missing a browser export means for the host: which build it
+ * lacks, read from its `exports`, and the two ways to load it.
+ */
+export function describeMissingBrowserEsm(missing: MissingBrowserEsm): string {
+	const { packageVersion, missingExport, browserExports } = missing;
+	if (browserExports.length === 0) {
+		return `${packageVersion} has no browser ESM build (its package exports publish no ./browser/* entry); load it with the IIFE or preloaded strategy, or use a version that publishes browser ESM`;
 	}
-	return undefined;
+	return `${packageVersion} has no browser ESM build for ${missingExport} (its package exports publish only ${browserExports.join(", ")}); load it with the IIFE or preloaded strategy, or use a version that publishes ${missingExport}`;
 }
 
 function cleanViewSubpath(subpath: string): string | null {
@@ -1565,8 +1575,8 @@ type BrowserImportMapBuildResult = {
 	sharedDependencyVersions: Record<string, string>;
 	/** Metadata of each package that publishes the exports the view needs. */
 	metadata: Map<string, PackageMetadata | null>;
-	/** Why each other package cannot load the view. */
-	unpublished: Map<string, string>;
+	/** The browser export each other package lacks for the view. */
+	unpublished: Map<string, MissingBrowserEsm>;
 };
 
 async function buildImportMap(
@@ -1585,7 +1595,7 @@ async function buildImportMap(
 	};
 	const lockedVersions = new Set(Object.keys(currentSharedDependencyVersions));
 	const metadataByPackage = new Map<string, PackageMetadata | null>();
-	const unpublished = new Map<string, string>();
+	const unpublished = new Map<string, MissingBrowserEsm>();
 	for (const [, pkg] of Object.entries(elements)) {
 		const metadata = await packageMetadataLoader(
 			pkg,

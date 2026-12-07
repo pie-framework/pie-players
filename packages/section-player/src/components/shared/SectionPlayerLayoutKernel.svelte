@@ -89,6 +89,7 @@
 		iifeBundleHost,
 		showToolbar = "false" as boolean | string | null | undefined,
 		toolbarPosition = "right",
+		toolbarCollapsed = false,
 		toolConfigStrictness = "error" as ToolConfigStrictness,
 		toolRegistry = null as ToolRegistry | null,
 		sectionHostButtons = [] as ToolbarItem[],
@@ -300,6 +301,7 @@
 			passageToolbarTools: effectivePassageToolbarTools,
 			itemHostButtons,
 			passageHostButtons,
+			elementsWarmup: paneWarmup,
 			elementsLoaded: paneElementsLoaded,
 			activePanes,
 			registerPane: paneRegistry.register,
@@ -691,6 +693,7 @@
 	onToolkitReady={handleToolkitReady}
 	showToolbar={normalizedShowToolbar}
 	toolbarPosition={toolbarPosition}
+	{toolbarCollapsed}
 	enabledTools={effectiveSectionToolbarTools}
 	toolRegistry={effectiveToolRegistry}
 	{sectionHostButtons}

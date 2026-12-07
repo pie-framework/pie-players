@@ -43,6 +43,27 @@ const DRACULA: Partial<Record<DaisySlot, string>> = {
 	baseContent: "#f8f8f2",
 };
 
+/** DaisyUI's `dark`, whose page the dark Base Theme's pair was measured on. */
+const DAISY_DARK: Partial<Record<DaisySlot, string>> = {
+	...LIGHT,
+	base100: "#1d232a",
+	baseContent: "#ecf9ff",
+};
+
+/** DaisyUI's `aqua`: the dark page furthest from black. */
+const AQUA: Partial<Record<DaisySlot, string>> = {
+	...LIGHT,
+	base100: "#1a368b",
+	baseContent: "#b8e6fe",
+};
+
+/** Tokens both Base Themes set, which the map takes by the page's polarity. */
+const BASE_PAIRS = [
+	["--pie-annotation-underline", 3],
+	["--pie-tool-annotation-toolbar-border", 3],
+	["--pie-disabled-text", 4.5],
+] as const;
+
 const HIGHLIGHT_FILLS = [
 	"--pie-annotation-yellow-highlight",
 	"--pie-annotation-green-highlight",
@@ -181,6 +202,20 @@ describe("resolveDaisyPieVariables", () => {
 		}
 	});
 
+	test("keeps the page's ink legible on the choice fills, in light and dark palettes", () => {
+		for (const palette of [VALENTINE, DRACULA]) {
+			const vars = resolve(palette);
+			for (const state of ["hover", "selected"]) {
+				const text = vars[`--pie-choice-${state}-color`];
+				expect(text, state).toBe(vars["--pie-text"]);
+				expect(
+					ratio(text, vars[`--pie-choice-${state}-bg`]),
+					state,
+				).toBeGreaterThanOrEqual(4.5);
+			}
+		}
+	});
+
 	test("keeps a page-legible focus ring visible on the raised surface too", () => {
 		const vars = resolve({ ...LIGHT, primary: "#909090" });
 		for (const background of ["--pie-background", "--pie-surface"]) {
@@ -231,6 +266,54 @@ describe("resolveDaisyPieVariables", () => {
 				ratio(dark["--pie-text"], dark[token]),
 				token,
 			).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+
+	test("takes the choice outlines from the page's polarity", () => {
+		// The DaisyUI tints sit 1.03:1 (`night`) off a dark page, so the outline marks the state.
+		const dark = resolve(DRACULA);
+		const light = resolve(LIGHT);
+		for (const token of ["--pie-choice-hover-outline", "--pie-choice-selected-outline"]) {
+			expect(dark[token], token).toBe("var(--pie-text)");
+			expect(light[token], token).toBeUndefined();
+		}
+	});
+
+	test("holds the base-pair tokens to their minimum on a dark page", () => {
+		// Each one kept the light Base Theme's white-page value under a dark
+		// DaisyUI theme: on `dracula` the underline measured 1.63:1.
+		for (const [page, slots] of [
+			["dracula", DRACULA],
+			["dark", DAISY_DARK],
+			["aqua", AQUA],
+		] as const) {
+			const vars = resolve(slots);
+			for (const [token, minimum] of BASE_PAIRS) {
+				expect(
+					ratio(vars[token], slots.base100 as string),
+					`${token} on ${page}`,
+				).toBeGreaterThanOrEqual(minimum);
+			}
+		}
+	});
+
+	test("keeps the dark Base Theme's value where it already clears", () => {
+		const vars = resolve(DAISY_DARK);
+		expect(vars["--pie-annotation-underline"]).toBe("#9c89ec");
+		expect(vars["--pie-tool-annotation-toolbar-border"]).toBe("#949494");
+	});
+
+	test("keeps the light Base Theme's values on a light page", () => {
+		const vars = resolve(LIGHT);
+		for (const [token] of BASE_PAIRS) {
+			expect(vars[token], token).toBe(getBaseThemeVariables("light")[token]);
+		}
+	});
+
+	test("leaves the base-pair tokens to the resolver without a measurer", () => {
+		const vars = resolve(DRACULA, false);
+		for (const [token] of BASE_PAIRS) {
+			expect(vars[token], token).toBeUndefined();
 		}
 	});
 

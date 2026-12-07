@@ -1737,8 +1737,12 @@
 							"pie-section-player-observability-anchor",
 							"pie-section-player-passages-pane",
 							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
 							"pie-section-player-split-divider-handle",
 							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
 							"pie-section-player-tab-panel",
 							"pie-section-player-tab-panel--items",
 							"pie-section-player-tab-panel--passages",
@@ -2374,15 +2378,27 @@
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
+							"pie-section-player-items-pane",
+							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
+							"pie-section-player-passages-pane",
+							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
+							"pie-section-player-split-divider-handle",
+							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
 							"pie-section-player-tab-panel",
 							"pie-section-player-tab-panel--items",
 							"pie-section-player-tab-panel--passages",
 							"pie-section-player-tabbed-content",
 							"pie-section-player-tabbed-frame",
-							"pie-section-player-tabs"
+							"pie-section-player-tabs",
+							"pie-section-player-vertical-content",
+							"pie-section-player-vertical-frame"
 						]
 					}
 				},
@@ -2973,16 +2989,62 @@
 						{
 							"name": "--pie-section-player-card-radius",
 							"description": "Public card radius hook shared by item and passage cards; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-section-player-tab-active-background",
+							"description": "Public tab active-state background hook; hosts must preserve contrast with --pie-section-player-tab-active-color."
+						},
+						{
+							"name": "--pie-section-player-tab-active-color",
+							"description": "Public tab active-state foreground hook; hosts must preserve contrast with --pie-section-player-tab-active-background."
+						},
+						{
+							"name": "--pie-section-player-tab-background",
+							"description": "Public ordinary tab background hook; default remains transparent and should inherit accessible surrounding surfaces."
+						},
+						{
+							"name": "--pie-section-player-tab-color",
+							"description": "Public ordinary tab foreground hook; hosts must preserve text contrast against ordinary tab backgrounds."
+						},
+						{
+							"name": "--pie-section-player-tab-gap",
+							"description": "Public tabbed-frame spacing hook; values must not reduce perceivable target separation below WCAG expectations."
+						},
+						{
+							"name": "--pie-section-player-tab-padding-block",
+							"description": "Public tab block padding hook; hosts should preserve keyboard target size when overriding."
+						},
+						{
+							"name": "--pie-section-player-tab-track-padding",
+							"description": "Public tab track padding hook; hosts should preserve target size and visible grouping when overriding."
+						},
+						{
+							"name": "--pie-section-player-tab-track-radius",
+							"description": "Public tab track radius hook; geometry-only override with no color contrast impact."
 						}
 					],
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
+							"pie-section-player-items-pane",
 							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
+							"pie-section-player-passages-pane",
 							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
+							"pie-section-player-split-divider-handle",
+							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
+							"pie-section-player-tab-panel",
+							"pie-section-player-tab-panel--items",
+							"pie-section-player-tab-panel--passages",
+							"pie-section-player-tabbed-content",
+							"pie-section-player-tabbed-frame",
+							"pie-section-player-tabs",
 							"pie-section-player-vertical-content",
 							"pie-section-player-vertical-frame"
 						]
@@ -3625,7 +3687,7 @@
 				},
 				{
 					"kind": "class",
-					"description": "Passages pane of a section player: renders the passage cards of the current section, the timed-media stimulus first, with a loading message until the section's elements load. It takes no attributes or properties: it reads the section player it sits in from a context the kernel publishes, so it renders at any depth below one and renders nothing outside one. Only the first connected passages pane of a section player renders.",
+					"description": "Passages pane of a section player: renders the passage cards of the current section, the timed-media stimulus first, with a loading message until the section's elements load and an error message if they fail to. It takes no attributes or properties: it reads the section player it sits in from a context the kernel publishes, so it renders at any depth below one and renders nothing outside one. Only the first connected passages pane of a section player renders.",
 					"name": "SectionPassagesPane",
 					"tagName": "pie-section-player-passages-pane",
 					"customElement": true,
@@ -3667,7 +3729,7 @@
 				},
 				{
 					"kind": "class",
-					"description": "Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-position` side of its content, and no toolbar when `show-toolbar` is false or the position is `none`. A `left` or `right` toolbar moves to the top at viewports up to 1100px wide.",
+					"description": "Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-position` side of its content, and no toolbar when `show-toolbar` is false or the position is `none`. A `left` or `right` toolbar moves to the top at viewports up to 1100px wide, or while `toolbar-collapsed` is true, and keeps its node and open tools when it moves.",
 					"name": "SectionPlayerShell",
 					"tagName": "pie-section-player-shell",
 					"customElement": true,
@@ -3689,6 +3751,16 @@
 							},
 							"default": "\"right\"",
 							"attribute": "toolbar-position"
+						},
+						{
+							"kind": "field",
+							"name": "toolbarCollapsed",
+							"type": {
+								"text": "boolean | string | null"
+							},
+							"default": "\"false\"",
+							"description": "Shows a `left` or `right` toolbar at the top, as the shell does by itself at viewports up to 1100px wide. A layout sets it from its own narrow breakpoint, so the toolbar keeps its node instead of being re-rendered.",
+							"attribute": "toolbar-collapsed"
 						},
 						{
 							"kind": "field",
@@ -3734,6 +3806,15 @@
 							},
 							"default": "\"right\"",
 							"fieldName": "toolbarPosition"
+						},
+						{
+							"name": "toolbar-collapsed",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"false\"",
+							"description": "Shows a `left` or `right` toolbar at the top, as the shell does by itself at viewports up to 1100px wide. A layout sets it from its own narrow breakpoint, so the toolbar keeps its node instead of being re-rendered.",
+							"fieldName": "toolbarCollapsed"
 						},
 						{
 							"name": "enabled-tools",

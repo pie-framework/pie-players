@@ -64,7 +64,17 @@
 	--pie-tertiary-light: #d0e2f0;
 	--pie-text: black;
 	--pie-tool-annotation-toolbar-border: #5c5c5c;
+	--pie-tts-highlight-accent: #ffa000;
 	--pie-white: #ffffff;
+}
+
+:where([data-theme="light"], pie-theme[theme="light"]:not([scope="document"])) {
+	--pie-choice-hover-bg: initial;
+	--pie-choice-hover-color: initial;
+	--pie-choice-hover-outline: initial;
+	--pie-choice-selected-bg: initial;
+	--pie-choice-selected-color: initial;
+	--pie-choice-selected-outline: initial;
 }
 
 [data-theme="dark"],
@@ -131,7 +141,17 @@
 	--pie-tertiary-light: #99ffff;
 	--pie-text: #ffffff;
 	--pie-tool-annotation-toolbar-border: #949494;
+	--pie-tts-highlight-accent: #ffa000;
 	--pie-white: #000000;
+}
+
+:where([data-theme="dark"], pie-theme[theme="dark"]:not([scope="document"])) {
+	--pie-choice-hover-bg: initial;
+	--pie-choice-hover-color: initial;
+	--pie-choice-hover-outline: initial;
+	--pie-choice-selected-bg: initial;
+	--pie-choice-selected-color: initial;
+	--pie-choice-selected-outline: initial;
 }
 
 @media (forced-colors: active) {
@@ -148,6 +168,8 @@
 		--pie-button-border: CanvasText;
 		--pie-button-focus-outline: Highlight;
 		--pie-button-hover-border: CanvasText;
+		--pie-choice-hover-outline: CanvasText;
+		--pie-choice-selected-outline: Highlight;
 		--pie-disabled: GrayText;
 		--pie-disabled-secondary: GrayText;
 		--pie-focus-checked-border: Highlight;

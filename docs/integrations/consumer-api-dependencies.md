@@ -1445,9 +1445,13 @@ Hosts A, R and S set a class of their own on the layout element: A and S a
 fixed one, R one toggled by a policy decision. Class attributes on the layout host must
 therefore survive to the rendered element rather than being reconstructed.
 
-The vertical layout is exercised only by Hosts R and C, both internally
-controlled, so a splitpane-only change that skips it stays invisible until
-someone opens one of them.
+The `<pie-section-player-vertical>` tag is used only by Hosts R and C, both
+internally controlled, so a splitpane-only change that skips it stays invisible
+until someone opens one of them. All three layout tags render the same pane
+component, and the splitpane switches it to tabbed below its breakpoint, which
+Hosts A (840px) and S (default 1100px) reach by zoom and neither changes the
+collapse strategy. A change to the shared panes' split or tabbed mode reaches
+them; the vertical mode is still reached only by R and C.
 
 ### `pie-theme` (Hosts V, A, C, M, R, S)
 
@@ -1575,9 +1579,13 @@ Host S reaches inside the splitpane with `::ng-deep` as well. It sets
 because the shell's open shadow root paints its background from that token, and
 it clears borders, backgrounds, padding and margins on four internal classes:
 `pie-section-player-content-card`, `pie-section-player-tabbed-content`,
-`pie-section-player-items-pane` and `pie-section-player-passages-pane`. The
-shell tag, the shell reading that token, and the four class names are API
-there; a rename brings back the frame it removes, with no error. It strips
+`pie-section-player-items-pane` and `pie-section-player-passages-pane`. It also
+sets `overscroll-behavior: auto` on the scrolling pane of each layout,
+`pie-section-player-items-pane`, `-passages-pane`, `-tab-panel` and
+`-vertical-content`, so the mouse wheel chains to the page that scrolls. The
+shell tag, the shell reading that token, and the six class names are API
+there; a rename brings back the frame it removes, or traps the wheel in a pane,
+with no error. It strips
 `pie-image-scroll` wrapper spans from response values before scoring, as Host A
 does.
 
@@ -2142,6 +2150,50 @@ contrast no longer gets saturated fills. Under Host R's dark DaisyUI themes
 page's polarity. A host-registered scheme that leaves the fills unset gets the
 set matching its page in the same way; no checkout registers one.
 
+On 2026-12-01 six choice-state tokens became registry entries in the `choice`
+category: a fill, a text colour and an outline for the hovered answer
+(`--pie-choice-hover-bg`, `--pie-choice-hover-color`,
+`--pie-choice-hover-outline`) and for the selected one (the same three under
+`--pie-choice-selected-`), with a `palette` attribute and property on
+`<pie-theme>` for the host's own values, merged between the provider and the
+color scheme. The choice elements read the tokens ahead of the colours an item
+authors for its states, and those ahead of their own fallbacks:
+`--pie-background-dark` for the hover fill, `--pie-text` mixed into
+`--pie-background` for the selected fill, `--pie-text` and `transparent`.
+Neither base sets any of the six, so without host values items keep their
+authored colours on a light or a dark page. Every built-in scheme, a
+host-registered scheme that sets none of the six, and a provider palette over
+the base of the other polarity invert, above a host's palette and the item: the selected answer takes the ink as its fill and the page as its
+text, and the hovered one gains a dashed ink outline. No checkout sets or reads
+any of the six or uses `palette`. Host R's inspector lists them under `choice`
+with no edit on its side, and none is in its contrast-pair list; its DaisyUI
+mapping sets both fills and texts, which beat an item's colours, and under its
+dark DaisyUI themes the ink outlines. Host S sets `--pie-background-dark:
+transparent` on its section-player shell, so in the default scheme an answer
+whose item authors no hover colour shows none, as before, until the host sets
+`--pie-choice-hover-bg`; under a scheme it gets the scheme's states, which its
+reset list need not name. Host M's adapter supplies none, so its choices take
+the item's colours or the element's fallbacks, the hover from the
+`--pie-background-dark` the adapter sets on the same element, or the inverted
+states under a dark shell palette.
+
+On 2026-12-04 the read-along highlights took their accent from a registry entry
+of their own, `--pie-tts-highlight-accent` in the `tts-highlight` category, in
+place of `--pie-missing`. Both base themes and eight built-in schemes set amber,
+and Black on rose and Black on violet a darker amber. The highlight coordinator
+now picks the opacities so the text keeps 4.5:1 against the sentence band and
+against the word painted on it, and the band holds 1.25:1 against the page; the
+five `--pie-tts-*` tokens and their `!important` override path are unchanged.
+No checkout sets or reads the accent. Host A sets all five `--pie-tts-*` tokens
+with `!important` and keeps its colours. Every other host that reads aloud,
+setting none of the five, paints amber where it painted red, at opacities that
+differ per scheme; under a host-registered scheme or a provider palette that
+leaves the accent unset, the light base's amber applies and the coordinator
+measures it against that page. Host R's inspector lists the entry under
+`tts-highlight` with no edit on its side, and it is not in its contrast-pair
+list. `updateTTSHighlightStyle` now holds the same floors, and no checkout calls
+it.
+
 Host M sets thirteen, all `canonical-semantic`, through its provider adapter, so
 they land as values on its `<pie-theme>` element rather than through a
 stylesheet. Eleven are read from the shell's palette properties —
@@ -2593,7 +2645,8 @@ shipping.**
   entries accumulate
 - Renaming `pie-section-player-shell`, its shadow styles no longer reading
   `--pie-background-dark`, or renaming `pie-section-player-content-card`,
-  `-tabbed-content`, `-items-pane` or `-passages-pane`, which Host S restyles
+  `-tabbed-content`, `-items-pane`, `-passages-pane`, `-tab-panel` or
+  `-vertical-content`, which Host S restyles
 - Renaming `data-color-scheme` or moving it off the root element, which gates
   Host S's scheme overrides
 

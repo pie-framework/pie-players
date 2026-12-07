@@ -3,14 +3,14 @@ import { expect, test, type Page } from "@playwright/test";
 const DEMO_PATH = "/tts-ssml?mode=candidate&layout=splitpane";
 
 type PaneSelector =
-	| "aside.pie-section-player-passages-pane"
-	| "main.pie-section-player-items-pane";
+	| ".pie-section-player-passages-pane[role='complementary']"
+	| ".pie-section-player-items-pane[role='main']";
 
 async function gotoDemo(page: Page) {
 	await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 	await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
 	await expect(
-		page.locator("aside.pie-section-player-passages-pane"),
+		page.locator(".pie-section-player-passages-pane[role='complementary']"),
 	).toBeVisible();
 }
 
@@ -81,8 +81,8 @@ test.describe("section player splitpane scrollbars", () => {
 		await gotoDemo(page);
 
 		const panes: PaneSelector[] = [
-			"aside.pie-section-player-passages-pane",
-			"main.pie-section-player-items-pane",
+			".pie-section-player-passages-pane[role='complementary']",
+			".pie-section-player-items-pane[role='main']",
 		];
 
 		for (const paneSelector of panes) {

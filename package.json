@@ -146,9 +146,9 @@
 	},
 	"devDependencies": {
 		"@arethetypeswrong/cli": "^0.18.5",
-		"@axe-core/playwright": "^4.14.0",
-		"@biomejs/biome": "^2.6.8",
-		"@changesets/cli": "^3.0.3",
+		"@axe-core/playwright": "^4.14.1",
+		"@biomejs/biome": "^2.6.9",
+		"@changesets/cli": "^3.1.0",
 		"@dotenvx/dotenvx": "^2.38.2",
 		"@playwright/test": "^1.65.1",
 		"@types/bun": "^1.4.5",
@@ -185,8 +185,8 @@
 		"prosemirror-view": "^1.42.6"
 	},
 	"dependencies": {
-		"@sveltejs/kit": "^3.4.0",
-		"svelte": "^5.57.3",
+		"@sveltejs/kit": "^3.4.1",
+		"svelte": "^5.59.2",
 		"svelte-check": "^4.7.8",
 		"vite": "8.3.8"
 	}

@@ -184,7 +184,8 @@ Hosts own:
   sending the learner's transcript accommodation in the payload that feeds it. The PIE side needs nothing more from them: the packaged registry
   already renders the card.
 - **Which learners have the accommodation**, and which programs offer it. The launch
-  offers it for the early-literacy program only.
+  offers it for the early-literacy program only today; see
+  [Open Questions](#open-questions).
 - **Transcript text**, its review, and coverage of the item pool.
 
 ## Serialization And Versioning
@@ -252,10 +253,13 @@ Playwright-backed tests run outside the sandbox.
 
 ## Open Questions
 
-- **Which state accommodation is this?** Confirm that the state program's
-  audio-transcript accommodation for the 2027 school year is the existing transcript
-  accommodation, offered for the early-literacy program only, or whether it extends to
-  other programs with audio. Product.
+- **Which programs offer it?** The state program also needs transcripts on its reading
+  and math assessments, whose items are native Learnosity question types carrying the
+  text on an inline audio player's `metadata.transcript`. The transform already reads
+  that attribute; content tooling to write it is tracked separately. The launch offers
+  the accommodation for the early-literacy program only, so it has to extend to those
+  programs, and their items' `completeAudioEnabled` use decides whether this PRD's
+  release matters there too. Product.
 - **Does the release follow the grant or the card?** This PRD releases on the grant, as
   the Learnosity delivery does today. The alternative releases only where a transcript renders, which
   keeps the gate for a granted learner on an item with no transcript. Product.

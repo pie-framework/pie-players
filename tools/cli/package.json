@@ -40,7 +40,7 @@
 		"prepack": "bun run build"
 	},
 	"dependencies": {
-		"@oclif/core": "^5.1.10",
+		"@oclif/core": "^5.1.15",
 		"@pie-players/pie-players-shared": "workspace:*",
 		"vite": "8.3.8"
 	},

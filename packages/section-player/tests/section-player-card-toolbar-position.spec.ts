@@ -87,6 +87,54 @@ function expectRailAtTrailingEdge(cards: CardGeometry[], dir: "ltr" | "rtl"): vo
 }
 
 /**
+ * Speech that starts and holds until cancelled, without sound, so the
+ * read-aloud panel stays open on a runner with no voices.
+ */
+async function holdSilentSpeech(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		if (!("speechSynthesis" in window)) return;
+		const original = window.speechSynthesis;
+		let active: SpeechSynthesisUtterance | null = null;
+		let paused = false;
+		const fire = (callback: ((event: SpeechSynthesisEvent) => void) | null) =>
+			callback?.(new Event("speech") as SpeechSynthesisEvent);
+		const held = {
+			getVoices: () => original.getVoices(),
+			speak: (utterance: SpeechSynthesisUtterance) => {
+				active = utterance;
+				paused = false;
+				fire(utterance.onstart);
+			},
+			cancel: () => {
+				const ending = active;
+				active = null;
+				paused = false;
+				if (ending) fire(ending.onend);
+			},
+			pause: () => {
+				paused = active !== null;
+			},
+			resume: () => {
+				paused = false;
+			},
+			get speaking() {
+				return active !== null;
+			},
+			get paused() {
+				return paused;
+			},
+			get pending() {
+				return false;
+			},
+			addEventListener: () => {},
+			removeEventListener: () => {},
+			onvoiceschanged: null,
+		};
+		Object.defineProperty(window, "speechSynthesis", { configurable: true, value: held });
+	});
+}
+
+/**
  * Tabs from the item card's heading until focus reaches the item's content,
  * recording each control's accessible label on the way.
  */
@@ -177,10 +225,15 @@ test.describe("section player card toolbar position", () => {
 		expect(railOrder).toEqual(barOrder);
 	});
 
+	for (const [layout, route] of [
+		["rail", RAIL_ROUTE],
+		["bar", BAR_ROUTE],
+	] as const)
 	for (const dir of ["ltr", "rtl"] as const) {
-		test(`the read-aloud panel leaves the rail's tools uncovered (${dir})`, async ({ page }) => {
+		test(`the read-aloud panel leaves the ${layout}'s tools uncovered (${dir})`, async ({ page }) => {
+			await holdSilentSpeech(page);
 			await page.setViewportSize(WIDE);
-			await page.goto(RAIL_ROUTE, { waitUntil: "networkidle" });
+			await page.goto(route, { waitUntil: "networkidle" });
 			await waitForToolbars(page);
 			if (dir === "rtl") {
 				await page.evaluate(() => {
@@ -190,8 +243,12 @@ test.describe("section player card toolbar position", () => {
 			const tts = page.locator(`${ITEM_CARD} pie-item-toolbar pie-tool-tts-inline`);
 			await tts.locator(".pie-tool-tts-inline__trigger").click();
 			await expect(tts.locator(".pie-tool-tts-inline__panel")).toBeVisible();
-			// Wait out the panel's deferred placement.
-			await page.waitForTimeout(300);
+			// The panel is placed on a frame after it opens.
+			await expect
+				.poll(() =>
+					tts.locator(".pie-tool-tts-inline__panel").evaluate((panel) => panel.getAttribute("style") ?? ""),
+				)
+				.toContain("top:");
 
 			const hits = await page.evaluate((itemCard) => {
 				const toolbar = document.querySelector(`${itemCard} pie-item-toolbar`) as HTMLElement;

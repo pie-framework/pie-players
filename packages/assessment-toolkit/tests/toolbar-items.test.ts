@@ -133,6 +133,14 @@ describe("calculator pie-nds-icon-button styling contract", () => {
 		);
 	});
 
+	test("plain and NDS buttons share the rest fill hook", () => {
+		// A host gives toolbar buttons a fill of their own without moving
+		// --pie-background-dark, which the section player's backdrop also reads.
+		expect(stripped).toContain(
+			"background-color:var(--pie-tool-trigger-background,var(--pie-button-bg,var(--pie-background,white)));",
+		);
+	});
+
 	test("calculator glyph colour is the settable --pie-calculator-button-color", () => {
 		expect(stripped).toContain(
 			"--color-interactive-blue:var(--pie-calculator-button-color,var(--pie-button-color,var(--pie-text,#222)))",
@@ -160,7 +168,7 @@ describe("calculator pie-nds-icon-button styling contract", () => {
 			.replace(/\/\*[\s\S]*?\*\//g, "")
 			.replace(/\s+/g, "");
 		expect(declarations).toContain(
-			"--color-new-gray:var(--pie-background-dark,#f3f5f7)",
+			"--color-new-gray:var(--pie-tool-trigger-background,var(--pie-background-dark,#f3f5f7))",
 		);
 		expect(declarations).toContain(
 			"--color-primary-white:var(--pie-button-background-color,var(--pie-button-bg,var(--pie-white,#ffffff)))",
@@ -178,7 +186,7 @@ describe("calculator pie-nds-icon-button styling contract", () => {
 		// `.item-toolbar pie-nds-icon-button` rule never matches them.
 		const script = source.slice(0, source.lastIndexOf("<style"));
 		expect(script).toContain(
-			"shellEl.style.setProperty('--color-new-gray', 'var(--pie-background-dark, #f3f5f7)')",
+			"shellEl.style.setProperty('--color-new-gray', 'var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7))')",
 		);
 		expect(script).toContain("'--color-interactive-blue'");
 		expect(script).toContain(

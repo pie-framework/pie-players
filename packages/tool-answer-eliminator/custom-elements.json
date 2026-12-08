@@ -120,6 +120,10 @@
 						{
 							"name": "--pie-tool-trigger-active-color",
 							"description": "Component trigger active/open foreground hook; hosts are responsible for preserving contrast with the active trigger background."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {

@@ -146,6 +146,15 @@ describe("DAISYUI_PIE_TOKEN_MAP", () => {
 });
 
 describe("resolveDaisyPieVariables", () => {
+	test("takes the page colour for --pie-white and the ink for --pie-black", () => {
+		// As every theme and scheme sets them. neutral-content is light on a light page,
+		// so shadows mixed from --pie-black rendered light.
+		const vars = resolve(LIGHT);
+		expect(vars["--pie-white"]).toBe(vars["--pie-background"]);
+		expect(vars["--pie-black"]).toBe(vars["--pie-text"]);
+		expect(vars["--pie-black"]).not.toBe(vars["--pie-white"]);
+	});
+
 	test("keeps every feedback state on a slot of its own", () => {
 		const vars = resolve(LIGHT);
 		expect(vars["--pie-missing"]).not.toBe(vars["--pie-incorrect"]);

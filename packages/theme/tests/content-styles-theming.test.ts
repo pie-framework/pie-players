@@ -61,10 +61,10 @@ describe("content stylesheet theming", () => {
 		expect(source).not.toContain("border: 1px solid black");
 	});
 
-	test("the borderless-on-page trick follows --pie-white", () => {
+	test("the borderless-on-page trick follows the page", () => {
 		// `.kds-verdana2t` uses a page-coloured border to reserve space without
 		// showing an edge, so it has to track the page, not stay white.
-		expect(source).toContain("border: 1px solid var(--pie-white, white)");
+		expect(source).toContain("border: 1px solid var(--pie-background, white)");
 	});
 
 	test("table header fills step one surface off the page", () => {
@@ -107,7 +107,7 @@ describe("content stylesheet theming", () => {
 	});
 
 	test("the loading scrim and its ring follow the theme", () => {
-		expect(source).toContain("background-color: var(--pie-white, #fff)");
+		expect(source).toContain("background-color: var(--pie-background, #fff)");
 		expect(collapsed).toContain(
 			"--pie-loading-accent:color-mix(insrgb,var(--pie-primary,#3f51b5)90%,transparent)",
 		);

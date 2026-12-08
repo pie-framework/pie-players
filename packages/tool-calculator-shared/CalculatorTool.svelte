@@ -314,7 +314,7 @@
 		flex: 1 1 auto;
 		min-width: 100%;
 		min-height: 0;
-		background: var(--pie-white, white);
+		background: var(--pie-background, white);
 		overflow: hidden;
 	}
 
@@ -325,12 +325,12 @@
 		min-width: 100%;
 		min-height: 100%;
 		/*
-		 * `--pie-white` inverts by design (#ffffff light, #000000 dark, redefined per
-		 * colour scheme), so this backing matches the scheme wherever a provider's own
-		 * surface is not opaque. A hardcoded white shows as a white plate behind a dark
-		 * calculator.
+		 * The page colour, so this backing matches the scheme wherever a provider's own
+		 * surface is not opaque; a hardcoded white shows as a white plate behind a dark
+		 * calculator. `--pie-background` and not `--pie-white`, which a host that sets
+		 * only `--pie-background` leaves white.
 		 */
-		background: var(--pie-white, white);
+		background: var(--pie-background, white);
 		overflow: hidden;
 	}
 
@@ -368,7 +368,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: color-mix(in srgb, var(--pie-white, #fff) 90%, transparent);
+		background: color-mix(in srgb, var(--pie-background, #fff) 90%, transparent);
 		color: var(--pie-text, #334155);
 		font-size: 0.9rem;
 	}

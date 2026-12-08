@@ -161,6 +161,7 @@
   addRubricIfNeeded
   aggregateElements
   alignPreloadedElementVersions
+  applyDebugAttribute
   applyElementOverrides
   applyElementVersionOverridesPreserveTags
   assertElementPackagesAllowed
@@ -560,6 +561,7 @@
   addMarkupForPackage
   addOrUpdateOverrideInUrl
   addRubricIfNeeded
+  applyDebugAttribute
   applyElementOverrides
   applyElementVersionOverridesPreserveTags
   assertPieConfigContract

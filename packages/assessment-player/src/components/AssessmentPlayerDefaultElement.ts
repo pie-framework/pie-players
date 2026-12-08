@@ -12,6 +12,7 @@ import {
 	type SectionControllerHandle,
 } from "@pie-players/pie-assessment-toolkit";
 import {
+	applyDebugAttribute,
 	ASSESSMENT_INSTRUMENTATION_EVENT_MAP,
 	attachInstrumentationEventBridge,
 	resolveInstrumentationProvider,
@@ -1117,17 +1118,7 @@ export class AssessmentPlayerDefaultElement
 	}
 
 	private applyDebugFlag(): void {
-		if (this.debug === undefined || this.debug === null) return;
-		if (typeof window === "undefined") return;
-		const debugStr = String(this.debug);
-		const debugValue = !(
-			debugStr.toLowerCase() === "false" ||
-			debugStr === "0" ||
-			debugStr === ""
-		);
-		try {
-			(window as any).PIE_DEBUG = debugValue;
-		} catch {}
+		applyDebugAttribute(this.debug);
 	}
 
 	getSnapshot(): AssessmentPlayerSnapshot {

@@ -195,6 +195,7 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 		BundleType,
 		alignPreloadedElementVersions,
 		aggregateElements,
+		applyDebugAttribute,
 		assertElementPackagesAllowed,
 		assertPieConfigContract,
 		assertRegistered,
@@ -212,7 +213,6 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 		flushPendingSessionNotifications,
 		forwardMathjaxEvents,
 		ItemController,
-		isGlobalDebugEnabled,
 		initializeMathRendering,
 		mapEsmViewElements,
 		makeUniqueTags,
@@ -480,23 +480,7 @@ The PIE item player: it loads an item's PIE elements under the `iife`, `esm` or 
 		return { unsupportedPackages };
 	}
 
-	const debugEnabled = $derived.by(() => {
-		if (debug !== undefined && debug !== null) {
-			const debugStr = String(debug);
-			const debugValue = !(
-				debugStr.toLowerCase() === "false" ||
-				debugStr === "0" ||
-				debugStr === ""
-			);
-			if (isBrowser) {
-				try {
-					(window as any).PIE_DEBUG = debugValue;
-				} catch {}
-			}
-			return debugValue;
-		}
-		return isGlobalDebugEnabled();
-	});
+	const debugEnabled = $derived(applyDebugAttribute(debug));
 
 	const logger = createPieLogger("pie-item-player", () => debugEnabled);
 	const resolvedInstrumentationProvider = $derived.by(() =>

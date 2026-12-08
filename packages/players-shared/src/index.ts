@@ -174,6 +174,7 @@ export {
 	addMarkupForPackage,
 	addOrUpdateOverrideInUrl,
 	addRubricIfNeeded,
+	applyDebugAttribute,
 	applyElementOverrides,
 	applyElementVersionOverridesPreserveTags,
 	assertPieConfigContract,

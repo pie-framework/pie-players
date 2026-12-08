@@ -110,6 +110,7 @@ export const PIE_THEME_SCHEME_PARTICIPATION = {
 	"--pie-tool-line-reader-control-color": "excluded",
 	"--pie-tool-line-reader-frame-color": "excluded",
 	"--pie-tool-line-reader-frame-opacity": "excluded",
+	"--pie-tool-trigger-background": "optional",
 	"--pie-tool-trigger-active-background": "optional",
 	"--pie-tool-trigger-active-border-color": "optional",
 	"--pie-tool-trigger-active-color": "optional",

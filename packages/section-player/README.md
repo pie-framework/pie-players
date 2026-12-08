@@ -893,6 +893,16 @@ element sets, MathJax assets and TypeScript setup are in
 
 ## Styling
 
+### Theme and color scheme
+
+The player reads `--pie-*` tokens from the nearest `<pie-theme>`
+([`@pie-players/pie-theme`](../theme/README.md)). The color-scheme tool
+(`theme`) on the section toolbar sets that element's `scheme`, so host markup
+outside it, or reading its own palette, keeps its colors. A host whose header,
+navigation and buttons follow the accommodation wraps the whole page in one
+`<pie-theme scope="document">` and drives `scheme` from its own switcher
+([Page-level color schemes](../../docs/theming/how-theming-works.md#page-level-color-schemes)).
+
 ### Heading structure
 
 The player publishes one number and every descendant derives its outline from it.

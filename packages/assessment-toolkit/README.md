@@ -1228,12 +1228,15 @@ scheme it ships.
 
 ### Item toolbar button tokens
 
-`<pie-item-toolbar>` paints an open tool's button through the same three
-`component-public` hooks the inline tools' triggers honour, so a host styles
-every open tool with one set:
+`<pie-item-toolbar>` paints its buttons through the `component-public` hooks the
+inline tools' triggers honour, so a host styles every tool button with one set.
+The hooks inherit through shadow roots, so one declaration on the player element
+reaches the section, passage and item toolbars alike, including the section
+toolbar the player renders inside its own shadow root:
 
 | Custom property | Default | Paints |
 | --- | --- | --- |
+| `--pie-tool-trigger-background` | `--pie-background-dark` under `ndsIcons`, `--pie-button-bg` otherwise | Fill of a tool's button at rest |
 | `--pie-tool-trigger-active-background` | `--pie-primary` | Fill of an open tool's button |
 | `--pie-tool-trigger-active-color` | `--pie-white` | Its glyph |
 | `--pie-tool-trigger-active-border-color` | `--pie-primary` | Its border (plain buttons only) |
@@ -1241,7 +1244,9 @@ every open tool with one set:
 Every Base Theme and colour scheme sets the defaults as a contrast-checked pair.
 A host that sets the fill owns the glyph's contrast against it. The buttons
 `<pie-nds-icon-button>` renders when the host enables `ndsIcons` have no border,
-so they take the first two.
+so they take all but the last. The rest fill is the one to set for a button fill
+of its own: under `ndsIcons` it otherwise follows `--pie-background-dark`, which
+the section player also paints its backdrop from.
 
 ### AccessibilityCatalogResolver
 

@@ -1313,7 +1313,7 @@ the runtime context supplies a TTS service.
 		   ring from the NDS design-system palette, which no PIE theme sets, so
 		   a tertiary trigger kept a #f3f5f7 pill on every page — and once the
 		   glyph followed the theme, a light glyph landed on that light pill. */
-		--color-new-gray: var(--pie-background-dark, #f3f5f7);
+		--color-new-gray: var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7));
 		--color-primary-white: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)));
 		--color-primary-black: var(--pie-text, #000000);
 		--color-focus-blue: var(--pie-button-focus-outline, #2b87ff);
@@ -1461,6 +1461,16 @@ the runtime context supplies a TTS service.
 		color: var(--pie-button-color, var(--pie-text, #222));
 		cursor: pointer;
 		transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+	}
+
+	/* The trigger's rest fill takes the shared tool-trigger hook; the panel's own
+	   controls keep the `__control` fill. Declared after `__control` so it wins at
+	   equal specificity; the open-state and hover rules still outrank it. */
+	.pie-tool-tts-inline__trigger--plain {
+		background: var(
+			--pie-tool-trigger-background,
+			var(--pie-button-background-color, var(--pie-button-bg, var(--pie-background, #fff)))
+		);
 	}
 
 	/* Icon-only panel controls (rewind / fast-forward / stop) are round to match

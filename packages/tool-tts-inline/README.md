@@ -208,19 +208,20 @@ The component uses scoped styles and doesn't require external CSS. Styling uses 
 - **Speed state**: Active speed button receives distinct token-driven styling
 - **Disabled**: Reduced opacity, no pointer
 
-Hosts that need to theme the trigger's active/open state should prefer these
-component-scoped variables instead of overriding broad semantic tokens such as
-`--pie-primary`:
+Hosts that need to theme the trigger should prefer these component-scoped
+variables instead of overriding broad semantic tokens such as `--pie-primary`:
 
 ```css
+--pie-tool-trigger-background: Trigger background at rest
 --pie-tool-trigger-active-background: Active/open trigger background
 --pie-tool-trigger-active-color: Active/open trigger foreground
 --pie-tool-trigger-active-border-color: Active/open trigger border
 ```
 
-These three are registered `component-public` tokens. They style the plain
-trigger; the NDS trigger (`nds-icons`) keeps its accent while open, because its
-button owns the fill the pair is chosen against.
+These four are registered `component-public` tokens. They style the plain
+trigger; the NDS trigger (`nds-icons`) takes only the rest fill and keeps its
+accent while open, because its button owns the fill the active pair is chosen
+against.
 
 If unset, the trigger looks the same open as closed: each hook falls back to the
 value the control already resolves to — background through

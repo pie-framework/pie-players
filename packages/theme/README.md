@@ -249,6 +249,19 @@ unregistration. Listener failures are isolated, and a reentrant mutation
 produces a later coherent snapshot without interrupting the current
 notification.
 
+A scheme control outside `<pie-theme>` sets the element's `scheme` property or
+attribute ([page-level color schemes](../../docs/theming/how-theming-works.md#page-level-color-schemes)).
+Two helpers find the element for it:
+
+- `resolvePieThemeHost(from?)` returns the nearest `<pie-theme>` ancestor of
+  `from`, searching across shadow roots, else `<pie-theme scope="document">`,
+  else the first `<pie-theme>` in the document, else `null`.
+- `applyPieColorScheme(id, { from?, persistenceKey? })` sets `scheme` on that
+  element, or `data-color-scheme` on the document element when there is none.
+  It also writes the id to `localStorage` under `persistenceKey`, by default
+  `pie-color-scheme`; nothing in this package reads it back, so a host that
+  restores the choice itself passes `persistenceKey: null`.
+
 ## Registered custom schemes
 
 Register consumer-defined schemes without modifying framework source:

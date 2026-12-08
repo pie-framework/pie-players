@@ -15,6 +15,10 @@ export {
 } from "./validate-style-url.js";
 export { sanitizeSvgIcon } from "./sanitize-svg-icon.js";
 export {
+	escapeMarkupAttribute,
+	escapeMarkupText,
+} from "./escape-markup.js";
+export {
 	installTrustedTypesDefaultPolicy,
 	type TrustedTypesDefaultPolicyOptions,
 } from "./trusted-types-policy.js";

@@ -2,6 +2,7 @@ import {
 	createPieLogger,
 	isTtsDebugEnabled,
 } from "@pie-players/pie-players-shared/pie";
+import { isPlainRecord } from "@pie-players/pie-players-shared/object";
 import type { MathAwareSpeechChunk } from "./math-aware-text-processing.js";
 import { setSreStartupLocaleSource, sreLocaleSource } from "./sre-locales.js";
 import { normalizeTextForSpeech } from "./text-processing.js";
@@ -130,9 +131,6 @@ export const createReadSreLoad = (
 // silently falling back to English ClearSpeak rules.
 const domainForLocale = (locale: string): string =>
 	locale === "en" ? "clearspeak" : "mathspeak";
-
-const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
-	!!value && typeof value === "object" && !Array.isArray(value);
 
 const trimOption = (value: unknown): string | undefined =>
 	typeof value === "string" && value.trim() ? value.trim() : undefined;

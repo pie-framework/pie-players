@@ -195,6 +195,8 @@
   encodeElementPackageSpecs
   ensureHostSessionEntries
   ensureRegistered
+  escapeMarkupAttribute
+  escapeMarkupText
   extractPackageInfo
   findOrAddSession
   findPieController
@@ -493,9 +495,12 @@
   NdsIconButton
 
 ./object
+  type StructuralEqualityOptions
   cloneDeep
+  cloneSnapshot
   isPlainRecord
   mergeObjectsIgnoringNullUndefined
+  structurallyEqual
 
 ./pie
   ASSESSMENT_INSTRUMENTATION_EVENT_MAP
@@ -644,6 +649,8 @@
   type TrustedTypesDefaultPolicyOptions
   buildAuthoringAllowList
   createDefaultItemMarkupSanitizer
+  escapeMarkupAttribute
+  escapeMarkupText
   installTrustedTypesDefaultPolicy
   isOverwideImageWrapMutation
   isOverwideTableWrapMutation

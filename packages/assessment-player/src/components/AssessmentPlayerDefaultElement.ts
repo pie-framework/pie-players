@@ -2,7 +2,10 @@ import "@pie-players/pie-section-player";
 import type { InstrumentationProvider } from "@pie-players/pie-players-shared";
 import { coerceBooleanLike } from "@pie-players/pie-players-shared/ui/attribute-coercion";
 import { reportInterfaceLocaleLoadError } from "@pie-players/pie-players-shared/i18n";
-import { cloneDeep } from "@pie-players/pie-players-shared/object";
+import {
+	cloneDeep,
+	structurallyEqual,
+} from "@pie-players/pie-players-shared/object";
 import {
 	frameworkErrorFromUnknown,
 	type FrameworkErrorModel,
@@ -58,27 +61,6 @@ interface TtsServiceHandle {
 interface CoordinatorWithTtsService {
 	ttsService?: TtsServiceHandle;
 	reportFrameworkError?: (model: FrameworkErrorModel) => void;
-}
-
-function isObjectLike(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === "object";
-}
-
-/** Structural equality, independent of key order. */
-function sameContent(a: unknown, b: unknown): boolean {
-	if (Object.is(a, b)) return true;
-	if (Array.isArray(a) || Array.isArray(b)) {
-		if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
-			return false;
-		}
-		return a.every((entry, index) => sameContent(entry, b[index]));
-	}
-	if (!isObjectLike(a) || !isObjectLike(b)) return false;
-	const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-	for (const key of keys) {
-		if (!sameContent(a[key], b[key])) return false;
-	}
-	return true;
 }
 
 const DEFAULT_SECTION_TAG = "pie-section-player-splitpane";
@@ -255,7 +237,7 @@ export class AssessmentPlayerDefaultElement
 		if (next === this.pendingSession) return;
 		// An echo of the current session, as a host that writes
 		// `assessment-session-changed` back into the property makes, is a no-op.
-		if (next && this.controller && sameContent(next, this.controller.getSession())) {
+		if (next && this.controller && structurallyEqual(next, this.controller.getSession())) {
 			return;
 		}
 		this.pendingSession = next;

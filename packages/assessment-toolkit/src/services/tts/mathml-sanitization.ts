@@ -1,3 +1,8 @@
+import {
+	escapeMarkupAttribute,
+	escapeMarkupText,
+} from "@pie-players/pie-players-shared";
+
 const MATHML_NAMESPACE = "http://www.w3.org/1998/Math/MathML";
 const XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml";
 
@@ -91,12 +96,6 @@ const ALLOWED_ATTRIBUTES = new Set([
 	"xml:lang",
 ]);
 
-const escapeText = (value: string): string =>
-	value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-const escapeAttribute = (value: string): string =>
-	escapeText(value).replace(/"/g, "&quot;");
-
 const isUnsafeAttribute = (name: string, value: string): boolean => {
 	const lowerName = name.toLowerCase();
 	const lowerValue = value.trim().toLowerCase();
@@ -120,7 +119,7 @@ const isAllowedMathElement = (element: Element): boolean => {
 
 const serializeMathNode = (node: Node): string | null => {
 	if (node.nodeType === Node.TEXT_NODE) {
-		return escapeText(node.textContent || "");
+		return escapeMarkupText(node.textContent || "");
 	}
 	if (node.nodeType === Node.COMMENT_NODE) {
 		return "";
@@ -136,7 +135,7 @@ const serializeMathNode = (node: Node): string | null => {
 		const name = attr.name.toLowerCase();
 		if (isUnsafeAttribute(name, attr.value)) continue;
 		if (name === "xmlns" && attr.value !== MATHML_NAMESPACE) return null;
-		attrs.push(`${name}="${escapeAttribute(attr.value)}"`);
+		attrs.push(`${name}="${escapeMarkupAttribute(attr.value)}"`);
 	}
 	if (tagName === "math" && !attrs.some((attr) => attr.startsWith("xmlns="))) {
 		attrs.unshift(`xmlns="${MATHML_NAMESPACE}"`);

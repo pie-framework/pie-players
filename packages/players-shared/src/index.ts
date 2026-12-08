@@ -43,6 +43,8 @@ export {
 	type StyleUrlValidationResult,
 	buildAuthoringAllowList,
 	createDefaultItemMarkupSanitizer,
+	escapeMarkupAttribute,
+	escapeMarkupText,
 	isOverwideImageWrapMutation,
 	isOverwideTableWrapMutation,
 	parseAllowedStyleOrigins,

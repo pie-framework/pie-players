@@ -168,8 +168,8 @@ Inputs outside the runtime config:
 - Identity (`section-id`, `attempt-id`, `section`): per-attempt host
   state, not configuration.
 - Layout-only shell knobs on the section-player layout elements
-  (`show-toolbar`, `toolbar-position`, `narrow-layout-breakpoint`,
-  `split-pane-collapse-strategy`): rendering concerns of the layout element.
+  (`show-toolbar`, `toolbar-position`, `card-toolbar-position`,
+  `narrow-layout-breakpoint`, `split-pane-collapse-strategy`): rendering concerns of the layout element.
 - Per-region toolbar tool placement: hosts populate
   `tools.placement.item` / `tools.placement.passage` (object form) or
   `runtime.tools.placement.{item,passage}` directly.

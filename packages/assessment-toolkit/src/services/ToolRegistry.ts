@@ -134,6 +134,11 @@ export interface ToolbarContext {
 	i18n: I18nProvider;
 	ui?: {
 		size?: string;
+		/**
+		 * The edge of its content the toolbar sits on: `top` and `bottom` lay its
+		 * tools out in a row, `left` and `right` in a column.
+		 */
+		position?: "top" | "bottom" | "left" | "right";
 	};
 	getScopeElement?: () => HTMLElement | null;
 	/**

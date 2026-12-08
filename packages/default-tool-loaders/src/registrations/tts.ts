@@ -158,6 +158,17 @@ export function createTTSToolRegistration(
 				toolbarContext.scope.level,
 				toolbarContext.scope.scopeId,
 			);
+			// The row modes drop the panel into a row below the toolbar. A toolbar
+			// laid out as a column has no such row, and the panel would cover the
+			// tools under the trigger, so it opens beside the trigger instead.
+			const resolveLayoutMode = () => {
+				const mode = resolveRuntimeSettings().layoutMode;
+				const edge = toolbarContext.ui?.position;
+				const inColumn = edge === "left" || edge === "right";
+				return inColumn && (mode === "reserved-row" || mode === "expanding-row")
+					? "left-aligned"
+					: mode;
+			};
 			const resolveControlSize = (): "sm" | "md" | "lg" => {
 				const raw = toolbarContext.ui?.size;
 				return raw === "sm" || raw === "lg" ? raw : "md";
@@ -185,10 +196,7 @@ export function createTTSToolRegistration(
 					toolbarContext.catalogId || toolbarContext.itemId,
 				);
 				element.setAttribute("size", resolveControlSize());
-				element.setAttribute(
-					"layout-mode",
-					resolveRuntimeSettings().layoutMode,
-				);
+				element.setAttribute("layout-mode", resolveLayoutMode());
 				element.speedOptions = resolveElementSpeedOptions();
 				element.showSingleSpeedOption =
 					resolveRuntimeSettings().showSingleSpeedOption === true;
@@ -199,7 +207,9 @@ export function createTTSToolRegistration(
 				element.volume = numberOrUndefined(speech?.volume);
 			};
 			applyAttributes();
-			const hostLayout = resolveTTSHostToolbarLayout(resolveRuntimeSettings());
+			const hostLayout = resolveTTSHostToolbarLayout({
+				layoutMode: resolveLayoutMode(),
+			});
 
 			return {
 				toolId: this.toolId,

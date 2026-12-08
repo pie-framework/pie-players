@@ -636,7 +636,8 @@
 							"type": {
 								"text": "string"
 							},
-							"description": "Composition context: `top` or `right`, where the item and passage cards lay out their own toolbars.",
+							"default": "\"top\"",
+							"description": "Composition context: where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
 							"attribute": "card-toolbar-position"
 						},
 						{
@@ -883,7 +884,8 @@
 							"type": {
 								"text": "string"
 							},
-							"description": "Composition context: `top` or `right`, where the item and passage cards lay out their own toolbars.",
+							"default": "\"top\"",
+							"description": "Composition context: where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
 							"fieldName": "cardToolbarPosition"
 						},
 						{
@@ -1207,6 +1209,7 @@
 							"type": {
 								"text": "string"
 							},
+							"default": "\"top\"",
 							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
 							"attribute": "card-toolbar-position"
 						},
@@ -1503,6 +1506,7 @@
 							"type": {
 								"text": "string"
 							},
+							"default": "\"top\"",
 							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
 							"fieldName": "cardToolbarPosition"
 						},
@@ -1919,6 +1923,7 @@
 							"type": {
 								"text": "string"
 							},
+							"default": "\"top\"",
 							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
 							"attribute": "card-toolbar-position"
 						},
@@ -2190,6 +2195,7 @@
 							"type": {
 								"text": "string"
 							},
+							"default": "\"top\"",
 							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
 							"fieldName": "cardToolbarPosition"
 						},
@@ -2584,6 +2590,7 @@
 							"type": {
 								"text": "string"
 							},
+							"default": "\"top\"",
 							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
 							"attribute": "card-toolbar-position"
 						},
@@ -2855,6 +2862,7 @@
 							"type": {
 								"text": "string"
 							},
+							"default": "\"top\"",
 							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
 							"fieldName": "cardToolbarPosition"
 						},

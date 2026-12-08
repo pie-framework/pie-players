@@ -31,8 +31,10 @@
 			baseHeadingLevel: { attribute: "base-heading-level", type: "Number" },
 			showToolbar: { attribute: "show-toolbar", type: "String" },
 			toolbarPosition: { attribute: "toolbar-position", type: "String" },
-			// Composition context: `top` or `right`, where the item and passage
-			// cards lay out their own toolbars.
+			// Composition context: where item and passage cards lay out their own
+			// toolbars: `top`, a bar in the card's header row (the default), or
+			// `right`, a rail along the card's trailing edge that flips under a
+			// right-to-left direction. Other values read as `top`.
 			cardToolbarPosition: { attribute: "card-toolbar-position", type: "String" },
 			toolRegistry: { type: "Object", reflect: false },
 			sectionHostButtons: { type: "Object", reflect: false },
@@ -113,7 +115,7 @@ Section player for a host that lays out the section itself: it runs the toolkit,
 		baseHeadingLevel = undefined,
 		showToolbar = "false",
 		toolbarPosition = "right",
-		cardToolbarPosition = undefined,
+		cardToolbarPosition = "top",
 		toolRegistry = null,
 		sectionHostButtons = [],
 		itemHostButtons = [],

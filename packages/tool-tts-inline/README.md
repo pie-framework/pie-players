@@ -79,7 +79,8 @@ passageHeader.append(ttsButton);
 - `layout-mode` - Panel placement (default: `'left-aligned'`). `'reserved-row'`
   and `'expanding-row'` drop the panel below the trigger; in the packaged toolbar
   the first keeps the controls row reserved and the second expands it while the
-  panel is open. `'floating-overlay'` and `'left-aligned'` open the panel as an
+  panel is open. A packaged toolbar laid out as a column (`left` or `right`) opens
+  them as `left-aligned`. `'floating-overlay'` and `'left-aligned'` open the panel as an
   overlay to the left of the trigger.
 - `base-rate` - Multiplies every speed option, so a learner's normal speed
   can differ from the provider's (default: `1`). A value that is not a

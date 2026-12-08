@@ -239,6 +239,10 @@ const coordinator = new ToolkitCoordinator({
 - `floating-overlay`
 - `left-aligned`
 
+A toolbar laid out as a column (`position` `left` or `right`, which includes the
+section player's `card-toolbar-position="right"` rail) has no row below it, so
+there the two row modes open the panel as `left-aligned`.
+
 A minimal browser configuration with the default layout:
 
 ```ts

@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
 	CARD_TOOLBAR_RAIL_MIN_WIDTH_PX,
+	CARD_TOOLBAR_RAIL_RETURN_WIDTH_PX,
 	normalizeCardToolbarPosition,
+	resolveCardRailFits,
 	resolveShownCardToolbarPosition,
 } from "../src/components/shared/card-toolbar-position.js";
 
@@ -18,24 +20,46 @@ describe("normalizeCardToolbarPosition", () => {
 	});
 });
 
+describe("resolveCardRailFits", () => {
+	test("fits from the minimum width up, before and while the rail fits", () => {
+		for (const previous of [null, true]) {
+			expect(resolveCardRailFits(CARD_TOOLBAR_RAIL_MIN_WIDTH_PX, previous)).toBe(true);
+			expect(resolveCardRailFits(CARD_TOOLBAR_RAIL_MIN_WIDTH_PX - 1, previous)).toBe(false);
+		}
+	});
+
+	test("needs the return width once the rail has moved to the top", () => {
+		expect(resolveCardRailFits(CARD_TOOLBAR_RAIL_MIN_WIDTH_PX + 17, false)).toBe(false);
+		expect(resolveCardRailFits(CARD_TOOLBAR_RAIL_RETURN_WIDTH_PX - 1, false)).toBe(false);
+		expect(resolveCardRailFits(CARD_TOOLBAR_RAIL_RETURN_WIDTH_PX, false)).toBe(true);
+	});
+
+	test("does not flip on a scrollbar's width either way", () => {
+		let fits = resolveCardRailFits(CARD_TOOLBAR_RAIL_MIN_WIDTH_PX + 10, null);
+		expect(fits).toBe(true);
+		fits = resolveCardRailFits(CARD_TOOLBAR_RAIL_MIN_WIDTH_PX - 7, fits);
+		expect(fits).toBe(false);
+		fits = resolveCardRailFits(CARD_TOOLBAR_RAIL_MIN_WIDTH_PX + 10, fits);
+		expect(fits).toBe(false);
+	});
+
+	test("keeps the previous answer while the card has no width", () => {
+		expect(resolveCardRailFits(0, null)).toBe(null);
+		expect(resolveCardRailFits(0, false)).toBe(false);
+		expect(resolveCardRailFits(0, true)).toBe(true);
+	});
+});
+
 describe("resolveShownCardToolbarPosition", () => {
-	test("shows the bar whatever the width", () => {
-		expect(resolveShownCardToolbarPosition("top", 2000)).toBe("top");
-		expect(resolveShownCardToolbarPosition("top", 200)).toBe("top");
+	test("shows the bar whatever the room", () => {
+		for (const fits of [null, true, false]) {
+			expect(resolveShownCardToolbarPosition("top", fits)).toBe("top");
+		}
 	});
 
-	test("shows the rail from the minimum width up", () => {
-		expect(resolveShownCardToolbarPosition("right", CARD_TOOLBAR_RAIL_MIN_WIDTH_PX)).toBe("right");
-		expect(resolveShownCardToolbarPosition("right", 1200)).toBe("right");
-	});
-
-	test("moves the rail to the top on a narrower card", () => {
-		expect(resolveShownCardToolbarPosition("right", CARD_TOOLBAR_RAIL_MIN_WIDTH_PX - 1)).toBe("top");
-		expect(resolveShownCardToolbarPosition("right", 288)).toBe("top");
-	});
-
-	test("keeps the configured rail before the card is measured", () => {
+	test("shows the rail unless it has no room", () => {
 		expect(resolveShownCardToolbarPosition("right", null)).toBe("right");
-		expect(resolveShownCardToolbarPosition("right", 0)).toBe("right");
+		expect(resolveShownCardToolbarPosition("right", true)).toBe("right");
+		expect(resolveShownCardToolbarPosition("right", false)).toBe("top");
 	});
 });

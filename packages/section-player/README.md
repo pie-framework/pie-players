@@ -963,7 +963,9 @@ the content. The rail is on the right left-to-right and on the left under a
 right-to-left direction, like a `right` section toolbar. On a card narrower than
 480px it shows at the top, as a side section toolbar does on a narrow viewport,
 so it keeps out of the content at 320px and at 400% zoom; the card measures its
-own width, so a card in a narrow column of a custom layout gets the bar too.
+own width, so a card in a narrow column of a custom layout gets the bar too. The
+rail returns once the card is 544px wide, so a scrollbar that comes or goes with
+the switch cannot flip it back.
 
 The toolbar keeps one node, right after the card heading, in both positions.
 Keyboard and reading order are the same (heading, tools, content), and tools
@@ -971,7 +973,8 @@ stay open when a resize moves the rail to the top. Tool overlays such as the
 line reader and the ruler stay framed by the card. The toolbar stays inside its
 card: an item's tools act on that item, and the item and section toolbars stay
 separate, so a section with one item shows the item rail beside the section
-toolbar rather than one merged rail.
+toolbar rather than one merged rail
+([ADR 0007](../../docs/adr/0007-item-and-passage-toolbars-render-inside-their-card.md)).
 
 Each card's frame carries `data-pie-card-toolbar-position` with the position it
 shows (`top` or `right`). In the rail the header row is `display: contents`:
@@ -995,9 +998,9 @@ Passage and item cards share a frame and a header row
 (`.pie-section-player-content-card-header`, with the card-specific aliases
 `.pie-section-player-passage-header` and `.pie-section-player-item-header`).
 
-- Title and toolbar are centered vertically. A host that needs another
-  alignment overrides the selector in its own stylesheet; there is no attribute
-  for it.
+- In the header row (`top`), title and toolbar are centered vertically. A host
+  that needs another alignment overrides the selector in its own stylesheet;
+  there is no attribute for it.
 - Card corners default to `8px`; `--pie-section-player-card-radius` overrides
   them.
 - The frame's border color is `--pie-section-player-card-border`, falling back

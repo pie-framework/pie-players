@@ -188,9 +188,26 @@ test.describe("section player card toolbar position", () => {
 			.click();
 		const ruler = page.locator(`${ITEM_CARD} > pie-tool-ruler`);
 		await expect(ruler).toHaveCount(1);
-		// No grid placement reaches the overlay, so its frame is the whole card,
-		// as it is under the header bar.
-		await expect(ruler).toHaveCSS("grid-column-start", "auto");
+		await expect(ruler.locator(".pie-tool-ruler")).toBeVisible();
+		// The ruler is positioned against the card and starts inside it.
+		const frame = await page.evaluate((cardSelector) => {
+			const card = document.querySelector(cardSelector) as HTMLElement;
+			const host = card.querySelector(":scope > pie-tool-ruler") as HTMLElement;
+			const surface = host.shadowRoot?.querySelector(".pie-tool-ruler") as HTMLElement;
+			const cardRect = card.getBoundingClientRect();
+			const rect = surface.getBoundingClientRect();
+			const centreX = rect.left + rect.width / 2;
+			const centreY = rect.top + rect.height / 2;
+			return {
+				positionedAgainstCard: surface.offsetParent === card,
+				centreInsideCard:
+					centreX > cardRect.left &&
+					centreX < cardRect.right &&
+					centreY > cardRect.top &&
+					centreY < cardRect.bottom,
+			};
+		}, ITEM_CARD);
+		expect(frame).toEqual({ positionedAgainstCard: true, centreInsideCard: true });
 	});
 
 	test("the rail moves to the top at 320px and nothing overflows", async ({ page }) => {

@@ -58,6 +58,7 @@ Passage card of a section player: renders a passage's heading, `<pie-item-toolba
 	import {
 		DEFAULT_CARD_TOOLBAR_POSITION,
 		observeCardWidth,
+		resolveCardRailFits,
 		resolveShownCardToolbarPosition,
 		type SectionPlayerCardToolbarPosition,
 	} from "./card-toolbar-position.js";
@@ -204,15 +205,16 @@ Passage card of a section player: renders a passage's heading, `<pie-item-toolba
 	// same in both (heading, tools, content).
 
 	let cardNode = $state<HTMLDivElement | null>(null);
-	let cardWidth = $state<number | null>(null);
+	let railFits = $state<boolean | null>(null);
 	const shownToolbarPosition = $derived(
-		resolveShownCardToolbarPosition(contextToolbarPosition, cardWidth),
+		resolveShownCardToolbarPosition(contextToolbarPosition, railFits),
 	);
 
+	// Only a card configured for the rail measures itself.
 	$effect(() => {
-		if (!cardNode) return;
+		if (!cardNode || contextToolbarPosition !== "right") return;
 		return observeCardWidth(cardNode, (width) => {
-			cardWidth = width;
+			railFits = resolveCardRailFits(width, untrack(() => railFits));
 		});
 	});
 
@@ -435,6 +437,15 @@ Passage card of a section player: renders a passage's heading, `<pie-item-toolba
 		border-bottom: none;
 	}
 
+	/* In the rail the heading draws that rule itself. */
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]:has(
+			.pie-section-player-content-card-body [role="tablist"]
+		)
+		.pie-section-player-content-card-header
+		:is(h1, h2, h3, h4, h5, h6) {
+		border-bottom: none;
+	}
+
 	:global(pie-section-player-passage-card .pie-section-player-content-card:has(.pie-section-player-content-card-body [role="tablist"]) .pie-section-player-content-card-body) {
 		padding: 0 0 1rem;
 	}
@@ -554,9 +565,8 @@ Passage card of a section player: renders a passage's heading, `<pie-item-toolba
 		grid-template-rows: repeat(4, auto) 1fr;
 	}
 
-	/* The card's own regions only: tool overlays are appended to the card too, and
-	   a grid placement on one would make its grid area, not the card, the frame it
-	   positions in. */
+	/* The card's own regions only. Tool overlays are appended to the card too and
+	   position against the card itself, whatever cell they land in. */
 	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
 		> :global(:is(.pie-section-player-card-surface-stack, .pie-section-player-card-media-split, [data-region="footer"])) {
 		grid-column: 1;
@@ -569,10 +579,11 @@ Passage card of a section player: renders a passage's heading, `<pie-item-toolba
 	}
 
 	/* The two cells share the header's fill and its corners, so a toolbar's
-	   buttons sit on the same background in both positions. */
+	   buttons sit on the same background in both positions. A host-hidden title
+	   keeps its visually hidden box. */
 	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
 		.pie-section-player-content-card-header
-		:is(h1, h2, h3, h4, h5, h6) {
+		:is(h1, h2, h3, h4, h5, h6):not([data-pie-card-title="hidden"]) {
 		grid-column: 1;
 		padding: 0.75rem 1rem;
 		border-bottom: 1px solid var(--pie-border-light, #e5e7eb);
@@ -616,11 +627,24 @@ Passage card of a section player: renders a passage's heading, `<pie-item-toolba
 		);
 	}
 
-	/* A rail with nothing to show would still draw its divider. */
+	/* A rail with nothing to show would still draw its divider. The heading
+	   then spans the card and takes both top corners. */
 	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
 		.pie-section-player-content-card-header
 		:global(pie-item-toolbar[data-pie-toolbar-empty="true"]) {
 		display: none;
+	}
+
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		.pie-section-player-content-card-header:has(
+			> :global(pie-item-toolbar[data-pie-toolbar-empty="true"])
+		)
+		> :is(h1, h2, h3, h4, h5, h6):not([data-pie-card-title="hidden"]) {
+		grid-column: 1 / -1;
+		border-start-end-radius: var(
+			--pie-section-player-card-header-radius,
+			calc(var(--pie-section-player-card-radius, 8px) - 1px)
+		);
 	}
 
 	.pie-section-player-content-card-body {

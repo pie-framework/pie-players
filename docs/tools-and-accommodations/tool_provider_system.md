@@ -239,11 +239,12 @@ const coordinator = new ToolkitCoordinator({
 - `floating-overlay`
 - `left-aligned`
 
-A toolbar laid out as a column (`position` `left` or `right`: a side section
-toolbar, or the card rail of `card-toolbar-position="right"`) has no row below
-it, so there the packaged text-to-speech registration opens every mode as
-`left-aligned`. That panel opens toward the inline start, so under a
-right-to-left direction it opens to the trigger's right.
+An item or passage toolbar in a column on the trailing side (`position="right"`,
+as in the card rail of `card-toolbar-position="right"`) has no row below it, so
+there the packaged text-to-speech registration opens every mode as
+`left-aligned`, and `layoutMode` has no effect. That panel opens toward the
+inline start of the content's direction, so in right-to-left content it opens to
+the trigger's right.
 
 A minimal browser configuration with the default layout:
 

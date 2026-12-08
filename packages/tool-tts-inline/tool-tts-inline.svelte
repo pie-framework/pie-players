@@ -811,7 +811,8 @@ the runtime context supplies a TTS service.
 	);
 	const isLeftAlignedFloatingLayout = $derived(layoutMode === 'left-aligned');
 	// Keyboard order must follow visual order. In the overlay layouts the panel
-	// opens to the LEFT of the play/pause trigger, so it has to precede the
+	// opens toward the content's inline start, the side before the play/pause
+	// trigger in reading order, so it has to precede the
 	// trigger in the DOM — Shift+Tab (backwards) then moves from Play/Pause into
 	// the additional controls, and Tab leaves the tool. The row layouts drop the
 	// panel BELOW the trigger, where trigger-then-panel is already the reading

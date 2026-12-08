@@ -159,13 +159,13 @@ export function createTTSToolRegistration(
 				toolbarContext.scope.scopeId,
 			);
 			// The row modes drop the panel into a row below the toolbar, and
-			// `floating-overlay` spreads it from the trigger's own box. In a toolbar
-			// laid out as a column either covers the tools under the trigger, so
-			// there the panel opens beside the trigger, toward the content.
+			// `floating-overlay` spreads it from the trigger's own box. In a column
+			// on the trailing side either covers the tools under the trigger, so
+			// there the panel opens beside the trigger, toward the content at its
+			// inline start.
 			const resolveLayoutMode = () => {
 				const mode = resolveRuntimeSettings().layoutMode;
-				const edge = toolbarContext.ui?.position;
-				return edge === "left" || edge === "right" ? "left-aligned" : mode;
+				return toolbarContext.ui?.position === "right" ? "left-aligned" : mode;
 			};
 			const resolveControlSize = (): "sm" | "md" | "lg" => {
 				const raw = toolbarContext.ui?.size;

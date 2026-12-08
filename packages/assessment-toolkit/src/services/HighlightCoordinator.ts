@@ -77,7 +77,7 @@ const HIGHLIGHT_STYLE_ELEMENT_ID = "pie-highlight-styles-v2";
 const HIGHLIGHT_STYLES = `
       /* TTS highlights - temporary */
       ::highlight(pie-tts-word) {
-        background-color: var(--pie-tts-word-highlight, color-mix(in srgb, var(--pie-missing, #ffeb3b) 68%, transparent));
+        background-color: var(--pie-tts-word-highlight, color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 68%, transparent));
         text-decoration: underline 2px solid var(--pie-tts-word-underline, color-mix(in srgb, var(--pie-text, #111827) 70%, transparent));
         text-underline-offset: 2px;
         text-shadow: 0 0 1px var(--pie-tts-word-shadow, color-mix(in srgb, var(--pie-text, #111827) 35%, transparent));
@@ -86,19 +86,19 @@ const HIGHLIGHT_STYLES = `
 
       /* pie-tts-sentence registry id: coarse read-along band (visual line boxes in layout) */
       ::highlight(pie-tts-sentence) {
-        background-color: var(--pie-tts-line-highlight, var(--pie-tts-sentence-highlight, color-mix(in srgb, var(--pie-missing, #ffeb3b) 38%, transparent)));
+        background-color: var(--pie-tts-line-highlight, var(--pie-tts-sentence-highlight, color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 38%, transparent)));
         color: inherit;
       }
 
       [data-pie-tts-sentence-element="true"] {
-        background-color: var(--pie-tts-line-highlight, var(--pie-tts-sentence-highlight, color-mix(in srgb, var(--pie-missing, #ffeb3b) 38%, transparent)));
+        background-color: var(--pie-tts-line-highlight, var(--pie-tts-sentence-highlight, color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 38%, transparent)));
         border-radius: 0.12em;
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
       }
 
       [data-pie-tts-word-element="true"] {
-        background-color: var(--pie-tts-word-highlight, color-mix(in srgb, var(--pie-missing, #ffeb3b) 68%, transparent));
+        background-color: var(--pie-tts-word-highlight, color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 68%, transparent));
         text-decoration: underline 2px solid var(--pie-tts-word-underline, color-mix(in srgb, var(--pie-text, #111827) 70%, transparent));
         text-underline-offset: 2px;
         text-shadow: 0 0 1px var(--pie-tts-word-shadow, color-mix(in srgb, var(--pie-text, #111827) 35%, transparent));
@@ -340,6 +340,16 @@ const HIGHLIGHT_PRIORITY: Readonly<Record<string, number>> = {
 	[TTS_WORD_HIGHLIGHT]: 2,
 };
 
+/** WCAG 2.2 SC 1.4.3: the text being read keeps its ink over either fill. */
+const TTS_TEXT_CONTRAST_MINIMUM = 4.5;
+/** The least a read-along fill holds against the page, so it shows at all. */
+const TTS_PAGE_CONTRAST_MINIMUM = 1.25;
+/** The word's opacity where the page allows it, and the band's share of it. */
+const TTS_PREFERRED_WORD_OPACITY = 0.8;
+const TTS_SENTENCE_SHARE = 0.55;
+/** `--pie-tts-highlight-accent` of the Base Themes, for a page with no theme. */
+const TTS_FALLBACK_ACCENT: [number, number, number] = [255, 160, 0];
+
 /**
  * The page's highlight registered under `name`. Every coordinator on a page
  * paints into the same one, because the page-wide `::highlight()` rules select
@@ -518,16 +528,98 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		return (lighter + 0.05) / (darker + 0.05);
 	}
 
+	/**
+	 * `fg` at `alpha` over `bg`, as the browser paints it: the alpha is stored in
+	 * 8 bits, so the colour measured is the one on screen.
+	 */
 	private blend(
 		fg: [number, number, number],
 		bg: [number, number, number],
 		alpha: number,
 	): [number, number, number] {
+		const a = Math.round(alpha * 255);
 		return [
-			Math.round(fg[0] * alpha + bg[0] * (1 - alpha)),
-			Math.round(fg[1] * alpha + bg[1] * (1 - alpha)),
-			Math.round(fg[2] * alpha + bg[2] * (1 - alpha)),
+			Math.round((fg[0] * a + bg[0] * (255 - a)) / 255),
+			Math.round((fg[1] * a + bg[1] * (255 - a)) / 255),
+			Math.round((fg[2] * a + bg[2] * (255 - a)) / 255),
 		];
+	}
+
+	/**
+	 * `fill` with every channel one step nearer `other` in luminance. The
+	 * browser paints a fill stacked on another within a step of the exact
+	 * composite, either way, so a floor measured on this one holds on screen.
+	 */
+	private stepNearer(
+		fill: [number, number, number],
+		other: [number, number, number],
+	): [number, number, number] {
+		const step =
+			this.relativeLuminance(fill) > this.relativeLuminance(other) ? -1 : 1;
+		return [
+			Math.min(255, Math.max(0, fill[0] + step)),
+			Math.min(255, Math.max(0, fill[1] + step)),
+			Math.min(255, Math.max(0, fill[2] + step)),
+		];
+	}
+
+	/**
+	 * The band's and the word's opacities, in hundredths. Every word boundary
+	 * repaints the sentence band before the word, so the word shows over the
+	 * band: the text keeps 4.5:1 against both, and the band shows against the
+	 * page. The band takes at most the lower half of the opacities that allow
+	 * both, so the word has room above it. Where no opacity allows both, the
+	 * text wins; where the page itself misses 4.5:1, there is nothing to keep
+	 * and the preferred opacities stand.
+	 */
+	private resolveTTSOpacities(
+		accent: [number, number, number],
+		background: [number, number, number],
+		text: [number, number, number],
+		preferred: number,
+	): { sentence: number; word: number } {
+		const keepsText = (fill: [number, number, number]) =>
+			this.contrastRatio(this.stepNearer(fill, text), text) >=
+			TTS_TEXT_CONTRAST_MINIMUM;
+		const onPage = (hundredths: number) =>
+			this.blend(accent, background, hundredths / 100);
+		const preferredSentence = Math.round(preferred * TTS_SENTENCE_SHARE);
+		if (this.contrastRatio(background, text) < TTS_TEXT_CONTRAST_MINIMUM) {
+			return { sentence: preferredSentence, word: preferred };
+		}
+
+		// The most opacity before the text first drops below the floor, and the
+		// least at which the band stands apart from the page.
+		let mostLegible = 0;
+		while (mostLegible < 100 && keepsText(onPage(mostLegible + 1))) {
+			mostLegible++;
+		}
+		let leastVisible: number | null = null;
+		for (let hundredths = 0; hundredths <= mostLegible; hundredths++) {
+			const fill = onPage(hundredths);
+			const ratio = this.contrastRatio(this.stepNearer(fill, background), background);
+			if (ratio >= TTS_PAGE_CONTRAST_MINIMUM) {
+				leastVisible = hundredths;
+				break;
+			}
+		}
+
+		const sentence =
+			leastVisible === null
+				? Math.min(preferredSentence, mostLegible)
+				: Math.min(
+						Math.max(preferredSentence, leastVisible),
+						Math.floor((leastVisible + mostLegible) / 2),
+					);
+		const band = onPage(sentence);
+		let word = Math.min(preferred, 100);
+		while (
+			word > 0 &&
+			!(keepsText(this.blend(accent, band, word / 100)) && keepsText(onPage(word)))
+		) {
+			word--;
+		}
+		return { sentence, word };
 	}
 
 	private resolveAdaptiveTTSStyle(sourceEl?: Element | null): {
@@ -536,7 +628,6 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		wordUnderline: string;
 		wordShadow: string;
 	} {
-		const fallbackMissing: [number, number, number] = [255, 235, 59];
 		const fallbackText: [number, number, number] = [17, 24, 39];
 		const fallbackBackground: [number, number, number] = [255, 255, 255];
 
@@ -557,38 +648,18 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 			this.parseColor(computed?.getPropertyValue("--pie-text")) || fallbackText;
 		const override = ttsStyleInputs.override;
 		const accent = override
-			? this.parseColor(override.color) || fallbackMissing
-			: this.parseColor(computed?.getPropertyValue("--pie-missing")) ||
-				fallbackMissing;
+			? this.parseColor(override.color) || TTS_FALLBACK_ACCENT
+			: this.parseColor(computed?.getPropertyValue("--pie-tts-highlight-accent")) ||
+				TTS_FALLBACK_ACCENT;
 
-		const opacityCandidates = override
-			? [Math.max(0.3, Math.min(0.95, override.opacity))]
-			: [0.8, 0.72, 0.68, 0.62, 0.56, 0.5];
-
-		let selectedOpacity = opacityCandidates[opacityCandidates.length - 1];
-		let bestScore = -Infinity;
-
-		// The first opacity whose blend clears 1.25:1 against the background and
-		// 2.4:1 against the text wins; otherwise the best weighted score.
-		for (const opacity of opacityCandidates) {
-			const blended = this.blend(accent, background, opacity);
-			const backgroundDelta = this.contrastRatio(blended, background);
-			const textContrast = this.contrastRatio(blended, text);
-			const score = backgroundDelta * 1.2 + textContrast * 0.8;
-			if (backgroundDelta >= 1.25 && textContrast >= 2.4) {
-				selectedOpacity = opacity;
-				break;
-			}
-			if (score > bestScore) {
-				bestScore = score;
-				selectedOpacity = opacity;
-			}
-		}
-
-		const sentenceOpacity = Math.max(
-			0.24,
-			Math.min(0.85, selectedOpacity * 0.55),
+		const opacities = this.resolveTTSOpacities(
+			accent,
+			background,
+			text,
+			Math.round((override ? override.opacity : TTS_PREFERRED_WORD_OPACITY) * 100),
 		);
+		const selectedOpacity = opacities.word / 100;
+		const sentenceOpacity = opacities.sentence / 100;
 		const underlineOpacity = Math.max(
 			0.55,
 			Math.min(0.95, selectedOpacity + 0.2),
@@ -1059,10 +1130,12 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 	}
 
 	/**
-	 * Update TTS highlight style dynamically
+	 * Paint the read-along highlights in `color` in place of the theme's accent.
+	 * The opacities hold the same floors as the theme's: `opacity` is the word's
+	 * where its text keeps 4.5:1, and less where it would not.
 	 *
-	 * @param color CSS color value (e.g., '#ffeb3b')
-	 * @param opacity Opacity value (0.0 to 1.0)
+	 * @param color Six-digit hex colour (e.g. '#ffeb3b')
+	 * @param opacity The word's preferred opacity, 0.2 to 0.95
 	 */
 	updateTTSHighlightStyle(color: string, opacity: number): void {
 		if (!this.supported) return;

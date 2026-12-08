@@ -1721,6 +1721,22 @@
 		"fallbackPolicy": "Package-private toolbar-to-inline-TTS row height handoff used to reserve reading controls space."
 	},
 	{
+		"name": "--pie-tts-highlight-accent",
+		"owner": "@pie-players/pie-assessment-toolkit",
+		"scope": "component-public",
+		"category": "tts-highlight",
+		"status": "active",
+		"schemeParticipation": "required",
+		"definedIn": [
+			"packages/assessment-toolkit/src/services/HighlightCoordinator.ts",
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/assessment-toolkit/README.md"
+		],
+		"fallbackPolicy": "Accent of the read-along highlights, kept apart from the feedback colours. Base Themes and color schemes set #ffa000, and Black on rose and Black on violet #a35f00, against which amber barely shows. HighlightCoordinator paints it at the opacities that hold 4.5:1 for --pie-text against the sentence band and the word on it (WCAG 2.2 SC 1.4.3) and 1.25:1 against --pie-background, and falls back to #ffa000. A host that sets it gets the same opacity search."
+	},
+	{
 		"name": "--pie-tts-line-highlight",
 		"owner": "@pie-players/pie-assessment-toolkit",
 		"scope": "component-public",
@@ -1733,7 +1749,7 @@
 		"documentedIn": [
 			"packages/assessment-toolkit/README.md"
 		],
-		"fallbackPolicy": "Line-granularity reading highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back through --pie-tts-sentence-highlight, then --pie-missing at 38%."
+		"fallbackPolicy": "Line-granularity reading highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back through --pie-tts-sentence-highlight, then --pie-tts-highlight-accent at 38%."
 	},
 	{
 		"name": "--pie-tts-sentence-highlight",
@@ -1748,7 +1764,7 @@
 		"documentedIn": [
 			"packages/assessment-toolkit/README.md"
 		],
-		"fallbackPolicy": "Sentence-granularity reading highlight, and the fallback for --pie-tts-line-highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back to --pie-missing at 38%."
+		"fallbackPolicy": "Sentence-granularity reading highlight, and the fallback for --pie-tts-line-highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back to --pie-tts-highlight-accent at 38%."
 	},
 	{
 		"name": "--pie-tts-word-highlight",
@@ -1763,7 +1779,7 @@
 		"documentedIn": [
 			"packages/assessment-toolkit/README.md"
 		],
-		"fallbackPolicy": "Current-word reading highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back to --pie-missing at 68%."
+		"fallbackPolicy": "Current-word reading highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back to --pie-tts-highlight-accent at 68%."
 	},
 	{
 		"name": "--pie-tts-word-shadow",

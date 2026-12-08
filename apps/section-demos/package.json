@@ -1,6 +1,6 @@
 {
 	"name": "@pie-players/section-demos",
-	"version": "0.1.89-beta.12",
+	"version": "0.1.89-beta.13",
 	"description": "Progressive demos for PIE Section Player",
 	"type": "module",
 	"private": true,
@@ -49,8 +49,7 @@
 		"@pie-players/tts-server-core": "workspace:*",
 		"@pie-players/tts-server-google": "workspace:*",
 		"@pie-players/tts-server-polly": "workspace:*",
-		"@pie-players/tts-server-sc": "workspace:*",
-		"dotenv": "^18.0.10"
+		"@pie-players/tts-server-sc": "workspace:*"
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.65.1",

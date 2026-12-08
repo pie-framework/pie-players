@@ -2177,6 +2177,23 @@ the item's colours or the element's fallbacks, the hover from the
 `--pie-background-dark` the adapter sets on the same element, or the inverted
 states under a dark shell palette.
 
+On 2026-12-04 the read-along highlights took their accent from a registry entry
+of their own, `--pie-tts-highlight-accent` in the `tts-highlight` category, in
+place of `--pie-missing`. Both base themes and eight built-in schemes set amber,
+and Black on rose and Black on violet a darker amber. The highlight coordinator
+now picks the opacities so the text keeps 4.5:1 against the sentence band and
+against the word painted on it, and the band holds 1.25:1 against the page; the
+five `--pie-tts-*` tokens and their `!important` override path are unchanged.
+No checkout sets or reads the accent. Host A sets all five `--pie-tts-*` tokens
+with `!important` and keeps its colours. Every other host that reads aloud,
+setting none of the five, paints amber where it painted red, at opacities that
+differ per scheme; under a host-registered scheme or a provider palette that
+leaves the accent unset, the light base's amber applies and the coordinator
+measures it against that page. Host R's inspector lists the entry under
+`tts-highlight` with no edit on its side, and it is not in its contrast-pair
+list. `updateTTSHighlightStyle` now holds the same floors, and no checkout calls
+it.
+
 On 2026-12-07 `--pie-highlight` became a `canonical-semantic`, `required`
 registry entry for the fill behind marked text that keeps the page's own ink.
 Both base themes and every built-in scheme set it to

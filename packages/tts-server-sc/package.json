@@ -1,6 +1,6 @@
 {
 	"name": "@pie-players/tts-server-sc",
-	"version": "1.0.0-beta.12",
+	"version": "1.0.0-beta.13",
 	"description": "SchoolCity-backed provider for server-side TTS with speech marks support",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -40,10 +40,10 @@
 	"dependencies": {
 		"@pie-players/pie-players-shared": "workspace:*",
 		"@pie-players/tts-server-core": "workspace:*",
-		"jose": "^6.2.18",
 		"tldts": "^7.6.3"
 	},
 	"devDependencies": {
+		"jose": "^6.2.18",
 		"typescript": "^5.9.3",
 		"vitest": "^5.1.2"
 	},

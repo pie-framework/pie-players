@@ -149,6 +149,9 @@ const LIGHT_BASE_ACCESSIBILITY_VARS: ThemeVariables = {
 	"--pie-annotation-blue-highlight": "#d3f0fb",
 	"--pie-annotation-pink-highlight": "#ffcfd7",
 	"--pie-annotation-orange-highlight": "#ffd280",
+	// The read-along accent. HighlightCoordinator picks its opacities against
+	// each page and ink, so one amber serves both polarities.
+	"--pie-tts-highlight-accent": "#ffa000",
 	"--pie-tool-annotation-toolbar-border": "#5c5c5c",
 };
 
@@ -218,6 +221,7 @@ const DARK_BASE_ACCESSIBILITY_VARS: ThemeVariables = {
 	"--pie-annotation-blue-highlight": "#003d66",
 	"--pie-annotation-pink-highlight": "#531f2c",
 	"--pie-annotation-orange-highlight": "#5c3b00",
+	"--pie-tts-highlight-accent": "#ffa000",
 	"--pie-tool-annotation-toolbar-border": "#949494",
 };
 
@@ -367,6 +371,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
 				"--pie-annotation-orange-highlight": "#ffd280",
+				"--pie-tts-highlight-accent": "#ffa000",
 				"--pie-button-bg": "#ffffff",
 				"--pie-button-border": "#666666",
 				"--pie-button-color": "#000000",
@@ -437,6 +442,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#003d66",
 				"--pie-annotation-pink-highlight": "#531f2c",
 				"--pie-annotation-orange-highlight": "#5c3b00",
+				"--pie-tts-highlight-accent": "#ffa000",
 				"--pie-button-bg": "#000000",
 				"--pie-button-border": "#cccccc",
 				"--pie-button-color": "#ffffff",
@@ -507,6 +513,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
 				"--pie-annotation-orange-highlight": "#ffd280",
+				"--pie-tts-highlight-accent": "#ffa000",
 				"--pie-button-bg": "#ccffcc",
 				"--pie-button-border": "#663344",
 				"--pie-button-color": "#3d0022",
@@ -577,6 +584,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#003d66",
 				"--pie-annotation-pink-highlight": "#531f2c",
 				"--pie-annotation-orange-highlight": "#5c3b00",
+				"--pie-tts-highlight-accent": "#ffa000",
 				"--pie-button-bg": "#000066",
 				"--pie-button-border": "#aaaa66",
 				"--pie-button-color": "#ffff00",
@@ -648,6 +656,8 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
 				"--pie-annotation-orange-highlight": "#ffd280",
+				// Amber barely shows on this page, so the accent darkens it.
+				"--pie-tts-highlight-accent": "#a35f00",
 				"--pie-button-bg": "#ffccdd",
 				"--pie-button-border": "#555555",
 				"--pie-button-color": "#000000",
@@ -718,6 +728,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#003d66",
 				"--pie-annotation-pink-highlight": "#531f2c",
 				"--pie-annotation-orange-highlight": "#5c3b00",
+				"--pie-tts-highlight-accent": "#ffa000",
 				"--pie-button-bg": "#333333",
 				"--pie-button-border": "#cccccc",
 				"--pie-button-color": "#e0e0e0",
@@ -788,6 +799,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
 				"--pie-annotation-orange-highlight": "#ffd280",
+				"--pie-tts-highlight-accent": "#ffa000",
 				"--pie-button-bg": "#ebebeb",
 				"--pie-button-border": "#7a7a7a",
 				"--pie-button-color": "#4a4a4a",
@@ -859,6 +871,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
 				"--pie-annotation-orange-highlight": "#ffd280",
+				"--pie-tts-highlight-accent": "#ffa000",
 				"--pie-button-bg": "#cce8d4",
 				"--pie-button-border": "#a85a86",
 				"--pie-button-color": "#8e2464",
@@ -930,6 +943,8 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
 				"--pie-annotation-orange-highlight": "#ffd280",
+				// Amber barely shows on this page, so the accent darkens it.
+				"--pie-tts-highlight-accent": "#a35f00",
 				"--pie-button-bg": "#d4a9de",
 				"--pie-button-border": "#4a4a4a",
 				"--pie-button-color": "#000000",
@@ -1000,6 +1015,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-blue-highlight": "#003d66",
 				"--pie-annotation-pink-highlight": "#531f2c",
 				"--pie-annotation-orange-highlight": "#5c3b00",
+				"--pie-tts-highlight-accent": "#ffa000",
 				"--pie-button-bg": "#33508a",
 				"--pie-button-border": "#c2c266",
 				"--pie-button-color": "#ffff55",

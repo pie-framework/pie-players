@@ -4,7 +4,6 @@
  * Load environment variables from monorepo root .env file
  */
 
-import { config } from "dotenv";
 import { existsSync } from "fs";
 import { resolve } from "path";
 import { fileURLToPath } from "url";
@@ -24,6 +23,15 @@ function findUpWithAnchor(startDir: string): string | null {
 	}
 }
 
+function loadEnvFile(path: string): Error | undefined {
+	try {
+		process.loadEnvFile(path);
+		return undefined;
+	} catch (error) {
+		return error instanceof Error ? error : new Error(String(error));
+	}
+}
+
 // Resolve .env via anchor-based upward search across runtime contexts.
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const rootCandidates = [process.cwd(), __dirname]
@@ -34,15 +42,16 @@ const envCandidates = Array.from(
 );
 const envPath = envCandidates.find((candidate) => existsSync(candidate));
 
-// Load environment variables when an .env file is present.
-const result = envPath ? config({ path: envPath }) : { error: undefined };
+// Load environment variables when an .env file is present. Like dotenv, which
+// this replaced, `process.loadEnvFile` leaves variables already set alone.
+const loadError = envPath ? loadEnvFile(envPath) : undefined;
 
 if (!envPath) {
 	console.warn("[Hooks] Warning: Could not find a .env file.");
 	console.warn("[Hooks] Checked paths:", envCandidates.join(", "));
-} else if (result.error) {
+} else if (loadError) {
 	console.warn("[Hooks] Warning: Could not load .env file from:", envPath);
-	console.warn("[Hooks] Error:", result.error.message);
+	console.warn("[Hooks] Error:", loadError.message);
 } else {
 	console.log("[Hooks] ✅ Loaded environment variables from:", envPath);
 	console.log(

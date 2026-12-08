@@ -136,7 +136,7 @@
 		"dist"
 	],
 	"dependencies": {
-		"@pie-element/shared-utils": "0.1.6",
+		"@pie-element/shared-utils": "0.1.10",
 		"@pie-lib/math-rendering-module": "6.0.0",
 		"@pie-players/pie-language-tags": "workspace:*",
 		"dompurify": "^3.5.0"

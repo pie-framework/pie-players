@@ -59,6 +59,7 @@ export const PIE_THEME_SCHEME_PARTICIPATION = {
 	"--pie-focus-unchecked": "required",
 	"--pie-focus-unchecked-border": "required",
 	"--pie-font-scale": "excluded",
+	"--pie-highlight": "required",
 	"--pie-incorrect": "required",
 	"--pie-incorrect-icon": "required",
 	"--pie-incorrect-secondary": "required",

@@ -33,6 +33,15 @@ to `rgba(0, 0, 0, 0.3)`. It stays a dark translucent veil on dark palettes too,
 because a scrim that follows `--pie-text` or `--pie-black` lightens a dark page
 instead of receding it. Hosts override it the same way as `--pie-surface`.
 
+`--pie-highlight` is a registered, public `canonical-semantic` token for the
+fill behind marked text that keeps the page's own ink, such as select-text's
+predefined tokens in authoring. Its scheme participation is `required`: both
+base themes and every built-in scheme set it to
+`var(--pie-annotation-yellow-highlight)`, so it follows the yellow annotation
+fill, a host palette's own included. A host that sets it directly must keep
+`--pie-text` at 4.5:1 against it. Hosts override it the same way as
+`--pie-surface`.
+
 Contents:
 
 - Integration: [entrypoints and styles](#entrypoints-and-styles),

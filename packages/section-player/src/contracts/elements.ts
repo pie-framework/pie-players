@@ -44,6 +44,13 @@ export interface SectionPlayerElementProps {
 	baseHeadingLevel?: number;
 	showToolbar?: boolean | string | null;
 	toolbarPosition?: string;
+	/**
+	 * Where item and passage cards lay out their own toolbars: `top`, a bar in
+	 * the card's header row (the default), or `right`, a rail along the card's
+	 * trailing edge that flips under a right-to-left direction. Other values
+	 * read as `top`.
+	 */
+	cardToolbarPosition?: string;
 	toolRegistry?: ToolRegistry | null;
 	sectionHostButtons?: ToolbarItem[];
 	itemHostButtons?: ToolbarItem[];

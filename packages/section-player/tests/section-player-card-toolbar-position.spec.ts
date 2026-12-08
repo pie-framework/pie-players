@@ -177,6 +177,59 @@ test.describe("section player card toolbar position", () => {
 		expect(railOrder).toEqual(barOrder);
 	});
 
+	for (const dir of ["ltr", "rtl"] as const) {
+		test(`the read-aloud panel leaves the rail's tools uncovered (${dir})`, async ({ page }) => {
+			await page.setViewportSize(WIDE);
+			await page.goto(RAIL_ROUTE, { waitUntil: "networkidle" });
+			await waitForToolbars(page);
+			if (dir === "rtl") {
+				await page.evaluate(() => {
+					document.querySelector("pie-section-player-shell")?.setAttribute("dir", "rtl");
+				});
+			}
+			const tts = page.locator(`${ITEM_CARD} pie-item-toolbar pie-tool-tts-inline`);
+			await tts.locator(".pie-tool-tts-inline__trigger").click();
+			await expect(tts.locator(".pie-tool-tts-inline__panel")).toBeVisible();
+			// Wait out the panel's deferred placement.
+			await page.waitForTimeout(300);
+
+			const hits = await page.evaluate((itemCard) => {
+				const toolbar = document.querySelector(`${itemCard} pie-item-toolbar`) as HTMLElement;
+				const composedChain = (node: Element | null): Element[] => {
+					const chain: Element[] = [];
+					let current: Node | null = node;
+					while (current) {
+						if (current instanceof Element) chain.push(current);
+						const parent: Node | null = current.parentNode;
+						current = parent instanceof ShadowRoot ? parent.host : parent;
+					}
+					return chain;
+				};
+				return Array.from(
+					toolbar.shadowRoot?.querySelectorAll<HTMLElement>(".item-toolbar__button") ?? [],
+				)
+					.filter((button) => button.getBoundingClientRect().width > 0)
+					.map((button) => {
+						const rect = button.getBoundingClientRect();
+						const x = rect.left + rect.width / 2;
+						const y = rect.top + rect.height / 2;
+						let hit = document.elementFromPoint(x, y);
+						while (hit?.shadowRoot) {
+							const inner = hit.shadowRoot.elementFromPoint(x, y);
+							if (!inner || inner === hit) break;
+							hit = inner;
+						}
+						return {
+							label: button.getAttribute("aria-label"),
+							reachable: composedChain(hit).includes(button),
+						};
+					});
+			}, ITEM_CARD);
+			expect(hits.length).toBeGreaterThan(0);
+			for (const hit of hits) expect(hit, `${hit.label} is under the panel`).toMatchObject({ reachable: true });
+		});
+	}
+
 	test("a tool opened from the rail mounts in its card's overlay frame", async ({ page }) => {
 		await page.setViewportSize(WIDE);
 		await page.goto(RAIL_ROUTE, { waitUntil: "networkidle" });

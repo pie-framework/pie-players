@@ -247,11 +247,13 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 		resolveShownCardToolbarPosition(contextToolbarPosition, railFits),
 	);
 
-	// Only a card configured for the rail measures itself.
+	// Only a card configured for the rail measures itself, from scratch each time.
 	$effect(() => {
 		if (!cardNode || contextToolbarPosition !== "right") return;
+		let fits: boolean | null = null;
 		return observeCardWidth(cardNode, (width) => {
-			railFits = resolveCardRailFits(width, untrack(() => railFits));
+			fits = resolveCardRailFits(width, fits);
+			railFits = fits;
 		});
 	});
 

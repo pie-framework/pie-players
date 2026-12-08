@@ -34,7 +34,7 @@ describe("resolveCardRailFits", () => {
 		expect(resolveCardRailFits(CARD_TOOLBAR_RAIL_RETURN_WIDTH_PX, false)).toBe(true);
 	});
 
-	test("does not flip on a scrollbar's width either way", () => {
+	test("a scrollbar's width cannot flip it back", () => {
 		let fits = resolveCardRailFits(CARD_TOOLBAR_RAIL_MIN_WIDTH_PX + 10, null);
 		expect(fits).toBe(true);
 		fits = resolveCardRailFits(CARD_TOOLBAR_RAIL_MIN_WIDTH_PX - 7, fits);

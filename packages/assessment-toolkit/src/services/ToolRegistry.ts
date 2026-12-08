@@ -135,8 +135,10 @@ export interface ToolbarContext {
 	ui?: {
 		size?: string;
 		/**
-		 * The edge of its content the toolbar sits on: `top` and `bottom` lay its
-		 * tools out in a row, `left` and `right` in a column.
+		 * The side of its content the toolbar sits on: `top` and `bottom` lay its
+		 * tools out in a row, `left` and `right` in a column. `left` and `right`
+		 * are the leading and trailing sides, so they swap under a right-to-left
+		 * direction.
 		 */
 		position?: "top" | "bottom" | "left" | "right";
 	};

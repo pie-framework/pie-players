@@ -819,6 +819,22 @@ the runtime context supplies a TTS service.
 	// (absolute / fixed), so DOM position has no effect on where it paints.
 	const isPanelBeforeTrigger = $derived(isFloatingLayout || isLeftAlignedFloatingLayout);
 
+	// Moving the panel to the other side of the trigger re-creates both, so focus
+	// inside them would fall to the document; it returns to the trigger.
+	let refocusTriggerAfterReorder = false;
+	$effect.pre(() => {
+		void isPanelBeforeTrigger;
+		const root = containerEl?.getRootNode();
+		const focused = root instanceof ShadowRoot ? root.activeElement : null;
+		refocusTriggerAfterReorder = Boolean(focused && containerEl?.contains(focused));
+	});
+	$effect(() => {
+		void isPanelBeforeTrigger;
+		if (!refocusTriggerAfterReorder) return;
+		refocusTriggerAfterReorder = false;
+		getTriggerElement()?.focus();
+	});
+
 	const OVERLAY_GUTTER_PX = 8;
 	// Host-declared boundary (panel's horizontal container) and protected
 	// sibling (e.g. a heading) the panel must not crowd.
@@ -907,14 +923,22 @@ the runtime context supplies a TTS service.
 		if (!trigger || !toolbarEl) return;
 		const triggerRect = trigger.getBoundingClientRect();
 		const boundary = findComposedAncestor(trigger, OVERLAY_BOUNDARY_SELECTOR);
-		const boundaryLeft = boundary?.getBoundingClientRect().left ?? 0;
+		const boundaryRect = boundary?.getBoundingClientRect();
+		// The panel opens toward the boundary's inline start, where its content
+		// lies: a toolbar sits at the inline end, the left edge under a
+		// right-to-left direction. The boundary's direction is the content's, which
+		// can differ from the interface direction the toolbar itself is set to.
+		const towardRight =
+			window.getComputedStyle(boundary ?? trigger).direction === 'rtl';
 		// The panel is allowed to sit on top of the header title, so it can extend
-		// all the way to the card/boundary left edge. Compact only kicks in once
-		// even that full width isn't enough — not merely when it reaches the
-		// heading. (The heading is still observed for re-measure on resize.)
+		// all the way to the card/boundary edge. Compact only kicks in once even
+		// that full width isn't enough — not merely when it reaches the heading.
+		// (The heading is still observed for re-measure on resize.)
 		const availableWidth = Math.max(
 			0,
-			triggerRect.left - boundaryLeft - OVERLAY_GUTTER_PX * 2,
+			towardRight
+				? (boundaryRect?.right ?? window.innerWidth) - triggerRect.right - OVERLAY_GUTTER_PX * 2
+				: triggerRect.left - (boundaryRect?.left ?? 0) - OVERLAY_GUTTER_PX * 2,
 		);
 		if (!leftAlignedCompact) {
 			const natural = measureNaturalWidth(toolbarEl);
@@ -928,12 +952,12 @@ the runtime context supplies a TTS service.
 			// Enlarged text can make even the compact panel wider than the space
 			// beside the trigger. Place it below, within the visible card, so the
 			// media controls neither leave the viewport nor cover the trigger.
-			const boundaryRect = boundary?.getBoundingClientRect();
 			const leftEdge = Math.max(0, boundaryRect?.left ?? 0) + OVERLAY_GUTTER_PX;
 			const rightEdge = Math.min(window.innerWidth, boundaryRect?.right ?? window.innerWidth) - OVERLAY_GUTTER_PX;
 			const fullWidth = Math.max(0, rightEdge - leftEdge);
 			const panelWidth = Math.min(toolbarEl.offsetWidth, fullWidth);
-			const left = Math.max(leftEdge, Math.min(triggerRect.right - panelWidth, rightEdge - panelWidth));
+			const anchoredLeft = towardRight ? triggerRect.left : triggerRect.right - panelWidth;
+			const left = Math.max(leftEdge, Math.min(anchoredLeft, rightEdge - panelWidth));
 			leftAlignedOverlayStyle =
 				`top: ${triggerRect.bottom + OVERLAY_GUTTER_PX}px; left: ${left}px; right: auto; min-width: min(7.5rem, ${fullWidth}px); max-width: min(${fullWidth}px, var(--pie-tts-left-aligned-panel-width, ${fullWidth}px));`;
 			return;
@@ -949,11 +973,13 @@ the runtime context supplies a TTS service.
 		const top = triggerVisible
 			? Math.max(OVERLAY_GUTTER_PX, Math.min(anchoredTop, window.innerHeight - panelHeight - OVERLAY_GUTTER_PX))
 			: anchoredTop;
-		const right = window.innerWidth - triggerRect.left + OVERLAY_GUTTER_PX;
 		// CSS min() lets the browser resolve the host's optional
 		// --pie-tts-left-aligned-panel-width (rem/px/calc) at paint time.
+		const inlineStart = towardRight
+			? `left: ${triggerRect.right + OVERLAY_GUTTER_PX}px; right: auto;`
+			: `right: ${window.innerWidth - triggerRect.left + OVERLAY_GUTTER_PX}px; left: auto;`;
 		leftAlignedOverlayStyle =
-			`top: ${top}px; right: ${right}px; left: auto; max-width: min(${availableWidth}px, var(--pie-tts-left-aligned-panel-width, ${availableWidth}px));`;
+			`top: ${top}px; ${inlineStart} max-width: min(${availableWidth}px, var(--pie-tts-left-aligned-panel-width, ${availableWidth}px));`;
 	}
 
 	$effect(() => {

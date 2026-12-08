@@ -445,10 +445,11 @@ describe("ttsToolRegistration speed options", () => {
 		expect(element?.getAttribute("layout-mode")).toBe("floating-overlay");
 	});
 
-	test("opens a row-mode panel beside the trigger in a column toolbar", () => {
+	test("opens the panel beside the trigger in a column toolbar", () => {
 		for (const [layoutMode, position] of [
 			["reserved-row", "right"],
 			["expanding-row", "left"],
+			["floating-overlay", "right"],
 		] as const) {
 			const toolbarContext: ToolbarContext = {
 				scope: {

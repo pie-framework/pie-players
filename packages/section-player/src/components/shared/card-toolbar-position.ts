@@ -70,7 +70,8 @@ export function observeCardWidth(
 	node: HTMLElement,
 	onWidth: (width: number) => void,
 ): () => void {
-	let lastWidth = Math.round(node.getBoundingClientRect().width);
+	// The layout width, unscaled by transforms like the observer's border box.
+	let lastWidth = node.offsetWidth;
 	onWidth(lastWidth);
 	if (typeof ResizeObserver === "undefined") return () => {};
 	let frame = 0;

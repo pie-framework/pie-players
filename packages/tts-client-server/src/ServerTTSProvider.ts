@@ -21,6 +21,7 @@ import type {
 	TTSPlaybackStart,
 	TTSProviderCapabilities,
 	TTSProviderOptions,
+	TTSSpeechSegment,
 } from "@pie-players/pie-tts";
 import {
 	anchorSpeechMarks,
@@ -365,6 +366,12 @@ interface NormalizedSynthesisResult {
 
 interface TransportAdapter {
 	id: "pie" | "custom";
+	/**
+	 * Whether `speakSegments` joins a read's segments into one request, its
+	 * structural pauses as SSML `<break>`s and its text XML-escaped. Without it,
+	 * each segment is its own request, the next fetched while one plays.
+	 */
+	composesBreaks: boolean;
 	resolveSynthesisUrl: (config: ServerTTSProviderConfig) => string;
 	buildRequestBody: (text: string, config: ServerTTSProviderConfig) => unknown;
 	parseResponse: (
@@ -502,6 +509,9 @@ const parseInlineSpeechMarks = (
 
 const pieAdapter: TransportAdapter = {
 	id: "pie",
+	// The pie servers put a request's rate and pitch in a prosody envelope
+	// around plain text only, so a composed SSML request would lose them.
+	composesBreaks: false,
 	resolveSynthesisUrl: (config) => {
 		const endpointMode = resolveEndpointMode(config, "pie");
 		const base = trimTrailingSlash(config.apiEndpoint);
@@ -563,6 +573,9 @@ const pieAdapter: TransportAdapter = {
 
 const customAdapter: TransportAdapter = {
 	id: "custom",
+	// SchoolCity, whose wire format this is, wraps the text in its own `<speak>`
+	// and prosody, keeps `<break>`s and reads `&amp;` and `&lt;` as written.
+	composesBreaks: true,
 	resolveSynthesisUrl: (config) => {
 		const endpointMode = resolveEndpointMode(config, "custom");
 		const base = trimTrailingSlash(config.apiEndpoint);
@@ -638,6 +651,188 @@ const ADAPTERS: Record<TransportAdapter["id"], TransportAdapter> = {
 	custom: customAdapter,
 };
 
+/**
+ * The most spoken characters a read's first composed request carries. Synthesis
+ * time grows with length (SchoolCity: about 0.5 s for one word, 0.7 s for a
+ * paragraph, 3 s for 2800 characters), so a short first request starts playback
+ * about as soon as a single segment did; the rest is fetched while it plays.
+ */
+const FIRST_BATCH_SPOKEN_CHARS = 500;
+
+/**
+ * One request of a read: the text sent, and for each of its UTF-16 units the
+ * segment and the index in that segment's text it voices, or -1 for markup.
+ */
+interface SegmentBatch {
+	text: string;
+	segmentAt: number[];
+	localAt: number[];
+	/** Spoken characters, markup and escapes not counted. */
+	spoken: number;
+	/** The plan offsets the batch voices, reported at its playback start. */
+	planRange: { start: number; end: number };
+	/** The pause after the batch's last segment, waited between clips. */
+	pauseMsAfter: number;
+}
+
+const newBatch = (): SegmentBatch => ({
+	text: "",
+	segmentAt: [],
+	localAt: [],
+	spoken: 0,
+	planRange: { start: 0, end: 0 },
+	pauseMsAfter: 0,
+});
+
+const appendMarkup = (batch: SegmentBatch, markup: string): void => {
+	batch.text += markup;
+	for (let index = 0; index < markup.length; index++) {
+		batch.segmentAt.push(-1);
+		batch.localAt.push(-1);
+	}
+};
+
+// `&` and `<` are the characters XML text must escape; SchoolCity drops them
+// unescaped.
+const escapedLength = (text: string): number => {
+	let length = text.length;
+	for (const char of text) {
+		if (char === "&") length += 4;
+		else if (char === "<") length += 3;
+	}
+	return length;
+};
+
+const appendSegmentText = (
+	batch: SegmentBatch,
+	segmentIndex: number,
+	segment: TTSSpeechSegment,
+	escaped: boolean,
+): void => {
+	const { text, startOffset } = segment;
+	if (batch.spoken === 0) batch.planRange.start = startOffset;
+	batch.planRange.end = startOffset + text.trimEnd().length;
+	for (let index = 0; index < text.length; index++) {
+		const char = text[index];
+		const written = !escaped
+			? char
+			: char === "&"
+				? "&amp;"
+				: char === "<"
+					? "&lt;"
+					: char;
+		batch.text += written;
+		for (let unit = 0; unit < written.length; unit++) {
+			batch.segmentAt.push(segmentIndex);
+			batch.localAt.push(index);
+		}
+	}
+	batch.spoken += text.length;
+};
+
+const pauseMsOf = (segment: TTSSpeechSegment): number => {
+	const pause = Math.round(Number(segment.pauseMsAfter) || 0);
+	return pause > 0 ? pause : 0;
+};
+
+/**
+ * The requests a read takes. With `composesBreaks`, consecutive segments share
+ * a request up to `limit` characters, the first request up to
+ * {@link FIRST_BATCH_SPOKEN_CHARS} spoken ones, each pause a `<break>` between
+ * them. Without it, or for a segment whose escaped text alone exceeds the
+ * limit, a segment is sent as written. Segments with no text add only their
+ * pause.
+ */
+function planSegmentBatches(
+	segments: TTSSpeechSegment[],
+	composesBreaks: boolean,
+	limit: number,
+): SegmentBatch[] {
+	const batches: SegmentBatch[] = [];
+	let current: SegmentBatch | null = null;
+	let pendingPauseMs = 0;
+	for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex++) {
+		const segment = segments[segmentIndex];
+		const pauseMs = pauseMsOf(segment);
+		if (!segment.text.trim()) {
+			if (current) pendingPauseMs = Math.max(pendingPauseMs, pauseMs);
+			continue;
+		}
+		const escaped = composesBreaks && escapedLength(segment.text) <= limit;
+		const length = escaped ? escapedLength(segment.text) : segment.text.length;
+		if (current && composesBreaks) {
+			const separator =
+				pendingPauseMs > 0 ? ` <break time="${pendingPauseMs}ms"/> ` : " ";
+			const fitsLimit =
+				current.text.length + separator.length + length <= limit;
+			const fitsFirst =
+				batches.length > 0 ||
+				current.spoken + segment.text.length <= FIRST_BATCH_SPOKEN_CHARS;
+			if (fitsLimit && fitsFirst) {
+				appendMarkup(current, separator);
+				appendSegmentText(current, segmentIndex, segment, escaped);
+				pendingPauseMs = pauseMs;
+				continue;
+			}
+		}
+		if (current) {
+			current.pauseMsAfter = pendingPauseMs;
+			batches.push(current);
+		}
+		current = newBatch();
+		appendSegmentText(current, segmentIndex, segment, escaped);
+		pendingPauseMs = pauseMs;
+	}
+	if (current) batches.push(current);
+	return batches;
+}
+
+/**
+ * Word timings in plan offsets: each mark's request-text range moved to the
+ * segment text it voices. Marks on markup, such as the word marks SchoolCity
+ * returns for its `<break>`s, are dropped; a mark that runs past its word's
+ * segment keeps the part in that segment.
+ */
+function timingsInPlan(
+	timings: WordTiming[],
+	batch: SegmentBatch,
+	segments: TTSSpeechSegment[],
+): WordTiming[] {
+	const mapped: WordTiming[] = [];
+	for (const timing of timings) {
+		const end = Math.min(
+			batch.text.length,
+			timing.charIndex + Math.max(1, timing.length),
+		);
+		let first = -1;
+		let last = -1;
+		for (let index = Math.max(0, timing.charIndex); index < end; index++) {
+			const segmentIndex = batch.segmentAt[index];
+			if (
+				segmentIndex < 0 ||
+				(first >= 0 && segmentIndex !== batch.segmentAt[first])
+			) {
+				if (first >= 0) break;
+				continue;
+			}
+			if (first < 0) first = index;
+			last = index;
+		}
+		if (first < 0) continue;
+		const segment = segments[batch.segmentAt[first]];
+		const localStart = batch.localAt[first];
+		const localEnd = batch.localAt[last] + 1;
+		mapped.push({
+			time: timing.time,
+			wordIndex: mapped.length,
+			charIndex: segment.startOffset + localStart,
+			length: localEnd - localStart,
+			word: segment.text.slice(localStart, localEnd),
+		});
+	}
+	return mapped;
+}
+
 /** Release a rejected response without waiting for its underlying stream. */
 function cancelResponseBody(response: Response): void {
 	try {
@@ -683,6 +878,8 @@ class ServerTTSProviderImpl implements ITTSProviderImplementation {
 	// start to resume.
 	private startCurrentAudio: (() => void) | null = null;
 	private settleActivePlayback: ((error?: Error) => void) | null = null;
+	// Ends the pause `speakSegments` waits between two clips.
+	private settleGap: (() => void) | null = null;
 	private synthesisRunId = 0;
 	private readonly telemetryReporter: TelemetryReporter | undefined;
 
@@ -746,7 +943,117 @@ class ServerTTSProviderImpl implements ITTSProviderImplementation {
 			URL.revokeObjectURL(audioUrl);
 			return;
 		}
+		return this.playClip(audioUrl, wordTimings, runId);
+	}
 
+	/**
+	 * Speak a speech plan in as few requests as the transport allows (see
+	 * `TransportAdapter.composesBreaks`), each played as one clip while the next
+	 * is fetched. Word boundaries index the plan: a segment's text starts at its
+	 * `startOffset`.
+	 */
+	async speakSegments(segments: TTSSpeechSegment[]): Promise<void> {
+		this.stop();
+		const batches = planSegmentBatches(
+			segments,
+			this.adapter.composesBreaks,
+			MAX_TEXT_LENGTH_BY_MODE[this.adapter.id],
+		);
+		if (batches.length === 0) return;
+		logger.debug("speaking plan", {
+			segments: segments.length,
+			requests: batches.length,
+		});
+
+		const runId = ++this.synthesisRunId;
+		// One controller for the run: a pause between clips holds the next one,
+		// and a stop aborts the request being prefetched.
+		const runController = new AbortController();
+		this.activeSynthesisController = runController;
+		const syntheses: Array<
+			Promise<{ audioUrl: string; wordTimings: WordTiming[] }>
+		> = [];
+		const synthesisOf = (index: number) => {
+			let synthesis = syntheses[index];
+			if (!synthesis) {
+				synthesis = this.synthesizeSpeech(
+					batches[index].text,
+					runController.signal,
+					runId,
+				);
+				// Awaited when its clip is due; a run that ends first never asks.
+				synthesis.catch(() => {});
+				syntheses[index] = synthesis;
+			}
+			return synthesis;
+		};
+		let handedOff = -1;
+		try {
+			for (let index = 0; index < batches.length; index++) {
+				let synthesized: { audioUrl: string; wordTimings: WordTiming[] };
+				try {
+					synthesized = await synthesisOf(index);
+				} catch (error) {
+					if (runId !== this.synthesisRunId || runController.signal.aborted) {
+						return;
+					}
+					throw error;
+				}
+				if (runId !== this.synthesisRunId) return;
+				if (index + 1 < batches.length) synthesisOf(index + 1);
+				handedOff = index;
+				await this.playClip(
+					synthesized.audioUrl,
+					timingsInPlan(synthesized.wordTimings, batches[index], segments),
+					runId,
+					batches[index].planRange,
+				);
+				if (runId !== this.synthesisRunId) return;
+				const pauseMs = batches[index].pauseMsAfter;
+				if (pauseMs > 0 && index + 1 < batches.length) {
+					await this.waitGap(pauseMs);
+					if (runId !== this.synthesisRunId) return;
+				}
+			}
+		} finally {
+			runController.abort();
+			if (this.activeSynthesisController === runController) {
+				this.activeSynthesisController = null;
+			}
+			for (let index = handedOff + 1; index < syntheses.length; index++) {
+				syntheses[index]?.then(
+					({ audioUrl }) => URL.revokeObjectURL(audioUrl),
+					() => {},
+				);
+			}
+		}
+	}
+
+	/** Wait `pauseMs` between two clips; a stop ends the wait. */
+	private waitGap(pauseMs: number): Promise<void> {
+		return new Promise((resolve) => {
+			const settle = () => {
+				clearTimeout(timer);
+				if (this.settleGap === settle) this.settleGap = null;
+				resolve();
+			};
+			const timer = setTimeout(settle, pauseMs);
+			this.settleGap = settle;
+		});
+	}
+
+	/**
+	 * Play one synthesized clip, reporting `wordTimings` as its words sound and
+	 * `planRange`, in a plan run, at its start. Resolves when it ends or a stop
+	 * or newer speak supersedes it; a pause before it sounds holds it until
+	 * resume.
+	 */
+	private playClip(
+		audioUrl: string,
+		wordTimings: WordTiming[],
+		runId: number,
+		planRange?: TTSPlaybackStart["planRange"],
+	): Promise<void> {
 		this.wordTimings = wordTimings;
 		this.highlightCursor = -1;
 
@@ -794,6 +1101,7 @@ class ServerTTSProviderImpl implements ITTSProviderImplementation {
 				try {
 					this.onPlaybackStart?.({
 						wordBoundaries: this.wordTimings.length > 0,
+						...(planRange ? { planRange: { ...planRange } } : {}),
 					});
 				} catch {
 					logger.warn("playback-start callback failed");
@@ -1219,6 +1527,7 @@ class ServerTTSProviderImpl implements ITTSProviderImplementation {
 		this.stopWordHighlighting();
 
 		this.settleActivePlayback?.();
+		this.settleGap?.();
 		this.clearCurrentAudio();
 
 		this.pausedState = false;

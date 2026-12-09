@@ -4,12 +4,15 @@ import {
 	createContext,
 } from "@pie-players/pie-context";
 import type { SectionPlayerCardTitleFormatter } from "../../contracts/card-title-formatters.js";
+import type { SectionPlayerCardToolbarPosition } from "./card-toolbar-position.js";
 import type { PlayerElementAction } from "./player-action.js";
 
 export type SectionPlayerCardRenderContext = {
 	resolvedPlayerTag: string;
 	playerAction: PlayerElementAction;
 	cardTitleFormatter?: SectionPlayerCardTitleFormatter;
+	/** The layout's `card-toolbar-position`, normalized. */
+	toolbarPosition?: SectionPlayerCardToolbarPosition;
 };
 
 const sectionPlayerCardRenderContext =

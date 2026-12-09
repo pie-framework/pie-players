@@ -52,6 +52,7 @@
 	import { resolveSectionPlayerRuntimeState } from "./section-player-host-runtime.js";
 	import { attachRuntimeCallbackBridge } from "./section-player-runtime-callbacks.js";
 	import type { SectionPlayerCardRenderContext } from "./section-player-card-context.js";
+	import { normalizeCardToolbarPosition } from "./card-toolbar-position.js";
 	import {
 		createSectionPlayerPaneRegistry,
 		type SectionPlayerLayoutContext,
@@ -90,6 +91,9 @@
 		showToolbar = "false" as boolean | string | null | undefined,
 		toolbarPosition = "right",
 		toolbarCollapsed = false,
+		// Composition context: where the item and passage cards lay out their own
+		// toolbars. Published to them through the card render context.
+		cardToolbarPosition = undefined as string | undefined,
 		toolConfigStrictness = "error" as ToolConfigStrictness,
 		toolRegistry = null as ToolRegistry | null,
 		sectionHostButtons = [] as ToolbarItem[],
@@ -253,11 +257,15 @@
 	);
 	const playerAction = $derived.by(() => createPlayerAction(playerActionConfig));
 	const effectiveCardTitleFormatter = $derived(hooks?.cardTitleFormatter);
+	const resolvedCardToolbarPosition = $derived(
+		normalizeCardToolbarPosition(cardToolbarPosition),
+	);
 	const cardRenderContextValue = $derived.by(
 		(): SectionPlayerCardRenderContext => ({
 			resolvedPlayerTag,
 			playerAction,
 			cardTitleFormatter: effectiveCardTitleFormatter,
+			toolbarPosition: resolvedCardToolbarPosition,
 		}),
 	);
 	const normalizedShowToolbar = $derived(coerceBooleanLike(showToolbar, false));

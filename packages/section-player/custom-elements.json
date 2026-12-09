@@ -632,6 +632,16 @@
 						},
 						{
 							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Composition context: where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
+						},
+						{
+							"kind": "field",
 							"name": "toolRegistry",
 							"type": {
 								"text": "object"
@@ -868,6 +878,15 @@
 							},
 							"default": "\"right\"",
 							"fieldName": "toolbarPosition"
+						},
+						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Composition context: where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
 						},
 						{
 							"name": "toolregistry",
@@ -1190,6 +1209,16 @@
 						},
 						{
 							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
+						},
+						{
+							"kind": "field",
 							"name": "toolRegistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -1475,6 +1504,15 @@
 							},
 							"default": "\"right\"",
 							"fieldName": "toolbarPosition"
+						},
+						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
 						},
 						{
 							"name": "toolregistry",
@@ -1889,6 +1927,16 @@
 						},
 						{
 							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
+						},
+						{
+							"kind": "field",
 							"name": "toolRegistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -2149,6 +2197,15 @@
 							},
 							"default": "\"right\"",
 							"fieldName": "toolbarPosition"
+						},
+						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
 						},
 						{
 							"name": "toolregistry",
@@ -2541,6 +2598,16 @@
 						},
 						{
 							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
+						},
+						{
+							"kind": "field",
 							"name": "toolRegistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -2801,6 +2868,15 @@
 							},
 							"default": "\"right\"",
 							"fieldName": "toolbarPosition"
+						},
+						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
 						},
 						{
 							"name": "toolregistry",

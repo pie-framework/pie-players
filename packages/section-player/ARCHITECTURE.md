@@ -51,7 +51,7 @@ The package exposes four section player custom elements:
   ([Custom layouts](#custom-layouts)).
 - Card primitives: `pie-section-player-item-card` and `pie-section-player-passage-card`.
   - The panes pass the per-entity values (`item` or `passage`, `playerParams`, toolbar tools).
-  - The card render context carries the shared render plumbing (resolved player tag and action).
+  - The card render context carries the shared render plumbing: the resolved player tag and action, the card title formatter and the card toolbar position.
 - `pie-section-player-shell` places the section toolbar (`top`, `right`,
   `bottom`, `left` or `none`) around the layout body. The kernel renders it;
   hosts set it through `show-toolbar` and `toolbar-position` on the layout
@@ -233,7 +233,7 @@ These inputs are element props the resolver never sees:
   host state. `session` is the section's session: the controller created for
   `section` applies it in place of hydrating from the persistence strategy.
 - **Layout and shell attributes** (`show-toolbar`, `toolbar-position`,
-  `base-heading-level`, `narrow-layout-breakpoint`,
+  `card-toolbar-position`, `base-heading-level`, `narrow-layout-breakpoint`,
   `content-max-width-no-passage`, `content-max-width-with-passage`,
   `split-pane-collapse-strategy`, `split-pane-min-region-width`,
   `split-pane-initial-passage-width`, `iife-bundle-host`, `debug`): rendering
@@ -267,7 +267,8 @@ The attribute set has the same shape across the section player elements:
   and the `framework-error` DOM event, which the toolkit dispatches once,
   bubbling and composed ([Framework error contract](#framework-error-contract)).
 - Layout and shell, on the layouts and the kernel host: `show-toolbar`,
-  `toolbar-position`, `base-heading-level` and `iife-bundle-host`
+  `toolbar-position`, `card-toolbar-position`, `base-heading-level` and
+  `iife-bundle-host`
 - Layout dimensions, on the three layouts: `narrow-layout-breakpoint`,
   `content-max-width-no-passage` and `content-max-width-with-passage`, and on
   the splitpane `split-pane-collapse-strategy`, `split-pane-min-region-width`

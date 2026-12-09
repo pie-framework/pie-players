@@ -371,6 +371,23 @@ alone sets `nds-icons`, links no Roboto or Font Awesome stylesheet and serves fr
 a Renaissance origin, so its buttons keep the Roboto and Font Awesome Free they
 load today. Row verification dates are unchanged.
 
+On 2026-12-08 `ServerTTSProvider` gained `speakSegments`, so a word-mode read
+reaches the server in as few requests as its transport allows. On the custom
+transport a read's segments share a request of up to 3000 characters, the first
+up to 500 spoken ones, with each structural pause a `<break time="…ms"/>` and
+`&` and `<` escaped; the pie transport still requests each segment, fetching the
+next while one plays, because its servers apply rate and pitch to plain text
+only. `TTSPlaybackStart` gained an optional `planRange`, the plan offsets a
+playback voices, which the toolkit highlights when that playback has no speech
+marks. Checked against the checkouts of Hosts A, C, P, R and V and Host S's story
+branch, each scan reaching `@pie-players` imports; Host M's checkout holds no
+source on its current branch. No host implements a TTS provider or reads a
+playback start. Hosts A, R and S set the custom transport, so their requests now
+carry break tags and escaped text: Host R's endpoint hands the text to
+`tts-server-sc`, whose 3000-character limit the requests stay within, and Host
+A's and Host S's hand it through their own backend to the same service. Row
+verification dates are unchanged.
+
 The 2026-09-17 session-commit change was checked against the
 recorded rows rather than re-derived from the checkouts. It renames and removes
 nothing: `pie-item-player` gains one opt-in property, `session-snapshot`, one

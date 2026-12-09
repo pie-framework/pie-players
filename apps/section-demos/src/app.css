@@ -1,5 +1,10 @@
 @import "tailwindcss";
 /*
+ * Tailwind scans this app's own files only. demo-ui's version selector styles
+ * itself with utility classes, so its source is named here.
+ */
+@source "../../demo-ui/src/ElementVersionSelector.svelte";
+/*
  * Tailwind v4 + daisyUI v5: theme configuration lives here, in CSS.
  * `themes: all` compiles every built-in daisyUI theme so the demo theme
  * selector (DAISY_DEFAULT_THEMES) actually applies each option.

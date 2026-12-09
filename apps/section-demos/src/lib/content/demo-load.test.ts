@@ -1,6 +1,9 @@
 import { plugin } from "bun";
 import { describe, expect, test } from "bun:test";
-import { ESM_DEMO_ELEMENT_VERSIONS } from "@pie-players/demo-ui/element-versions";
+import {
+	applyOverridesToSection,
+	ESM_DEMO_ELEMENT_VERSIONS,
+} from "@pie-players/demo-ui/element-versions";
 import { parsePackageName } from "@pie-players/pie-players-shared/pie";
 
 // The content globs a gitignored fixture through Vite's `import.meta.glob`,
@@ -84,5 +87,28 @@ describe("loadDemoRouteDataById", () => {
 				expect(section).toBe(authored);
 			}
 		}
+	});
+
+	test("gives the versions its section loads at, for a page that gets the section elsewhere", () => {
+		// The session demo's server returns the authored section, as a backend
+		// would; the page loads it at these versions.
+		for (const player of ["esm", "iife", "preloaded"]) {
+			const url = new URL(
+				`http://demo.test/session-hydrate-db?player=${player}`,
+			);
+			const data = loadDemoRouteDataById("session-hydrate-db", url);
+			const authored =
+				data.demoPages.find((page) => page.id === data.activeDemoPageId)
+					?.section ?? null;
+			expect(applyOverridesToSection(authored, data.elementVersions)).toEqual(
+				data.section,
+			);
+		}
+		const url = new URL("http://demo.test/session-hydrate-db?player=esm");
+		const { elementVersions } = loadDemoRouteDataById(
+			"session-hydrate-db",
+			url,
+		);
+		expect(elementVersions).toEqual(ESM_DEMO_ELEMENT_VERSIONS);
 	});
 });

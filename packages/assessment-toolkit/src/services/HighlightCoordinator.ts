@@ -142,6 +142,37 @@ const HIGHLIGHT_STYLES = `
         color: var(--pie-annotation-highlight-color, inherit);
       }
 
+      /* An image inside an annotation takes 35% of the fill, not all of it.
+         Chromium and WebKit paint a highlight's background over a replaced
+         element in its range (img in both, iframe, object and embed in
+         Chromium, canvas and video in WebKit), so the opaque fills above hid
+         it behind a block of the colour; Firefox paints half of an opaque fill
+         there, which washed it out. 35% still shows the highlight and keeps
+         black on white inside the image at 7:1 or more, and at one half or
+         less all three engines paint the same tint. Inline SVG is not painted
+         over. Print sets the fills aside below, so this is for the screen. */
+      @media not print {
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-yellow) {
+          background-color: color-mix(in srgb, var(--pie-annotation-yellow-highlight, #fef4ca) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-green) {
+          background-color: color-mix(in srgb, var(--pie-annotation-green-highlight, #d3f0e2) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-blue) {
+          background-color: color-mix(in srgb, var(--pie-annotation-blue-highlight, #d3f0fb) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-pink) {
+          background-color: color-mix(in srgb, var(--pie-annotation-pink-highlight, #ffcfd7) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-orange) {
+          background-color: color-mix(in srgb, var(--pie-annotation-orange-highlight, #ffd280) 35%, transparent);
+        }
+      }
+
       /* The base light/dark pair is fixed: #4221d5 on light, #9c89ec on dark.
          One value cannot serve both -- #4221d5 is 2.41:1 on black and #9c89ec is
          2.85:1 on white -- so neither of those two consults the theme accent,

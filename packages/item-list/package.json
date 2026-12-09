@@ -54,7 +54,7 @@
 		"check": "svelte-check --tsconfig ./tsconfig.json"
 	},
 	"dependencies": {
-		"@pie-element/shared-types": "0.2.3",
+		"@pie-element/shared-types": "0.2.7",
 		"@pie-players/pie-item-player": "workspace:*",
 		"@pie-players/pie-players-shared": "workspace:*"
 	},

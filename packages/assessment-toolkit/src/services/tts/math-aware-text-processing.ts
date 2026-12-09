@@ -7,6 +7,8 @@ import {
 import { canonicalizeMathML } from "./mathml-sanitization.js";
 import {
 	collectVisibleTextAndMap,
+	explicitBreakMsOf,
+	holdsSpokenText,
 	type NormalizedTextMap,
 	type TextProcessingOptions,
 	isLineBreakElement,
@@ -439,7 +441,12 @@ const collectMathAware = (
 		}
 		if (node.nodeType !== 1) return;
 		const element = node as Element;
-		if (isLineBreakElement(element)) {
+		// A pause with no text to speak, such as an empty answer blank, separates
+		// the words around it as a `<br>` does.
+		if (
+			isLineBreakElement(element) ||
+			(explicitBreakMsOf(element) !== null && !holdsSpokenText(element, root))
+		) {
 			acc.pendingLineBreak = true;
 			return;
 		}

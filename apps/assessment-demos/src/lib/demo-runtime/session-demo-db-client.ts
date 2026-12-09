@@ -1,3 +1,9 @@
+import {
+	deleteSessionDemoSnapshot,
+	loadSessionDemoActivity as loadActivity,
+	loadSessionDemoSnapshot,
+	saveSessionDemoSnapshot,
+} from "@pie-players/demo-ui/session-demo-db-client";
 import type { SectionControllerSessionState } from "@pie-players/pie-players-shared/types";
 
 /**
@@ -115,109 +121,42 @@ export function createSessionDemoSeedPayload(
 	};
 }
 
-function keyQuery(assessmentId: string, attemptId: string): string {
-	const query = new URLSearchParams({
-		assessmentId,
-		attemptId,
-	});
-	return query.toString();
+/** An attempt, the way the assessment-demos routes key a snapshot. */
+interface AttemptSnapshotKey {
+	assessmentId: string;
+	attemptId: string;
 }
 
-export async function bootstrapSessionDemoDb(
-	payload: SessionDemoSeedPayload,
+const keyFields = ({ assessmentId, attemptId }: AttemptSnapshotKey) => ({
+	assessmentId,
+	attemptId,
+});
+
+export async function loadSessionDemoActivity(
+	args: AttemptSnapshotKey & { reset?: boolean },
+): Promise<SessionDemoActivityLoadResponse> {
+	return (await loadActivity(
+		keyFields(args),
+		args.reset === true,
+	)) as SessionDemoActivityLoadResponse;
+}
+
+export async function loadSnapshotFromSessionDb(
+	args: AttemptSnapshotKey,
+): Promise<AssessmentSessionSnapshot | null> {
+	return (await loadSessionDemoSnapshot(
+		keyFields(args),
+	)) as AssessmentSessionSnapshot | null;
+}
+
+export function saveSnapshotToSessionDb(
+	args: AttemptSnapshotKey & { snapshot: AssessmentSessionSnapshot | null },
 ): Promise<void> {
-	const response = await fetch("/api/session-demo/bootstrap", {
-		method: "POST",
-		headers: {
-			"content-type": "application/json",
-		},
-		body: JSON.stringify(payload),
-	});
-	if (!response.ok) {
-		const errorPayload = await response.json().catch(() => ({}));
-		throw new Error(
-			typeof errorPayload?.error === "string"
-				? errorPayload.error
-				: `Failed to bootstrap assessment session demo DB (${response.status})`,
-		);
-	}
+	return saveSessionDemoSnapshot(keyFields(args), args.snapshot);
 }
 
-export async function loadSessionDemoActivity(args: {
-	assessmentId: string;
-	attemptId: string;
-	reset?: boolean;
-}): Promise<SessionDemoActivityLoadResponse> {
-	const response = await fetch("/api/session-demo/activity/load", {
-		method: "POST",
-		headers: {
-			"content-type": "application/json",
-		},
-		body: JSON.stringify({
-			assessmentId: args.assessmentId,
-			attemptId: args.attemptId,
-			reset: args.reset === true,
-		}),
-	});
-	if (!response.ok) {
-		const errorPayload = await response.json().catch(() => ({}));
-		throw new Error(
-			typeof errorPayload?.error === "string"
-				? errorPayload.error
-				: `Failed to load assessment session demo activity (${response.status})`,
-		);
-	}
-	return (await response.json()) as SessionDemoActivityLoadResponse;
-}
-
-export async function loadSnapshotFromSessionDb(args: {
-	assessmentId: string;
-	attemptId: string;
-}): Promise<AssessmentSessionSnapshot | null> {
-	const response = await fetch(
-		`/api/session-demo/snapshot?${keyQuery(args.assessmentId, args.attemptId)}`,
-	);
-	if (!response.ok) return null;
-	const payload = await response.json().catch(() => ({}));
-	return payload?.snapshot || null;
-}
-
-export async function saveSnapshotToSessionDb(args: {
-	assessmentId: string;
-	attemptId: string;
-	snapshot: AssessmentSessionSnapshot | null;
-}): Promise<void> {
-	const response = await fetch("/api/session-demo/snapshot", {
-		method: "PUT",
-		headers: {
-			"content-type": "application/json",
-		},
-		body: JSON.stringify({
-			assessmentId: args.assessmentId,
-			attemptId: args.attemptId,
-			snapshot: args.snapshot,
-		}),
-	});
-	if (!response.ok) {
-		throw new Error(
-			`Failed to save assessment session snapshot (${response.status})`,
-		);
-	}
-}
-
-export async function deleteSnapshotFromSessionDb(args: {
-	assessmentId: string;
-	attemptId: string;
-}): Promise<void> {
-	const response = await fetch(
-		`/api/session-demo/snapshot?${keyQuery(args.assessmentId, args.attemptId)}`,
-		{
-			method: "DELETE",
-		},
-	);
-	if (!response.ok) {
-		throw new Error(
-			`Failed to delete assessment session snapshot (${response.status})`,
-		);
-	}
+export function deleteSnapshotFromSessionDb(
+	args: AttemptSnapshotKey,
+): Promise<void> {
+	return deleteSessionDemoSnapshot(keyFields(args));
 }

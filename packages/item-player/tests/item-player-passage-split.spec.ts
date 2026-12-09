@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import { openDemoMenuIfCollapsed } from "../../../test-support/demo-menu";
 import {
 	FOCUS_RING_SCHEMES,
@@ -128,9 +128,8 @@ test.describe("pie-item-player passage layout", () => {
 		await page.keyboard.press("End");
 		await expect(divider).toHaveAttribute("aria-valuenow", "80");
 
-		const results = await new AxeBuilder({ page })
+		const results = await axeBuilder(page)
 			.include("pie-item-player .pie-item-player-split-divider")
-			.disableRules(mediaDisabledAxeRules())
 			.analyze();
 		await checkMedia(page, "pie-item-player .pie-item-player-split-divider");
 		expect(results.violations).toEqual([]);

@@ -400,7 +400,7 @@
       "name": "@pie-players/pie-item-list",
       "version": "1.0.0-beta.13",
       "dependencies": {
-        "@pie-element/shared-types": "0.2.3",
+        "@pie-element/shared-types": "0.2.7",
         "@pie-players/pie-item-player": "workspace:*",
         "@pie-players/pie-players-shared": "workspace:*",
       },
@@ -1430,7 +1430,7 @@
 
     "@pie-element/shared-player-events": ["@pie-element/shared-player-events@0.2.6-next.20261208062212", "", {}, "sha512-w2/ENwhgmGkXWwTdIU0NCO2UA8jkKDqvfeIJ2iNSM8GKz9TZtdJZntakYFYiJDZjla1rbjVJSSL9KcaKj+MBiw=="],
 
-    "@pie-element/shared-types": ["@pie-element/shared-types@0.2.3", "", {}, "sha512-pTsBNs52Jsau8z57l4o5UnGUfw0SjvnbILP7PWMZTLj0VhsxEAmz6BAnzOQPqOOx9xQk66Fs5ZX0jadtfFgbZQ=="],
+    "@pie-element/shared-types": ["@pie-element/shared-types@0.2.7", "", {}, "sha512-DgqV5gvPZjEFTrjDwWdluVI/fpbxxmnpK9Rrl4Ki27T4GW8MQR7hRNj9fEhCL3MpdmzIbbjnhgJ6rWsGqwlS0Q=="],
 
     "@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.10", "", { "dependencies": { "@pie-element/shared-types": "0.2.7", "dompurify": "^3.4.18" } }, "sha512-Q3f27RqS66McDwyy1BdfhojpvCgITHV5S7snY2uN/4XMzZRlou5eoahfb+YWlhJ//KsRtOzufhRmg1H4kSO2Bg=="],
 
@@ -3107,8 +3107,6 @@
     "@pie-element/shared-i18n/@pie-players/pie-context": ["@pie-players/pie-context@1.0.0-beta.12", "", {}, "sha512-ifR38+KrOaxd9j4FIvcrPEgfxdK0dUOwracGxjxgX/PzjPYGdCbAeU+CrqRGaY1uTsu56vGMuqBM0Lb4qNYeCw=="],
 
     "@pie-element/shared-i18n/@pie-players/pie-language-tags": ["@pie-players/pie-language-tags@1.0.0-beta.9", "", {}, "sha512-PEnS9LeqgZeNb+Qp07s0doUrUxu/80l3aS9WPAJZDnzLnEJhg1D4CRApLqKQvaoMiFtkymSV+qJhzta0t+6sQQ=="],
-
-    "@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.7", "", {}, "sha512-DgqV5gvPZjEFTrjDwWdluVI/fpbxxmnpK9Rrl4Ki27T4GW8MQR7hRNj9fEhCL3MpdmzIbbjnhgJ6rWsGqwlS0Q=="],
 
     "@pie-framework/math-validation/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
 

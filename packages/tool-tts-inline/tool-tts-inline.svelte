@@ -1388,7 +1388,7 @@ the runtime context supplies a TTS service.
 		);
 	}
 
-	/* The NDS trigger takes none of the hooks and keeps its accent while open. Its
+	/* The NDS trigger takes only the rest hook and keeps its accent while open. Its
 	   button owns the fill, so only the foreground hook could reach it, and a
 	   host's active foreground, chosen against its active fill, lands on the
 	   page instead: white on white for the calculator's pairing. */

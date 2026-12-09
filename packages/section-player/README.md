@@ -975,7 +975,9 @@ right-to-left direction, like a `right` section toolbar. On a card narrower than
 so it keeps out of the content at 320px and at 400% zoom; the card measures its
 own width, so a card in a narrow column of a custom layout gets the bar too. The
 rail returns once the card is 544px wide, so a scrollbar that comes or goes with
-the switch cannot flip it back.
+the switch cannot flip it back. A card sized to its content can grow when it
+moves to the bar, which lays the heading and every tool out in one row; that
+growth does not count toward the 544px.
 
 The toolbar keeps one node, right after the card heading, in both positions.
 Keyboard and reading order are the same (heading, tools, content), and tools

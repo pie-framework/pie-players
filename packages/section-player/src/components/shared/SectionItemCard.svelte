@@ -68,8 +68,7 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 	import { resolveCardTitle } from "./card-title.js";
 	import {
 		DEFAULT_CARD_TOOLBAR_POSITION,
-		observeCardWidth,
-		resolveCardRailFits,
+		observeCardRailFit,
 		resolveShownCardToolbarPosition,
 		type SectionPlayerCardToolbarPosition,
 	} from "./card-toolbar-position.js";
@@ -250,9 +249,7 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 	// Only a card configured for the rail measures itself, from scratch each time.
 	$effect(() => {
 		if (!cardNode || contextToolbarPosition !== "right") return;
-		let fits: boolean | null = null;
-		return observeCardWidth(cardNode, (width) => {
-			fits = resolveCardRailFits(width, fits);
+		return observeCardRailFit(cardNode, (fits) => {
 			railFits = fits;
 		});
 	});

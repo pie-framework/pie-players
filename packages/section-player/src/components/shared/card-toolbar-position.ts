@@ -22,7 +22,9 @@ export const CARD_TOOLBAR_RAIL_MIN_WIDTH_PX = 480;
  * switch itself can change the card's width: it changes the card's height, so a
  * pane's classic scrollbar (about 17px) comes or goes, and a container sized to
  * its content counts the rail's own column (about 3rem). The gap is wider than
- * both, so neither can flip the card back and forth.
+ * both. A content-sized card can also grow in the bar, whose header row holds
+ * the heading and every tool side by side; `observeCardRailFit` measures that
+ * growth and discounts it, so the card cannot flip back and forth either way.
  */
 export const CARD_TOOLBAR_RAIL_RETURN_WIDTH_PX = CARD_TOOLBAR_RAIL_MIN_WIDTH_PX + 64;
 
@@ -38,17 +40,20 @@ export function normalizeCardToolbarPosition(
 /**
  * Whether a card of `width` has room for the rail, given the previous answer:
  * `null` before any measurement, and kept while the card has no width (hidden
- * in a closed tab, say).
+ * in a closed tab, say). `barGrowthPx` is how much wider the card became when it
+ * moved to the bar; a card in the bar is judged by the width it would have in
+ * the rail.
  */
 export function resolveCardRailFits(
 	width: number,
 	railFits: boolean | null,
+	barGrowthPx = 0,
 ): boolean | null {
 	if (width <= 0) return railFits;
-	return width >=
-		(railFits === false
-			? CARD_TOOLBAR_RAIL_RETURN_WIDTH_PX
-			: CARD_TOOLBAR_RAIL_MIN_WIDTH_PX);
+	if (railFits === false) {
+		return width - Math.max(0, barGrowthPx) >= CARD_TOOLBAR_RAIL_RETURN_WIDTH_PX;
+	}
+	return width >= CARD_TOOLBAR_RAIL_MIN_WIDTH_PX;
 }
 
 /** The position a card shows: the configured one, except a rail with no room shows at the top. */
@@ -89,5 +94,38 @@ export function observeCardWidth(
 	return () => {
 		cancelAnimationFrame(frame);
 		observer.disconnect();
+	};
+}
+
+/**
+ * Reports whether a rail card has room for its rail: on the call, then as its
+ * width changes. When the card moves to the bar, the frame after the switch
+ * measures how much wider the bar made it, which is the card's own doing and
+ * not room it was given, and later decisions discount it.
+ */
+export function observeCardRailFit(
+	node: HTMLElement,
+	onFits: (railFits: boolean | null) => void,
+): () => void {
+	let railFits: boolean | null = null;
+	let barGrowth = 0;
+	let settleFrame = 0;
+	const stopWidth = observeCardWidth(node, (width) => {
+		const next = resolveCardRailFits(width, railFits, barGrowth);
+		if (next === railFits) return;
+		const movedToBar = next === false;
+		railFits = next;
+		barGrowth = 0;
+		onFits(railFits);
+		if (movedToBar && typeof requestAnimationFrame === "function") {
+			cancelAnimationFrame(settleFrame);
+			settleFrame = requestAnimationFrame(() => {
+				barGrowth = Math.max(0, node.offsetWidth - width);
+			});
+		}
+	});
+	return () => {
+		cancelAnimationFrame(settleFrame);
+		stopWidth();
 	};
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { contrastRatio, resolveColors } from "../../../test-support/contrast";
 import { expectDemoChromeReady } from "../../../test-support/demo-menu";
 
 const DEMO_PATH = "/tts-ssml?mode=candidate&layout=splitpane";
@@ -433,39 +434,6 @@ test.describe("section theme and color scheme integration", () => {
 			".pie-tool-color-scheme__option--active",
 		);
 		const hoverOption = options.nth(1);
-		const contrastProbe = await page.evaluateHandle(() => {
-			const canvas = document.createElement("canvas");
-			canvas.width = 1;
-			canvas.height = 1;
-			const context = canvas.getContext("2d", { willReadFrequently: true });
-			if (!context) throw new Error("Canvas color parser unavailable");
-			return {
-				ratio(foreground: string, background: string) {
-					const parse = (value: string) => {
-						context.clearRect(0, 0, 1, 1);
-						context.fillStyle = "rgba(1, 2, 3, 0.5)";
-						context.fillStyle = value;
-						context.fillRect(0, 0, 1, 1);
-						return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-					};
-					const luminance = (value: string) => {
-						const channels = parse(value).map((channel) => {
-							const normalized = channel / 255;
-							return normalized <= 0.04045
-								? normalized / 12.92
-								: ((normalized + 0.055) / 1.055) ** 2.4;
-						});
-						return (
-							0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
-						);
-					};
-					const a = luminance(foreground);
-					const b = luminance(background);
-					return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-				},
-			};
-		});
-
 		for (const schemeId of schemeIds) {
 			await page.evaluate(async (id) => {
 				const host =
@@ -533,15 +501,29 @@ test.describe("section theme and color scheme integration", () => {
 				};
 			});
 
-			const ratios = await contrastProbe.evaluate(
-				(probe, values) => ({
-					active: probe.ratio(values.active.color, values.active.background),
-					hover: probe.ratio(values.hover.color, values.hover.background),
-					normal: probe.ratio(values.normal.color, values.normal.background),
-					focus: probe.ratio(values.active.outline, values.active.background),
-				}),
-				states,
-			);
+			const [
+				activeInk,
+				activeFill,
+				activeOutline,
+				hoverInk,
+				hoverFill,
+				normalInk,
+				normalFill,
+			] = await resolveColors(page, [
+				states.active.color,
+				states.active.background,
+				states.active.outline,
+				states.hover.color,
+				states.hover.background,
+				states.normal.color,
+				states.normal.background,
+			]);
+			const ratios = {
+				active: contrastRatio(activeInk, activeFill),
+				hover: contrastRatio(hoverInk, hoverFill),
+				normal: contrastRatio(normalInk, normalFill),
+				focus: contrastRatio(activeOutline, activeFill),
+			};
 			expect(
 				ratios.active,
 				`${schemeId} selected text (${states.active.color} on ${states.active.background})`,
@@ -592,29 +574,6 @@ test.describe("section theme and color scheme integration", () => {
 		const result = await activeOption.evaluate((element) => {
 			const computed = getComputedStyle(element);
 			const rootStyle = getComputedStyle(document.documentElement);
-			const canvas = document.createElement("canvas");
-			canvas.width = 1;
-			canvas.height = 1;
-			const context = canvas.getContext("2d", { willReadFrequently: true });
-			if (!context) throw new Error("Canvas color parser unavailable");
-			const luminance = (value: string) => {
-				context.clearRect(0, 0, 1, 1);
-				context.fillStyle = value;
-				context.fillRect(0, 0, 1, 1);
-				const channels = [
-					...context.getImageData(0, 0, 1, 1).data.slice(0, 3),
-				].map((channel) => {
-					const normalized = channel / 255;
-					return normalized <= 0.04045
-						? normalized / 12.92
-						: ((normalized + 0.055) / 1.055) ** 2.4;
-				});
-				return (
-					0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
-				);
-			};
-			const foreground = luminance(computed.color);
-			const background = luminance(computed.backgroundColor);
 			return {
 				color: computed.color,
 				background: computed.backgroundColor,
@@ -622,15 +581,16 @@ test.describe("section theme and color scheme integration", () => {
 				daisyBaseContent: rootStyle
 					.getPropertyValue("--color-base-content")
 					.trim(),
-				ratio:
-					(Math.max(foreground, background) + 0.05) /
-					(Math.min(foreground, background) + 0.05),
 			};
 		});
+		const [ink, fill] = await resolveColors(page, [
+			result.color,
+			result.background,
+		]);
 
 		expect(result.pieButtonColor).toBe(result.daisyBaseContent);
 		expect(
-			result.ratio,
+			contrastRatio(ink, fill),
 			`DaisyUI valentine selected text (${result.color} on ${result.background})`,
 		).toBeGreaterThanOrEqual(4.5);
 	});
@@ -695,69 +655,33 @@ test.describe("section theme and color scheme integration", () => {
 					".pie-section-player-tabbed-content",
 				);
 				if (!track || !frame) throw new Error("Toggle track not found");
-				const canvas = document.createElement("canvas");
-				canvas.width = 1;
-				canvas.height = 1;
-				const context = canvas.getContext("2d", { willReadFrequently: true });
-				if (!context) throw new Error("Canvas color parser unavailable");
-				const parse = (value: string) => {
-					context.clearRect(0, 0, 1, 1);
-					context.fillStyle = "rgba(1, 2, 3, 0.5)";
-					context.fillStyle = value;
-					context.fillRect(0, 0, 1, 1);
-					return [...context.getImageData(0, 0, 1, 1).data];
-				};
-				const opaque = (value: string) => parse(value)[3] === 255;
-				const luminance = (value: string) => {
-					const channels = parse(value)
-						.slice(0, 3)
-						.map((channel) => {
-							const normalized = channel / 255;
-							return normalized <= 0.04045
-								? normalized / 12.92
-								: ((normalized + 0.055) / 1.055) ** 2.4;
-						});
-					return (
-						0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
-					);
-				};
-				const ratio = (foreground: string, background: string) => {
-					const a = luminance(foreground);
-					const b = luminance(background);
-					return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-				};
-				const trackStyle = getComputedStyle(track);
-				const frameStyle = getComputedStyle(frame);
-				const surface = opaque(trackStyle.backgroundColor)
-					? trackStyle.backgroundColor
-					: frameStyle.backgroundColor;
-				const tabStyle = getComputedStyle(tab);
 				const selected = track.querySelector<HTMLElement>(
 					".pie-section-player-tab--active",
 				);
 				if (!selected) throw new Error("Selected tab not found");
+				const trackStyle = getComputedStyle(track);
 				const selectedStyle = getComputedStyle(selected);
 				return {
-					color: tabStyle.color,
-					surface,
+					color: getComputedStyle(tab).color,
+					track: trackStyle.backgroundColor,
+					frame: getComputedStyle(frame).backgroundColor,
 					border: trackStyle.borderTopColor,
 					selectedColor: selectedStyle.color,
 					selectedFill: selectedStyle.backgroundColor,
-					text: ratio(tabStyle.color, surface),
-					boundary: ratio(
-						trackStyle.borderTopColor,
-						frameStyle.backgroundColor,
-					),
-					selectedText: ratio(
-						selectedStyle.color,
-						selectedStyle.backgroundColor,
-					),
-					selectedFillAgainstTrack: ratio(
-						selectedStyle.backgroundColor,
-						surface,
-					),
 				};
 			});
+			const [color, track, frame, border, selectedColor, selectedFill] =
+				await resolveColors(page, [
+					measured.color,
+					measured.track,
+					measured.frame,
+					measured.border,
+					measured.selectedColor,
+					measured.selectedFill,
+				]);
+			const opaqueTrack = track.a === 1;
+			const surface = opaqueTrack ? track : frame;
+			const surfaceValue = opaqueTrack ? measured.track : measured.frame;
 
 			// Chromium interpolates a colour transition in oklab, so an `oklab()`
 			// computed value here means the read landed mid-flight and the ratios
@@ -765,7 +689,7 @@ test.describe("section theme and color scheme integration", () => {
 			// 4.19:1 in flight against 5.44:1 settled under Light Gray on Dark Gray.
 			for (const [label, value] of Object.entries({
 				"unselected ink": measured.color,
-				surface: measured.surface,
+				surface: surfaceValue,
 				"selected ink": measured.selectedColor,
 				"selected fill": measured.selectedFill,
 			})) {
@@ -776,15 +700,15 @@ test.describe("section theme and color scheme integration", () => {
 			}
 
 			expect(
-				measured.text,
-				`${schemeId} unselected tab text (${measured.color} on ${measured.surface})`,
+				contrastRatio(color, surface),
+				`${schemeId} unselected tab text (${measured.color} on ${surfaceValue})`,
 			).toBeGreaterThanOrEqual(4.5);
 			expect(
-				measured.boundary,
+				contrastRatio(border, frame),
 				`${schemeId} toggle track boundary (${measured.border})`,
 			).toBeGreaterThanOrEqual(3);
 			expect(
-				measured.selectedText,
+				contrastRatio(selectedColor, selectedFill),
 				`${schemeId} selected tab text (${measured.selectedColor} on ${measured.selectedFill})`,
 			).toBeGreaterThanOrEqual(4.5);
 			// The pill is what marks the selection, so it owes 1.4.11's non-text
@@ -792,8 +716,8 @@ test.describe("section theme and color scheme integration", () => {
 			// a palette, so the fill stays the pinned brand hue.
 			if (schemeId !== "default") {
 				expect(
-					measured.selectedFillAgainstTrack,
-					`${schemeId} selected pill against the track (${measured.selectedFill} on ${measured.surface})`,
+					contrastRatio(selectedFill, surface),
+					`${schemeId} selected pill against the track (${measured.selectedFill} on ${surfaceValue})`,
 				).toBeGreaterThanOrEqual(3);
 			}
 		}

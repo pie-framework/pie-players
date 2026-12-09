@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import type { AssessmentPlayerRuntimeHostContract } from "@pie-players/pie-assessment-player";
 import type { SectionControllerHandle, ToolkitCoordinator } from "@pie-players/pie-assessment-toolkit";
 import type { SectionControllerSessionState } from "@pie-players/pie-players-shared/types";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 
 const player = "pie-assessment-player-default";
 const firstChoice = 'input[type="radio"][value="a"]';
@@ -185,7 +185,7 @@ test("failed restoration preserves answers and offers accessible keyboard retry"
 	await expectSavedAnswerIntact(page);
 	expect(await page.evaluate(() => window.assessmentRestore.errors)).toBe(1);
 	await page.setViewportSize({ width: 320, height: 800 });
-	const axe = await new AxeBuilder({ page }).include(sectionHost).disableRules(mediaDisabledAxeRules()).analyze();
+	const axe = await axeBuilder(page).include(sectionHost).analyze();
 	await checkMedia(page, sectionHost);
 	expect(axe.violations).toEqual([]);
 	const retry = host.getByRole("button", { name: "Retry", exact: true });

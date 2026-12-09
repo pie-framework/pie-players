@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contrastRatio } from "../../../test-support/contrast";
 import { categorySlug, normalizeCategory } from "../categories.ts";
 import data from "../periodic-table-data.json";
 
@@ -26,29 +27,6 @@ const AUTHORED_FILLS = [
 ] as const;
 
 const PINNED_INK = "#111827";
-
-const hexToRgb = (hex: string): [number, number, number] => {
-	const normalized = hex.replace("#", "");
-	return [0, 2, 4].map((index) =>
-		Number.parseInt(normalized.slice(index, index + 2), 16),
-	) as [number, number, number];
-};
-
-const relativeLuminance = ([red, green, blue]: [number, number, number]) => {
-	const toLinear = (channel: number) => {
-		const value = channel / 255;
-		return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-	};
-	return (
-		0.2126 * toLinear(red) + 0.7152 * toLinear(green) + 0.0722 * toLinear(blue)
-	);
-};
-
-const contrastRatio = (foreground: string, background: string): number => {
-	const fg = relativeLuminance(hexToRgb(foreground));
-	const bg = relativeLuminance(hexToRgb(background));
-	return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
-};
 
 describe("periodic table category encoding", () => {
 	test("every category fill collapses into the palette by the shared share", () => {

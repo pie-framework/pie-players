@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contrastRatio } from "../../../test-support/contrast";
 
 const source = await Bun.file(
 	new URL(
@@ -18,31 +19,6 @@ const cssRuleBody = (selector: string): string => {
 		throw new Error(`Could not parse CSS rule for ${selector}`);
 	}
 	return source.slice(openBrace + 1, closeBrace);
-};
-
-const hexToRgb = (hex: string): [number, number, number] => {
-	const normalized = hex.replace("#", "");
-	return [0, 2, 4].map((index) =>
-		Number.parseInt(normalized.slice(index, index + 2), 16),
-	) as [number, number, number];
-};
-
-const relativeLuminance = ([red, green, blue]: [number, number, number]) => {
-	const toLinear = (channel: number) => {
-		const value = channel / 255;
-		return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-	};
-	return (
-		0.2126 * toLinear(red) + 0.7152 * toLinear(green) + 0.0722 * toLinear(blue)
-	);
-};
-
-const contrastRatio = (foreground: string, background: string): number => {
-	const fg = relativeLuminance(hexToRgb(foreground));
-	const bg = relativeLuminance(hexToRgb(background));
-	const lighter = Math.max(fg, bg);
-	const darker = Math.min(fg, bg);
-	return (lighter + 0.05) / (darker + 0.05);
 };
 
 describe("tool-calculator-inline active trigger styling contract", () => {

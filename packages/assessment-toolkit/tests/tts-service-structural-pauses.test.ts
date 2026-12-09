@@ -1008,6 +1008,27 @@ describe("TTSService structural pauses", () => {
 		expect(service.getState()).toBe(PlaybackState.PAUSED);
 	});
 
+	test("setPlaybackRate while paused does not restart a plan-speaking provider whose playback reports no plan range", async () => {
+		const impl = new MockTTSImpl(true);
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "browser", true));
+		(service as any).state = PlaybackState.PAUSED;
+		(service as any).currentText = "First sentence. Second sentence.";
+		(service as any).seekSegments = [
+			{ text: "First sentence.", startOffset: 0, pauseMsAfter: 0 },
+			{ text: "Second sentence.", startOffset: 16, pauseMsAfter: 0 },
+		] as TTSSpeechSegment[];
+		(service as any).activePlaybackRate = 1;
+		(service as any).playbackSynthesizedAhead = false;
+
+		await service.setPlaybackRate(1.25);
+
+		expect(impl.settingsUpdates).toContainEqual({ rate: 1.25 });
+		expect(impl.stopCalls).toBe(0);
+		expect(impl.segmentCalls).toHaveLength(0);
+		expect(service.getState()).toBe(PlaybackState.PAUSED);
+	});
+
 	test("a seek whose restart fails moves to error and rethrows", async () => {
 		const impl = new MockTTSImpl(true);
 		const service = new TTSService();

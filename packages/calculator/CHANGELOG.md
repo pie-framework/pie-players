@@ -1,5 +1,9 @@
 # @pie-players/pie-calculator
 
+## 1.0.0-beta.13
+
+No changes in this release.
+
 ## 1.0.0-beta.12
 
 No changes in this release.
@@ -15,9 +19,9 @@ No changes in this release.
 - cdedeb8: Every package now ships a `LICENSE` file, the published bundles keep the `@license` notices of the libraries they inline (DOMPurify, lit, MathJax, speech-rule-engine, MathLive, Compute Engine, JSXGraph), and every package that inlines third-party code ships a `THIRD-PARTY-LICENSES.txt` beside its bundles with each inlined package's version and full licence text; builds used to strip the notices. `@pie-players/pie-calculator-cortex`'s licence file is now the MIT text plus the third-party notices.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 
 ## 1.0.0-beta.9
@@ -93,7 +97,7 @@ No changes in this release.
   adapter narrows `CalculatorProviderInit`. Cortex already had all three and is the
   model; the rule is stated on the two contract interfaces so a host reading one
   adapter knows where to look in the others.
-  
+
   GeoGebra's `GeoGebraCalculatorProviderConfig` typed its `initialize()` argument
   while the identically-suffixed Desmos type typed `createCalculator()` -- the same
   name for opposite lifecycles in sibling packages a host picks between. It is now
@@ -103,25 +107,25 @@ No changes in this release.
   credential, so the narrowing is what says `apiKey` and `proxyEndpoint` cannot be
   honoured there, and narrowing `createCalculator` removed an
   `as GeoGebraCalculatorSettings` cast.
-  
+
   Desmos's `DesmosCalculatorConfig` is renamed `DesmosCalculatorSettings`, since it
   is the settings shape and the other two adapters already said so. It takes
   `CalculatorProviderInit` whole -- Desmos is the one adapter that needs a
   credential -- so it declares no init alias, and the contract records that as the
   rule rather than an omission.
-  
+
   Cortex exported `CortexCalculatorProviderInit` but typed `initialize()` with the
   un-narrowed contract type, so `initialize({ apiKey })` compiled against a local
   engine that has nothing to authenticate. The signature now uses the narrowed
   type.
-  
+
   No consumer breaks: verified against all three consumer checkouts on 2026-08-27,
   none of which imports any calculator type, and no checkout offers GeoGebra.
 - 8bb668b: Add a separately packaged GeoGebra calculator suite with provider, full tool,
   inline trigger, tests, documentation, and a section-player demo. Basic requests
   map to GeoGebra Scientific, while scientific and graphing use their matching
   embedded apps.
-  
+
   Move calculator lifecycle and UI into a provider-neutral shared package, keep
   vendor settings in their implementation packages, and select implementations
   through the same `provider.init`, `provider.runtime`, and `settings` schema.
@@ -129,14 +133,14 @@ No changes in this release.
   load and runtime `proxyEndpoint` initialization for existing clients. The
   packaged composition selects the GeoGebra element and lazy bundle from the same
   provider config used by the toolkit.
-  
+
   Document that PIE bundles only MIT-licensed adapter code, not either vendor
   application. Clarify the separate Desmos and GeoGebra license obligations,
   runtime credential boundary, attribution, and self-hosting restrictions.
 - 3544e9d: Move Desmos per-instance configuration to the Desmos adapter package, and align the calculator contract with the TTS one. `@pie-players/pie-calculator` no longer exports the Desmos settings type or accepts `desmos` on `CalculatorProviderConfig`; import `DesmosCalculatorSettings` and `DesmosCalculatorProviderConfig` from `@pie-players/pie-calculator-desmos` instead.
-  
+
   `CalculatorProvider` and `Calculator` stay un-parameterized, matching `ITTSProvider` in `@pie-players/pie-tts`. An adapter extends `CalculatorProviderConfig` and narrows `createCalculator`'s argument in its own class signature, which is what gives a caller holding the concrete provider the precise type; a type parameter on the interface would add nothing, since a provider narrowing that argument satisfies it either way. `CalculatorProvider.initialize` now takes an optional `CalculatorProviderInit` — vendor credentials and an instrumentation callback — so a provider that authenticates is describable by the contract rather than by a structural mirror. `DesmosToolProvider` is typed by `CalculatorProvider` from the contract package, the way `TTSToolProvider` is typed by `ITTSProvider`, and reaches `@pie-players/pie-calculator-desmos` only inside a method body: that package is an optional peer, and a top-level type import from it would reach the toolkit's published declarations and make the optional peer required for anyone type-checking without `skipLibCheck`.
-  
+
   The runtime shape is `{ restrictedMode, settings: { … } }`, one vendor-neutral field for every adapter, so an adapter can own typed configuration without leaking provider knowledge into the generic package. The consumer dependency pad records no documented host importing any calculator type, so the listed hosts are unaffected.
 
 ## 0.3.68

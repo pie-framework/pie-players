@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import type { readLab } from "../../../apps/assessment-demos/src/lib/server/persistence-lab";
 
 type ServerState = ReturnType<typeof readLab>;
@@ -83,7 +83,7 @@ test("held writes stay uncommitted until released and expose keyboard controls",
 	await expect(release).toBeFocused();
 	await expect(release).toHaveCSS("outline-style", "solid");
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-	const axe = await new AxeBuilder({ page }).include(".pie-lab-controls").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).disableRules(mediaDisabledAxeRules()).analyze();
+	const axe = await axeBuilder(page).include(".pie-lab-controls").analyze();
 	await checkMedia(page, ".pie-lab-controls");
 	expect(axe.violations).toEqual([]);
 	await page.screenshot({ path: testInfo.outputPath("persistence-lab-held.png"), fullPage: true });

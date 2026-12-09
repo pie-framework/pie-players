@@ -582,8 +582,8 @@ Items pane of a section player: renders the item cards of the current compositio
 	 * Nearest ancestor the learner can actually scroll.
 	 *
 	 * The pane element's parent is the scrolling box in the split-pane and tabbed
-	 * layouts, but an `overflow: visible` `<section>` in the vertical layout, where
-	 * the real scroller is one level further up. Measuring that section reports
+	 * layouts, but an `overflow: visible` wrapper in the vertical layout, where
+	 * the real scroller is one level further up. Measuring that wrapper reports
 	 * content below the fold permanently, because the sticky hint's own box
 	 * overflows it by 16px, and the hint clicks to no effect.
 	 *
@@ -614,7 +614,6 @@ Items pane of a section player: renders the item cards of the current compositio
 
 		let container: HTMLElement | null = null;
 		let pendingHandle: ReturnType<typeof setTimeout> | null = null;
-		let resizeObserver: ResizeObserver | null = null;
 		let detachScroll: (() => void) | null = null;
 
 		// Reading scrollHeight/scrollTop/clientHeight flushes layout for the whole
@@ -636,15 +635,23 @@ Items pane of a section player: renders the item cards of the current compositio
 		// the ancestors above this CE have none: `getComputedStyle` returns an empty
 		// declaration for every element between the pane and
 		// `pie-section-player-base`, so `overflowY` reads `""` rather than `"auto"`.
-		// One task later it resolves. So the container is bound on the first deferred
-		// pass, and any later pass retries until it is found — the cards mount after
-		// this hook runs, so mutation records keep arriving either way.
-		const bindContainer = () => {
+		// One task later it resolves. So the container is resolved on each deferred
+		// pass rather than here.
+		//
+		// Every pass resolves it again because the scroller can move while the pane
+		// stays mounted: a splitpane crossing its narrow breakpoint into the vertical
+		// layout keeps this pane in place, and the column above it becomes the
+		// scroller. The layout changes the class of the pane's parent at that
+		// crossing, so that class is observed too.
+		const syncContainer = () => {
 			const found = findScrollableAncestor(host.parentElement);
-			if (!found) return;
+			if (found === container) return;
+			if (container) resizeObserver.unobserve(container);
+			detachScroll?.();
+			detachScroll = null;
 			container = found;
 			scrollContainer = found;
-			resizeObserver = new ResizeObserver(scheduleRead);
+			if (!found) return;
 			resizeObserver.observe(found);
 			found.addEventListener("scroll", scheduleRead, { passive: true });
 			detachScroll = () => found.removeEventListener("scroll", scheduleRead);
@@ -652,8 +659,9 @@ Items pane of a section player: renders the item cards of the current compositio
 
 		const pass = () => {
 			pendingHandle = null;
-			if (!container) bindContainer();
-			readScrollable();
+			syncContainer();
+			if (container) readScrollable();
+			else if (isScrollable) isScrollable = false;
 		};
 
 		// One read per batch, deferred so batches arriving in separate tasks collapse
@@ -695,12 +703,19 @@ Items pane of a section player: renders the item cards of the current compositio
 		// document with no compositor never runs. Content-growth detection on one of
 		// them would tie the hint to the compositor, a dependency that has twice
 		// taken composition delivery down.
+		const resizeObserver = new ResizeObserver(scheduleRead);
 		const mutationObserver = new MutationObserver(scheduleRead);
 		mutationObserver.observe(host, {
 			childList: true,
 			subtree: true,
 			characterData: true,
 		});
+		if (host.parentElement) {
+			mutationObserver.observe(host.parentElement, {
+				attributes: true,
+				attributeFilter: ["class"],
+			});
+		}
 
 		scheduleRead();
 
@@ -710,7 +725,7 @@ Items pane of a section player: renders the item cards of the current compositio
 				pendingHandle = null;
 			}
 			mutationObserver.disconnect();
-			resizeObserver?.disconnect();
+			resizeObserver.disconnect();
 			detachScroll?.();
 		};
 	});
@@ -866,7 +881,7 @@ Items pane of a section player: renders the item cards of the current compositio
 		   glyph on a #f3f5f7 pill under every theme while the fallback button
 		   beside it followed the tokens. */
 		--color-interactive-blue: var(--pie-button-color, var(--pie-text, #222));
-		--color-new-gray: var(--pie-background-dark, #f3f5f7);
+		--color-new-gray: var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7));
 		--color-primary-white: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)));
 		--color-primary-black: var(--pie-text, #000000);
 		--color-focus-blue: var(--pie-button-focus-outline, #2b87ff);

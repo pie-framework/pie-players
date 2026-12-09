@@ -85,7 +85,9 @@ the native or media playback-start event, never when speech is merely queued.
 The toolkit uses that signal to move into playing state and to begin
 highlighting once output has started. A provider whose word boundaries depend on
 the response passes `{ wordBoundaries }` (`TTSPlaybackStart`): with `false`, the
-toolkit highlights the sentence being read, word highlight mode included.
+toolkit highlights the sentence being read, word highlight mode included. In a
+`speakSegments` run it also passes `planRange`, the plan offsets the playback
+voices, and that range is what such a playback highlights.
 
 `updateSettings` is required: the toolkit sends rate, pitch and voice changes
 through it, and each read's content language

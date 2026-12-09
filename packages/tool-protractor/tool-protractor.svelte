@@ -35,6 +35,7 @@ shown while it has focus move and turn it without dragging.
 	import { resolveInterfaceI18n } from '@pie-players/pie-players-shared/i18n/provider';
 	import { createOverlayPlacement } from '@pie-players/pie-players-shared';
 	import {
+		createLiveAnnouncer,
 		OverlayPlacementControls,
 		OverlayRotateHandle,
 	} from '@pie-players/pie-players-shared/components/overlay-placement';
@@ -54,6 +55,11 @@ shown while it has focus move and turn it without dragging.
 	// Interface locale, re-derived on every context republish.
 	const interfaceI18n = $derived(resolveInterfaceI18n(runtimeContext));
 	let announceText = $state('');
+	// The live region's timing, shared with the other tools placed over content.
+	const liveRegion = createLiveAnnouncer((text) => {
+		announceText = text;
+	});
+	const announce = liveRegion.announce;
 	let pivotEl = $state<HTMLSpanElement | undefined>();
 	let controlsEl = $state<HTMLDivElement | undefined>();
 
@@ -88,19 +94,6 @@ shown while it has focus move and turn it without dragging.
 		});
 	});
 
-	// One timer for the live region, so an earlier announcement's clear cannot
-	// blank a later one.
-	let announceTimer: ReturnType<typeof setTimeout> | null = null;
-
-	function announce(message: string) {
-		if (announceTimer !== null) clearTimeout(announceTimer);
-		announceText = message;
-		announceTimer = setTimeout(() => {
-			announceText = '';
-			announceTimer = null;
-		}, 1000);
-	}
-
 	// Each reveal mounts a fresh panel centred by its stylesheet, so the placement
 	// starts over with it.
 	$effect(() => {
@@ -119,7 +112,7 @@ shown while it has focus move and turn it without dragging.
 	onMount(() => {
 		const disconnect = placement.connect();
 		return () => {
-			if (announceTimer !== null) clearTimeout(announceTimer);
+			liveRegion.dispose();
 			disconnect();
 			registration.release();
 		};

@@ -42,6 +42,11 @@ export default defineConfig({
 				resolve(__dirname, "../players-shared"),
 				resolve,
 			),
+			// A subpath precedes the package's own alias, which would match it too.
+			"@pie-players/pie-section-player-tools-shared/record-caps": resolve(
+				__dirname,
+				"../section-player-tools-shared/record-caps.ts",
+			),
 			"@pie-players/pie-section-player-tools-shared": resolve(
 				__dirname,
 				"../section-player-tools-shared/index.ts",

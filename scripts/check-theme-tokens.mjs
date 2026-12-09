@@ -137,7 +137,13 @@ function extractCssDeclarations(content) {
 	);
 }
 
-function extractObjectTokenKeys(source, sourcePath, constName, failures) {
+function extractObjectTokenKeys(
+	source,
+	sourcePath,
+	constName,
+	failures,
+	seen = new Set([constName]),
+) {
 	const declaration = new RegExp(
 		`(?:export\\s+)?const\\s+${constName}\\b`,
 	).exec(source);
@@ -146,14 +152,31 @@ function extractObjectTokenKeys(source, sourcePath, constName, failures) {
 		failures.push(`[theme-tokens] ${constName} not found in ${sourcePath}`);
 		return new Set();
 	}
-	const end = source.indexOf("\n};", start);
-	if (end === -1) {
+	// A plain object literal, or one wrapped in deepFreeze().
+	const end = /\n\}\)?;/.exec(source.slice(start));
+	if (!end) {
 		failures.push(
 			`[theme-tokens] could not parse ${constName} in ${sourcePath}`,
 		);
 		return new Set();
 	}
-	return extractCssDeclarations(source.slice(start, end));
+	const block = source.slice(start, start + end.index);
+	const tokens = extractCssDeclarations(block);
+	// A spread of another constant in the same file contributes its keys.
+	for (const [, spread] of block.matchAll(/\.\.\.([A-Z][A-Z0-9_]*)\b/g)) {
+		if (seen.has(spread)) continue;
+		seen.add(spread);
+		for (const token of extractObjectTokenKeys(
+			source,
+			sourcePath,
+			spread,
+			failures,
+			seen,
+		)) {
+			tokens.add(token);
+		}
+	}
+	return tokens;
 }
 
 function extractSchemeParticipation(source, failures) {
@@ -209,6 +232,22 @@ function assertSameParticipation(failures, registry, generated) {
 		if (!VALID_SCHEME_PARTICIPATION.has(entry.schemeParticipation)) {
 			failures.push(
 				`[theme-tokens] ${entry.name} has invalid schemeParticipation: ${String(entry.schemeParticipation)}`,
+			);
+		}
+		// An empty list names a token neither Base Theme sets, which a host, the
+		// item or a scheme supplies.
+		const { baseThemes } = entry;
+		if (
+			baseThemes !== undefined &&
+			(!Array.isArray(baseThemes) ||
+				new Set(baseThemes).size !== baseThemes.length ||
+				baseThemes.some((theme) => theme !== "light" && theme !== "dark") ||
+				entry.scope !== "canonical-semantic" ||
+				// A token a Base Theme leaves unset still needs every scheme's value.
+				entry.schemeParticipation !== "required")
+		) {
+			failures.push(
+				`[theme-tokens] ${entry.name} has invalid baseThemes: ${JSON.stringify(baseThemes)}`,
 			);
 		}
 	}
@@ -319,26 +358,27 @@ function checkCanonicalParity(root, registry, failures) {
 		"DARK_BASE_THEME",
 		failures,
 	);
+	const activeCanonical = registry.filter(
+		(entry) =>
+			entry.scope === "canonical-semantic" && entry.status === "active",
+	);
+	const setBy = (baseTheme) =>
+		activeCanonical
+			.filter((entry) => (entry.baseThemes ?? ["light", "dark"]).includes(baseTheme))
+			.map((entry) => entry.name);
 	assertSameSet(
 		failures,
-		"DARK_BASE_THEME",
-		darkTokens,
+		"active canonical registry entries set by the light Base Theme",
+		setBy("light"),
 		lightTokens,
 		"LIGHT_BASE_THEME",
 	);
-
-	const activeCanonical = registry
-		.filter(
-			(entry) =>
-				entry.scope === "canonical-semantic" && entry.status === "active",
-		)
-		.map((entry) => entry.name);
 	assertSameSet(
 		failures,
-		"active canonical registry entries",
-		activeCanonical,
-		lightTokens,
-		"LIGHT_BASE_THEME",
+		"active canonical registry entries set by the dark Base Theme",
+		setBy("dark"),
+		darkTokens,
+		"DARK_BASE_THEME",
 	);
 
 	const requiredSchemeTokens = registry
@@ -351,8 +391,12 @@ function checkCanonicalParity(root, registry, failures) {
 				!(entry.scope === "canonical-semantic" && entry.status === "active"),
 		)
 		.map((entry) => entry.name);
+	// A theme scope resets a canonical token its Base Theme leaves unset, so
+	// tokens.css declares one that neither Base Theme sets too.
 	const expectedBaseTokens = new Set([
 		...lightTokens,
+		...darkTokens,
+		...activeCanonical.map((entry) => entry.name),
 		...requiredNonCanonicalTokens,
 	]);
 
@@ -440,7 +484,7 @@ function checkSourceUsage(root, registry, failures) {
  * rather than listed, so a rename or a new mount cannot drop the guard.
  */
 const NDS_BRIDGE_DECLARATIONS = [
-	"--color-new-gray: var(--pie-background-dark, #f3f5f7);",
+	"--color-new-gray: var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7));",
 	"--color-primary-white: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)));",
 	"--color-primary-black: var(--pie-text, #000000);",
 	"--color-focus-blue: var(--pie-button-focus-outline, #2b87ff);",

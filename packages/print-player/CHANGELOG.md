@@ -1,11 +1,15 @@
 # @pie-players/pie-print-player
 
+## 1.0.0-beta.13
+
+No changes in this release.
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
 
 - e74a2de: Element bundles can carry Subresource Integrity hashes (PIE-1580). `loaderOptions.integrity` maps a bundle or module URL to its `sha256`, `sha384` or `sha512` hash, and the browser refuses to run code whose bytes differ: the `iife` strategy sets the hash on the bundle's script, and browser ESM puts it in the import map and on each `package.json` read. Browsers before Chrome 127, Safari 18 and Firefox 138 ignore import-map hashes. A malformed hash fails the load, and `requireIntegrity: true` refuses any load without one. A refused load fails its elements with the `integrity-failed` reason, dispatches `pie-bundle-integrity-failed` on `window` with the URL, the expected hash and, when the bytes can be fetched again, their actual hash, and reports to the instrumentation provider. Once `integrity` holds an entry, a load it has no hash for goes ahead and reports `pie-bundle-integrity-unchecked` with its URL, once per URL, so a host sees hashes keyed by another URL and bundles without one before it sets `requireIntegrity`. The `iife` strategy stops retrying a bundle whose bytes do not match.
-  
+
   Browser ESM loads, which include the item player's `esm` strategy, `<pie-print>` and the item list's pinned summaries, now admit only exact versions unless the host passes an `elementPackagePolicy`, so a dist-tag such as `latest` or a range fails the element's load. A host that loads tags passes `requireExactVersions: false`; `allowedPackages` is now optional and accepts `@scope/*`. `installTrustedTypesDefaultPolicy({ scriptUrlPrefixes })` from `@pie-players/pie-players-shared/security` installs a Trusted Types default policy for pages that enforce Trusted Types: it sanitizes the HTML legacy elements assign through `innerHTML`, admits only JSON as script text, and admits only script URLs under the host's prefixes.
 
 ## 1.0.0-beta.11
@@ -20,13 +24,13 @@ No changes in this release.
 - 0e76c63: The published types of `@pie-players/pie-print-player`, `@pie-players/pie-i18n-generated` and `@pie-players/pie-section-player-tools-instrumentation-debugger` no longer name `lit`, `@pie-players/pie-assessment-toolkit` or `@pie-players/pie-players-shared`, so installing them no longer installs those packages. `PiePrint` is typed as the new framework-free `PiePrintElement`; the toolkit and players-shared shapes its API takes are stated structurally.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - da266bd: The content stylesheet no longer restyles a host page's own elements: the legacy content classes that are common words (`.abs`, `.variable`, `.whole`, `.noprint`, `.passage-title` and the rest) now match only inside `[data-pie-content]`, and only `kds-*`, `mjx-*`, `TEX-*` and `.frac` stay page-wide. Authored markup a host portals outside a `[data-pie-content]` subtree loses the confined rules.
-  
+
   The item player and the print player adopt the content stylesheet into the ShadowRoot they sit in, through the new `adoptContentStylesInto` in `@pie-players/pie-players-shared/ui/content-styles`, so content mounted in a host's shadow tree is styled. The NDS icon button loads when `ndsIcons` is on instead of at import. The toolkit's CSS highlight names are now `pie-tts-word`, `pie-tts-sentence` and `pie-annotation-<colour>`, and the colour-scheme registry is shared across module copies on a page like the provider registry. `check:event-names` fails on a new event outside the `pie-` namespace.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 
 ## 1.0.0-beta.9
@@ -46,19 +50,19 @@ No changes in this release.
   one home: `@pie-players/pie-assessment-toolkit/tools/registration`. The
   composition layer, the section player's card media region and print re-export or
   import them from there instead of defining the same string again.
-  
+
   This repairs print-player's published types, which imported
   `@pie-players/pie-default-tool-loaders` — a package print-player does not
   declare, so a host type-checking print-player alone failed with TS2307 under
   `skipLibCheck: false` and silently typed the constant `any` under
   `skipLibCheck: true`. Its surface is unchanged: the constant is still exported
   from the package root.
-  
+
   The instrumentation debugger and TTS settings panels promote
   `@pie-players/pie-players-shared` and `@pie-players/pie-assessment-toolkit`
   respectively from devDependencies to dependencies: their published declarations
   reference them, so a host type-checking a panel needs them installed.
-  
+
   `check-svelte-type-imports` now enforces the whole rule its header claimed: a
   published declaration reachable from a type entry may import only svelte-free
   and declared-dependency specifiers. It found and this change repairs the two
@@ -92,7 +96,7 @@ No changes in this release.
   markup or a custom sanitizer, so already-registered undeclared PIE elements cannot
   execute. Invalid replacements throw synchronously and preserve valid pending or
   rendered output.
-  
+
   Add the optional `loaderOptions.elementPackagePolicy` allowlist using the same
   policy as the item player. Existing resolver signatures and CDN entry filenames
   remain unchanged; hosts using declared element maps need no changes unless they
@@ -282,7 +286,7 @@ No changes in this release.
   classes show text-coloured rules where they showed faint grey ones. Under a
   color scheme, the rules around a filled cell the scheme inverts take its page
   colour, so adjacent filled header cells stay apart.
-  
+
   Consumer impact: Host V loads its own copy, scoped to its item container. Its
   item tables get the stronger rules once it upgrades `pie-theme`; until then they
   keep the fixed `#dee2e6` grey used before 0.3.66.
@@ -551,7 +555,7 @@ No changes in this release.
 
 - 27284f8: Collapse six implementations that existed twice or more, with no public surface
   changes.
-  
+
   **Media fragment enforcement.** `applyMediaFragment` writes a `#t=start,end` URI
   that browsers honour at neither bound reliably, so each consumer enforced the
   range itself — the signing region and recorded read-aloud audio holding two copies
@@ -561,40 +565,40 @@ No changes in this release.
   `playRecordedAudio` treats it as the clip finishing so the chunk sequence advances.
   The end bound is now watched on `timeupdate` as well as by poll, so it is checked
   at least as tightly as before in both consumers.
-  
+
   **Tag-name helpers.** `print-player/src/tag-names.ts` was a copy of
   `players-shared/src/pie/tag-names.ts`, itself the exported owner, down to
-  `toPrintHashedTag` — which exists in the owner *for print* and has no other caller.
+  `toPrintHashedTag` — which exists in the owner _for print_ and has no other caller.
   Both copies carried their own test file. Print now imports from
   `@pie-players/pie-players-shared/pie/tag-names`.
-  
+
   **Backend config cloning.** The assessment player carried an 85-line field-aware
   `BackendConfig` cloner duplicating the section player's, for a type the item player
   owns; a newly nested field would have been cloned by one copy and shared by
   reference in the other. It only ever needed a plain deep clone, and `cloneDeep`
   already existed at `@pie-players/pie-players-shared/object`. The section player's
   field-aware helpers stay: its merge logic consumes the pieces individually.
-  
+
   **Overwide content wrappers.** The image and table wrappers shared an identical
   `isInsidePieCustomElement` and near-identical wrap-and-parse bodies. Both now call
   one engine in `security/wrap-overwide.ts`, declaring only what differs — selector,
   wrapper tag and class, markup probe, and the accessible name, which is the real
   divergence between an `alt` and a `<caption>`.
-  
+
   **Context text extraction.** `extractTextContent` ran three byte-identical
   traversals, one per level, each redeclaring `stripHtml`, the models normalization
   and the model walk. The traversal is now shared and each level declares only which
   fields it reads, so a new place text can hide is added once. Verified
   output-identical against the previous implementation across fifteen context shapes,
   including record-form `models` and every missing-config path.
-  
+
   **Toolbar rendering.** Seven packaged capabilities inlined the same
   `renderToolbar` body, varying only in overlay surface, window geometry and whether
   the coordinator is re-handed on sync. That is why one rule — the shell title
   tracking the interface locale — landed in three different spellings across three
   files. They now call `renderOverlayToolbar`, which derives the catalog keys from
   `toolId` as all seven already did.
-  
+
   **Section-player shells.** The three layout shells plus the kernel host shell each
   carried the same clamp bounds, `resolveConfiguredPx`, host-element walk,
   narrow-breakpoint clamp, content-max-width pair and `matchMedia` watch. All of that
@@ -603,7 +607,7 @@ No changes in this release.
   map inside `<svelte:options customElement>` must be a statically analyzable object
   literal, and a component's `export function` declarations are what become
   custom-element methods.
-  
+
   **SSML detection.** Polly sniffed for SSML twice with the same seven tags inline,
   and Google kept a private copy of the standard set. `BaseTTSProvider.detectSSML`
   now owns the standard elements and takes a provider's own vocabulary as an
@@ -611,7 +615,7 @@ No changes in this release.
   `<aws-*>` mean nothing to Google, and Google's list was missing none of the
   standard tags but Polly's was missing `<say-as>` and `<mark>` — so Polly now
   recognises two standard elements it previously treated as plain text.
-  
+
   Covered by the existing suites plus the reflow, tabbed-layout and
   vertical-passage-layout Playwright specs, which exercise the shared narrow-layout
   watch at 320px and across stacked-collapse strategy switches.
@@ -619,7 +623,7 @@ No changes in this release.
   problems than the first sweep caught, concentrated in the TTS provider stack and
   the debugger-tool family. No public surface changes; behaviour fixes are called
   out explicitly.
-  
+
   **TTS rate and pitch.** Polly and Google both advertised `supportsRate` /
   `supportsPitch` while never reading `request.rate` / `request.pitch` — a caller
   asking for a different speech rate got normal-speed audio with no error.
@@ -627,13 +631,13 @@ No changes in this release.
   in an SSML `<prosody>` envelope on both providers; already-SSML input is left
   alone. `pitch` follows this repo's existing 0-2 multiplier convention (the TTS
   settings UI's `normalizePitch`), converted to SSML's relative percentage form.
-  
+
   **SchoolCity speech-mark timing.** `tts-client-server`'s custom-transport parser
   reimplemented SchoolCity's JSONL wire format from scratch, with none of the
   offset/time-unit corrections `SchoolCityServerProvider` applies — reproducing the
   mistiming bug that correction was built to fix. `normalizeSpeechMarks` moves to
   `tts-server-core` so both share one implementation.
-  
+
   **TTS error-mapping granularity.** Polly collapsed every AWS SDK error to
   `PROVIDER_ERROR`; SchoolCity did the same for every HTTP failure. Both now map
   to `TEXT_TOO_LONG` / `INVALID_REQUEST` / `RATE_LIMIT_EXCEEDED` /
@@ -642,13 +646,13 @@ No changes in this release.
   these four `TTSErrorCode` members onto HTTP responses, so Polly's
   `TextLengthExceededException` reaching `TEXT_TOO_LONG` is newly correct handling
   on a path that previously always fell through to a generic error.
-  
+
   **Rate-to-speedRate bucketing.** `SchoolCityServerProvider` and
   `ServerTTSProvider` each bucketed a numeric rate into `slow`/`medium`/`fast`
   with different thresholds, disagreeing for rate 1.1-1.49.
   `resolveSpeedRateBucket` in `tts-server-core` is now the one implementation,
   on the server's deliberate 0.95-1.5 tolerance band.
-  
+
   **Shadow-DOM-blind theme lookup.** `tool-color-scheme`'s host lookup called
   `closest('pie-theme')` from inside its own open shadow root, which
   `Element.closest()` can never cross — on any page with more than one
@@ -658,7 +662,7 @@ No changes in this release.
   canonical "resolve host, set scheme, persist" sequence, replacing both
   `tool-color-scheme`'s own copy and `apps/section-demos`' independently-drifted
   version.
-  
+
   **Debugger-panel subscription lifecycle.** `EventPanel` and `SectionSessionPanel`
   each reimplemented the same subscribe/detach/resubscribe scaffolding;
   `SectionSessionPanel`'s read and wrote reactive state directly inside a tracked
@@ -669,12 +673,12 @@ No changes in this release.
   `persistence-scope` / `persistence-panel-id` through for `PnpPanel` and
   `SectionSessionPanel`, which had neither despite `SharedFloatingPanel` supporting
   layout persistence and two sibling debuggers already exposing it.
-  
+
   **Pointer-drag tracking.** `tool-line-reader` and `tool-text-to-speech` each
   hand-rolled identical pointer-capture drag-position tracking.
   `createPointerDragController` in `players-shared/ui` covers the shared position
   math; `tool-line-reader`'s separate resize handling stays where it is.
-  
+
   **Custom-element registration.** `pie-print` bypassed its own package's guarded
   registry and called Lit's `@customElement` decorator directly, which throws an
   uncaught `NotSupportedError` on double-bundling where every other player
@@ -684,7 +688,7 @@ No changes in this release.
   one implementation, which incidentally fixes a latent bug where an
   already-registered tag not tracked locally hit a doomed wrapped-subclass retry
   instead of short-circuiting.
-  
+
   **Everything else.** `coerceBooleanLike` had three different, disagreeing
   implementations across `section-player` and `assessment-player` for the same
   attribute-coercion job; unified in `players-shared`. `sanitize-item-markup` and
@@ -752,7 +756,6 @@ No changes in this release.
   ```
 
   Three things worth knowing about it:
-
   - **A print job is one learner with one profile, decided once**, so print has no coordinator and nothing to toggle. It asks the same question the section player asks continuously — given this item and this profile, which alternates are in play — through the same policy engine, the same catalog resolver, and the grant-AND-content rule now shared as `resolveContentCapabilities` in `@pie-players/pie-assessment-toolkit/tools/internal`. A second reader for the one-shot case would be two renderers disagreeing about the same card.
   - **Policy answers that rule in three states, not two.** A host gate is not the absence of a grant: `resolvesWithoutGrant` lets a capability answer from the content when nobody was granted anything, so a host that switched the capability off has to be distinguishable from silence or the content would reopen it. The rule owns the scan across a capability's support ids, the gate-only probe of its tool id (a host gate names capabilities, and a block must not double as a grant), and denial's precedence over both a grant and the content exception — so a renderer supplies one `policyFor(featureId)` and cannot drift on any of it.
   - **An alternate the item declares as authored presentation prints with no `accessibility` config at all.** An item family designed to be delivered with its transcript on screen is not an accommodation, and print resolves unconditionally for that reason. An accommodation card with no profile supplied still prints nothing.
@@ -865,7 +868,6 @@ No changes in this release.
 - 001486e: Preserve authored attributes and children through the print tag swap, and sanitize print markup by default.
 
   `processMarkup` previously carried only `id`, `pie-id`, and `data-original-tag` onto the freshly built print element, so everything else authored on that element was silently dropped:
-
   - `class`, `style`, `lang`, `dir`, `aria-*`, and `data-*` were lost. An item authored as `<multiple-choice id="1" class="noprint">` lost its print-suppression hook and printed anyway on hosts that load `@pie-players/pie-theme/components.css`.
   - Child nodes were lost, discarding authored fallback content and destroying nested interactive elements — a nested element could even be reported in the returned node list while being absent from the returned markup.
 

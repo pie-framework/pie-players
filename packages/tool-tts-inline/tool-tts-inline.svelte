@@ -811,13 +811,31 @@ the runtime context supplies a TTS service.
 	);
 	const isLeftAlignedFloatingLayout = $derived(layoutMode === 'left-aligned');
 	// Keyboard order must follow visual order. In the overlay layouts the panel
-	// opens to the LEFT of the play/pause trigger, so it has to precede the
+	// opens toward the content's inline start, the side before the play/pause
+	// trigger in reading order, so it has to precede the
 	// trigger in the DOM — Shift+Tab (backwards) then moves from Play/Pause into
 	// the additional controls, and Tab leaves the tool. The row layouts drop the
 	// panel BELOW the trigger, where trigger-then-panel is already the reading
 	// order. Safe to reorder either way: the panel is out of flow in every layout
 	// (absolute / fixed), so DOM position has no effect on where it paints.
 	const isPanelBeforeTrigger = $derived(isFloatingLayout || isLeftAlignedFloatingLayout);
+
+	// Moving the panel to the other side of the trigger re-creates both, so focus
+	// inside them would fall to the document; it returns to the trigger.
+	let refocusTriggerAfterReorder = false;
+	$effect.pre(() => {
+		void isPanelBeforeTrigger;
+		const root = containerEl?.getRootNode();
+		const focused = root instanceof ShadowRoot ? root.activeElement : null;
+		refocusTriggerAfterReorder = Boolean(focused && containerEl?.contains(focused));
+	});
+	$effect(() => {
+		void isPanelBeforeTrigger;
+		if (!refocusTriggerAfterReorder) return;
+		refocusTriggerAfterReorder = false;
+		// An NDS trigger renders its inner button on its own update, after this.
+		requestAnimationFrame(() => focusTriggerIfPanelHadFocus(true));
+	});
 
 	const OVERLAY_GUTTER_PX = 8;
 	// Host-declared boundary (panel's horizontal container) and protected
@@ -902,19 +920,47 @@ the runtime context supplies a TTS service.
 		);
 	}
 
+	/**
+	 * Whether other buttons in the shadow tree this element is mounted in share
+	 * the trigger's row, as in a toolbar bar. A column of tools has none.
+	 */
+	function hasNeighbouringToolsInRow(trigger: HTMLElement): boolean {
+		const host = resolveHostElement();
+		const root = host?.getRootNode();
+		if (!host || !(root instanceof ShadowRoot)) return false;
+		const triggerRect = trigger.getBoundingClientRect();
+		for (const button of root.querySelectorAll('button, [role="button"]')) {
+			if (host.contains(button)) continue;
+			const rect = button.getBoundingClientRect();
+			if (rect.width === 0 || rect.bottom <= triggerRect.top || rect.top >= triggerRect.bottom) {
+				continue;
+			}
+			if (rect.left >= triggerRect.right || rect.right <= triggerRect.left) return true;
+		}
+		return false;
+	}
+
 	function measureLeftAlignedOverlay(): void {
 		const trigger = getTriggerElement();
 		if (!trigger || !toolbarEl) return;
 		const triggerRect = trigger.getBoundingClientRect();
 		const boundary = findComposedAncestor(trigger, OVERLAY_BOUNDARY_SELECTOR);
-		const boundaryLeft = boundary?.getBoundingClientRect().left ?? 0;
+		const boundaryRect = boundary?.getBoundingClientRect();
+		// In a row of tools the panel opens toward the toolbar's inline start.
+		// A trigger alone in its row, as in a column beside the content, opens
+		// toward the overlay boundary's inline start instead: the boundary's
+		// direction is the one that placed the column on its trailing edge.
+		const directionSource = hasNeighbouringToolsInRow(trigger) ? trigger : (boundary ?? trigger);
+		const towardRight = window.getComputedStyle(directionSource).direction === 'rtl';
 		// The panel is allowed to sit on top of the header title, so it can extend
-		// all the way to the card/boundary left edge. Compact only kicks in once
-		// even that full width isn't enough — not merely when it reaches the
-		// heading. (The heading is still observed for re-measure on resize.)
+		// all the way to the card/boundary edge. Compact only kicks in once even
+		// that full width isn't enough — not merely when it reaches the heading.
+		// (The heading is still observed for re-measure on resize.)
 		const availableWidth = Math.max(
 			0,
-			triggerRect.left - boundaryLeft - OVERLAY_GUTTER_PX * 2,
+			towardRight
+				? (boundaryRect?.right ?? window.innerWidth) - triggerRect.right - OVERLAY_GUTTER_PX * 2
+				: triggerRect.left - (boundaryRect?.left ?? 0) - OVERLAY_GUTTER_PX * 2,
 		);
 		if (!leftAlignedCompact) {
 			const natural = measureNaturalWidth(toolbarEl);
@@ -928,12 +974,12 @@ the runtime context supplies a TTS service.
 			// Enlarged text can make even the compact panel wider than the space
 			// beside the trigger. Place it below, within the visible card, so the
 			// media controls neither leave the viewport nor cover the trigger.
-			const boundaryRect = boundary?.getBoundingClientRect();
 			const leftEdge = Math.max(0, boundaryRect?.left ?? 0) + OVERLAY_GUTTER_PX;
 			const rightEdge = Math.min(window.innerWidth, boundaryRect?.right ?? window.innerWidth) - OVERLAY_GUTTER_PX;
 			const fullWidth = Math.max(0, rightEdge - leftEdge);
 			const panelWidth = Math.min(toolbarEl.offsetWidth, fullWidth);
-			const left = Math.max(leftEdge, Math.min(triggerRect.right - panelWidth, rightEdge - panelWidth));
+			const anchoredLeft = towardRight ? triggerRect.left : triggerRect.right - panelWidth;
+			const left = Math.max(leftEdge, Math.min(anchoredLeft, rightEdge - panelWidth));
 			leftAlignedOverlayStyle =
 				`top: ${triggerRect.bottom + OVERLAY_GUTTER_PX}px; left: ${left}px; right: auto; min-width: min(7.5rem, ${fullWidth}px); max-width: min(${fullWidth}px, var(--pie-tts-left-aligned-panel-width, ${fullWidth}px));`;
 			return;
@@ -949,11 +995,13 @@ the runtime context supplies a TTS service.
 		const top = triggerVisible
 			? Math.max(OVERLAY_GUTTER_PX, Math.min(anchoredTop, window.innerHeight - panelHeight - OVERLAY_GUTTER_PX))
 			: anchoredTop;
-		const right = window.innerWidth - triggerRect.left + OVERLAY_GUTTER_PX;
 		// CSS min() lets the browser resolve the host's optional
 		// --pie-tts-left-aligned-panel-width (rem/px/calc) at paint time.
+		const inlineStart = towardRight
+			? `left: ${triggerRect.right + OVERLAY_GUTTER_PX}px; right: auto;`
+			: `right: ${window.innerWidth - triggerRect.left + OVERLAY_GUTTER_PX}px; left: auto;`;
 		leftAlignedOverlayStyle =
-			`top: ${top}px; right: ${right}px; left: auto; max-width: min(${availableWidth}px, var(--pie-tts-left-aligned-panel-width, ${availableWidth}px));`;
+			`top: ${top}px; ${inlineStart} max-width: min(${availableWidth}px, var(--pie-tts-left-aligned-panel-width, ${availableWidth}px));`;
 	}
 
 	$effect(() => {
@@ -1287,7 +1335,7 @@ the runtime context supplies a TTS service.
 		   ring from the NDS design-system palette, which no PIE theme sets, so
 		   a tertiary trigger kept a #f3f5f7 pill on every page — and once the
 		   glyph followed the theme, a light glyph landed on that light pill. */
-		--color-new-gray: var(--pie-background-dark, #f3f5f7);
+		--color-new-gray: var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7));
 		--color-primary-white: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)));
 		--color-primary-black: var(--pie-text, #000000);
 		--color-focus-blue: var(--pie-button-focus-outline, #2b87ff);
@@ -1317,14 +1365,18 @@ the runtime context supplies a TTS service.
 	   Keyed off [aria-expanded='true'], which the markup already maintains, so
 	   there is no new state to keep in sync. */
 	.pie-tool-tts-inline__trigger--plain[aria-expanded="true"] {
-		/* All three fallbacks are `__control`'s chains, including the glyph colour.
+		/* All three fallbacks are `__control`'s chains, including the glyph colour;
+		   the background first takes the rest hook, so open matches closed.
 		   Not `--plain`'s: that rule also declares `color`, but `__control` repeats
 		   it further down the sheet at equal specificity, so `__control` wins and
 		   `--plain`'s accent declaration never applies. Measured in Chromium: the
 		   plain trigger's glyph is --pie-button-color either way. */
 		background: var(
 			--pie-tool-trigger-active-background,
-			var(--pie-button-background-color, var(--pie-button-bg, var(--pie-background, #fff)))
+			var(
+				--pie-tool-trigger-background,
+				var(--pie-button-background-color, var(--pie-button-bg, var(--pie-background, #fff)))
+			)
 		);
 		color: var(
 			--pie-tool-trigger-active-color,
@@ -1336,7 +1388,7 @@ the runtime context supplies a TTS service.
 		);
 	}
 
-	/* The NDS trigger takes none of the hooks and keeps its accent while open. Its
+	/* The NDS trigger takes only the rest hook and keeps its accent while open. Its
 	   button owns the fill, so only the foreground hook could reach it, and a
 	   host's active foreground, chosen against its active fill, lands on the
 	   page instead: white on white for the calculator's pairing. */
@@ -1435,6 +1487,16 @@ the runtime context supplies a TTS service.
 		color: var(--pie-button-color, var(--pie-text, #222));
 		cursor: pointer;
 		transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+	}
+
+	/* The trigger's rest fill takes the shared tool-trigger hook; the panel's own
+	   controls keep the `__control` fill. Declared after `__control` so it wins at
+	   equal specificity; the open-state and hover rules still outrank it. */
+	.pie-tool-tts-inline__trigger--plain {
+		background: var(
+			--pie-tool-trigger-background,
+			var(--pie-button-background-color, var(--pie-button-bg, var(--pie-background, #fff)))
+		);
 	}
 
 	/* Icon-only panel controls (rewind / fast-forward / stop) are round to match

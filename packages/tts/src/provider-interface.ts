@@ -196,6 +196,13 @@ export interface TTSPlaybackStart {
 	 * being read, whatever highlight mode is configured.
 	 */
 	wordBoundaries: boolean;
+	/**
+	 * In a {@link ITTSProviderImplementation.speakSegments} run, the plan offsets
+	 * this playback voices: from its first segment's `startOffset` to the end of
+	 * its last segment's text. A playback without word boundaries highlights
+	 * this range.
+	 */
+	planRange?: { start: number; end: number };
 }
 
 /**

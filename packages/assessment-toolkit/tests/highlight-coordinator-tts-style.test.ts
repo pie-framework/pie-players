@@ -255,8 +255,9 @@ describe("HighlightCoordinator TTS style contrast", () => {
 		expect(rootVars.get("--pie-tts-word-highlight")).toBe(
 			"rgba(255, 204, 0, 0.3)",
 		);
+		// The band rises from 55% of the word until it shows against the page.
 		expect(rootVars.get("--pie-tts-sentence-highlight")).toBe(
-			"rgba(255, 204, 0, 0.24)",
+			"rgba(255, 204, 0, 0.52)",
 		);
 		expect(rootVars.get("--pie-tts-line-highlight")).toBe(
 			rootVars.get("--pie-tts-sentence-highlight"),
@@ -292,7 +293,7 @@ describe("HighlightCoordinator TTS style contrast", () => {
 					getPropertyValue: (name: string) => {
 						if (name === "--pie-background") return "#fffaf0";
 						if (name === "--pie-text") return "#f5f5f5";
-						if (name === "--pie-missing") return "#fff7b3";
+						if (name === "--pie-tts-highlight-accent") return "#fff7b3";
 						return "";
 					},
 				}) as CSSStyleDeclaration,
@@ -316,7 +317,7 @@ describe("HighlightCoordinator TTS style contrast", () => {
 				getPropertyValue: (name: string) => {
 					if (name === "--pie-background") return "#ffffff";
 					if (name === "--pie-text") return "#111827";
-					if (name === "--pie-missing") return "oklch(0.72 0.13 95)";
+					if (name === "--pie-tts-highlight-accent") return "oklch(0.72 0.13 95)";
 					return "";
 				},
 			} as CSSStyleDeclaration;

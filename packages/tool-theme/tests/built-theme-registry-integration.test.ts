@@ -1,8 +1,9 @@
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { afterAll, beforeAll, expect, test } from "bun:test";
 
-const ownsDom = typeof window === "undefined";
-if (ownsDom) GlobalRegistrator.register();
+// The picker's custom element is defined once per test process, in the window
+// registered first, so this file leaves happy-dom registered for the next one.
+if (typeof window === "undefined") GlobalRegistrator.register();
 
 const { registerPieColorSchemes, listPieColorSchemes } = await import("@pie-players/pie-theme");
 await import("../dist/tool-color-scheme.js");
@@ -19,7 +20,6 @@ beforeAll(() => {
 afterAll(async () => {
 	document.body.replaceChildren();
 	await settle();
-	if (ownsDom && GlobalRegistrator.isRegistered) GlobalRegistrator.unregister();
 });
 
 test("the built picker observes the host theme package registry", async () => {

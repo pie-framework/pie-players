@@ -21,7 +21,7 @@ import { describe, expect, test } from "bun:test";
 const CONTENT_COMPONENTS = [
 	"../src/components/shared/SectionItemCard.svelte",
 	"../src/components/shared/SectionPassageCard.svelte",
-	"../src/components/shared/SectionPlayerTabbedContent.svelte",
+	"../src/components/shared/SectionPlayerPanesContent.svelte",
 ];
 
 const declarationsOf = (source: string): string[] =>
@@ -51,7 +51,7 @@ describe("learner-facing text outside the scaled hosts", () => {
 
 		test(`${name} sizes text in rem, never px`, () => {
 			// A pixel size ignores the accommodation and the reader's own browser
-			// font size together. `SectionPlayerTabbedContent` carried the last one
+			// font size together. The tabbed layout's tab strip carried the last one
 			// in this path as a hard 12px.
 			for (const declaration of declarations) {
 				expect(declaration).not.toMatch(/\d\s*px/);

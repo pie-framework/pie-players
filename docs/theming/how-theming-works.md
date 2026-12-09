@@ -3,6 +3,8 @@
 `<pie-theme>` computes PIE's color tokens and writes them onto one element.
 Everything below follows from two CSS rules and one namespace boundary. This
 page explains that model for host integrators and component authors.
+[Page-level color schemes](#page-level-color-schemes) sets out how a host
+recolors its whole page, its own chrome included, with one accommodation.
 
 The [`@pie-players/pie-theme` README](../../packages/theme/README.md) is the
 reference for the element's attributes, the runtime API and the custom-scheme
@@ -40,7 +42,7 @@ no element is mounted and the normal cascade applies.
 
 ![Theme resolution: the base theme, provider output, color scheme and variables merge in order, each overwriting the tokens set before it; the provider reads the host stylesheet's palette through getComputedStyle, and the scheme comes from the registered color schemes; the result is written inline on the target, the html element under scope document or the pie-theme element under scope self, which also carries data-theme, data-color-scheme and color-scheme; PIE content inherits the tokens](../img/theming-resolution-order.excalidraw.svg)
 
-Four overlays merge in order, each overwriting tokens the previous one set.
+Five overlays merge in order, each overwriting tokens the previous one set.
 
 1. **Base theme.** `theme="light|dark|auto"`, where `auto` follows
    `prefers-color-scheme`. There are exactly two base palettes. Any other theme
@@ -49,12 +51,14 @@ Four overlays merge in order, each overwriting tokens the previous one set.
    match on.
 2. **Provider output.** Colors derived from whatever palette the host page
    already has.
-3. **Color scheme.** A resolved accommodation, replacing the palette it
-   participates in.
-4. **`variables`.** A JSON object on the element, for deliberate per-instance
-   overrides.
+3. **`palette`.** A JSON object on the element with the host's own token
+   values, such as the answer states it wants in the default scheme.
+4. **Color scheme.** A resolved accommodation, replacing the palette it
+   participates in, the provider's and the host's `palette` alike.
+5. **`variables`.** A JSON object on the element, for deliberate per-instance
+   overrides that hold under a scheme too.
 
-While forced colors are active, a fifth layer maps the state tokens — focus
+While forced colors are active, a sixth layer maps the state tokens — focus
 outlines, borders and marks, disabled — to system colors above `variables`,
 since the browser forces literal colors anyway and only a system color keeps a
 state visible. See
@@ -83,7 +87,7 @@ canonical palette is the reproducible one.
 - A provider id names one explicitly.
 
 One adapter ships: `daisyui`. It reads twelve DaisyUI slots off the target with
-`getComputedStyle` and maps them onto 49 `--pie-*` tokens through
+`getComputedStyle` and maps them onto 58 `--pie-*` tokens through
 `DAISYUI_PIE_TOKEN_MAP`, which is the sole source for that mapping.
 
 It corrects as it maps, and that is why the integration is an adapter rather
@@ -129,6 +133,67 @@ chrome to PIE's palette while an accommodation is active and leaves it to the
 host's own theme on every ordinary page.
 
 ![Token namespaces: pie-theme writes --pie-* tokens and data-color-scheme onto the theme target, and PIE content inherits them; host chrome reads the host's own --color-* palette, and while a scheme is set an alias block in the host stylesheet points those tokens at --pie-*](../img/theming-token-namespaces.excalidraw.svg)
+
+## Page-level color schemes
+
+A color scheme reaches what its `<pie-theme>` reaches. The color-scheme tool
+(`theme`, from `@pie-players/pie-tool-theme`) sets `scheme` on the nearest
+`<pie-theme>` around the player, so a self-scoped element around the player
+recolors the player alone, and under `scope="document"` the scheme reaches every
+element reading `--pie-*` while the host's header, navigation and buttons keep
+the palette they read. A host whose whole page changes with the accommodation
+owns the scheme:
+
+1. **One theme for the page.** One `<pie-theme scope="document">` encloses the
+   assessment page, chrome and player alike. No second `<pie-theme>` sits
+   inside it: a nested one resolves its subtree on its own and keeps it out of
+   the page's scheme.
+2. **Host chrome aliased to PIE.** The alias block from
+   [Token namespaces](#token-namespaces), gated on `[data-color-scheme]`, points
+   the chrome's own tokens at `--pie-*`. Its selector outranks the rules that set
+   those tokens, or matches their specificity and loads after them.
+3. **The host's own switcher.** The host's control sets `scheme` on that element,
+   from the options `listPieColorSchemes()` lists:
+
+   ```ts
+   import {
+     observePieColorSchemes,
+     type PieColorSchemeDescriptor,
+     type PieThemeElement,
+   } from "@pie-players/pie-theme";
+
+   declare function renderSchemeOptions(
+     schemes: readonly PieColorSchemeDescriptor[],
+   ): void;
+
+   const theme = document.querySelector<PieThemeElement>(
+     "pie-theme[scope='document']",
+   );
+   // Called now and on every registration; each scheme carries id, name and preview.
+   observePieColorSchemes(({ schemes }) => renderSchemeOptions(schemes));
+   function onSchemeChosen(id: string) {
+     if (theme) theme.scheme = id; // "default" clears the scheme
+   }
+   ```
+
+   `<pie-theme>` stores nothing, so the host persists the learner's choice and
+   restores it by setting `scheme` at load.
+4. **No stock tool.** Placement is empty by default, so a host that lists its
+   tools leaves `theme` out of `tools.placement`. A host starting from
+   `SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT`, which places it on the section
+   toolbar, adds `tools.policy.blocked: ["theme"]`. One control per page: the
+   tool records the choice made in it and reapplies it each time it mounts,
+   undoing a later choice made in the host's switcher.
+
+The section demos follow steps 1 and 3 for the base theme: their
+[runtime chrome](../../apps/section-demos/src/lib/demo-runtime/components/DemoRuntimeChrome.svelte)
+wraps the menu bar and the player in one `<pie-theme scope="document">`, and the
+menu bar's theme select drives its `theme` through
+[`applyDaisyTheme`](../../apps/section-demos/src/lib/demo-runtime/demo-page-helpers.ts),
+so the DaisyUI chrome and PIE content change together. A scheme switcher writes
+`scheme` on the same element. Those demos keep the stock tool on the section
+toolbar and alias no chrome, so a scheme chosen there leaves the menu bar as it
+was.
 
 ## Themes versus color schemes
 

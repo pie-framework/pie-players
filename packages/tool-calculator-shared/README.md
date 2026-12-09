@@ -25,15 +25,17 @@ toolkit runtime context, so the calculator tool config selects the vendor. The
 packaged tool set in `@pie-players/pie-default-tool-loaders` loads
 `<pie-tool-calculator>`; the inline button is installed separately.
 
-The shared inline trigger owns these component-level active-state theme hooks:
+The shared inline trigger owns these component-level theme hooks:
 
+- `--pie-tool-trigger-background`
 - `--pie-tool-trigger-active-background`
 - `--pie-tool-trigger-active-border-color`
 - `--pie-tool-trigger-active-color`
 
-All three are registered `component-public` tokens.
+All four are registered `component-public` tokens.
 
-Its resting and hover fills resolve through the button tokens —
+Its resting fill is `--pie-tool-trigger-background` when a host sets it.
+Otherwise its resting and hover fills resolve through the button tokens —
 `--pie-button-background-color` then `--pie-button-bg`, and
 `--pie-button-hover-background-color` then `--pie-button-hover-bg`. Every base
 theme and color scheme sets those opaque. `--pie-background` is the page token a

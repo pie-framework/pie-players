@@ -57,6 +57,11 @@ export type ResolvePieThemeInput = Readonly<{
 	baseTheme?: "light" | "dark";
 	requestedScheme?: string | null;
 	providerVariables?: Readonly<ThemeVariables>;
+	/**
+	 * The host's own palette, between the provider and the color scheme: a
+	 * scheme replaces whatever it sets, as it replaces a provider's.
+	 */
+	palette?: Readonly<ThemeVariables>;
 	variables?: Readonly<ThemeVariables>;
 }>;
 
@@ -67,8 +72,9 @@ export type ThemeResolution = Readonly<{
 	status: PieThemeResolutionStatus;
 	variables: Readonly<ThemeVariables>;
 	/**
-	 * The CSS `color-scheme` keyword this resolution implies, or `null` when the
-	 * host keeps ownership of it -- which is every resolution without a scheme.
+	 * The CSS `color-scheme` keyword this resolution implies: the polarity of a
+	 * resolved scheme's palette, `dark` for the dark Base Theme, or `null` when
+	 * the host keeps ownership of it, as under the light Base Theme.
 	 */
 	colorScheme: "light" | "dark" | null;
 	diagnostics: readonly PieThemeDiagnostic[];

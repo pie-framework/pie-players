@@ -107,6 +107,104 @@ describe("pie-theme DOM contract", () => {
 		).toBe("#ffff00");
 	});
 
+	test("a light scope nested in a dark theme or a scheme resets their choice states", () => {
+		const outer = pieThemeElement({
+			theme: "dark",
+			scheme: "yellow-on-blue",
+			provider: "none",
+		});
+		const inner = pieThemeElement({
+			scope: "self",
+			theme: "light",
+			provider: "none",
+		});
+		outer.append(inner);
+		document.body.append(outer);
+		expect(outer.style.getPropertyValue("--pie-choice-selected-bg")).toBe(
+			"var(--pie-text)",
+		);
+		for (const token of [
+			"--pie-choice-hover-bg",
+			"--pie-choice-hover-color",
+			"--pie-choice-hover-outline",
+			"--pie-choice-selected-bg",
+			"--pie-choice-selected-color",
+			"--pie-choice-selected-outline",
+		]) {
+			expect(inner.style.getPropertyValue(token)).toBe("initial");
+		}
+
+		inner.palette = { "--pie-choice-selected-bg": "#fcfcd3" };
+		expect(inner.style.getPropertyValue("--pie-choice-selected-bg")).toBe(
+			"#fcfcd3",
+		);
+		expect(inner.style.getPropertyValue("--pie-choice-hover-bg")).toBe(
+			"initial",
+		);
+
+		inner.setAttribute("scheme", "black-on-white");
+		expect(inner.style.getPropertyValue("--pie-choice-hover-bg")).toBe(
+			"var(--pie-background)",
+		);
+
+		// The dark Base Theme sets none either, so a dark scope resets them too
+		// and an item's authored state colours show (PIE-1664).
+		inner.setAttribute("theme", "dark");
+		inner.removeAttribute("scheme");
+		inner.palette = {};
+		expect(inner.style.getPropertyValue("--pie-choice-hover-bg")).toBe(
+			"initial",
+		);
+
+		inner.setAttribute("theme", "light");
+		inner.remove();
+		expect(inner.style.getPropertyValue("--pie-choice-hover-bg")).toBe("");
+	});
+
+	test("a document-scoped light theme leaves the choice states to the host", () => {
+		document.body.append(
+			pieThemeElement({ scope: "document", theme: "light", provider: "none" }),
+		);
+		expect(
+			document.documentElement.style.getPropertyValue(
+				"--pie-choice-selected-bg",
+			),
+		).toBe("");
+	});
+
+	test("applies its palette below a color scheme and its variables above one", () => {
+		const element = pieThemeElement({
+			theme: "light",
+			provider: "none",
+			palette: '{"--pie-choice-hover-bg":"#f2f2f2"}',
+		});
+		document.body.append(element);
+		expect(element.style.getPropertyValue("--pie-choice-hover-bg")).toBe(
+			"#f2f2f2",
+		);
+
+		element.palette = { "--pie-choice-selected-bg": "#fcfcd3" };
+		expect(element.getAttribute("palette")).toBe(
+			'{"--pie-choice-selected-bg":"#fcfcd3"}',
+		);
+		expect(element.style.getPropertyValue("--pie-choice-hover-bg")).toBe(
+			"initial",
+		);
+		expect(element.style.getPropertyValue("--pie-choice-selected-bg")).toBe(
+			"#fcfcd3",
+		);
+
+		element.setAttribute("scheme", "black-on-white");
+		expect(element.style.getPropertyValue("--pie-choice-selected-bg")).toBe(
+			"var(--pie-text)",
+		);
+
+		element.variables = { "--pie-choice-selected-bg": "#fcfcd3" };
+		expect(element.style.getPropertyValue("--pie-choice-selected-bg")).toBe(
+			"#fcfcd3",
+		);
+	});
+
 	test("keeps an explicit light theme when the operating-system preference is dark", () => {
 		const restoreMatchMedia = installDarkPreference();
 		try {
@@ -115,7 +213,9 @@ describe("pie-theme DOM contract", () => {
 
 			expect(element.getAttribute("data-theme")).toBe("light");
 			expect(element.style.getPropertyValue("--pie-primary")).toBe("#3f51b5");
-			expect(element.style.getPropertyValue("--pie-background")).toBe("#ffffff");
+			expect(element.style.getPropertyValue("--pie-background")).toBe(
+				"#ffffff",
+			);
 		} finally {
 			restoreMatchMedia();
 		}

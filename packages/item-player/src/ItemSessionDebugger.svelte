@@ -28,6 +28,7 @@ A floating, draggable debug panel for one item player: a host passes it the play
 
 <script lang="ts">
 	import { coerceBooleanAttributes } from "@pie-players/pie-players-shared/ui/attribute-coercion";
+	import { cloneSnapshot } from "@pie-players/pie-players-shared/object";
 	// Content styles are installed by this component's entry point, not imported
 	// here — see the note in PieItemPlayer.svelte and pie-item-player.ts.
 	import {
@@ -37,13 +38,8 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		makeUniqueTags,
 	} from "@pie-players/pie-players-shared";
 	import type { ConfigEntity, Env, PieModel } from "@pie-players/pie-players-shared";
-	import { untrack } from "svelte";
-	import {
-		createPieI18n,
-		DEFAULT_LOCALE,
-	} from "@pie-players/pie-players-shared/i18n";
 	import type { I18nProvider } from "@pie-players/pie-players-shared/i18n";
-	import { resolveInterfaceI18n } from "@pie-players/pie-players-shared/i18n/provider";
+	import { useInterfaceI18n } from "@pie-players/pie-players-shared/ui/interface-i18n";
 	import { SharedFloatingPanel } from "@pie-players/pie-players-shared/components/floating-panel";
 
 	type ItemConfigLike = {
@@ -87,50 +83,33 @@ A floating, draggable debug panel for one item player: a host passes it the play
 	} = $props();
 	// Interface locale for this panel's own chrome. The JSON payloads it dumps are
 	// data, not message content, and stay as authored. The `i18n` prop takes the
-	// player's provider; built here, it resolves `en-US`.
-	const ownedInterfaceI18n = createPieI18n();
-	const interfaceI18n = $derived(i18n ?? ownedInterfaceI18n);
-	let interfaceI18nVersion = $state(0);
-	$effect(() => {
-		const provider = interfaceI18n;
-		return provider.subscribe?.(() => {
-			interfaceI18nVersion += 1;
-		});
-	});
-	$effect(() => {
-		const requested = typeof locale === "string" ? locale.trim() : "";
-		const provider = interfaceI18n;
-		// Same rule as the player whose data this panel shows: the `locale`
-		// attribute drives, and a supplied provider is never auto-driven.
-		if (!requested && provider !== ownedInterfaceI18n) return;
-		untrack(() => {
-			void Promise.resolve(
-				provider.setLocale(requested || DEFAULT_LOCALE),
-			).catch(() => {});
-		});
-	});
+	// player's provider; built here, it resolves `en-US`. The rules are the
+	// player's, from the same helper: the `locale` attribute drives, a supplied
+	// provider its owner already asked for that locale is left alone, and a
+	// failed catalog load is reported on this element.
+	const interfaceLocale = useInterfaceI18n(
+		$host(),
+		"pie-item-player-session-debugger",
+		() => ({ i18n, locale }),
+	);
 	const t = $derived.by(() => {
-		void interfaceI18nVersion;
+		const messages = interfaceLocale.messages;
 		return {
-			sessionData: interfaceI18n.t("debug.sessionData"),
-			session: interfaceI18n.t("debug.session"),
-			filteredModel: interfaceI18n.t("debug.filteredModel"),
-			environment: interfaceI18n.t("debug.environment"),
-			dragPanel: interfaceI18n.t("debug.dragItemSessionPanelA11y"),
-			tabs: interfaceI18n.t("debug.debuggerTabsA11y"),
-			sessionJson: interfaceI18n.t("debug.sessionDataJsonA11y"),
-			environmentJson: interfaceI18n.t("debug.environmentJsonA11y"),
-			filteredModelJson: interfaceI18n.t("debug.filteredModelJsonA11y"),
-			noSessionYet: interfaceI18n.t("debug.noItemSessionYet"),
+			sessionData: messages.t("debug.sessionData"),
+			session: messages.t("debug.session"),
+			filteredModel: messages.t("debug.filteredModel"),
+			environment: messages.t("debug.environment"),
+			dragPanel: messages.t("debug.dragItemSessionPanelA11y"),
+			tabs: messages.t("debug.debuggerTabsA11y"),
+			sessionJson: messages.t("debug.sessionDataJsonA11y"),
+			environmentJson: messages.t("debug.environmentJsonA11y"),
+			filteredModelJson: messages.t("debug.filteredModelJsonA11y"),
+			noSessionYet: messages.t("debug.noItemSessionYet"),
 		};
 	});
-	// The window's own controls label themselves from this. A provider keeps
-	// its identity across a locale change, so a fresh view per change is what
-	// makes them relabel.
-	const panelI18n = $derived.by(() => {
-		void interfaceI18nVersion;
-		return resolveInterfaceI18n({ i18n: interfaceI18n });
-	});
+	// The window's own controls label themselves from this: the helper's facade
+	// is fresh on every locale change and catalog load.
+	const panelI18n = $derived(interfaceLocale.messages);
 
 	let activeTab = $state<"current" | "model">("current");
 	let filteredModelSnapshot = $state<unknown>(null);
@@ -141,18 +120,6 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		env: null,
 		score: null,
 	});
-
-	function cloneValue<T>(value: T): T {
-		try {
-			return structuredClone(value);
-		} catch {
-			try {
-				return JSON.parse(JSON.stringify(value)) as T;
-			} catch {
-				return value;
-			}
-		}
-	}
 
 	function asItemConfig(value: unknown): ItemConfigLike | null {
 		if (!value || typeof value !== "object") {
@@ -176,7 +143,7 @@ A floating, draggable debug panel for one item player: a host passes it the play
 			return null;
 		}
 		const normalizedConfig: ConfigEntity = {
-			...cloneValue(rawConfig),
+			...cloneSnapshot(rawConfig),
 			elements: rawConfig.elements,
 			models: rawConfig.models,
 			markup: rawConfig.markup,
@@ -188,18 +155,18 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		const transformedConfig = transformed.config;
 		const sessionContainer =
 			nextSession && typeof nextSession === "object"
-				? cloneValue(nextSession as ItemSessionContainerLike)
+				? cloneSnapshot(nextSession as ItemSessionContainerLike)
 				: { id: "", data: [] };
 		const sessionData = Array.isArray(sessionContainer.data) ? sessionContainer.data : [];
 		const currentEnv =
 			nextEnv && typeof nextEnv === "object"
-				? cloneValue(nextEnv as Env)
+				? cloneSnapshot(nextEnv as Env)
 				: ({ mode: "gather", role: "student" } satisfies Env);
 
 		const filteredModels = await Promise.all(
 			transformedConfig.models.map(async (model) => {
-				const baseModel = cloneValue(model);
-				const entrySession = cloneValue(
+				const baseModel = cloneSnapshot(model);
+				const entrySession = cloneSnapshot(
 					findOrAddSession(
 						sessionData as any[],
 						String(baseModel.id || ""),
@@ -243,9 +210,9 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		snapshot = {
 			itemId: itemId || null,
 			updatedAt: Date.now(),
-			session: cloneValue(session),
-			env: cloneValue(env),
-			score: cloneValue(score),
+			session: cloneSnapshot(session),
+			env: cloneSnapshot(env),
+			score: cloneSnapshot(score),
 		};
 	});
 

@@ -36,7 +36,11 @@ tab. A taken port moves the server to the next free one, so `dev:lti` and
 
 Two apps serve no pages of their own: `apps/local-esm-cdn` is the
 [local ESM CDN](#local-esm-cdn), and `apps/demo-ui` holds the header, menu bar,
-locale selector and element-version helpers the demo apps share.
+locale selector, element version selector and element-version helpers the demo
+apps share.
+
+The demo TTS routes and the database behind the `session-hydrate-db` demo live in
+demo-ui's `src/server/` too, and section-demos and assessment-demos both serve them.
 
 ## Local Commands
 

@@ -55,6 +55,17 @@ published declarations. The package also exports the types
 `ToolkitCoordinatorWithSectionController` and
 `SectionControllerSubscriptionHandlers`.
 
+## Record caps
+
+`@pie-players/pie-section-player-tools-shared/record-caps` holds the record
+capping the event and instrumentation panels share: newest first, then at most a
+cap's worth of records per group, within the bounds each panel documents
+(`pruneRecordsNewestFirst`, `recordCapForGroup`, `clampRecordCap`,
+`haveSameRecordOrder`, and the `RecordCapBounds` and `RecordPruneOptions`
+types). It is its own entry, loading no Svelte component, so a module that uses
+it can be unit tested without a DOM. A build that compiles this package from
+source aliases the subpath ahead of the package itself.
+
 ## Consumers
 
 - `@pie-players/pie-section-player-tools-event-debugger`

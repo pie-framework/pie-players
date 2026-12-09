@@ -430,7 +430,7 @@ test.describe("section player preloaded strategy", () => {
 			waitUntil: "networkidle",
 		});
 		await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
-		const itemPlayerCount = await page.locator("main pie-item-player").count();
+		const itemPlayerCount = await page.locator(".pie-section-player-items-pane[role='main'] pie-item-player").count();
 		expect(itemPlayerCount).toBeGreaterThan(0);
 
 		await page.evaluate(() => {

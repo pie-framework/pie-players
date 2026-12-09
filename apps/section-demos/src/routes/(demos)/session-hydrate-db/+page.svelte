@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { afterNavigate, goto } from '$app/navigation';
+	import { applyOverridesToSection } from '@pie-players/demo-ui/element-versions';
 	import {
 		CompositeInstrumentationProvider,
 		DebugPanelInstrumentationProvider,
@@ -246,7 +247,10 @@
 			sectionId: routeSectionId || String(sessionPanelSectionId),
 			reset
 		});
-		serverLoadedSection = response.section || data.section;
+		// The server returns the authored section, whose elements name `@latest`,
+		// which the esm strategy refuses: load it at the route section's versions.
+		serverLoadedSection =
+			applyOverridesToSection(response.section as any, data.elementVersions) || data.section;
 	}
 
 	async function loadSnapshotFromDb(sectionId: string) {

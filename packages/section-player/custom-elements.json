@@ -632,6 +632,16 @@
 						},
 						{
 							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Composition context: where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
+						},
+						{
+							"kind": "field",
 							"name": "toolRegistry",
 							"type": {
 								"text": "object"
@@ -870,6 +880,15 @@
 							"fieldName": "toolbarPosition"
 						},
 						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Composition context: where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
+						},
+						{
 							"name": "toolregistry",
 							"type": {
 								"text": "object"
@@ -1053,6 +1072,10 @@
 						{
 							"name": "--pie-section-player-card-radius",
 							"description": "Public card radius hook shared by item and passage cards; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
@@ -1183,6 +1206,16 @@
 							},
 							"default": "\"right\"",
 							"attribute": "toolbar-position"
+						},
+						{
+							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
 						},
 						{
 							"kind": "field",
@@ -1473,6 +1506,15 @@
 							"fieldName": "toolbarPosition"
 						},
 						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
+						},
+						{
 							"name": "toolregistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -1725,6 +1767,10 @@
 						{
 							"name": "--pie-section-player-tab-track-radius",
 							"description": "Public tab track radius hook; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
@@ -1737,8 +1783,12 @@
 							"pie-section-player-observability-anchor",
 							"pie-section-player-passages-pane",
 							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
 							"pie-section-player-split-divider-handle",
 							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
 							"pie-section-player-tab-panel",
 							"pie-section-player-tab-panel--items",
 							"pie-section-player-tab-panel--passages",
@@ -1874,6 +1924,16 @@
 							},
 							"default": "\"right\"",
 							"attribute": "toolbar-position"
+						},
+						{
+							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
 						},
 						{
 							"kind": "field",
@@ -2137,6 +2197,15 @@
 							},
 							"default": "\"right\"",
 							"fieldName": "toolbarPosition"
+						},
+						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
 						},
 						{
 							"name": "toolregistry",
@@ -2369,20 +2438,36 @@
 						{
 							"name": "--pie-section-player-tab-track-radius",
 							"description": "Public tab track radius hook; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
+							"pie-section-player-items-pane",
+							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
+							"pie-section-player-passages-pane",
+							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
+							"pie-section-player-split-divider-handle",
+							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
 							"pie-section-player-tab-panel",
 							"pie-section-player-tab-panel--items",
 							"pie-section-player-tab-panel--passages",
 							"pie-section-player-tabbed-content",
 							"pie-section-player-tabbed-frame",
-							"pie-section-player-tabs"
+							"pie-section-player-tabs",
+							"pie-section-player-vertical-content",
+							"pie-section-player-vertical-frame"
 						]
 					}
 				},
@@ -2510,6 +2595,16 @@
 							},
 							"default": "\"right\"",
 							"attribute": "toolbar-position"
+						},
+						{
+							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
 						},
 						{
 							"kind": "field",
@@ -2775,6 +2870,15 @@
 							"fieldName": "toolbarPosition"
 						},
 						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
+						},
+						{
 							"name": "toolregistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -2973,16 +3077,66 @@
 						{
 							"name": "--pie-section-player-card-radius",
 							"description": "Public card radius hook shared by item and passage cards; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-section-player-tab-active-background",
+							"description": "Public tab active-state background hook; hosts must preserve contrast with --pie-section-player-tab-active-color."
+						},
+						{
+							"name": "--pie-section-player-tab-active-color",
+							"description": "Public tab active-state foreground hook; hosts must preserve contrast with --pie-section-player-tab-active-background."
+						},
+						{
+							"name": "--pie-section-player-tab-background",
+							"description": "Public ordinary tab background hook; default remains transparent and should inherit accessible surrounding surfaces."
+						},
+						{
+							"name": "--pie-section-player-tab-color",
+							"description": "Public ordinary tab foreground hook; hosts must preserve text contrast against ordinary tab backgrounds."
+						},
+						{
+							"name": "--pie-section-player-tab-gap",
+							"description": "Public tabbed-frame spacing hook; values must not reduce perceivable target separation below WCAG expectations."
+						},
+						{
+							"name": "--pie-section-player-tab-padding-block",
+							"description": "Public tab block padding hook; hosts should preserve keyboard target size when overriding."
+						},
+						{
+							"name": "--pie-section-player-tab-track-padding",
+							"description": "Public tab track padding hook; hosts should preserve target size and visible grouping when overriding."
+						},
+						{
+							"name": "--pie-section-player-tab-track-radius",
+							"description": "Public tab track radius hook; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
+							"pie-section-player-items-pane",
 							"pie-section-player-items-section",
 							"pie-section-player-layout-scaffold-anchor",
 							"pie-section-player-nav-status",
 							"pie-section-player-observability-anchor",
+							"pie-section-player-passages-pane",
 							"pie-section-player-passages-section",
+							"pie-section-player-split-content",
+							"pie-section-player-split-content--no-passages",
+							"pie-section-player-split-divider-handle",
+							"pie-section-player-split-frame",
+							"pie-section-player-tab",
+							"pie-section-player-tab--active",
+							"pie-section-player-tab-panel",
+							"pie-section-player-tab-panel--items",
+							"pie-section-player-tab-panel--passages",
+							"pie-section-player-tabbed-content",
+							"pie-section-player-tabbed-frame",
+							"pie-section-player-tabs",
 							"pie-section-player-vertical-content",
 							"pie-section-player-vertical-frame"
 						]
@@ -3393,6 +3547,10 @@
 						{
 							"name": "--pie-section-player-card-radius",
 							"description": "Public card radius hook shared by item and passage cards; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
@@ -3667,7 +3825,7 @@
 				},
 				{
 					"kind": "class",
-					"description": "Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-position` side of its content, and no toolbar when `show-toolbar` is false or the position is `none`. A `left` or `right` toolbar moves to the top at viewports up to 1100px wide.",
+					"description": "Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-position` side of its content, and no toolbar when `show-toolbar` is false or the position is `none`. A `left` or `right` toolbar moves to the top at viewports up to 1100px wide, or while `toolbar-collapsed` is true, and keeps its node and open tools when it moves.",
 					"name": "SectionPlayerShell",
 					"tagName": "pie-section-player-shell",
 					"customElement": true,
@@ -3689,6 +3847,16 @@
 							},
 							"default": "\"right\"",
 							"attribute": "toolbar-position"
+						},
+						{
+							"kind": "field",
+							"name": "toolbarCollapsed",
+							"type": {
+								"text": "boolean | string | null"
+							},
+							"default": "\"false\"",
+							"description": "Shows a `left` or `right` toolbar at the top, as the shell does by itself at viewports up to 1100px wide. A layout sets it from its own narrow breakpoint, so the toolbar keeps its node instead of being re-rendered.",
+							"attribute": "toolbar-collapsed"
 						},
 						{
 							"kind": "field",
@@ -3734,6 +3902,15 @@
 							},
 							"default": "\"right\"",
 							"fieldName": "toolbarPosition"
+						},
+						{
+							"name": "toolbar-collapsed",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"false\"",
+							"description": "Shows a `left` or `right` toolbar at the top, as the shell does by itself at viewports up to 1100px wide. A layout sets it from its own narrow breakpoint, so the toolbar keeps its node instead of being re-rendered.",
+							"fieldName": "toolbarCollapsed"
 						},
 						{
 							"name": "enabled-tools",

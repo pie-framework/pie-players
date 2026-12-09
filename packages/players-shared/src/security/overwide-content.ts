@@ -123,8 +123,8 @@ function isWithin(ancestor: Node, node: Node | null): boolean {
  * placed against a box inside it. One placed against the container or a box
  * outside it is left out, because the reserve resizes those boxes and so would
  * move it. A `fixed` popup is not clipped by the container, and one inside a
- * descendant that clips its own overflow is clipped there whatever the container
- * reserves.
+ * descendant that clips its own overflow, a scrolling table or image wrapper
+ * among them, is clipped there whatever the container reserves.
  */
 function openPopups(container: HTMLElement, view: Window): Element[] {
 	const popups: Element[] = [];
@@ -146,10 +146,10 @@ function openPopups(container: HTMLElement, view: Window): Element[] {
 					continue;
 				}
 			}
-			const clipsItself =
-				element.matches(OVERWIDE_WRAPPER_SELECTOR) ||
-				(style.overflowX !== "visible" && style.display !== "contents");
-			if (clipsItself) continue;
+			// A table wrapper that fits its column clips nothing, so it is entered.
+			if (style.overflowX !== "visible" && style.display !== "contents") {
+				continue;
+			}
 			visit(element);
 			if (element.shadowRoot) visit(element.shadowRoot);
 		}

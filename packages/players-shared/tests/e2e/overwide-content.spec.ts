@@ -28,6 +28,10 @@ const TABLES_ENTRY = path.join(
 	PACKAGE_ROOT,
 	"dist/security/wrap-overwide-tables.js",
 );
+const REGIONS_ENTRY = path.join(
+	PACKAGE_ROOT,
+	"dist/security/overwide-regions.js",
+);
 const THEME_CSS = path.resolve(PACKAGE_ROOT, "../theme/src/components.css");
 
 const CONTAINER_CSS = `
@@ -43,7 +47,7 @@ const CONTAINER_CSS = `
 let bundledCode: string;
 
 test.beforeAll(async () => {
-	for (const entry of [CONTENT_ENTRY, TABLES_ENTRY]) {
+	for (const entry of [CONTENT_ENTRY, TABLES_ENTRY, REGIONS_ENTRY]) {
 		if (!existsSync(entry)) {
 			throw new Error(
 				`[overwide-content.spec] ${entry} does not exist. Run "bun run build:e2e:players-shared" (or "bun run build") before this suite.`,
@@ -56,6 +60,7 @@ test.beforeAll(async () => {
 			contents: `
 				export { createOverwideContentTracker, syncOverwideContent } from ${JSON.stringify(CONTENT_ENTRY)};
 				export { wrapOverwideTablesInElement } from ${JSON.stringify(TABLES_ENTRY)};
+				export { createOverwideRegionTracker } from ${JSON.stringify(REGIONS_ENTRY)};
 			`,
 			resolveDir: PACKAGE_ROOT,
 			sourcefile: "overwide-content-under-test.js",
@@ -78,6 +83,10 @@ interface OverwideContentUnderTest {
 	) => { sync(): void; disconnect(): void };
 	syncOverwideContent: (container: HTMLElement, label: string) => void;
 	wrapOverwideTablesInElement: (root: Element) => number;
+	createOverwideRegionTracker: (root: Element) => {
+		track(): void;
+		disconnect(): void;
+	};
 }
 
 declare global {
@@ -405,6 +414,40 @@ test.describe("item content container popups", () => {
 			height: closedHeight,
 		});
 		expect(await scrollState(page)).toEqual(SCROLLING);
+	});
+
+	test("reserves room for a popup opened inside a table that fits its column", async ({
+		page,
+	}) => {
+		await renderTracked(
+			page,
+			OPEN_KEYPAD.replace(WIDE_ROW, `${WIDE_ROW}<table><tr><td>`) +
+				"</td></tr></table>",
+			270,
+		);
+		// The item player's region tracker: a table that fits is no region, and
+		// does not scroll.
+		await page.evaluate(() => {
+			const root = document.getElementById("root") as HTMLElement;
+			window.PieOverwideContentUnderTest.createOverwideRegionTracker(
+				root,
+			).track();
+		});
+		await settle(page);
+		await page.evaluate(() => window.pieContentTracker.sync());
+		await settleMutations(page);
+
+		expect(
+			await page.evaluate(() =>
+				document.querySelector(".pie-table-scroll")?.getAttribute("role"),
+			),
+		).toBeNull();
+		expect(await scrollState(page)).toEqual(SCROLLING);
+		expect(await popupState(page)).toMatchObject({
+			clipsVertically: false,
+			keypadInside: true,
+			keyHit: true,
+		});
 	});
 
 	test("reserves nothing for a popup placed against the container itself", async ({

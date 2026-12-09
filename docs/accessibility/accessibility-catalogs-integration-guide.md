@@ -309,6 +309,12 @@ A screen reader says "f e d", and so does PIE's TTS. On an item that asks which
 word is "fed", saying the word would hand over the answer. The spelling is the
 alternate, and the shown word its counterpart.
 
+A synthesizer reads a spelling as words, so "a" comes out as the article. In
+English, PIE's TTS therefore gives the provider an alternate's spelled-out letters
+as initials, "F. E. D.", so each is read by name, and highlights the shown word
+while they are read. Runs made only of "a" and "I", text in other languages and
+text outside alternates read as written.
+
 - **An alternate** is an element hidden from sight only, by `sr-only`,
   `pie-sr-only` or `visually-hidden`, or by the clipped one-pixel box those
   classes draw. It sits right beside its counterpart: an element with

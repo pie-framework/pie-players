@@ -412,6 +412,15 @@ export class TTSService {
 		promise: Promise<void>;
 	} | null = null;
 	private activePlaybackRate: number | null = null;
+	// Whether the playing clip voices a plan range a provider synthesized ahead
+	// (`TTSPlaybackStart.planRange`). Its speed is baked in, as is the speed of
+	// the clip fetched while it plays, so a speed change restarts the read even
+	// while it is paused.
+	private playbackSynthesizedAhead = false;
+	// The run whose playback is set up: its seek segments and text are the ones
+	// a speed change would restart. A newer run that is still preparing its
+	// content takes the new speed with its first request instead.
+	private playbackSetupRunId: number | null = null;
 	private activeHighlightMode: HighlightMode = "word";
 	// What the plan part being spoken paints in sentence mode.
 	private wordlessPartHighlight: (() => void) | null = null;
@@ -457,6 +466,7 @@ export class TTSService {
 		if (playback?.planRange) {
 			this.currentBoundaryOffset = playback.planRange.start;
 		}
+		this.playbackSynthesizedAhead = Boolean(playback?.planRange);
 		this.markPlaying();
 		const pendingHighlights = this.pendingPlaybackStartHighlights.splice(0);
 		for (const applyHighlight of pendingHighlights) {
@@ -613,6 +623,7 @@ export class TTSService {
 			this.state === PlaybackState.PAUSED;
 		const runId = ++this.speakRunId;
 		this.runOwner = owner;
+		this.playbackSynthesizedAhead = false;
 		this.abandonRun();
 		if (supersedesPlayback) this.provider?.stop();
 		// Announced even from loading, so a listener sees the owner change.
@@ -1728,7 +1739,10 @@ export class TTSService {
 			if (runId !== this.speakRunId || this.provider !== providerWithPlan) {
 				return;
 			}
-			this.currentBoundaryOffset = 0;
+			// Until a word sounds, a seek or speed change counts from where this run
+			// starts, a restart's target included; the boundary handler below adds
+			// no offset of its own.
+			this.currentBoundaryOffset = segments[0].startOffset;
 			const originalOnWordBoundary = this.provider.onWordBoundary;
 			this.provider.onWordBoundary = (
 				word: string,
@@ -2149,6 +2163,8 @@ export class TTSService {
 			this.activePlaybackRate = this.normalizePlaybackRate(
 				Number(this.ttsConfig.rate ?? 1),
 			);
+			this.playbackSynthesizedAhead = false;
+			this.playbackSetupRunId = runId;
 			await this.executeSpeakPlayback({
 				shouldUsePlan,
 				runId,
@@ -3118,6 +3134,7 @@ export class TTSService {
 		this.clearWordBoundaryHighlighting();
 		this.pendingPlaybackStartHighlights = [];
 		this.activePlaybackRate = null;
+		this.playbackSynthesizedAhead = false;
 		if (this.highlightCoordinator) {
 			this.highlightCoordinator.clearTTS();
 		}
@@ -3238,6 +3255,8 @@ export class TTSService {
 		this.activePlaybackRate = this.normalizePlaybackRate(
 			Number(this.ttsConfig.rate ?? 1),
 		);
+		this.playbackSynthesizedAhead = false;
+		this.playbackSetupRunId = runId;
 		try {
 			this.configureWordBoundaryHighlighting({
 				highlightMode: this.activeHighlightMode,
@@ -3325,9 +3344,22 @@ export class TTSService {
 				this.activePlaybackRate !== null &&
 				this.activePlaybackRate !== nextRate;
 			if (!result.didUpdate && !activePlaybackNeedsRate) return;
+			// Paused, a provider that reads the rate for each utterance picks it up
+			// on resume; a clip synthesized ahead, and the one fetched after it, do
+			// not. Neither does audio requested before the pause that nobody has
+			// heard yet. Those restart from the current segment, still paused, but
+			// only for the run whose playback is set up.
+			const restartsPausedRead =
+				this.state === PlaybackState.PAUSED &&
+				this.playbackSetupRunId === this.speakRunId &&
+				(this.playbackSynthesizedAhead ||
+					this.resumeState === PlaybackState.LOADING);
+			const restartsRead =
+				this.state === PlaybackState.PLAYING ||
+				this.state === PlaybackState.LOADING ||
+				restartsPausedRead;
 			if (
-				(this.state !== PlaybackState.PLAYING &&
-					this.state !== PlaybackState.LOADING) ||
+				!restartsRead ||
 				!this.currentText ||
 				this.seekSegments.length === 0 ||
 				this.hasExplicitBreakSemantics(this.currentText)

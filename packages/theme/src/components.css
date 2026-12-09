@@ -29,7 +29,7 @@
    a white loading scrim are invisible or illegible the moment the surface is
    not white, and a host that only swaps the theme cannot reach them. Ink takes
    --pie-text (DaisyUI base-content, the one family guaranteed against the
-   surface), page-coloured fills take --pie-white, and one-step-off-the-page
+   surface), page-coloured fills take --pie-background, and one-step-off-the-page
    fills take --pie-background-dark. */
 :where([data-pie-content]) .pie-loading {
 	/* The Figma indigo is --pie-primary at 90%, so the ring follows the theme's
@@ -42,7 +42,7 @@
 	position: absolute;
 	height: 100%;
 	width: 100%;
-	background-color: var(--pie-white, #fff);
+	background-color: var(--pie-background, #fff);
 	bottom: 0;
 	left: 0;
 	right: 0;
@@ -613,7 +613,7 @@ b.frac {
 }
 
 .kds-verdana2t {
-	border: 1px solid var(--pie-white, white);
+	border: 1px solid var(--pie-background, white);
 	text-align: left;
 	text-decoration: none;
 	vertical-align: top;
@@ -623,7 +623,7 @@ b.frac {
 	vertical-align: top;
 	text-align: left;
 	text-decoration: none;
-	border: 1px solid var(--pie-white, white);
+	border: 1px solid var(--pie-background, white);
 }
 
 .kds-whole-number {

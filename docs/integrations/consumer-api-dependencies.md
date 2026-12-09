@@ -2224,6 +2224,26 @@ the polarity of its shell palette picks. Its first reader is pie-elements-ng's
 select-text tokenizer in authoring, which falls back to the fill it painted
 before.
 
+On 2026-12-08 the surfaces that mean "page" moved from `--pie-white` to
+`--pie-background`: the section split-divider grip, the spinner and content
+loading scrims, the legacy `.kds-verdana2t`/`.Verdana2t` cell borders and the
+calculator backing. The section scroll-hint fade now ends in
+`--pie-background-dark`, the pane it sits over, and its non-NDS button takes the
+`--pie-button-*` pair. The graph tool's toolbar moved onto `--pie-surface` with its
+labels in `--pie-text`, the pressed tool `--pie-white` on `--pie-primary`. Ink on a
+primary fill keeps `--pie-white`. The DaisyUI mapping takes `--pie-black` from
+`base-content` in place of `neutral-content`. No checkout sets or reads
+`--pie-white` or `--pie-black`. Under every built-in scheme and the DaisyUI adapter
+`--pie-white` already equalled `--pie-background`, so those surfaces render as
+before. A host that sets `--pie-background` but not `--pie-white` now gets its page
+colour on them in place of white: Host A on the splitpane, whose grip follows it,
+Host M through its adapter, and any host-registered dark scheme. Host S's
+transparent `--pie-background-dark` on the shell makes its fade transparent too,
+over a pane that is already transparent; Host C hides the hint. Hosts C and R run
+the DaisyUI adapter, so the three shadows mixed from `--pie-black` (the tool shell,
+the toolbar hover, the overlay placement controls) now darken on a light DaisyUI
+page where they rendered light.
+
 Host M sets thirteen, all `canonical-semantic`, through its provider adapter, so
 they land as values on its `<pie-theme>` element rather than through a
 stylesheet. Eleven are read from the shell's palette properties —

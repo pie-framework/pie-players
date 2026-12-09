@@ -13,7 +13,7 @@
         position: absolute;
         height: 100%;
         width: 100%;
-        background-color: var(--pie-white, #fff);
+        background-color: var(--pie-background, #fff);
         bottom: 0;
         left: 0;
         right: 0;

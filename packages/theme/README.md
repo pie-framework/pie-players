@@ -33,6 +33,15 @@ to `rgba(0, 0, 0, 0.3)`. It stays a dark translucent veil on dark palettes too,
 because a scrim that follows `--pie-text` or `--pie-black` lightens a dark page
 instead of receding it. Hosts override it the same way as `--pie-surface`.
 
+`--pie-highlight` is a registered, public `canonical-semantic` token for the
+fill behind marked text that keeps the page's own ink, such as select-text's
+predefined tokens in authoring. Its scheme participation is `required`: both
+base themes and every built-in scheme set it to
+`var(--pie-annotation-yellow-highlight)`, so it follows the yellow annotation
+fill, a host palette's own included. A host that sets it directly must keep
+`--pie-text` at 4.5:1 against it. Hosts override it the same way as
+`--pie-surface`.
+
 Contents:
 
 - Integration: [entrypoints and styles](#entrypoints-and-styles),
@@ -239,6 +248,19 @@ snapshot, then once after each successful catalog-changing registration or
 unregistration. Listener failures are isolated, and a reentrant mutation
 produces a later coherent snapshot without interrupting the current
 notification.
+
+A scheme control outside `<pie-theme>` sets the element's `scheme` property or
+attribute ([page-level color schemes](../../docs/theming/how-theming-works.md#page-level-color-schemes)).
+Two helpers find the element for it:
+
+- `resolvePieThemeHost(from?)` returns the nearest `<pie-theme>` ancestor of
+  `from`, searching across shadow roots, else `<pie-theme scope="document">`,
+  else the first `<pie-theme>` in the document, else `null`.
+- `applyPieColorScheme(id, { from?, persistenceKey? })` sets `scheme` on that
+  element, or `data-color-scheme` on the document element when there is none.
+  It also writes the id to `localStorage` under `persistenceKey`, by default
+  `pie-color-scheme`; nothing in this package reads it back, so a host that
+  restores the choice itself passes `persistenceKey: null`.
 
 ## Registered custom schemes
 

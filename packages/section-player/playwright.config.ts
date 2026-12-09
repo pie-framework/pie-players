@@ -63,12 +63,12 @@ export default defineConfig({
 			testMatch: /section-(demos-esm|player-host-section-switch|player-preloaded-npm)\.spec\.ts/,
 			use: { ...devices["Desktop Firefox"] },
 		},
-		// Focus order: WebKit does not focus a clicked button. The ruler's and
-		// protractor's pointer handling runs here too, since Safari's pointer
-		// capture is what iPads get.
+		// Focus order: WebKit does not focus a clicked button. The ruler's,
+		// protractor's and line reader's pointer handling runs here too, since
+		// Safari's pointer capture is what iPads get.
 		{
 			name: "webkit",
-			testMatch: /section-(player-host-section-switch|player-preloaded-npm|ruler-pointer|protractor-pointer)\.spec\.ts/,
+			testMatch: /section-(player-host-section-switch|player-preloaded-npm|ruler-pointer|protractor-pointer|line-reader-pointer)\.spec\.ts/,
 			use: { ...devices["Desktop Safari"] },
 		},
 		...a11yMediaProjects(/section-(demos-chrome-a11y|player-tts-ssml)\.spec\.ts/),

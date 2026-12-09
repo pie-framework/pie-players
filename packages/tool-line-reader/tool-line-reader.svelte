@@ -14,7 +14,9 @@
 @component
 Reading-guide overlay: a transparent reading window inside an obscuring frame
 that the student drags over text, with controls on the frame to resize the
-window, resize the frame and close. The host shows it with `visible`; inside a
+window, resize the frame and close. A press inside the window reaches the
+content beneath it, so an answer can be chosen or text selected through it;
+only the frame moves the panel. The host shows it with `visible`; inside a
 toolkit runtime context it registers `tool-id` with the tool coordinator on the
 tool layer, and the close control hides it there. Arrow keys move it, `+` and
 `-` resize the window, and Escape closes it.
@@ -300,9 +302,10 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 			return;
 		}
 
-		// Let other controls (close) handle their own activation instead of
-		// swallowing the press into a drag.
-		if (target.closest('button')) return;
+		// Only the frame moves the panel. The controls (close) handle their own
+		// activation, and the reading window takes no press at all: it reaches the
+		// content beneath, as the root's `pointer-events: none` lets it.
+		if (!target.closest('.pie-tool-line-reader__grip')) return;
 
 		startDragging(e);
 	}
@@ -596,6 +599,16 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		<!-- Boundary hairline over the whole frame -->
 		<div class="pie-tool-line-reader__outline" aria-hidden="true"></div>
 
+		<!--
+			Drag grips over the frame's bands and edges. The root takes no presses, so
+			the reading window between them passes clicks, taps and text selection to
+			the content beneath; these take the presses that move the panel.
+		-->
+		<div class="pie-tool-line-reader__grip pie-tool-line-reader__grip--top" aria-hidden="true"></div>
+		<div class="pie-tool-line-reader__grip pie-tool-line-reader__grip--bottom" aria-hidden="true"></div>
+		<div class="pie-tool-line-reader__grip pie-tool-line-reader__grip--left" aria-hidden="true"></div>
+		<div class="pie-tool-line-reader__grip pie-tool-line-reader__grip--right" aria-hidden="true"></div>
+
 		<!-- Close -->
 		<button
 			type="button"
@@ -686,13 +699,65 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		 * halo separating the window from the page instead of vanishing into it.
 		 */
 		box-shadow: 0px 2px 4px 0px color-mix(in srgb, var(--pie-text, #000) 8%, transparent);
-		cursor: move;
 		overflow: visible;
 		position: absolute;
 		transform: translate(-50%, -50%);
 		user-select: none;
-		pointer-events: auto;
+		/*
+		 * The root's box covers the reading window, so it takes no presses: a
+		 * click, a tap or a text selection inside the window reaches the content
+		 * beneath it. The grips, the controls and the tap-control strip take theirs
+		 * back with `pointer-events: auto`, which every descendant otherwise
+		 * inherits as `none`.
+		 */
+		pointer-events: none;
 		touch-action: none;
+	}
+
+	/* Hit areas over the frame's bands and edges, drawn by the frame itself. */
+	.pie-tool-line-reader__grip {
+		position: absolute;
+		cursor: move;
+		pointer-events: auto;
+	}
+
+	.pie-tool-line-reader__grip:active {
+		cursor: grabbing;
+	}
+
+	.pie-tool-line-reader__grip--top,
+	.pie-tool-line-reader__grip--bottom {
+		left: 0;
+		right: 0;
+		height: var(--pie-tool-line-reader-band-height, 48px);
+	}
+
+	.pie-tool-line-reader__grip--top {
+		top: 0;
+	}
+
+	.pie-tool-line-reader__grip--bottom {
+		bottom: 0;
+	}
+
+	/* The frame is symmetric, so its edges are physical, as its border widths are. */
+	.pie-tool-line-reader__grip--left,
+	.pie-tool-line-reader__grip--right {
+		top: var(--pie-tool-line-reader-band-height, 48px);
+		bottom: var(--pie-tool-line-reader-band-height, 48px);
+		width: var(--pie-tool-line-reader-side-width, 12px);
+	}
+
+	.pie-tool-line-reader__grip--left {
+		left: 0;
+	}
+
+	.pie-tool-line-reader__grip--right {
+		right: 0;
+	}
+
+	.pie-tool-line-reader :global(.pie-tool-line-reader__controls) {
+		pointer-events: auto;
 	}
 
 	.pie-tool-line-reader:focus-visible {
@@ -782,6 +847,7 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		 */
 		color: var(--pie-tool-line-reader-control-color, #fff);
 		cursor: pointer;
+		pointer-events: auto;
 	}
 
 	.pie-tool-line-reader__button:hover,
@@ -814,9 +880,5 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		bottom: 4px;
 		right: 4px;
 		cursor: nwse-resize;
-	}
-
-	.pie-tool-line-reader:active {
-		cursor: grabbing;
 	}
 </style>

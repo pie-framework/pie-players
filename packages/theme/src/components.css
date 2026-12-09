@@ -904,8 +904,11 @@ mjx-c.mjx-c27 {
 	border: 1px solid var(--pie-button-border, var(--pie-border, #c6c6c6));
 	border-radius: 50%;
 	background-color: var(
-		--pie-button-background-color,
-		var(--pie-button-bg, var(--pie-white, #fff))
+		--pie-tool-trigger-background,
+		var(
+			--pie-button-background-color,
+			var(--pie-button-bg, var(--pie-white, #fff))
+		)
 	);
 	color: var(--pie-button-color, var(--pie-text, #333));
 	font: inherit;

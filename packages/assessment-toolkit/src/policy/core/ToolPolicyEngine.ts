@@ -50,7 +50,7 @@ import {
 } from "./compose-decision.js";
 import { resolveDefaultPnpEnforcement } from "./pnp-policy-inputs.js";
 import { resolveToolParameters } from "./tool-parameters.js";
-import { structurallyEqual } from "../../utils/structural-equality.js";
+import { structurallyEqual } from "@pie-players/pie-players-shared/object";
 import {
 	type PnpPolicyItem,
 	PnpPolicySource,

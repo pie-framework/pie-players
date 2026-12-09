@@ -15,6 +15,7 @@
  * members made.
  */
 
+import { isPlainRecord } from "@pie-players/pie-players-shared/object";
 import type { ITTSProvider } from "@pie-players/pie-tts";
 import type { AccessibilityCatalogResolver } from "../AccessibilityCatalogResolver.js";
 import type {
@@ -106,12 +107,6 @@ export function deepMergeMathSpeech(
 		return undefined;
 	}
 	return { ...current.mathSpeech, ...updates.mathSpeech };
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-	return (
-		typeof value === "object" && value !== null && !Array.isArray(value)
-	);
 }
 
 export class TtsLifecycle {

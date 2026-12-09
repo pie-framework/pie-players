@@ -28,6 +28,7 @@ Related architecture:
 - [Accessibility runtime patterns](./shared-contracts/accessibility-runtime-patterns.md)
 - [Media asset contract](./shared-contracts/media-asset-contract.md) — for the recorded-audio card form
 - [ADR 0003](../adr/0003-elements-read-accessibility-settings-from-a-host-neutral-context.md) — the host-neutral accessibility context an element can read without importing the toolkit
+- [Audio Completion Under The Transcript Accommodation](./audio-transcript-completion.md) — `Draft`: a `transcript` grant releasing `completeAudioEnabled`
 
 Integrator guide: [Content-dependent capabilities](../../packages/default-tool-loaders/README.md#content-dependent-capabilities)
 in the default tool loaders README for packaging,

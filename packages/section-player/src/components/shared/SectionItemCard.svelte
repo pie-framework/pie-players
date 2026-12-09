@@ -66,6 +66,12 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 	import type { SectionPlayerCardTitleFormatter } from "../../contracts/card-title-formatters.js";
 	import type { SectionItemCardElementProps } from "../../contracts/elements.js";
 	import { resolveCardTitle } from "./card-title.js";
+	import {
+		DEFAULT_CARD_TOOLBAR_POSITION,
+		observeCardRailFit,
+		resolveShownCardToolbarPosition,
+		type SectionPlayerCardToolbarPosition,
+	} from "./card-toolbar-position.js";
 	import type { PlayerElementAction } from "./player-action.js";
 	import {
 		DEFAULT_SECTION_BASE_HEADING_LEVEL,
@@ -126,6 +132,9 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 		PlayerElementAction | null
 	>(null);
 	let contextCardTitleFormatter = $state<SectionPlayerCardTitleFormatter | null>(null);
+	let contextToolbarPosition = $state<SectionPlayerCardToolbarPosition>(
+		DEFAULT_CARD_TOOLBAR_POSITION,
+	);
 	let contextConnected = $state(false);
 	// Stable id for aria-labelledby wiring between the host and the card heading.
 	const headingId = untrack(
@@ -205,6 +214,7 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 		contextResolvedPlayerTag = null;
 		contextPlayerAction = null;
 		contextCardTitleFormatter = null;
+		contextToolbarPosition = DEFAULT_CARD_TOOLBAR_POSITION;
 	}
 
 	function applyCardRenderContext(value: SectionPlayerCardRenderContext): void {
@@ -218,7 +228,31 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 		if (typeof value.cardTitleFormatter === "function") {
 			contextCardTitleFormatter = value.cardTitleFormatter;
 		}
+		contextToolbarPosition = value.toolbarPosition ?? DEFAULT_CARD_TOOLBAR_POSITION;
 	}
+
+	// ------------------------------------------------------------------
+	// Toolbar position
+	// ------------------------------------------------------------------
+	//
+	// The toolbar keeps one node, right after the heading, whichever position is
+	// shown: moving between the bar and the rail changes the grid the card lays
+	// it out in, so open tools survive a narrow resize and keyboard order is the
+	// same in both (heading, tools, content).
+
+	let cardNode = $state<HTMLDivElement | null>(null);
+	let railFits = $state<boolean | null>(null);
+	const shownToolbarPosition = $derived(
+		resolveShownCardToolbarPosition(contextToolbarPosition, railFits),
+	);
+
+	// Only a card configured for the rail measures itself, from scratch each time.
+	$effect(() => {
+		if (!cardNode || contextToolbarPosition !== "right") return;
+		return observeCardRailFit(cardNode, (fits) => {
+			railFits = fits;
+		});
+	});
 
 	// ------------------------------------------------------------------
 	// Item session control
@@ -398,7 +432,9 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 	     carries the state; the navigation status region and the item heading tell
 	     a screen-reader user where they are. -->
 	<div
+		bind:this={cardNode}
 		class="pie-section-player-content-card"
+		data-pie-card-toolbar-position={shownToolbarPosition}
 		data-section-item-card
 		data-canonical-item-id={canonicalItemId}
 		data-pie-tool-overlay-boundary
@@ -421,6 +457,7 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 				tools={itemToolbarTools}
 				content-kind="assessment-item"
 				size="md"
+				position={shownToolbarPosition}
 				{toolRegistry}
 				{hostButtons}
 			></pie-item-toolbar>
@@ -628,6 +665,100 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 	/* Floating reading controls must paint above the pane's scroll hint (10). */
 	.pie-section-player-content-card-header :global(pie-item-toolbar[data-pie-header-overlay-active="true"]) {
 		z-index: 11;
+	}
+
+	/* Rail. The header row gives up its own box, and the card lays the heading
+	   out in its first column and the toolbar in a second one along the trailing
+	   edge, beside everything below the heading. Grid columns follow the writing
+	   direction, so the rail trails under a right-to-left direction too. The last
+	   row absorbs whatever height the rail needs beyond the content, so no
+	   content row stretches to match it. */
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"] {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-rows: repeat(4, auto) 1fr;
+	}
+
+	/* The card's own regions only. Tool overlays are appended to the card too and
+	   position against the card itself, whatever cell they land in. */
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		> :global(:is(.pie-section-player-card-surface-stack, .pie-section-player-card-media-split, [data-region="footer"])) {
+		grid-column: 1;
+		min-width: 0;
+	}
+
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		> .pie-section-player-content-card-header {
+		display: contents;
+	}
+
+	/* The two cells share the header's fill and its corners, so a toolbar's
+	   buttons sit on the same background in both positions. A host-hidden title
+	   keeps its visually hidden box. */
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		.pie-section-player-content-card-header
+		:is(h1, h2, h3, h4, h5, h6):not([data-pie-card-title="hidden"]) {
+		grid-column: 1;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid var(--pie-border-light, #e5e7eb);
+		background: var(--pie-section-player-card-header-background, transparent);
+		border-start-start-radius: var(
+			--pie-section-player-card-header-radius,
+			calc(var(--pie-section-player-card-radius, 8px) - 1px)
+		);
+	}
+
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		.pie-section-player-content-card-header
+		pie-item-toolbar {
+		grid-column: 2;
+		grid-row: 1 / -1;
+		margin-inline-start: 0;
+		padding: 0.75rem 0.5rem;
+		border-inline-start: 1px solid var(--pie-border-light, #e5e7eb);
+		background: var(--pie-section-player-card-header-background, transparent);
+		border-start-end-radius: var(
+			--pie-section-player-card-header-radius,
+			calc(var(--pie-section-player-card-radius, 8px) - 1px)
+		);
+		border-end-end-radius: var(
+			--pie-section-player-card-header-radius,
+			calc(var(--pie-section-player-card-radius, 8px) - 1px)
+		);
+	}
+
+	:global([data-theme="dark"])
+		.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		.pie-section-player-content-card-header
+		:is(h1, h2, h3, h4, h5, h6, pie-item-toolbar),
+	:global(pie-theme[theme="dark"])
+		.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		.pie-section-player-content-card-header
+		:is(h1, h2, h3, h4, h5, h6, pie-item-toolbar) {
+		background: var(
+			--pie-section-player-card-header-background-dark,
+			var(--pie-section-player-card-header-background, transparent)
+		);
+	}
+
+	/* A rail with nothing to show would still draw its divider. The heading
+	   then spans the card and takes both top corners. */
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		.pie-section-player-content-card-header
+		:global(pie-item-toolbar[data-pie-toolbar-empty="true"]) {
+		display: none;
+	}
+
+	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]
+		.pie-section-player-content-card-header:has(
+			> :global(pie-item-toolbar[data-pie-toolbar-empty="true"])
+		)
+		> :is(h1, h2, h3, h4, h5, h6):not([data-pie-card-title="hidden"]) {
+		grid-column: 1 / -1;
+		border-start-end-radius: var(
+			--pie-section-player-card-header-radius,
+			calc(var(--pie-section-player-card-radius, 8px) - 1px)
+		);
 	}
 
 	.pie-section-player-content-card-body {

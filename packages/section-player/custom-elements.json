@@ -632,6 +632,16 @@
 						},
 						{
 							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Composition context: where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
+						},
+						{
+							"kind": "field",
 							"name": "toolRegistry",
 							"type": {
 								"text": "object"
@@ -870,6 +880,15 @@
 							"fieldName": "toolbarPosition"
 						},
 						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Composition context: where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
+						},
+						{
 							"name": "toolregistry",
 							"type": {
 								"text": "object"
@@ -1053,6 +1072,10 @@
 						{
 							"name": "--pie-section-player-card-radius",
 							"description": "Public card radius hook shared by item and passage cards; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
@@ -1183,6 +1206,16 @@
 							},
 							"default": "\"right\"",
 							"attribute": "toolbar-position"
+						},
+						{
+							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
 						},
 						{
 							"kind": "field",
@@ -1473,6 +1506,15 @@
 							"fieldName": "toolbarPosition"
 						},
 						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
+						},
+						{
 							"name": "toolregistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -1725,6 +1767,10 @@
 						{
 							"name": "--pie-section-player-tab-track-radius",
 							"description": "Public tab track radius hook; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
@@ -1881,6 +1927,16 @@
 						},
 						{
 							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
+						},
+						{
+							"kind": "field",
 							"name": "toolRegistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -2143,6 +2199,15 @@
 							"fieldName": "toolbarPosition"
 						},
 						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
+						},
+						{
 							"name": "toolregistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -2373,6 +2438,10 @@
 						{
 							"name": "--pie-section-player-tab-track-radius",
 							"description": "Public tab track radius hook; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
@@ -2529,6 +2598,16 @@
 						},
 						{
 							"kind": "field",
+							"name": "cardToolbarPosition",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"attribute": "card-toolbar-position"
+						},
+						{
+							"kind": "field",
 							"name": "toolRegistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -2791,6 +2870,15 @@
 							"fieldName": "toolbarPosition"
 						},
 						{
+							"name": "card-toolbar-position",
+							"type": {
+								"text": "string"
+							},
+							"default": "\"top\"",
+							"description": "Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row (the default), or `right`, a rail along the card's trailing edge that flips under a right-to-left direction. Other values read as `top`.",
+							"fieldName": "cardToolbarPosition"
+						},
+						{
 							"name": "toolregistry",
 							"type": {
 								"text": "ToolRegistry | null"
@@ -3021,6 +3109,10 @@
 						{
 							"name": "--pie-section-player-tab-track-radius",
 							"description": "Public tab track radius hook; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
@@ -3455,6 +3547,10 @@
 						{
 							"name": "--pie-section-player-card-radius",
 							"description": "Public card radius hook shared by item and passage cards; geometry-only override with no color contrast impact."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {

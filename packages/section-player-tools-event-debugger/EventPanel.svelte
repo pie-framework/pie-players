@@ -31,6 +31,7 @@ Developer panel for the section player demos that logs the item and section even
 		connectToolRuntimeContext,
 	} from "@pie-players/pie-assessment-toolkit/tools/registration";
 	import { resolveInterfaceI18n } from "@pie-players/pie-players-shared/i18n/provider";
+	import { cloneSnapshot } from "@pie-players/pie-players-shared/object";
 	import { SharedFloatingPanel } from "@pie-players/pie-section-player-tools-shared";
 	import {
 		createSectionControllerSubscriptionManager,
@@ -89,18 +90,6 @@ Developer panel for the section player demos that logs the item and section even
 	let controllerAvailable = $state(false);
 
 	let nextRecordId = 1;
-
-	function safeClone<T>(value: T): T {
-		try {
-			return structuredClone(value);
-		} catch {
-			try {
-				return JSON.parse(JSON.stringify(value)) as T;
-			} catch {
-				return value;
-			}
-		}
-	}
 
 	function createFingerprint(type: EventType, payload: unknown): string {
 		let payloadString = "";
@@ -166,7 +155,7 @@ Developer panel for the section player demos that logs the item and section even
 	}
 
 	function normalizeRecord(detail: ControllerEvent, type: EventType): EventRecord {
-		const payload = safeClone((detail || {}) as unknown);
+		const payload = cloneSnapshot((detail || {}) as unknown);
 		const fingerprint = createFingerprint(type, payload);
 		const semanticFingerprint = createSemanticFingerprint(type, payload);
 		return {

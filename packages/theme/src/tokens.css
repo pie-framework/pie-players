@@ -46,6 +46,7 @@
 	--pie-focus-unchecked: #e0e0e0;
 	--pie-focus-unchecked-border: #757575;
 	--pie-font-scale: 1;
+	--pie-highlight: var(--pie-annotation-yellow-highlight);
 	--pie-incorrect: #a65f00;
 	--pie-incorrect-icon: #bf0d00;
 	--pie-incorrect-secondary: #ffebee;
@@ -123,6 +124,7 @@
 	--pie-focus-unchecked: #666666;
 	--pie-focus-unchecked-border: #ffffff;
 	--pie-font-scale: 1;
+	--pie-highlight: var(--pie-annotation-yellow-highlight);
 	--pie-incorrect: #ff3333;
 	--pie-incorrect-icon: #ff0000;
 	--pie-incorrect-secondary: #330000;

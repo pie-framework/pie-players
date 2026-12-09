@@ -439,12 +439,10 @@ Passage card of a section player: renders a passage's heading, `<pie-item-toolba
 		border-bottom: none;
 	}
 
-	/* In the rail the heading draws that rule itself. */
-	.pie-section-player-content-card[data-pie-card-toolbar-position="right"]:has(
-			.pie-section-player-content-card-body [role="tablist"]
-		)
-		.pie-section-player-content-card-header
-		:is(h1, h2, h3, h4, h5, h6) {
+	/* In the rail the heading draws that rule itself. Global for the same reason
+	   as the rule above: the tab strip is the passage player's markup, so a
+	   scoped `[role="tablist"]` matches nothing here and Svelte drops the rule. */
+	:global(pie-section-player-passage-card .pie-section-player-content-card[data-pie-card-toolbar-position="right"]:has(.pie-section-player-content-card-body [role="tablist"]) .pie-section-player-content-card-header :is(h1, h2, h3, h4, h5, h6)) {
 		border-bottom: none;
 	}
 

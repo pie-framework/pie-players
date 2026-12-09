@@ -442,22 +442,38 @@ export class TTSService {
 			this.activeRecordedAudio?.element.pause();
 			this.provider?.pause();
 		}
+		// A seek before this playback's first word starts from its first segment.
+		if (playback?.planRange) {
+			this.currentBoundaryOffset = playback.planRange.start;
+		}
 		this.markPlaying();
 		const pendingHighlights = this.pendingPlaybackStartHighlights.splice(0);
 		for (const applyHighlight of pendingHighlights) {
 			applyHighlight();
 		}
-		if (playback?.wordBoundaries === false) this.highlightWordlessPlayback();
+		if (playback?.wordBoundaries === false) {
+			this.highlightWordlessPlayback(playback.planRange);
+		}
 	}
 
 	/**
 	 * A word-mode part whose playback sends no boundaries, such as a server
-	 * response without speech marks, highlights as a sentence-mode read does.
+	 * response without speech marks, highlights as a sentence-mode read does:
+	 * the plan range a plan-speaking provider reports, else the part being read.
 	 * Catalog chunks and a single speak highlight the same in both modes.
 	 */
-	private highlightWordlessPlayback(): void {
-		const paint = this.wordlessPartHighlight;
-		if (!paint || this.activeHighlightMode !== "word") return;
+	private highlightWordlessPlayback(
+		planRange?: TTSPlaybackStart["planRange"],
+	): void {
+		if (this.activeHighlightMode !== "word") return;
+		const paint = planRange
+			? () =>
+					this.highlightSpokenRange(
+						planRange.start,
+						planRange.end - planRange.start,
+					)
+			: this.wordlessPartHighlight;
+		if (!paint) return;
 		this.highlightCoordinator?.clearTTSWord();
 		paint();
 	}
@@ -1463,9 +1479,17 @@ export class TTSService {
 				position: number,
 				length?: number,
 			) => {
-				originalOnWordBoundary?.(word, position, length);
-				if (Number.isFinite(position)) {
-					this.currentBoundaryOffset = position;
+				// Positions index the whole plan, so the highlight handler adds no
+				// part offset; between boundaries the offset is the spoken position,
+				// which a seek starts from.
+				const reached = this.currentBoundaryOffset;
+				this.currentBoundaryOffset = 0;
+				try {
+					originalOnWordBoundary?.(word, position, length);
+				} finally {
+					this.currentBoundaryOffset = Number.isFinite(position)
+						? position
+						: reached;
 				}
 			};
 			try {
@@ -1514,8 +1538,12 @@ export class TTSService {
 	 * characters earlier.
 	 */
 	private highlightSentenceSegment(startOffset: number, text: string): void {
+		this.highlightSpokenRange(startOffset, text.trimEnd().length);
+	}
+
+	/** Paint `length` characters of the spoken text from `startOffset`. */
+	private highlightSpokenRange(startOffset: number, length: number): void {
 		if (!this.highlightCoordinator || typeof document === "undefined") return;
-		const length = text.trimEnd().length;
 		if (length <= 0) return;
 		const mapStart = startOffset + this.activeWordBoundaryOffset;
 		const start = this.normalizedToDOM.get(mapStart);

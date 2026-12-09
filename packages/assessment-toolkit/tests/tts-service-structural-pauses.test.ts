@@ -461,6 +461,42 @@ describe("TTSService structural pauses", () => {
 		expect(highlightedWords).toEqual(["Opti"]);
 	});
 
+	test("highlights each word a plan-speaking provider reports at its plan offset", async () => {
+		const impl = new MockTTSImpl(true);
+		impl.speakSegments = async (segments: TTSSpeechSegment[]) => {
+			for (const segment of segments) {
+				let local = 0;
+				for (const word of segment.text.split(" ")) {
+					impl.onWordBoundary?.(word, segment.startOffset + local, word.length);
+					local += word.length + 1;
+				}
+			}
+		};
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl));
+
+		(service as any).buildPositionMap = () => {};
+		(service as any).normalizedToDOM = visibleMapOver("Choose from Option B");
+		(service as any).createSpeechPlan = () =>
+			[
+				{ text: "Choose from", startOffset: 0, pauseMsAfter: 120 },
+				{ text: "Option B", startOffset: 12, pauseMsAfter: 0 },
+			] as TTSSpeechSegment[];
+		const highlightedWords: string[] = [];
+		service.setHighlightCoordinator({
+			highlightTTSWord: (ranges: Range[]) => {
+				highlightedWords.push(ranges.join(""));
+			},
+			highlightTTSSentence: () => {},
+			clearTTS: () => {},
+			clearTTSWord: () => {},
+		} as any);
+
+		await service.speak(contentWith("Choose from Option B"));
+
+		expect(highlightedWords).toEqual(["Choose", "from", "Option", "B"]);
+	});
+
 	test("defaults to sentence highlight mode when the provider reports no word boundaries", async () => {
 		const impl = new MockTTSImpl(true);
 		const service = new TTSService();

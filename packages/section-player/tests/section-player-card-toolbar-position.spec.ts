@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { installFakeSpeech } from "../../../test-support/browser-speech";
 import { withBrowserZoom } from "../../../test-support/browser-zoom";
 
 /**
@@ -88,54 +89,6 @@ function expectRailAtTrailingEdge(cards: CardGeometry[], dir: "ltr" | "rtl"): vo
 		const tops = card.buttons.map((button) => button.top);
 		expect(tops).toEqual([...tops].sort((a, b) => a - b));
 	}
-}
-
-/**
- * Speech that starts and holds until cancelled, without sound, so the
- * read-aloud panel stays open on a runner with no voices.
- */
-async function holdSilentSpeech(page: Page): Promise<void> {
-	await page.addInitScript(() => {
-		if (!("speechSynthesis" in window)) return;
-		const original = window.speechSynthesis;
-		let active: SpeechSynthesisUtterance | null = null;
-		let paused = false;
-		const fire = (callback: ((event: SpeechSynthesisEvent) => void) | null) =>
-			callback?.(new Event("speech") as SpeechSynthesisEvent);
-		const held = {
-			getVoices: () => original.getVoices(),
-			speak: (utterance: SpeechSynthesisUtterance) => {
-				active = utterance;
-				paused = false;
-				fire(utterance.onstart);
-			},
-			cancel: () => {
-				const ending = active;
-				active = null;
-				paused = false;
-				if (ending) fire(ending.onend);
-			},
-			pause: () => {
-				paused = active !== null;
-			},
-			resume: () => {
-				paused = false;
-			},
-			get speaking() {
-				return active !== null;
-			},
-			get paused() {
-				return paused;
-			},
-			get pending() {
-				return false;
-			},
-			addEventListener: () => {},
-			removeEventListener: () => {},
-			onvoiceschanged: null,
-		};
-		Object.defineProperty(window, "speechSynthesis", { configurable: true, value: held });
-	});
 }
 
 /**
@@ -235,7 +188,7 @@ test.describe("section player card toolbar position", () => {
 	] as const)
 	for (const dir of ["ltr", "rtl"] as const) {
 		test(`the read-aloud panel leaves the ${layout}'s tools uncovered (${dir})`, async ({ page }) => {
-			await holdSilentSpeech(page);
+			await installFakeSpeech(page, { utteranceMs: "held" });
 			await page.setViewportSize(WIDE);
 			// Right-to-left through an Arabic interface locale, the way a host opts in:
 			// it sets the direction of the card and of the toolbar's own root together,
@@ -314,7 +267,7 @@ test.describe("section player card toolbar position", () => {
 	}
 
 	test("the read-aloud panel opens to the trigger's left in a bar with a tool before it", async ({ page }) => {
-		await holdSilentSpeech(page);
+		await installFakeSpeech(page, { utteranceMs: "held" });
 		await page.setViewportSize(WIDE);
 		await page.goto("/two-passages?mode=candidate&layout=splitpane", { waitUntil: "networkidle" });
 		const toolbar = page.locator(`${ITEM_CARD} pie-item-toolbar`).first();

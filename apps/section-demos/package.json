@@ -52,7 +52,7 @@
 		"@pie-players/tts-server-sc": "workspace:*"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.65.1",
+		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-node": "^6.0.2",
 		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",

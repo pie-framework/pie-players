@@ -348,9 +348,21 @@ describe("TTSService structural pauses", () => {
 		]);
 	});
 
-	test("reads a filled blank inside the sentence once its pause is gone", () => {
+	test("speaks punctuation after an empty data-tts-break-ms element before the pause", () => {
 		const segments = speechPlanOf(
-			"<p>I am going to <span>drive</span> the car.</p>",
+			`<p>I am going to ${emptyBlank}, then home. Next ${emptyBlank}.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to ,",
+			"then home. Next .",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	// A filled blank is an inline-grid box whose answer `<p>` lays out as a block.
+	test("reads a filled blank inside the sentence", () => {
+		const segments = speechPlanOf(
+			'<p>I am going to <span style="display:inline-grid"><span style="display:flex"><p>drive</p></span></span> the car.</p>',
 		);
 		expect(segments.map((segment) => segment.text)).toEqual([
 			"I am going to drive the car.",

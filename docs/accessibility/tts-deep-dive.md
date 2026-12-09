@@ -257,6 +257,22 @@ and leaves playback already running alone. For the rest, the
 4. A range with no such region and no whole equation speaks its selected text.
 5. Otherwise, speak its normalized visible text.
 
+### Structural Pauses
+
+Visible text speaks as a plan of segments with a pause between them. A pause
+falls where the text enters another block, after a spoken `<br>`, and at an
+element with `data-tts-break-ms`. Each pause is scaled by the speech rate and
+clamped to the `structuralPauses` range of the provider options. A block inside
+an inline-block box, such as an answer filling a blank, flows with the text
+around the box and adds no pause.
+
+`data-tts-break-ms="600"` on an element that holds spoken text pauses where that
+text begins, as a block does. On an element with no spoken text, such as an
+empty answer blank whose only text is its screen-reader label, it pauses at the
+first word after it; punctuation right after it is spoken before the pause, and
+a pause at the end of the text has nothing to separate and drops. A hidden or
+suppressed element adds no pause.
+
 ## Authored Content-Provided TTS
 
 Content-provided TTS means the content itself supplies the spoken alternative.

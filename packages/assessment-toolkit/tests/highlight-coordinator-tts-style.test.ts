@@ -227,10 +227,10 @@ describe("HighlightCoordinator TTS style contrast", () => {
 		// An app that forces dark itself is signalled by data-theme, not by the OS
 		// media query, so that path has to be covered too.
 		expect(css).toContain(
-			`[data-theme="dark"] ::highlight(pie-annotation-underline) {`,
+			`[data-theme="dark"] ::highlight(pie-annotation-underline),`,
 		);
 		expect(
-			css.split('[data-theme="dark"] ::highlight(pie-annotation-underline) {')[1],
+			css.split('[data-theme="dark"] ::highlight(pie-annotation-underline),')[1],
 		).toContain(darkValue);
 
 		// The old fallback must be gone; it was unreachable whenever a host set
@@ -252,16 +252,16 @@ describe("HighlightCoordinator TTS style contrast", () => {
 		// Attribute selectors outrank the bare ::highlight() rules, since a media
 		// query adds no specificity.
 		expect(css).toContain(
-			'[data-theme="light"] ::highlight(pie-annotation-underline) {',
+			'[data-theme="light"] ::highlight(pie-annotation-underline),',
 		);
 		expect(
-			css.split('[data-theme="light"] ::highlight(pie-annotation-underline) {')[1],
+			css.split('[data-theme="light"] ::highlight(pie-annotation-underline),')[1],
 		).toContain(lightValue);
 
 		// Any OTHER declared theme is a host/DaisyUI palette with its own
 		// coordinated colours, so there the underline does follow the accent.
 		const otherThemeSelector =
-			'[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) ::highlight(pie-annotation-underline) {';
+			'[data-theme]:not([data-theme="light"]):not([data-theme="dark"]) ::highlight(pie-annotation-underline),';
 		expect(css).toContain(otherThemeSelector);
 		expect(css.split(otherThemeSelector)[1]).toContain(
 			"var(--pie-annotation-underline, var(--pie-primary, #4221d5))",

@@ -259,18 +259,24 @@ and leaves playback already running alone. For the rest, the
 
 ### Structural Pauses
 
-Visible text speaks as a plan of segments with a pause between them. A pause
-falls where the text enters another block, after a spoken `<br>`, and at an
-element with `data-tts-break-ms`. Each pause is scaled by the speech rate and
-clamped to the `structuralPauses` range of the provider options. A block inside
-an inline-block box, such as an answer filling a blank, flows with the text
-around the box and adds no pause.
+Steps 4 and 5, selected text and visible text, speak as a plan of segments with
+a pause between them. Catalog speech, generated math and authored SSML play as
+chunks and pause only where the speech itself says so, so a read holding any of
+them has none of the pauses below.
+
+A pause falls where the text enters another block, after a spoken `<br>`, and at
+an element with `data-tts-break-ms`. Each pause is scaled by the speech rate and
+clamped to the `structuralPauses` range of the provider options. An inline-block
+box whose spoken text sits in one block, such as an answer filling a blank,
+reads with the text around it; one holding several blocks, such as a stacked
+fraction, pauses between them.
 
 `data-tts-break-ms="600"` on an element that holds spoken text pauses where that
 text begins, as a block does. On an element with no spoken text, such as an
 empty answer blank whose only text is its screen-reader label, it pauses at the
-first word after it; punctuation right after it is spoken before the pause, and
-a pause at the end of the text has nothing to separate and drops. A hidden or
+first word after it. Closing punctuation right after it is spoken before the
+pause, and a segment of punctuation alone joins the one before it. A pause at
+the start or end of the text has nothing to separate and drops. A hidden or
 suppressed element adds no pause.
 
 ## Authored Content-Provided TTS
@@ -449,8 +455,8 @@ text for the browser provider.
 
 Server providers that support SSML can receive generated `<speak>...</speak>`
 chunks. That lets SRE preserve useful speech markup, such as character-level
-pronunciation. The aggregate speech plan remains plain for seeking and structural
-pause logic; SSML is applied per playback chunk.
+pronunciation. Generated math plays chunk by chunk, with seek segments taken from
+the chunks and no structural pauses; SSML is applied per playback chunk.
 
 ### Math In Control Names
 

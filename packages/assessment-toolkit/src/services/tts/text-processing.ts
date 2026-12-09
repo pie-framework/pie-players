@@ -423,9 +423,12 @@ const holdsSpokenText = (element: Element, root: Element): boolean => {
 /**
  * The punctuation that closes what comes before it, which a pause before it
  * would leave to be spoken on its own: `going to [blank].` reads the period with
- * "going to", then pauses.
+ * "going to", then pauses. A space may come first, but then not a straight
+ * quote, which could open what follows. An apostrophe before a letter (`'s`)
+ * and a point before a digit (`.5`) belong to what follows.
  */
-export const CLOSING_PUNCTUATION_RUN = /^[\p{Pe}\p{Pf}.,!?;:…。，、！？；：]+/u;
+export const CLOSING_PUNCTUATION_RUN =
+	/^(?:(?:[\p{Pe}".,!?;:…。，、！？；：]|[\p{Pf}'](?!\p{L}))+|\s+(?:[\p{Pe}.,!?;:…。，、！？；：]|\p{Pf}(?!\p{L}))+)(?!\p{Nd})/u;
 
 /**
  * `root`'s text nodes in rendering order, each with what stands between it and
@@ -511,7 +514,7 @@ export const collectVisibleTextAndMap = (
 			const breaksLine =
 				firstVisibleChar !== null &&
 				(pendingLineBreak ||
-					(pendingPause && !CLOSING_PUNCTUATION_RUN.test(firstVisibleChar)));
+					(pendingPause && !CLOSING_PUNCTUATION_RUN.test(raw)));
 			pendingLineBreak = false;
 			pendingPause = false;
 

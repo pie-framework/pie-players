@@ -56,6 +56,7 @@ import {
 	flatTextContent,
 	flatTreeChildNodes,
 	flatTreeParentElement,
+	flatTreeTextNodes,
 	rangeHoldsTextPosition,
 	rangeIntersectsComposedNode,
 } from "./tts/flat-tree.js";
@@ -1126,9 +1127,37 @@ export class TTSService {
 		return "minor";
 	}
 
+	/**
+	 * Whether all of `box`'s spoken text sits in one block below it, such as a
+	 * filled answer blank holding one `<p>`. Such a box reads with the text
+	 * around it; a box holding several blocks, such as a stacked fraction or an
+	 * element's whole layout, keeps the pauses between them.
+	 */
+	private holdsOneSpokenBlock(box: Element, root: Element): boolean {
+		let only: Element | null = null;
+		for (const textNode of flatTreeTextNodes(box)) {
+			if (!textNode.data.trim() || isNodeExcludedFromSpeech(textNode, root)) {
+				continue;
+			}
+			let block: Element = box;
+			let current = flatTreeParentElement(textNode);
+			while (current && current !== box) {
+				if (!isScreenReaderAlternate(current) && isBlockDisplay(current)) {
+					block = current;
+					break;
+				}
+				current = flatTreeParentElement(current);
+			}
+			if (only && only !== block) return false;
+			only = block;
+		}
+		return true;
+	}
+
 	private getBoundaryAnchor(
 		textNode: Text,
 		root: Element,
+		oneBlockBoxes: Map<Element, boolean>,
 	): { anchor: Element; units: number } | null {
 		let current = flatTreeParentElement(textNode);
 		let best: Element | null = null;
@@ -1141,9 +1170,16 @@ export class TTSService {
 				continue;
 			}
 			if (isElementHiddenForTTS(current)) return null;
-			// A block inside an inline-block box, such as a filled answer blank
-			// holding a `<p>`, flows with the text around the box.
-			if (isAtomicInlineDisplay(current)) best = null;
+			// The one block inside an inline-block box, such as a filled answer
+			// blank holding a `<p>`, flows with the text around the box.
+			if (best && isAtomicInlineDisplay(current)) {
+				let oneBlock = oneBlockBoxes.get(current);
+				if (oneBlock === undefined) {
+					oneBlock = this.holdsOneSpokenBlock(current, root);
+					oneBlockBoxes.set(current, oneBlock);
+				}
+				if (oneBlock) best = null;
+			}
 			const explicitBreakMs = explicitBreakMsOf(current);
 			if (explicitBreakMs !== null) {
 				return {
@@ -1228,6 +1264,7 @@ export class TTSService {
 		let previousBoundaryAnchor: Element | null = null;
 		let pendingLineBreak = false;
 		let pendingBreakMs = 0;
+		const oneBlockBoxes = new Map<Element, boolean>();
 		for (const {
 			node: textNode,
 			afterLineBreak,
@@ -1239,7 +1276,11 @@ export class TTSService {
 			if (parent && !isNodeExcludedFromSpeech(textNode, contentElement)) {
 				const nodeStart = nodeStartOffsets.get(textNode);
 				if (nodeStart === undefined) continue;
-				const boundary = this.getBoundaryAnchor(textNode, contentElement);
+				const boundary = this.getBoundaryAnchor(
+					textNode,
+					contentElement,
+					oneBlockBoxes,
+				);
 				const blockUnits =
 					boundary && boundary.anchor !== previousBoundaryAnchor
 						? boundary.units
@@ -1321,7 +1362,24 @@ export class TTSService {
 				pauseMsAfter: 0,
 			});
 		}
-		return segments.filter((segment) => segment.text.trim().length > 0);
+		// A segment of punctuation alone, such as the comma between two empty
+		// blanks in `[blank], [blank], and`, joins the one before it: a voice
+		// can say a lone mark as "comma".
+		const joined: TTSSpeechSegment[] = [];
+		for (const segment of segments) {
+			if (segment.text.trim().length === 0) continue;
+			const previous = joined[joined.length - 1];
+			if (previous && /^[\p{P}\s]+$/u.test(segment.text)) {
+				previous.text = normalizedText.substring(
+					previous.startOffset,
+					segment.startOffset + segment.text.length,
+				);
+				previous.pauseMsAfter = segment.pauseMsAfter;
+				continue;
+			}
+			joined.push(segment);
+		}
+		return joined;
 	}
 
 	private segmentSentences(text: string): SharedSentenceSegment[] {

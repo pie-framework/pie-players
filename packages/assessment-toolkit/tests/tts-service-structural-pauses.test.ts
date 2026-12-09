@@ -359,14 +359,68 @@ describe("TTSService structural pauses", () => {
 		expect(segments[0].pauseMsAfter).toBe(600);
 	});
 
+	test("keeps a straight quote after an empty data-tts-break-ms element with the words before it", () => {
+		const segments = speechPlanOf(
+			`<p>He said "go to ${emptyBlank}" loudly, "${emptyBlank} now".</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			'He said "go to "',
+			'loudly, "',
+			'now".',
+		]);
+	});
+
+	test("leaves a possessive or a decimal after an empty data-tts-break-ms element to the words after it", () => {
+		const segments = speechPlanOf(
+			`<p>The ${emptyBlank}'s owner is ${emptyBlank}.5 metres tall.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"The",
+			"'s owner is",
+			".5 metres tall.",
+		]);
+	});
+
+	test("keeps a spaced period after an empty data-tts-break-ms element with the words before it", () => {
+		const segments = speechPlanOf(
+			`<p>I am going to${emptyBlank} . Next one.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to .",
+			"Next one.",
+		]);
+	});
+
+	test("speaks no punctuation alone between empty data-tts-break-ms elements", () => {
+		const segments = speechPlanOf(
+			`<p>The colors are ${emptyBlank}, ${emptyBlank}, and ${emptyBlank}.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"The colors are , ,",
+			"and .",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
 	// A filled blank is an inline-grid box whose answer `<p>` lays out as a block.
 	test("reads a filled blank inside the sentence", () => {
 		const segments = speechPlanOf(
-			'<p>I am going to <span style="display:inline-grid"><span style="display:flex"><p>drive</p></span></span> the car.</p>',
+			'<div>I am going to <span style="display:inline-grid"><span style="display:flex"><p>drive</p></span></span> the car.</div>',
 		);
 		expect(segments.map((segment) => segment.text)).toEqual([
 			"I am going to drive the car.",
 		]);
+	});
+
+	test("pauses between the blocks of an inline-block box holding several", () => {
+		const segments = speechPlanOf(
+			'<div><span style="display:inline-block"><p>Para one.</p><p>Para two.</p></span></div>',
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"Para one.",
+			"Para two.",
+		]);
+		expect(segments[0].pauseMsAfter).toBeGreaterThan(0);
 	});
 
 	test("uses speech plan for generated content and scales pauses by rate", async () => {

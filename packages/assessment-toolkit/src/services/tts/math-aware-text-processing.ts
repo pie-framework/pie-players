@@ -8,6 +8,7 @@ import { canonicalizeMathML } from "./mathml-sanitization.js";
 import {
 	collectVisibleTextAndMap,
 	silentBreakMsOf,
+	speakableTextOf,
 	type NormalizedTextMap,
 	type TextProcessingOptions,
 	isLineBreakElement,
@@ -214,7 +215,7 @@ const appendTextNode = (
 	start = 0,
 	end = (textNode.textContent || "").length,
 ): void => {
-	const raw = textNode.textContent || "";
+	const raw = speakableTextOf(textNode);
 	let appendedNonWhitespaceInNode = false;
 	for (let i = start; i < end; i++) {
 		const character = raw[i];

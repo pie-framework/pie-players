@@ -282,8 +282,11 @@ pause, and punctuation alone between two such elements joins the segment
 before it. A block holding only a mark, such as an answer choice `?`, keeps its
 own segment and the pause before it. A pause at
 the start or end of the text has nothing to separate and drops. A hidden or
-suppressed element adds no pause. An answer blank drawn as a line beside a
-screen-reader label pauses for 600 ms the same way, its label unspoken.
+suppressed element adds no pause. A gap drawn in text, such as `_____`, `---`
+or `( )`, pauses for 600 ms the same way, its marks and any screen-reader label
+unspoken; inside a text node, the pause falls where the speech resumes after
+it. The [catalogs integration guide](./accessibility-catalogs-integration-guide.md)
+defines a drawn gap.
 
 ## Authored Content-Provided TTS
 

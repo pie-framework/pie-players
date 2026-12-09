@@ -2,4 +2,4 @@
 "@pie-players/pie-assessment-toolkit": patch
 ---
 
-Read-aloud pauses at an answer blank drawn as a line beside a screen-reader label, `<span aria-hidden="true">_____</span><span class="sr-only">(blank)</span>`, instead of saying the label, as it pauses at an empty answer blank (PIE-1778). Screen readers still say the label.
+Read-aloud pauses at an answer blank drawn in text, a run of underscores or dashes or empty brackets, shown or hidden from assistive technology, instead of reading its marks or its screen-reader label, as it pauses at an empty answer blank (PIE-1778). Screen readers still say the label.

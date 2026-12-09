@@ -184,10 +184,95 @@ describe("screen-reader alternates in read-aloud", () => {
 
 	test("takes no pause at a drawn blank hidden from everyone or suppressed", () => {
 		const root = render(
-			`<p>Pick <span aria-hidden="true">${drawnBlank()}</span> one <span data-tts-suppress="computer-read-aloud">${drawnBlank()}</span> now.</p>`,
+			`<p>Pick <span hidden>${drawnBlank()}</span> one <span data-tts-suppress="computer-read-aloud">${drawnBlank()}</span> now.</p>`,
 		);
 		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
 			"Pick one now.",
+		]);
+	});
+
+	// Item banks label and draw a blank in several ways; read-aloud goes by what
+	// is shown.
+	test.each([
+		[
+			"nested in a second hidden span",
+			'<span aria-hidden="true"><span aria-hidden="true">___</span><span class="sr-only">(Blank) </span></span><span class="sr-only">(Blank) </span>',
+		],
+		[
+			"labelled on an empty span",
+			'<span aria-label="(blank)"></span><span aria-hidden="true"> _____</span>',
+		],
+		[
+			"shown to a screen reader too",
+			'<span role="text" aria-label=" blank"></span>_____',
+		],
+		["unlabelled", "________"],
+		["of hyphens", "---"],
+		["of spaced underscores", "_ _ _ _"],
+		["of full-width marks", "＿＿＿"],
+		["as empty brackets", "( )"],
+		["as empty full-width brackets", "（　）"],
+		["in its own element", "<u>_____</u>"],
+		[
+			"hidden with punctuation",
+			'<span aria-label="(espacio en blanco)"></span><span aria-hidden="true">_____,</span>',
+		],
+	])("pauses at a blank drawn %s", (_form, blank) => {
+		const root = render(`<p>I have a ${blank} of shoes.</p>`);
+		expect(textOf(root)).toBe("I have a of shoes.");
+		const segments = speechPlanOf(root);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I have a",
+			"of shoes.",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("pauses after punctuation that closes a drawn gap", () => {
+		const root = render(
+			"<p>Bees live in a ______&nbsp;. They make ______, and honey.</p>",
+		);
+		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
+			"Bees live in a .",
+			"They make ,",
+			"and honey.",
+		]);
+	});
+
+	test("reads one hyphen or dash as a word, which draws no gap", () => {
+		const root = render("<p>A well-known rule: 3 - 2 is 1 — not 5.</p>");
+		expect(textOf(root)).toBe("A well-known rule: 3 - 2 is 1 — not 5.");
+		expect(speechPlanOf(root)).toHaveLength(1);
+	});
+
+	test("pauses at a drawn gap between chunks of content with math", async () => {
+		const service = new TTSService() as any;
+		service.generatedMathSpeechResolver = async () => ({
+			speechText: "x",
+			usedMathSpeech: true,
+			usedFallback: false,
+		});
+		const root = render(
+			"<p>Is <math><mi>x</mi></math> the _____ one? Or <math><mi>x</mi></math> is ___.</p>",
+		);
+		const resolved = await service.resolveGeneratedSpeechContent(
+			root,
+			"",
+			"en-US",
+		);
+		expect(
+			resolved.speechChunks.map((chunk: any) => [
+				chunk.speechText,
+				chunk.pauseMsAfter ?? 0,
+			]),
+		).toEqual([
+			["Is", 0],
+			["x", 0],
+			["the", 600],
+			["one?", 0],
+			["Or", 0],
+			["x", 0],
+			["is.", 0],
 		]);
 	});
 

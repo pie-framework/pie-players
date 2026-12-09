@@ -71,6 +71,8 @@ import {
 	collectRangeTextForSpeech,
 	collectVisibleTextAndMap,
 	CLOSING_PUNCTUATION_RUN,
+	DRAWN_BLANK_BREAK_MS,
+	drawnGapRunsOf,
 	explicitBreakMsOf,
 	flatTreeTextNodesWithBreaks,
 	isElementHiddenForTTS,
@@ -83,6 +85,7 @@ import {
 	rangeHoldsSpeakableElement,
 	rangeShowingScreenReaderAlternates,
 	readsScreenReaderAlternate,
+	speakableTextOf,
 	type TextSource,
 	textInRange,
 } from "./tts/text-processing.js";
@@ -214,6 +217,37 @@ const isRange = (target: Range | Element): target is Range =>
 
 /** A structural pause, and whether it is only an authored pause. */
 type SpeechPlanBoundary = { units: number; pauseOnly: boolean };
+
+type StructuralBreaks = {
+	/** The pause before each text node, or atom, that adds to the spoken text. */
+	atNode: Map<Text | Element, SpeechPlanBoundary>;
+	/**
+	 * The pauses at gaps drawn in a text node, each at the node offset where
+	 * the speech resumes after the gap, in order.
+	 */
+	inNode: Map<Text, Array<{ offset: number; units: number }>>;
+};
+
+/** Where in `map`'s text the speech resumes after each gap of `inNode`. */
+const drawnGapResumeIndexes = (
+	map: NormalizedTextMap,
+	inNode: StructuralBreaks["inNode"],
+): Array<{ index: number; units: number }> => {
+	if (inNode.size === 0) return [];
+	const found: Array<{ index: number; units: number }> = [];
+	const left = new Map<Text, Array<{ offset: number; units: number }>>(
+		Array.from(inNode, ([node, gaps]) => [node, [...gaps]]),
+	);
+	for (const index of [...map.keys()].sort((a, b) => a - b)) {
+		const mapping = map.get(index);
+		const gaps = mapping && left.get(mapping.node);
+		while (mapping && gaps?.length && mapping.offset >= gaps[0].offset) {
+			const gap = gaps.shift();
+			if (gap) found.push({ index, units: gap.units });
+		}
+	}
+	return found;
+};
 
 interface SpeechCompositionChunk {
 	speechText: string;
@@ -1379,7 +1413,10 @@ export class TTSService {
 	private holdsOneSpokenBlock(box: Element, root: Element): boolean {
 		let only: Element | null = null;
 		for (const textNode of flatTreeTextNodes(box)) {
-			if (!textNode.data.trim() || isNodeExcludedFromSpeech(textNode, root)) {
+			if (
+				!speakableTextOf(textNode).trim() ||
+				isNodeExcludedFromSpeech(textNode, root)
+			) {
 				continue;
 			}
 			let block: Element = box;
@@ -1490,14 +1527,10 @@ export class TTSService {
 			this.getTextProcessingOptions(language),
 		);
 		const nodeStartOffsets = this.createNodeStartOffsets(map);
-		for (const [node, { units, pauseOnly }] of this.collectStructuralBreaks(
-			contentElement,
-			(node) => nodeStartOffsets.has(node as Text),
-		)) {
-			const nodeStart = nodeStartOffsets.get(node as Text) ?? 0;
+		const add = (point: number, units: number, pauseOnly: boolean) => {
 			const boundaryPoint = pauseOnly
-				? nodeStart + closingPunctuationLength(text.slice(nodeStart))
-				: nodeStart;
+				? point + closingPunctuationLength(text.slice(point))
+				: point;
 			if (boundaryPoint > 0) {
 				const existing = boundaries.get(boundaryPoint);
 				boundaries.set(boundaryPoint, {
@@ -1505,6 +1538,16 @@ export class TTSService {
 					pauseOnly: (existing?.pauseOnly ?? true) && pauseOnly,
 				});
 			}
+		};
+		const { atNode, inNode } = this.collectStructuralBreaks(
+			contentElement,
+			(node) => nodeStartOffsets.has(node as Text),
+		);
+		for (const [node, { units, pauseOnly }] of atNode) {
+			add(nodeStartOffsets.get(node as Text) ?? 0, units, pauseOnly);
+		}
+		for (const { index, units } of drawnGapResumeIndexes(map, inNode)) {
+			add(index, units, true);
 		}
 		return boundaries;
 	}
@@ -1524,15 +1567,19 @@ export class TTSService {
 	 * the first word after it. An element with `data-tts-break-ms` and no spoken
 	 * text, such as an empty answer blank, pauses at the first word after it for
 	 * its authored time, scaled by the rate and clamped like every structural
-	 * pause. An element in `atoms` takes a text node's place, as one unit.
+	 * pause. An element in `atoms` takes a text node's place, as one unit. A
+	 * gap drawn in a text node pauses as an empty answer blank does, where the
+	 * speech resumes after it: within the node, or before the next one.
 	 */
 	private collectStructuralBreaks(
 		contentElement: Element,
 		contributes: (node: Text | Element) => boolean,
 		atoms: ReadonlySet<Element> = new Set(),
-	): Map<Text | Element, SpeechPlanBoundary> {
+	): StructuralBreaks {
 		const breaks = new Map<Text | Element, SpeechPlanBoundary>();
+		const inNode: StructuralBreaks["inNode"] = new Map();
 		const profile = this.getStructuralPauseProfile();
+		const gapUnits = DRAWN_BLANK_BREAK_MS / profile.baseMs;
 		const lineBreakUnits = profile.units.minor;
 		let previousBoundaryAnchor: Element | null = null;
 		let pendingLineBreak = false;
@@ -1547,9 +1594,32 @@ export class TTSService {
 			pendingBreakMs = Math.max(pendingBreakMs, breakMsBefore);
 			if (
 				!flatTreeParentElement(textNode) ||
-				isNodeExcludedFromSpeech(textNode, contentElement) ||
-				!contributes(textNode)
+				isNodeExcludedFromSpeech(textNode, contentElement)
 			) {
+				continue;
+			}
+			// A gap drawn in the text pauses where the speech resumes after it, in
+			// this node or, when nothing follows it here, before the next one.
+			let gapEndsNode = false;
+			if (textNode.nodeType === 3) {
+				const speakable = speakableTextOf(textNode as Text);
+				for (const [, end] of drawnGapRunsOf(
+					(textNode as Text).textContent || "",
+				)) {
+					const resume = speakable.slice(end).search(/\S/);
+					if (resume === -1) {
+						gapEndsNode = true;
+						continue;
+					}
+					const gaps = inNode.get(textNode as Text) ?? [];
+					gaps.push({ offset: end + resume, units: gapUnits });
+					inNode.set(textNode as Text, gaps);
+				}
+			}
+			if (!contributes(textNode)) {
+				if (gapEndsNode) {
+					pendingBreakMs = Math.max(pendingBreakMs, DRAWN_BLANK_BREAK_MS);
+				}
 				continue;
 			}
 			const boundary = this.getBoundaryAnchor(
@@ -1574,9 +1644,9 @@ export class TTSService {
 			}
 			if (boundary) previousBoundaryAnchor = boundary.anchor;
 			pendingLineBreak = false;
-			pendingBreakMs = 0;
+			pendingBreakMs = gapEndsNode ? DRAWN_BLANK_BREAK_MS : 0;
 		}
-		return breaks;
+		return { atNode: breaks, inNode };
 	}
 
 	/**
@@ -1608,12 +1678,16 @@ export class TTSService {
 			return flatTreeTextNodes(chunk.sourceElement);
 		});
 		const contributing = new Set(chunkTextNodes.flat());
-		const breaks = this.collectStructuralBreaks(
+		const { atNode: breaks, inNode } = this.collectStructuralBreaks(
 			contentElement,
 			(node) => contributing.has(node),
 			atoms,
 		);
-		if (breaks.size === 0) return chunks;
+		if (breaks.size === 0 && inNode.size === 0) return chunks;
+		// Each gap drawn in a text node, by where the speech resumes after it.
+		const gapsLeft = new Map<Text, Array<{ offset: number; units: number }>>(
+			Array.from(inNode, ([node, gaps]) => [node, [...gaps]]),
+		);
 		const out: SpeechCompositionChunk[] = [];
 		const pauseAfterLast = (units: number) => {
 			const previous = out[out.length - 1];
@@ -1641,26 +1715,34 @@ export class TTSService {
 			}
 			const text = chunk.visibleText;
 			const cuts = new Map<number, SpeechPlanBoundary>();
-			for (let index = 0; index < text.length; index++) {
-				const node = map.get(index)?.node;
-				if (!node || started.has(node)) continue;
-				started.add(node);
-				const nodeBreak = breaks.get(node);
-				if (!nodeBreak) continue;
-				const point = nodeBreak.pauseOnly
+			const cutAt = (index: number, cut: SpeechPlanBoundary) => {
+				const point = cut.pauseOnly
 					? index + closingPunctuationLength(text.slice(index))
 					: index;
 				if (point === 0) {
-					pauseAfterLast(nodeBreak.units);
-				} else {
-					// A pause after the chunk's last word falls after the chunk.
-					const at = Math.min(point, text.length);
-					const existing = cuts.get(at);
-					cuts.set(at, {
-						units: Math.max(existing?.units ?? 0, nodeBreak.units),
-						pauseOnly: (existing?.pauseOnly ?? true) && nodeBreak.pauseOnly,
-					});
+					pauseAfterLast(cut.units);
+					return;
 				}
+				// A pause after the chunk's last word falls after the chunk.
+				const at = Math.min(point, text.length);
+				const existing = cuts.get(at);
+				cuts.set(at, {
+					units: Math.max(existing?.units ?? 0, cut.units),
+					pauseOnly: (existing?.pauseOnly ?? true) && cut.pauseOnly,
+				});
+			};
+			for (let index = 0; index < text.length; index++) {
+				const mapping = map.get(index);
+				if (!mapping) continue;
+				const gaps = gapsLeft.get(mapping.node);
+				while (gaps?.length && mapping.offset >= gaps[0].offset) {
+					const gap = gaps.shift();
+					if (gap) cutAt(index, { units: gap.units, pauseOnly: true });
+				}
+				if (started.has(mapping.node)) continue;
+				started.add(mapping.node);
+				const nodeBreak = breaks.get(mapping.node);
+				if (nodeBreak) cutAt(index, nodeBreak);
 			}
 			if (cuts.size === 0) {
 				out.push({ ...chunk });
@@ -2646,7 +2728,7 @@ export class TTSService {
 					textParts.push({
 						node: textNode,
 						start: 0,
-						text: textNode.textContent || "",
+						text: speakableTextOf(textNode),
 					});
 				} else if (rangeIntersectsComposedNode(range, node)) {
 					textParts.push({

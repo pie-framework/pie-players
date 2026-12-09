@@ -329,11 +329,19 @@ text outside alternates read as written.
   highlight its counterpart, since its own text is clipped.
 - **Suppression still wins.** `data-tts-suppress` on an alternate or its
   ancestors keeps it unread.
-- **A drawn blank pauses.** A counterpart that only draws a line, underscores
-  or dashes such as `<span aria-hidden="true">_____</span>` beside
-  `<span class="sr-only">(blank)</span>`, is an answer blank. A screen reader
-  says the label; read-aloud says neither and pauses 600 ms, as at an empty
-  answer blank, so a pause stands for a blank in every language.
+- **A drawn gap pauses.** Read-aloud goes by what is shown. Text that draws a
+  gap is an answer blank: read-aloud pauses 600 ms there, as at an empty
+  answer blank, and says neither its marks nor the label a screen reader says
+  instead, whether that is an `sr-only` sibling, an `aria-label` or none, so a
+  pause stands for a blank in every language. A gap is a run of two or more
+  underscores or dashes (`_____`, `---`, `_ _ _`, `＿＿＿`) or brackets around
+  space (`( )`, `（　）`), classed by Unicode category. Hidden with
+  `aria-hidden`, marks and punctuation alone draw one when an underscore or
+  dash is among them, as in `<span aria-hidden="true">_____</span>` beside
+  `<span class="sr-only">(blank)</span>`. One hyphen or dash in visible text is
+  a word and is read; math draws its own marks and is read as math. A blank
+  drawn otherwise, such as by a border, pauses when it carries
+  `data-tts-break-ms`.
 
 An alternate also decides whether read-aloud is offered. The toolbar shows the
 read-aloud button when the content holds text it would speak, an alternate

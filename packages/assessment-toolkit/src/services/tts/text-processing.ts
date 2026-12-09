@@ -37,10 +37,15 @@ export const createSpeechAlignmentTokenPattern = (): RegExp =>
 type TTSVisibility = "shown" | "visually-hidden" | "removed";
 
 const ttsVisibilityOf = (element: Element): TTSVisibility => {
-	if ((element as HTMLElement).hidden) return "removed";
-	if (element.tagName?.toLowerCase() === "mjx-assistive-mml") return "removed";
 	if (element.getAttribute("aria-hidden") === "true") return "removed";
 	if (element.hasAttribute("inert")) return "removed";
+	return sightVisibilityOf(element);
+};
+
+/** How `element` is hidden from sight, leaving assistive technology aside. */
+const sightVisibilityOf = (element: Element): TTSVisibility => {
+	if ((element as HTMLElement).hidden) return "removed";
+	if (element.tagName?.toLowerCase() === "mjx-assistive-mml") return "removed";
 	const style =
 		typeof window !== "undefined" ? window.getComputedStyle(element) : null;
 	if (style && (style.display === "none" || style.visibility === "hidden")) {
@@ -103,7 +108,7 @@ export const isNodeHiddenForTTS = (
 
 /**
  * The text beside `element` that it can be read in place of: an adjacent
- * sibling hidden from assistive technology, holding text. Read from the markup
+ * sibling hidden from assistive technology, showing text. Read from the markup
  * alone, so it also serves content that is not rendered.
  *
  * A screen-reader alternate is an element hidden from sight only, beside such a
@@ -112,39 +117,95 @@ export const isNodeHiddenForTTS = (
  * shows "fed", and a screen reader says "f e d", because on an item that asks
  * which word is "fed", saying the word would hand over the answer.
  *
- * The counterpart must hold text, so an icon's `sr-only` label (beside an
+ * The counterpart must show text, so an icon's `sr-only` label (beside an
  * `aria-hidden` icon) is no alternate, and neither is the rest of what content
  * hides from sight for screen-reader users, such as an element's instructions.
- * A drawn line is no text either: `____` beside `(blank)` is an answer blank,
+ * A drawn gap shows no text either: `____` beside `(blank)` is an answer blank,
  * which read-aloud pauses at.
  */
 export const hiddenTextCounterpartOf = (element: Element): Element | null =>
 	[element.previousElementSibling, element.nextElementSibling].find(
-		(sibling) =>
-			sibling?.getAttribute?.("aria-hidden") === "true" &&
-			!!sibling.textContent?.trim() &&
-			!DRAWN_LINE.test(sibling.textContent),
+		(sibling): sibling is Element => {
+			if (sibling?.getAttribute?.("aria-hidden") !== "true") return false;
+			const shown = shownTextOf(sibling);
+			return !!shown.trim() && !isDrawnGap(shown);
+		},
 	) ?? null;
 
-/** Text that only draws a line: underscores, dashes and spaces. */
-const DRAWN_LINE = /^[\s\p{Pc}\p{Pd}]+$/u;
+/**
+ * The text `element` shows: its text, less what its descendants hide from
+ * sight, such as an `sr-only` label nested in it.
+ */
+const shownTextOf = (element: Element): string => {
+	let text = "";
+	walkFlatTree(element, (node) => {
+		if (node.nodeType === 3) {
+			text += node.textContent ?? "";
+			return undefined;
+		}
+		return node !== element &&
+			node.nodeType === 1 &&
+			sightVisibilityOf(node as Element) !== "shown"
+			? "skip"
+			: undefined;
+	});
+	return text;
+};
 
 /**
- * The pause read-aloud takes at an answer blank drawn as a line, `____` hidden
- * from assistive technology beside a screen-reader label such as `(blank)`: as
- * long as an empty answer blank's `data-tts-break-ms`. A screen reader says the
- * label; read-aloud says neither and pauses.
+ * A gap drawn in text: a run of two or more underscores or dashes, spaces
+ * between them allowed (`_____`, `---`, `_ _ _`), or brackets holding only
+ * such marks or space (`( )`, `（　）`). Unicode classes, so every script's
+ * marks count: connector punctuation such as `＿`, dash punctuation such as
+ * `－`, opening and closing punctuation. One mark alone is a word in visible
+ * text, a hyphen or a minus, so a run takes two.
+ */
+const DRAWN_GAP_RUN =
+	/[\p{Pc}\p{Pd}](?:\s*[\p{Pc}\p{Pd}])+|\p{Ps}[\s\p{Pc}\p{Pd}]+\p{Pe}/gu;
+
+/**
+ * Whether text an element hides from assistive technology shows only a drawn
+ * gap: marks and space alone, one of them an underscore or dash, or brackets
+ * around space. Hidden, one mark draws a gap too, and punctuation drawn with
+ * it, as in `_____.`, goes unspoken as a screen reader leaves it.
+ */
+const isDrawnGap = (shown: string): boolean =>
+	/^[\s\p{P}]+$/u.test(shown) && /[\p{Pc}\p{Pd}]|\p{Ps}\s+\p{Pe}/u.test(shown);
+
+/** The `[start, end)` of each drawn gap in visible `text`. */
+export const drawnGapRunsOf = (text: string): Array<[number, number]> =>
+	Array.from(text.matchAll(DRAWN_GAP_RUN), (match) => [
+		match.index,
+		match.index + match[0].length,
+	]);
+
+/**
+ * `textNode`'s text as read-aloud reads it: each drawn gap's marks as spaces,
+ * so a voice never names them ("underscore") and every offset still indexes
+ * the node. Read-aloud pauses at the gap instead.
+ */
+export const speakableTextOf = (textNode: Text): string => {
+	const raw = textNode.textContent || "";
+	if (!/[\p{Pc}\p{Pd}\p{Ps}]/u.test(raw)) return raw;
+	return raw.replace(DRAWN_GAP_RUN, (run) => " ".repeat(run.length));
+};
+
+/**
+ * The pause read-aloud takes at an answer blank it sees drawn: as long as an
+ * empty answer blank's `data-tts-break-ms`. A screen reader says the blank's
+ * label, such as `(blank)`; read-aloud says neither the label nor the marks.
  */
 export const DRAWN_BLANK_BREAK_MS = 600;
 
-const isDrawnBlankLabel = (element: Element): boolean =>
-	ttsVisibilityOf(element) === "visually-hidden" &&
-	[element.previousElementSibling, element.nextElementSibling].some(
-		(sibling) =>
-			sibling?.getAttribute?.("aria-hidden") === "true" &&
-			!!sibling.textContent?.trim() &&
-			DRAWN_LINE.test(sibling.textContent),
-	);
+/**
+ * Whether `element` is a drawn gap hidden from assistive technology:
+ * `<span aria-hidden="true">____</span>`, beside whatever label a screen reader
+ * reads instead, or none. Math draws with marks of its own and is read as math.
+ */
+const isHiddenDrawnGap = (element: Element): boolean =>
+	element.getAttribute?.("aria-hidden") === "true" &&
+	!element.closest?.("math, mjx-container") &&
+	isDrawnGap(shownTextOf(element));
 
 /** The counterpart of `element` when it is a screen-reader alternate. */
 const screenReaderAlternateCounterpart = (element: Element): Element | null => {
@@ -416,7 +477,7 @@ export const collectRangeTextForSpeech = (
 
 /** The part of `textNode`'s text that `range` holds, for a node it intersects. */
 export const textInRange = (textNode: Text, range: Range): string => {
-	const raw = textNode.textContent || "";
+	const raw = speakableTextOf(textNode);
 	const start = textNode === range.startContainer ? range.startOffset : 0;
 	const end = textNode === range.endContainer ? range.endOffset : raw.length;
 	return raw.slice(start, end);
@@ -437,7 +498,7 @@ export const rangeHoldsSpeakableElement = (
 	let last: { node: Text; offset: number } | null = null;
 	for (const textNode of flatTreeTextNodes(element)) {
 		if (isNodeExcludedFromSpeech(textNode, root)) continue;
-		const raw = textNode.textContent || "";
+		const raw = speakableTextOf(textNode);
 		const firstOffset = raw.search(/\S/);
 		if (firstOffset === -1) continue;
 		first ??= { node: textNode, offset: firstOffset };
@@ -498,8 +559,8 @@ export const explicitBreakMsOf = (element: Element): number | null => {
 /**
  * The pause `element` stands for when it holds no spoken text: its
  * `data-tts-break-ms`, such as an empty answer blank's, or the pause of an
- * answer blank drawn as a line. Null when it is no such pause, or is hidden or
- * suppressed.
+ * answer blank drawn hidden from assistive technology. Null when it is no such
+ * pause, or is hidden or suppressed.
  */
 export const silentBreakMsOf = (
 	element: Element,
@@ -512,8 +573,9 @@ export const silentBreakMsOf = (
 			? null
 			: explicit;
 	}
-	if (!isDrawnBlankLabel(element)) return null;
-	// The label is hidden from sight on purpose; what hides the blank is above it.
+	if (!isHiddenDrawnGap(element)) return null;
+	// The gap is hidden from assistive technology on purpose; what hides it from
+	// read-aloud is above it.
 	const parent = flatTreeParentElement(element);
 	return parent &&
 		!isNodeExcludedFromSpeech(parent, root) &&
@@ -528,7 +590,7 @@ export const holdsSpokenText = (element: Element, root: Element): boolean => {
 	walkFlatTree(element, (node) => {
 		if (
 			node.nodeType === 3 &&
-			!!node.textContent?.trim() &&
+			!!speakableTextOf(node as Text).trim() &&
 			!isNodeExcludedFromSpeech(node, root)
 		) {
 			holds = true;
@@ -641,7 +703,7 @@ export const collectVisibleTextAndMap = (
 		pendingPause ||= breakMsBefore > 0;
 		const parent = flatTreeParentElement(textNode);
 		if (parent && !isNodeExcludedFromSpeech(textNode, element)) {
-			const raw = textNode.textContent || "";
+			const raw = speakableTextOf(textNode);
 			const firstVisibleMatch = raw.match(/\S/);
 			const firstVisibleChar = firstVisibleMatch ? firstVisibleMatch[0] : null;
 			const breaksLine =

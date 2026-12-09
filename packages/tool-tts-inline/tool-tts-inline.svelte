@@ -946,11 +946,10 @@ the runtime context supplies a TTS service.
 		const triggerRect = trigger.getBoundingClientRect();
 		const boundary = findComposedAncestor(trigger, OVERLAY_BOUNDARY_SELECTOR);
 		const boundaryRect = boundary?.getBoundingClientRect();
-		// In a row of tools the panel opens toward the toolbar's inline start:
-		// the trigger's direction is the interface's. A trigger alone in its
-		// row, in a column, opens toward the boundary's inline start, where the
-		// content lies: the boundary's direction is the content's, which can
-		// differ from the interface's.
+		// In a row of tools the panel opens toward the toolbar's inline start.
+		// A trigger alone in its row, as in a column beside the content, opens
+		// toward the overlay boundary's inline start instead: the boundary's
+		// direction is the one that placed the column on its trailing edge.
 		const directionSource = hasNeighbouringToolsInRow(trigger) ? trigger : (boundary ?? trigger);
 		const towardRight = window.getComputedStyle(directionSource).direction === 'rtl';
 		// The panel is allowed to sit on top of the header title, so it can extend

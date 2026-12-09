@@ -46,7 +46,7 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 
 <script lang="ts">
 	import { coerceBooleanAttributes } from "@pie-players/pie-players-shared/ui/attribute-coercion";
-	import { onMount, untrack } from "svelte";
+	import { onMount } from "svelte";
 	import "@pie-players/pie-assessment-toolkit/components/item-scope-element";
 	import "@pie-players/pie-assessment-toolkit/components/item-toolbar-element";
 	import type {
@@ -136,13 +136,11 @@ Item card of a section player: renders an item's heading, `<pie-item-toolbar>` a
 		DEFAULT_CARD_TOOLBAR_POSITION,
 	);
 	let contextConnected = $state(false);
-	// Stable id for aria-labelledby wiring between the host and the card heading.
-	const headingId = untrack(
-		() =>
-			`pie-section-player-item-card-heading-${
-				item?.id ?? canonicalItemId ?? Math.random().toString(36).slice(2, 10)
-			}`,
-	);
+	// The heading's id, which the lead and media regions and the media resize
+	// handle's `aria-controls` build on. From `$props.id()` rather than the item's
+	// id, so it is unique on the page: two players can show the same item.
+	const cardUid = $props.id();
+	const headingId = `pie-section-player-item-card-heading-${cardUid}`;
 	// Context is the canonical source for shared render wiring while connected.
 	// Props are explicit fallback when context is unavailable.
 	const effectiveResolvedPlayerTag = $derived(

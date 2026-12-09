@@ -241,7 +241,7 @@ Playwright-backed tests run outside the sandbox.
 
 ## Rollout And Release Notes
 
-- Changeset required: yes, minor, for the toolkit and the item player.
+- Changeset required: yes, patch under fixed lockstep versioning, for the toolkit and the item player.
 - Migration notes: none for hosts without an allowlist. A host granting `transcript`
   gets the release with no further configuration.
 - Documentation: the [item feature decisions](../architecture/item-feature-decisions.md)

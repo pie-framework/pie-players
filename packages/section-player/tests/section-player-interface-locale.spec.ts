@@ -202,6 +202,28 @@ test.describe("section player interface locale", () => {
 		expect(pageErrors).toEqual([]);
 	});
 
+	test("a scrolling item container's region name follows a live locale change", async ({
+		page,
+	}) => {
+		// The item player names the container when it measures it, which a locale
+		// change alone never triggered: the name stayed English until a resize.
+		await page.setViewportSize(WIDE);
+		await page.goto("/interface-locale", { waitUntil: "networkidle" });
+
+		const container = page.locator(".pie-item-container").first();
+		await expect(container).toBeVisible();
+		await container.evaluate((element) => {
+			const row = document.createElement("div");
+			row.style.cssText = "min-width:4000px;height:20px";
+			element.append(row);
+		});
+		await expect(container).toHaveAttribute("aria-label", "Scrollable content");
+
+		await page.getByTestId("demo-locale-select").selectOption("nl-NL");
+		await expect(container).toHaveAttribute("aria-label", "Scrollbare inhoud");
+		await expect(container).toHaveAttribute("role", "region");
+	});
+
 	test("an unshipped locale renders English rather than message keys", async ({
 		page,
 	}) => {

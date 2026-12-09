@@ -9,10 +9,12 @@
  * reachable only by Tab. The container is the fallback: a named, focusable
  * region while something in it overflows, a plain block otherwise. It stays a
  * plain block whenever it can, because a region clips: `overflow-x: auto` forces
- * `overflow-y` off `visible`, so a popup an element positions inside the item
- * and opens past its bottom is cut off while the container scrolls. Escaping a
- * scroll container is the element's to do, by positioning the popup `fixed`, as
- * for the table wrapper.
+ * `overflow-y` off `visible`. A popup an element positions inside the item and
+ * opens past its bottom, a math keypad among them, would be cut off while the
+ * container scrolls, so a region reserves room below its content for every open
+ * popup, through the `::after` the item player sizes from
+ * {@link POPUP_SPACE_PROPERTY}. The popup is then shown whole, and scrolls
+ * sideways with the content when it is wider than the column.
  *
  * Overflow is measured on in-flow boxes and text, never the container's
  * `scrollWidth`, which also counts what an element positions outside itself: an
@@ -25,6 +27,13 @@ import { OVERWIDE_WRAPPER_SELECTOR } from "./overwide-regions.js";
 import { clearRegion, isFocused, markRegion } from "./wrap-overwide.js";
 
 const POPUP_POSITIONS = new Set(["absolute", "fixed"]);
+
+/**
+ * The height, in CSS pixels, of the room a region reserves below its content
+ * for open popups. Set on the container itself; the item player's `::after`
+ * on a region reads it.
+ */
+export const POPUP_SPACE_PROPERTY = "--pie-item-popup-space";
 
 /**
  * Whether anything laid out in flow inside `container` reaches past its
@@ -90,17 +99,151 @@ export function contentOverflowsContainer(container: HTMLElement): boolean {
 	}
 }
 
+/** Whether `node` is `ancestor` or sits under it, across shadow roots. */
+function isWithin(ancestor: Node, node: Node | null): boolean {
+	for (let current = node; current; ) {
+		if (current === ancestor) return true;
+		current =
+			current.parentNode ??
+			(current instanceof ShadowRoot ? current.host : null);
+	}
+	return false;
+}
+
 /**
- * Sets or clears the region on `container` to match its content. A container
- * holding focus keeps its region, so a sync never drops focus.
+ * The popups open inside `container`: rendered, absolutely positioned boxes
+ * placed against a box inside it. One placed against the container or a box
+ * outside it is left out, because the reserve resizes those boxes and so would
+ * move it. A `fixed` popup is not clipped by the container, and one inside a
+ * descendant that clips its own overflow is clipped there whatever the container
+ * reserves.
+ */
+function openPopups(container: HTMLElement, view: Window): Element[] {
+	const popups: Element[] = [];
+	const visit = (parent: Element | ShadowRoot) => {
+		for (const element of Array.from(parent.children)) {
+			const style = view.getComputedStyle(element);
+			if (style.display === "none") continue;
+			if (style.position === "absolute") {
+				const rect = element.getBoundingClientRect();
+				const placer = (element as HTMLElement).offsetParent;
+				if (
+					rect.width &&
+					rect.height &&
+					style.visibility !== "hidden" &&
+					placer !== container &&
+					isWithin(container, placer)
+				) {
+					popups.push(element);
+					continue;
+				}
+			}
+			const clipsItself =
+				element.matches(OVERWIDE_WRAPPER_SELECTOR) ||
+				(style.overflowX !== "visible" && style.display !== "contents");
+			if (clipsItself) continue;
+			visit(element);
+			if (element.shadowRoot) visit(element.shadowRoot);
+		}
+	};
+	visit(container);
+	return popups;
+}
+
+/** The reserve a region last grew to, and where its popups ended then. */
+interface PopupReserve {
+	grewBy: number;
+	bottom: number;
+}
+
+const popupReserves = new WeakMap<HTMLElement, PopupReserve>();
+
+/** The space `container` reserves for popups now, in CSS pixels. */
+function reservedPopupSpace(container: HTMLElement): number {
+	return (
+		Number.parseFloat(container.style.getPropertyValue(POPUP_SPACE_PROPERTY)) ||
+		0
+	);
+}
+
+function clearPopupSpace(container: HTMLElement): void {
+	popupReserves.delete(container);
+	if (!container.style.getPropertyValue(POPUP_SPACE_PROPERTY)) return;
+	container.style.removeProperty(POPUP_SPACE_PROPERTY);
+	if (!container.style.length) container.removeAttribute("style");
+}
+
+/**
+ * Sizes the room below `container`'s content to the popups open inside it,
+ * measured with the current reserve discounted, so a sync that changes nothing
+ * writes nothing. A reserve does not grow again when its popups moved down by
+ * exactly what it last grew: such a popup is placed from a box the reserve
+ * resizes, and growing for it would never settle.
+ */
+function reservePopupSpace(container: HTMLElement, view: Window): void {
+	const reserved = reservedPopupSpace(container);
+	const popups = openPopups(container, view);
+	if (!popups.length) {
+		clearPopupSpace(container);
+		return;
+	}
+
+	// Popup edges in the container's own pixels, from its border box's top
+	// edge and before any scroll: a region clipping a popup can still be
+	// scrolled vertically, by focus moving into the clipped part.
+	const bounds = container.getBoundingClientRect();
+	const scale = bounds.width / container.offsetWidth || 1;
+	let bottom = 0;
+	for (const popup of popups) {
+		const edge =
+			(popup.getBoundingClientRect().bottom - bounds.top) / scale +
+			container.scrollTop;
+		bottom = Math.max(bottom, edge);
+	}
+	const contentEnd = container.clientTop + container.clientHeight - reserved;
+	const needed = Math.max(0, Math.ceil(bottom - contentEnd));
+	if (Math.abs(needed - reserved) < 1) return;
+
+	const last = popupReserves.get(container);
+	if (
+		needed > reserved &&
+		last &&
+		last.grewBy > 0 &&
+		Math.abs(bottom - last.bottom - last.grewBy) < 1
+	) {
+		return;
+	}
+	if (!needed) {
+		clearPopupSpace(container);
+		return;
+	}
+	popupReserves.set(container, { grewBy: needed - reserved, bottom });
+	container.style.setProperty(POPUP_SPACE_PROPERTY, `${needed}px`);
+}
+
+/**
+ * Sets or clears the region on `container` to match its content, and sizes a
+ * region's room for open popups. A container holding focus keeps its region,
+ * so a sync never drops focus.
  */
 export function syncOverwideContent(
 	container: HTMLElement,
 	label: string,
 ): void {
 	if (!container.isConnected) return;
-	if (contentOverflowsContainer(container)) markRegion(container, label);
-	else if (!isFocused(container)) clearRegion(container);
+	const view = container.ownerDocument.defaultView;
+	const focused = isFocused(container);
+	if (
+		contentOverflowsContainer(container) ||
+		(focused && container.getAttribute("role") === "region")
+	) {
+		markRegion(container, label);
+		if (view) reservePopupSpace(container, view);
+		return;
+	}
+	if (focused) return;
+	clearRegion(container);
+	clearPopupSpace(container);
 }
 
 export interface OverwideContentTracker {
@@ -132,10 +275,11 @@ const CONTENT_MUTATIONS: MutationObserverInit = {
  * it. A `ResizeObserver` on each container, a capturing `load` listener on
  * `root` and a `MutationObserver` for those three changes catch them; a change
  * to the DOM's shape is the caller's to report through `sync()`, after any wrap
- * pass it runs. The tracker writes only `tabindex`, `role` and `aria-label`, so
- * it does not observe itself. A container holding focus keeps its region until
- * focus leaves it, which syncs it again. Every measurement runs on a timer, so
- * a burst of changes is measured once.
+ * pass it runs. The tracker writes `tabindex`, `role` and `aria-label`, which
+ * it does not observe, and the popup reserve, which it does: the measurement
+ * that follows discounts the reserve and writes nothing. A container holding
+ * focus keeps its region until focus leaves it, which syncs it again. Every
+ * measurement runs on a timer, so a burst of changes is measured once.
  */
 export function createOverwideContentTracker(
 	root: HTMLElement,

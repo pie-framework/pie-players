@@ -68,6 +68,7 @@ const PACKAGE_PRIVATE_SOURCE_TOKENS = new Set([
 	"--pie-content-image-backing",
 	"--pie-font-family",
 	"--pie-header-text",
+	"--pie-item-popup-space",
 	"--pie-loading-accent",
 	"--pie-scheme-ink",
 	"--pie-scheme-page",

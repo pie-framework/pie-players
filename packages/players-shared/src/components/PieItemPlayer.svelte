@@ -252,6 +252,11 @@
   } = $props();
 
   const messages = $derived(resolveInterfaceI18n({ i18n }));
+  const scrollableContentLabel = $derived(
+    messages.t("player.scrollableContentA11y")
+  );
+  // The content tracker's re-measure, while one runs.
+  let syncContentRegions: (() => void) | null = null;
 
   // Track if correct responses have been added
   let correctResponsesAdded = $state(false);
@@ -1227,12 +1232,14 @@
     // through this player as its item, so the container holding it says nothing
     // about whether it is a question or a passage.
     const content = createOverwideContentTracker(root, () => {
-      const label = messages.t("player.scrollableContentA11y");
+      const label = scrollableContentLabel;
       return [passageContainer, itemContainer]
         .filter((element): element is HTMLDivElement => Boolean(element))
         .map((element) => ({ element, label }));
     });
+    syncContentRegions = content.sync;
     const disconnectTrackers = () => {
+      syncContentRegions = null;
       regions.disconnect();
       content.disconnect();
     };
@@ -1301,6 +1308,13 @@
         pendingHandle = null;
       }
     };
+  });
+
+  // A container takes its region name when it is measured, so an interface
+  // locale change re-measures it.
+  $effect(() => {
+    void scrollableContentLabel;
+    untrack(() => syncContentRegions?.());
   });
 
   // Bind PIE elements that land in this player's subtree after initialization:
@@ -1518,6 +1532,18 @@
   .pie-item-container:global([role="region"]) {
     overflow-x: auto;
     overflow-y: hidden;
+  }
+
+  /*
+   * Room below the content for an open popup the region would otherwise clip,
+   * sized by the tracker. A pseudo-element, so the container's first child is
+   * still the item's first authored node.
+   */
+  .pie-passage-container:global([role="region"])::after,
+  .pie-item-container:global([role="region"])::after {
+    content: "";
+    display: block;
+    height: var(--pie-item-popup-space, 0px);
   }
 
   .pie-item-player--resize-allowed:not(.pie-item-player--passage-split)

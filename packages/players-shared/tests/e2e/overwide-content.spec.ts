@@ -33,6 +33,11 @@ const THEME_CSS = path.resolve(PACKAGE_ROOT, "../theme/src/components.css");
 const CONTAINER_CSS = `
 	.pie-item-container { display: block; width: 100%; }
 	.pie-item-container[role="region"] { overflow-x: auto; overflow-y: hidden; }
+	.pie-item-container[role="region"]::after {
+		content: "";
+		display: block;
+		height: var(--pie-item-popup-space, 0px);
+	}
 `;
 
 let bundledCode: string;
@@ -325,6 +330,127 @@ test.describe("item content container region", () => {
 		});
 		await settle(page);
 
+		expect(await regionState(page)).toEqual(REGION);
+	});
+});
+
+/**
+ * A field in an overwide item with its keypad open below it: the keypad is
+ * placed against the field's own box, as an element's popup library places it.
+ */
+const OPEN_KEYPAD = `${WIDE_ROW}<div style="position:relative;width:120px;height:30px"><div id="keypad" style="position:absolute;top:100%;left:0;width:200px;height:150px"><button id="key" style="display:block;width:40px;height:40px;margin-top:100px">7</button></div></div>`;
+
+function popupState(page: Page) {
+	return page.evaluate(() => {
+		const item = document.getElementById("item") as HTMLElement;
+		const key = document.getElementById("key");
+		const keypad = document.getElementById("keypad");
+		const box = item.getBoundingClientRect();
+		const keyBox = key?.getBoundingClientRect();
+		const hit = keyBox
+			? document.elementFromPoint(
+					keyBox.left + keyBox.width / 2,
+					keyBox.top + keyBox.height / 2,
+				)
+			: null;
+		return {
+			style: item.getAttribute("style"),
+			height: item.clientHeight,
+			clipsVertically: item.scrollHeight > item.clientHeight,
+			keypadInside: keypad
+				? keypad.getBoundingClientRect().bottom <= box.bottom + 1
+				: null,
+			keyHit: hit === key,
+		};
+	});
+}
+
+test.describe("item content container popups", () => {
+	test("reserves room below its content for a popup that opens past it", async ({
+		page,
+	}) => {
+		await renderTracked(page, OPEN_KEYPAD, 270);
+		await settleMutations(page);
+
+		expect(await regionState(page)).toEqual(REGION);
+		expect(await popupState(page)).toMatchObject({
+			clipsVertically: false,
+			keypadInside: true,
+			keyHit: true,
+		});
+	});
+
+	test("releases the room once the popup closes", async ({ page }) => {
+		await renderTracked(page, WIDE_ROW, 270);
+		const closedHeight = (await popupState(page)).height;
+		await page.evaluate(() => {
+			const item = document.getElementById("item") as HTMLElement;
+			item.insertAdjacentHTML(
+				"beforeend",
+				'<div id="field" style="position:relative;height:30px"><div id="keypad" style="position:absolute;top:100%;width:200px;height:150px"></div></div>',
+			);
+			window.pieContentTracker.sync();
+		});
+		await settleMutations(page);
+		expect((await popupState(page)).height).toBeGreaterThan(closedHeight + 100);
+
+		await page.evaluate(() => {
+			document.getElementById("field")?.remove();
+			window.pieContentTracker.sync();
+		});
+		await settleMutations(page);
+
+		expect(await popupState(page)).toMatchObject({
+			style: null,
+			height: closedHeight,
+		});
+		expect(await regionState(page)).toEqual(REGION);
+	});
+
+	test("reserves nothing for a popup placed against the container itself", async ({
+		page,
+	}) => {
+		// The reserve resizes the container, so a popup placed from its box would
+		// move with every reserve made for it.
+		await renderTracked(
+			page,
+			`${WIDE_ROW}<div style="position:absolute;top:100%;left:0;width:200px;height:150px"></div>`,
+			270,
+		);
+		await page.addStyleTag({ content: "#item { position: relative; }" });
+		await page.evaluate(() => window.pieContentTracker.sync());
+		await settleMutations(page);
+
+		expect((await popupState(page)).style).toBeNull();
+	});
+
+	test("settles when a popup moves with the room reserved for it", async ({
+		page,
+	}) => {
+		// A grid row stretches the container, the field fills it, and the keypad
+		// hangs off the field's bottom: each reserve lengthens the field and moves
+		// the keypad down by as much.
+		await renderTracked(
+			page,
+			`${WIDE_ROW}<div style="position:relative;height:100%"><div style="position:absolute;top:100%;width:200px;height:150px"></div></div>`,
+			270,
+			"ltr",
+			"display:grid;grid-template-columns:minmax(0,1fr)",
+		);
+		await settleMutations(page);
+		const writes = await page.evaluate(async () => {
+			const item = document.getElementById("item") as HTMLElement;
+			let count = 0;
+			const observer = new MutationObserver((list) => {
+				count += list.length;
+			});
+			observer.observe(item, { attributes: true, attributeFilter: ["style"] });
+			await new Promise((resolve) => setTimeout(resolve, 500));
+			observer.disconnect();
+			return count;
+		});
+
+		expect(writes).toBe(0);
 		expect(await regionState(page)).toEqual(REGION);
 	});
 });

@@ -89,3 +89,32 @@ export const getNpmPackageVersions = async (
 		return searchTerm ? [] : ["latest"];
 	}
 };
+
+const DEFAULT_PACKAGE = "@pie-element/multiple-choice";
+
+/**
+ * `GET /api/packages?package=<name>&search=<term>`, the version list
+ * `ElementVersionSelector` fetches: `latest` and the 20 highest versions without
+ * `search`, every version containing `search` with it. A demo app serves it by
+ * re-exporting it as the `GET` of its `src/routes/api/packages/+server.ts`.
+ */
+export const packageVersionsHandler = async ({
+	url,
+	fetch,
+}: {
+	url: URL;
+	fetch: NpmFetch;
+}): Promise<Response> => {
+	const packageName = url.searchParams.get("package") || DEFAULT_PACKAGE;
+	const searchTerm = url.searchParams.get("search") || "";
+	const limit = searchTerm ? undefined : 20;
+
+	const versions = await getNpmPackageVersions(
+		packageName,
+		fetch,
+		undefined,
+		limit,
+		searchTerm,
+	);
+	return Response.json(versions);
+};

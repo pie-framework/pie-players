@@ -80,10 +80,10 @@ passageHeader.append(ttsButton);
   and `'expanding-row'` drop the panel below the trigger; in the packaged toolbar
   the first keeps the controls row reserved and the second expands it while the
   panel is open. `'floating-overlay'` hangs the panel from the trigger's middle,
-  extending to its left. `'left-aligned'` opens it beside the trigger, away from the
-  toolbar's other tools in the trigger's row; with none there, toward the inline
-  start of the content's direction: its left, or its right under right-to-left
-  content. A packaged toolbar in a column on the trailing side
+  extending to its left. `'left-aligned'` opens it beside the trigger, toward the
+  inline start: the toolbar's direction when other tools share the trigger's row,
+  otherwise the content's. That is the trigger's left, or its right under
+  right-to-left. A packaged toolbar in a column on the trailing side
   (`right`) opens every mode as `left-aligned`.
 - `base-rate` - Multiplies every speed option, so a learner's normal speed
   can differ from the provider's (default: `1`). A value that is not a

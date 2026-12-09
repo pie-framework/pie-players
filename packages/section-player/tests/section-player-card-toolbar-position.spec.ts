@@ -287,6 +287,31 @@ test.describe("section player card toolbar position", () => {
 		});
 	}
 
+	test("the read-aloud panel opens to the trigger's left in a bar with a tool before it", async ({ page }) => {
+		await holdSilentSpeech(page);
+		await page.setViewportSize(WIDE);
+		await page.goto("/two-passages?mode=candidate&layout=splitpane", { waitUntil: "networkidle" });
+		const toolbar = page.locator(`${ITEM_CARD} pie-item-toolbar`).first();
+		const tts = toolbar.locator("pie-tool-tts-inline");
+		const trigger = tts.locator(".pie-tool-tts-inline__trigger");
+		const calculator = toolbar.getByRole("button", { name: "Calculator" });
+		await expect(calculator).toBeVisible({ timeout: 30_000 });
+		// Text-to-speech after the calculator, as a host's toolbar can order them.
+		await tts.evaluate((element) => {
+			(element as HTMLElement).style.order = "1";
+		});
+		const triggerBox = await trigger.boundingBox();
+		const calculatorBox = await calculator.boundingBox();
+		expect(calculatorBox && triggerBox && calculatorBox.x + calculatorBox.width <= triggerBox.x).toBe(true);
+
+		await trigger.click();
+		const panel = tts.locator(".pie-tool-tts-inline__panel");
+		await expect(panel).toBeVisible();
+		await expect.poll(() => panel.evaluate((node) => node.getAttribute("style") ?? "")).toContain("top:");
+		const panelBox = await panel.boundingBox();
+		expect(panelBox && triggerBox && panelBox.x + panelBox.width <= triggerBox.x + 1).toBe(true);
+	});
+
 	test("a tool opened from the rail mounts in its card's overlay frame", async ({ page }) => {
 		await page.setViewportSize(WIDE);
 		await page.goto(RAIL_ROUTE, { waitUntil: "networkidle" });

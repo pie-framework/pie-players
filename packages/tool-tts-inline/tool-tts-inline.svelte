@@ -921,28 +921,23 @@ the runtime context supplies a TTS service.
 	}
 
 	/**
-	 * The side of the trigger its toolbar's other tools are on: buttons in the
-	 * shadow tree this element is mounted in that share the trigger's row. `null`
-	 * when none do, as in a column of tools, or when they sit on both sides.
+	 * Whether other buttons in the shadow tree this element is mounted in share
+	 * the trigger's row, as in a toolbar bar. A column of tools has none.
 	 */
-	function sideWithNeighbouringTools(trigger: HTMLElement): 'left' | 'right' | null {
+	function hasNeighbouringToolsInRow(trigger: HTMLElement): boolean {
 		const host = resolveHostElement();
 		const root = host?.getRootNode();
-		if (!host || !(root instanceof ShadowRoot)) return null;
+		if (!host || !(root instanceof ShadowRoot)) return false;
 		const triggerRect = trigger.getBoundingClientRect();
-		let onLeft = false;
-		let onRight = false;
 		for (const button of root.querySelectorAll('button, [role="button"]')) {
 			if (host.contains(button)) continue;
 			const rect = button.getBoundingClientRect();
 			if (rect.width === 0 || rect.bottom <= triggerRect.top || rect.top >= triggerRect.bottom) {
 				continue;
 			}
-			if (rect.left >= triggerRect.right) onRight = true;
-			else if (rect.right <= triggerRect.left) onLeft = true;
+			if (rect.left >= triggerRect.right || rect.right <= triggerRect.left) return true;
 		}
-		if (onLeft === onRight) return null;
-		return onLeft ? 'left' : 'right';
+		return false;
 	}
 
 	function measureLeftAlignedOverlay(): void {
@@ -951,15 +946,13 @@ the runtime context supplies a TTS service.
 		const triggerRect = trigger.getBoundingClientRect();
 		const boundary = findComposedAncestor(trigger, OVERLAY_BOUNDARY_SELECTOR);
 		const boundaryRect = boundary?.getBoundingClientRect();
-		// The panel opens away from the trigger's neighbouring tools. A trigger
-		// with none beside it, in a column, opens toward the boundary's inline
-		// start, where the content lies: the boundary's direction is the
-		// content's, which can differ from the interface direction the toolbar
-		// itself is set to.
-		const besideSide = sideWithNeighbouringTools(trigger);
-		const towardRight = besideSide
-			? besideSide === 'left'
-			: window.getComputedStyle(boundary ?? trigger).direction === 'rtl';
+		// In a row of tools the panel opens toward the toolbar's inline start:
+		// the trigger's direction is the interface's. A trigger alone in its
+		// row, in a column, opens toward the boundary's inline start, where the
+		// content lies: the boundary's direction is the content's, which can
+		// differ from the interface's.
+		const directionSource = hasNeighbouringToolsInRow(trigger) ? trigger : (boundary ?? trigger);
+		const towardRight = window.getComputedStyle(directionSource).direction === 'rtl';
 		// The panel is allowed to sit on top of the header title, so it can extend
 		// all the way to the card/boundary edge. Compact only kicks in once even
 		// that full width isn't enough — not merely when it reaches the heading.

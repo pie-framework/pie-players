@@ -404,7 +404,8 @@ export const explicitBreakMsOf = (element: Element): number | null => {
 	return Number.isFinite(ms) && ms > 0 ? ms : null;
 };
 
-const holdsSpokenText = (element: Element, root: Element): boolean => {
+/** Whether `element` holds text read-aloud speaks. */
+export const holdsSpokenText = (element: Element, root: Element): boolean => {
 	let holds = false;
 	walkFlatTree(element, (node) => {
 		if (

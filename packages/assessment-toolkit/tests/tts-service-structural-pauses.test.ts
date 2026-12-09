@@ -38,6 +38,33 @@ const visibleMapOver = (text: string) => {
 	);
 };
 
+// The generated math speech chunks for `markup`, each with its pause after it,
+// with every equation spoken as "x".
+const mathChunksOf = async (markup: string): Promise<Array<[string, number]>> => {
+	const service = new TTSService();
+	(service as any).generatedMathSpeechResolver = async () => ({
+		speechText: "x",
+		usedMathSpeech: true,
+		usedFallback: false,
+	});
+	const root = realDocument.createElement("div");
+	root.innerHTML = markup;
+	realDocument.body.append(root);
+	try {
+		const { speechChunks } = await (
+			service as any
+		).resolveGeneratedSpeechContent(root, "", "en-US");
+		return speechChunks.map(
+			(chunk: { speechText: string; pauseMsAfter?: number }) => [
+				chunk.speechText,
+				chunk.pauseMsAfter ?? 0,
+			],
+		);
+	} finally {
+		root.remove();
+	}
+};
+
 // The speech plan for `markup`, laid out in the real DOM so blocks are told
 // from inline markup by their computed display, as in a browser.
 const speechPlanOf = (markup: string): TTSSpeechSegment[] => {
@@ -400,6 +427,35 @@ describe("TTSService structural pauses", () => {
 			"and .",
 		]);
 		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("pauses at blocks and an empty data-tts-break-ms element in generated math speech", async () => {
+		const chunks = await mathChunksOf(
+			`<p>Let <math><mi>x</mi></math> be a number.</p><p>I am going to ${emptyBlank} the car.</p>`,
+		);
+		expect(chunks.map(([text]) => text)).toEqual([
+			"Let",
+			"x",
+			"be a number.",
+			"I am going to",
+			"the car.",
+		]);
+		expect(chunks[2][1]).toBeGreaterThan(0);
+		expect(chunks[3][1]).toBe(600);
+		expect(chunks[4][1]).toBe(0);
+	});
+
+	test("speaks a period after an empty data-tts-break-ms element before the pause in generated math speech", async () => {
+		const chunks = await mathChunksOf(
+			`<p>Solve <math><mi>x</mi></math> by ${emptyBlank}. Then stop.</p>`,
+		);
+		expect(chunks.map(([text]) => text)).toEqual([
+			"Solve",
+			"x",
+			"by.",
+			"Then stop.",
+		]);
+		expect(chunks[2][1]).toBe(600);
 	});
 
 	// A filled blank is an inline-grid box whose answer `<p>` lays out as a block.

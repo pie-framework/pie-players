@@ -95,6 +95,7 @@ import {
 import { collectMathAwareTextAndMap } from "./tts/math-aware-text-processing.js";
 import {
 	buildGeneratedSpeechFromRoot,
+	buildProseChunk,
 	createMemoizedMathSpeechResolver,
 	planToCompositionChunkInputs,
 	type MathSpeechResolver,
@@ -226,6 +227,8 @@ interface SpeechCompositionChunk {
 	// plain text, and a recorded-audio chunk falls back to the reading script —
 	// which is exactly why QTI's guidance keeps the script alongside the audio.
 	plainFallback?: SpeechCompositionChunk;
+	/** Structural pause after this chunk, already scaled by the speech rate. */
+	pauseMsAfter?: number;
 }
 
 interface ResolvedSpeechContent {
@@ -314,6 +317,10 @@ const isAtomicInlineDisplay = (element: Element): boolean => {
 	const display = window.getComputedStyle(element).display;
 	return display.startsWith("inline-");
 };
+
+/** How much closing punctuation starts `text`, which a pause before it waits for. */
+const closingPunctuationLength = (text: string): number =>
+	text.match(CLOSING_PUNCTUATION_RUN)?.[0].length ?? 0;
 
 /** `[start, end)` of `text` with its surrounding whitespace excluded. */
 const trimSpan = (text: string, start: number, end: number) => {
@@ -531,6 +538,16 @@ export class TTSService {
 		const hold = this.pauseHold;
 		this.pauseHold = null;
 		hold?.release();
+	}
+
+	private async waitChunkPause(
+		chunk: SpeechCompositionChunk,
+		runId: number,
+	): Promise<void> {
+		const pauseMs = chunk.pauseMsAfter ?? 0;
+		if (pauseMs > 0 && runId === this.speakRunId) {
+			await this.waitStructuralPause(pauseMs);
+		}
 	}
 
 	private waitStructuralPause(pauseMs: number): Promise<void> {
@@ -1246,19 +1263,46 @@ export class TTSService {
 			this.getTextProcessingOptions(language),
 		);
 		const nodeStartOffsets = this.createNodeStartOffsets(map);
+		for (const [node, { units, pauseOnly }] of this.collectStructuralBreaks(
+			contentElement,
+			(textNode) => nodeStartOffsets.has(textNode),
+		)) {
+			const nodeStart = nodeStartOffsets.get(node) ?? 0;
+			const boundaryPoint = pauseOnly
+				? nodeStart + closingPunctuationLength(text.slice(nodeStart))
+				: nodeStart;
+			if (boundaryPoint > 0) {
+				boundaries.set(
+					boundaryPoint,
+					Math.max(boundaries.get(boundaryPoint) || 0, units),
+				);
+			}
+		}
+		return boundaries;
+	}
 
-		// A boundary falls where the spoken text enters a block other than the one
-		// the previous spoken text was in, and after a `<br>`, which pauses as
-		// briefly as a minor block. Every text node that adds to the spoken text
-		// records its block, the first one included: inline markup such as `<u>` or
-		// `<i>` starts a new text node in the same block, which is no place to cut
-		// the speech or pause it. A node that adds nothing, such as whitespace
-		// collapsed into the space before it, records nothing and carries a line
-		// break on, so the boundary falls on the first word after it. An element
-		// with `data-tts-break-ms` and no spoken text, such as an empty answer
-		// blank, pauses at the first word after it for its authored time, scaled by
-		// the rate and clamped like every structural pause; punctuation right after
-		// it is spoken before the pause.
+	/**
+	 * The structural pause before each text node that adds to the spoken text,
+	 * as `contributes` tells: its units, and whether it is only an authored pause,
+	 * which closing punctuation at the node's start is spoken before.
+	 *
+	 * A boundary falls where the spoken text enters a block other than the one
+	 * the previous spoken text was in, and after a `<br>`, which pauses as
+	 * briefly as a minor block. Every contributing node records its block, the
+	 * first one included: inline markup such as `<u>` or `<i>` starts a new text
+	 * node in the same block, which is no place to cut the speech or pause it. A
+	 * node that adds nothing, such as whitespace collapsed into the space before
+	 * it, records nothing and carries a line break on, so the boundary falls on
+	 * the first word after it. An element with `data-tts-break-ms` and no spoken
+	 * text, such as an empty answer blank, pauses at the first word after it for
+	 * its authored time, scaled by the rate and clamped like every structural
+	 * pause.
+	 */
+	private collectStructuralBreaks(
+		contentElement: Element,
+		contributes: (textNode: Text) => boolean,
+	): Map<Text, { units: number; pauseOnly: boolean }> {
+		const breaks = new Map<Text, { units: number; pauseOnly: boolean }>();
 		const profile = this.getStructuralPauseProfile();
 		const lineBreakUnits = profile.units.minor;
 		let previousBoundaryAnchor: Element | null = null;
@@ -1272,45 +1316,163 @@ export class TTSService {
 		} of flatTreeTextNodesWithBreaks(contentElement)) {
 			pendingLineBreak ||= afterLineBreak;
 			pendingBreakMs = Math.max(pendingBreakMs, breakMsBefore);
-			const parent = flatTreeParentElement(textNode);
-			if (parent && !isNodeExcludedFromSpeech(textNode, contentElement)) {
-				const nodeStart = nodeStartOffsets.get(textNode);
-				if (nodeStart === undefined) continue;
-				const boundary = this.getBoundaryAnchor(
-					textNode,
-					contentElement,
-					oneBlockBoxes,
-				);
-				const blockUnits =
-					boundary && boundary.anchor !== previousBoundaryAnchor
-						? boundary.units
-						: null;
-				const boundaryPoint =
-					blockUnits === null && !pendingLineBreak && pendingBreakMs > 0
-						? nodeStart +
-							(text.slice(nodeStart).match(CLOSING_PUNCTUATION_RUN)?.[0]
-								.length ?? 0)
-						: nodeStart;
-				if (
-					boundaryPoint > 0 &&
-					(blockUnits !== null || pendingLineBreak || pendingBreakMs > 0)
-				) {
-					const units = Math.max(
+			if (
+				!flatTreeParentElement(textNode) ||
+				isNodeExcludedFromSpeech(textNode, contentElement) ||
+				!contributes(textNode)
+			) {
+				continue;
+			}
+			const boundary = this.getBoundaryAnchor(
+				textNode,
+				contentElement,
+				oneBlockBoxes,
+			);
+			const blockUnits =
+				boundary && boundary.anchor !== previousBoundaryAnchor
+					? boundary.units
+					: null;
+			if (blockUnits !== null || pendingLineBreak || pendingBreakMs > 0) {
+				breaks.set(textNode, {
+					units: Math.max(
 						blockUnits ?? 0,
 						pendingLineBreak ? lineBreakUnits : 0,
 						pendingBreakMs / profile.baseMs,
-					);
-					boundaries.set(
-						boundaryPoint,
-						Math.max(boundaries.get(boundaryPoint) || 0, units),
-					);
-				}
-				if (boundary) previousBoundaryAnchor = boundary.anchor;
-				pendingLineBreak = false;
-				pendingBreakMs = 0;
+					),
+					pauseOnly:
+						blockUnits === null && !pendingLineBreak && pendingBreakMs > 0,
+				});
 			}
+			if (boundary) previousBoundaryAnchor = boundary.anchor;
+			pendingLineBreak = false;
+			pendingBreakMs = 0;
 		}
-		return boundaries;
+		return breaks;
+	}
+
+	/**
+	 * Generated math speech plays chunk by chunk, so it pauses between chunks:
+	 * a prose chunk is cut where the plan path would cut visible text, and a
+	 * pause before a chunk's first text falls after the chunk before it. A math
+	 * chunk is never cut.
+	 */
+	private addStructuralPausesToChunks(
+		chunks: SpeechCompositionChunk[],
+		contentElement: Element,
+	): SpeechCompositionChunk[] {
+		const chunkTextNodes = chunks.map((chunk) =>
+			chunk.visibleMap
+				? Array.from(
+						new Set(
+							Array.from(chunk.visibleMap.values(), (mapping) => mapping.node),
+						),
+					)
+				: chunk.sourceElement
+					? flatTreeTextNodes(chunk.sourceElement)
+					: [],
+		);
+		const contributing = new Set(chunkTextNodes.flat());
+		const breaks = this.collectStructuralBreaks(contentElement, (node) =>
+			contributing.has(node),
+		);
+		if (breaks.size === 0) return chunks;
+		const out: SpeechCompositionChunk[] = [];
+		const pauseAfterLast = (units: number) => {
+			const previous = out[out.length - 1];
+			if (!previous) return;
+			previous.pauseMsAfter = Math.max(
+				previous.pauseMsAfter ?? 0,
+				this.resolvePauseMsFromUnits(units),
+			);
+		};
+		const started = new Set<Text>();
+		chunks.forEach((chunk, chunkIndex) => {
+			const map = chunk.visibleMap;
+			const splittable =
+				!!map &&
+				!chunk.audio &&
+				!chunk.plainFallback &&
+				chunk.speechText === chunk.visibleText;
+			if (!splittable) {
+				const first = chunkTextNodes[chunkIndex].find((node) => breaks.has(node));
+				const leading = first && !started.has(first) ? breaks.get(first) : null;
+				if (leading) pauseAfterLast(leading.units);
+				for (const node of chunkTextNodes[chunkIndex]) started.add(node);
+				out.push({ ...chunk });
+				return;
+			}
+			const text = chunk.visibleText;
+			const cuts = new Map<number, number>();
+			for (let index = 0; index < text.length; index++) {
+				const node = map.get(index)?.node;
+				if (!node || started.has(node)) continue;
+				started.add(node);
+				const nodeBreak = breaks.get(node);
+				if (!nodeBreak) continue;
+				const point = nodeBreak.pauseOnly
+					? index + closingPunctuationLength(text.slice(index))
+					: index;
+				if (point === 0) {
+					pauseAfterLast(nodeBreak.units);
+				} else {
+					// A pause after the chunk's last word falls after the chunk.
+					const at = Math.min(point, text.length);
+					cuts.set(at, Math.max(cuts.get(at) ?? 0, nodeBreak.units));
+				}
+			}
+			if (cuts.size === 0) {
+				out.push({ ...chunk });
+				return;
+			}
+			// Pieces between the cuts; punctuation alone joins the piece before it,
+			// as on the plan path.
+			const pieces: Array<{ start: number; end: number; units?: number }> = [];
+			let start = 0;
+			const points = [...cuts.keys()]
+				.filter((point) => point < text.length)
+				.sort((a, b) => a - b);
+			const maxUnits = (a?: number, b?: number) =>
+				a === undefined ? b : b === undefined ? a : Math.max(a, b);
+			for (const end of [...points, text.length]) {
+				const span = trimSpan(text, start, end);
+				const units = cuts.get(end);
+				start = end;
+				const previous = pieces[pieces.length - 1];
+				if (span.end <= span.start) {
+					if (previous) previous.units = maxUnits(previous.units, units);
+					else if (units !== undefined) pauseAfterLast(units);
+					continue;
+				}
+				if (previous && /^[\p{P}\s]+$/u.test(text.slice(span.start, span.end))) {
+					previous.end = span.end;
+					previous.units = units;
+					continue;
+				}
+				pieces.push({ ...span, units });
+			}
+			for (const piece of pieces) {
+				const pieceMap: NormalizedTextMap = new Map();
+				for (let index = piece.start; index < piece.end; index++) {
+					const mapping = map.get(index);
+					if (mapping) pieceMap.set(index - piece.start, mapping);
+				}
+				out.push({
+					...buildProseChunk(text.slice(piece.start, piece.end), {
+						sourceElement: chunk.sourceElement,
+						regionElement: chunk.regionElement ?? null,
+						visibleMap: pieceMap,
+					}),
+					pauseMsAfter:
+						piece.units === undefined
+							? 0
+							: this.resolvePauseMsFromUnits(piece.units),
+				});
+			}
+		});
+		// A pause at the end of the text has nothing to separate.
+		const last = out[out.length - 1];
+		if (last) last.pauseMsAfter = 0;
+		return out;
 	}
 
 	private createNodeStartOffsets(
@@ -1481,7 +1643,7 @@ export class TTSService {
 			const segment = {
 				text,
 				startOffset: offset,
-				pauseMsAfter: 0,
+				pauseMsAfter: chunk.pauseMsAfter ?? 0,
 			};
 			offset += text.length + 1;
 			return segment;
@@ -2356,9 +2518,10 @@ export class TTSService {
 			};
 		}
 		const visibleText = collectedVisibleText || normalizedInputText;
-		const speechChunks = planToCompositionChunkInputs(plan, {
-			format: playbackFormat,
-		});
+		const speechChunks = this.addStructuralPausesToChunks(
+			planToCompositionChunkInputs(plan, { format: playbackFormat }),
+			contentElement,
+		);
 		const speechText = plan.plainSpeechText;
 		return {
 			contentToSpeak: speechText,
@@ -2869,6 +3032,7 @@ export class TTSService {
 				}
 				const chunk = args.speechChunks[index];
 				await this.speakCatalogChunk(chunk, args.runId);
+				await this.waitChunkPause(chunk, args.runId);
 			}
 			return;
 		}
@@ -3025,6 +3189,7 @@ export class TTSService {
 						this.currentBoundaryOffset = segment.startOffset;
 					}
 					await this.speakCatalogChunk(restartChunks[index], runId);
+					await this.waitChunkPause(restartChunks[index], runId);
 				}
 			} else {
 				await this.speakWithPlan(restartSegments, runId, {

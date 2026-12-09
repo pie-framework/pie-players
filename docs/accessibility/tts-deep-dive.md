@@ -259,10 +259,12 @@ and leaves playback already running alone. For the rest, the
 
 ### Structural Pauses
 
-Steps 4 and 5, selected text and visible text, speak as a plan of segments with
-a pause between them. Catalog speech, generated math and authored SSML play as
-chunks and pause only where the speech itself says so, so a read holding any of
-them has none of the pauses below.
+Steps 3 to 5, generated math, selected text and visible text, pause at the
+structure of the content. Visible text speaks as a plan of segments with a pause
+between them; generated math plays chunk by chunk, and the text between
+equations takes the same pauses, with a pause before an equation falling after
+the chunk before it. Catalog speech and authored SSML pause only where the
+speech itself says so.
 
 A pause falls where the text enters another block, after a spoken `<br>`, and at
 an element with `data-tts-break-ms`. Each pause is scaled by the speech rate and
@@ -456,7 +458,8 @@ text for the browser provider.
 Server providers that support SSML can receive generated `<speak>...</speak>`
 chunks. That lets SRE preserve useful speech markup, such as character-level
 pronunciation. Generated math plays chunk by chunk, with seek segments taken from
-the chunks and no structural pauses; SSML is applied per playback chunk.
+the chunks and structural pauses between them; SSML is applied per playback
+chunk.
 
 ### Math In Control Names
 

@@ -23,5 +23,8 @@ export {
 	buildGeneratedSpeechFromRoot,
 	type BuildGeneratedSpeechResult,
 } from "./dom/build-dom-plan.js";
-export { planToCompositionChunkInputs } from "./dom/to-chunk-inputs.js";
+export {
+	buildProseChunk,
+	planToCompositionChunkInputs,
+} from "./dom/to-chunk-inputs.js";
 export type { DomAnchor, GeneratedSpeechChunk } from "./dom/types.js";

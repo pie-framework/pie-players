@@ -1,58 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
-
-function contrastRatio(foreground: string, background: string): number {
-	const parse = (value: string): [number, number, number] => {
-		// SVG carries its colours as presentation attributes, so an axis stroke read
-		// with `getAttribute` comes back as hex while a computed style comes back as
-		// `rgb()`. Both reach this helper.
-		const hex = value.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1];
-		if (hex) {
-			const full =
-				hex.length === 3
-					? hex
-							.split("")
-							.map((digit) => digit + digit)
-							.join("")
-					: hex;
-			return [0, 2, 4].map((index) =>
-				Number.parseInt(full.slice(index, index + 2), 16),
-			) as [number, number, number];
-		}
-		const channels = value.match(/[\d.]+/g)?.map(Number);
-		if (!channels || channels.length < 3) {
-			throw new Error(`Expected an RGB or hex color, received ${value}`);
-		}
-		// Alpha is rejected rather than dropped. `.slice(0, 3)` used to discard it,
-		// which would have scored a transparent surface against whatever the first
-		// three channels happened to be — certifying an illegible pairing as passing.
-		// Reachable rather than hypothetical: a host or a registered custom scheme
-		// may set any surface token to a translucent value.
-		if (channels.length > 3 && channels[3] !== 1) {
-			throw new Error(
-				`Expected an opaque color, received ${value}. A translucent surface has no fixed contrast.`,
-			);
-		}
-		return channels.slice(0, 3) as [number, number, number];
-	};
-	const luminance = (value: string): number => {
-		const channels = parse(value).map((channel) => {
-			const normalized = channel / 255;
-			return normalized <= 0.04045
-				? normalized / 12.92
-				: ((normalized + 0.055) / 1.055) ** 2.4;
-		});
-		return (
-			(channels[0] ?? 0) * 0.2126 +
-			(channels[1] ?? 0) * 0.7152 +
-			(channels[2] ?? 0) * 0.0722
-		);
-	};
-	const first = luminance(foreground);
-	const second = luminance(background);
-	return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
-}
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
+import { contrastRatio } from "../../../test-support/contrast";
 
 const modes = [
 	{ path: "/", mode: "basic", label: "Basic calculator", result: "4" },
@@ -608,14 +557,13 @@ for (const theme of ["light", "dark"] as const)
 			await page.waitForFunction(() => window.__cortexReady === true);
 			await page.locator("#theme").selectOption(theme);
 			await page.waitForFunction(() => window.__cortexReady === true);
-			const results = await new AxeBuilder({ page })
-				.withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+			const results = await axeBuilder(page, {
 				// MathLive intentionally implements its editable custom element with a
 				// single named keyboard sink in its open shadow root. Axe treats the host's
 				// ElementInternals semantics as a second control even after the host is
 				// removed from the tab order, producing a nested-control false positive.
-				.disableRules(["nested-interactive", ...mediaDisabledAxeRules()])
-				.analyze();
+				disableRules: ["nested-interactive"],
+			}).analyze();
 			await checkMedia(page, "body");
 			const material = results.violations.filter(
 				(violation) =>

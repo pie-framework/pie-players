@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contrastRatio } from "../../../test-support/contrast";
 
 /**
  * The toolbar floats over assessment content, so its outline is the only thing
@@ -52,27 +53,6 @@ const DARK_SURFACES: Record<string, string> = {
 	"daisy dracula": "#282a36",
 	"daisy dark": "#1d232a",
 };
-
-function channelLuminance(channel: number): number {
-	const c = channel / 255;
-	return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-}
-
-function relativeLuminance(hex: string): number {
-	const value = Number.parseInt(hex.slice(1), 16);
-	return (
-		0.2126 * channelLuminance((value >> 16) & 255) +
-		0.7152 * channelLuminance((value >> 8) & 255) +
-		0.0722 * channelLuminance(value & 255)
-	);
-}
-
-function contrastRatio(a: string, b: string): number {
-	const [lighter, darker] = [relativeLuminance(a), relativeLuminance(b)].sort(
-		(x, y) => y - x,
-	);
-	return (lighter + 0.05) / (darker + 0.05);
-}
 
 /** The outline declaration, whitespace-collapsed so line wrapping is irrelevant. */
 function outlineDeclaration(): string {

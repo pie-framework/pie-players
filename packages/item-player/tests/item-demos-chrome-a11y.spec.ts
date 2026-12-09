@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import { openDemoMenuIfCollapsed } from "../../../test-support/demo-menu";
 
 const DELIVERY_PATH =
@@ -28,9 +28,9 @@ test.describe("item demos chrome accessibility", () => {
 		await sessionToggle.click();
 		await instrumentationToggle.click();
 
-		const axeResults = await new AxeBuilder({ page })
-			.disableRules(["region", ...mediaDisabledAxeRules()])
-			.analyze();
+		const axeResults = await axeBuilder(page, {
+			disableRules: ["region"],
+		}).analyze();
 		await checkMedia(page, "body");
 		const matched = axeResults.violations.filter((violation) =>
 			DISALLOWED_DEMO_CHROME_VIOLATIONS.has(violation.id),

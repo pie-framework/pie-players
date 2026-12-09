@@ -175,7 +175,10 @@ rendering, since every `var(--pie-*)` in `components.css` has a fallback.
   - Description: a floating, draggable panel showing the live session, the
     environment and the controller-filtered models. Set its `hosted` to the
     player's: the panel runs no controller over a hosted player's models. The
-    entry installs the content stylesheet itself.
+    entry installs the content stylesheet itself. It takes the player's
+    `locale` and `i18n` and follows the player's rules for them, so a catalog
+    that fails to load dispatches a recoverable `framework-error`
+    (`i18n-locale-load`) on the panel.
 
 `definePieItemPlayer(tagName?)` from the root entry registers the player under
 another tag. An already-registered tag is left alone, so a second copy of the

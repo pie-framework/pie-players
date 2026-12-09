@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import type { ColorMeasure } from "../src/contrast.js";
+import { type ColorMeasure, contrastRatio } from "../src/contrast.js";
 import {
 	DAISYUI_PIE_TOKEN_MAP,
 	DAISY_SLOT_CSS_VARIABLES,
@@ -117,16 +117,7 @@ function ratio(value: string, background: string): number {
 	if (!fg || !bg) {
 		throw new Error(`unmeasurable: ${value}`);
 	}
-	const lum = (c: { r: number; g: number; b: number }) => {
-		const f = (v: number) => {
-			const x = v / 255;
-			return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-		};
-		return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
-	};
-	const a = lum(fg);
-	const b = lum(bg);
-	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+	return contrastRatio(fg, bg);
 }
 
 describe("DAISYUI_PIE_TOKEN_MAP", () => {

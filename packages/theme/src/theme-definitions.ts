@@ -1,4 +1,5 @@
-import { parseOpaqueColor, type Rgb } from "./css-color.js";
+import { contrastRatio } from "./contrast.js";
+import { parseOpaqueColor } from "./css-color.js";
 import { PIE_THEME_SCHEME_PARTICIPATION } from "./scheme-participation.js";
 import type { PieThemeSchemeParticipation } from "./token-registry-types.js";
 import type {
@@ -1357,25 +1358,6 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			role: "annotation toolbar boundary",
 		},
 	]);
-
-function channelLuminance(channel: number): number {
-	const value = channel / 255;
-	return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-}
-
-function luminance(color: Rgb): number {
-	return (
-		0.2126 * channelLuminance(color.r) +
-		0.7152 * channelLuminance(color.g) +
-		0.0722 * channelLuminance(color.b)
-	);
-}
-
-function contrastRatio(foreground: Rgb, background: Rgb): number {
-	const a = luminance(foreground);
-	const b = luminance(background);
-	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
 
 const TOKEN_REFERENCE = /^var\(\s*(--pie-[a-z0-9-]+)\s*\)$/i;
 

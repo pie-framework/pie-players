@@ -93,11 +93,17 @@ The APG window splitter pattern governs adjustable pane dividers. The checks:
 - `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`
 - keyboard resizing with arrow keys and optional `Home`, `End`, and `Enter`
 
-PIE implements the pattern in the section player's passage-items divider
-(`SectionSplitDivider`) and its in-card divider (`SectionCardSplitDivider`):
-`role="separator"`, `aria-orientation="vertical"`, `aria-controls`,
-`aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`. Left and
-Right arrows resize both; the passage-items divider also takes Home and End.
+PIE implements the pattern in three dividers: the section player's
+passage-items divider (`SectionSplitDivider`), its in-card media divider
+(`SectionCardSplitDivider`) and the item player's passage divider
+(`PassageSplitDivider`). Each has `role="separator"`,
+`aria-orientation="vertical"`, `aria-controls`, `aria-valuemin`,
+`aria-valuemax`, `aria-valuenow` and `aria-valuetext`, and they share one
+behaviour (`useSplitDivider`): the Left and Right arrows move the divider the
+way they point, Home and End move it to the inline start and end, a mouse, pen
+or touch drag follows the pointer, and Escape during a drag puts the divider
+back. Under a right-to-left locale the panes mirror, and the arrows and the drag
+follow them.
 
 ### Sliders and Ranges
 

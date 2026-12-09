@@ -80,18 +80,26 @@ interface SynthesisRequest {
 }
 
 let requests: SynthesisRequest[] = [];
-// While set, a synthesis request answers only by aborting, as a slow server.
+// While set, a synthesis request waits, as on a slow server, until it is
+// aborted or released.
 let holdSynthesis = false;
+let heldReleases: Array<() => void> = [];
 let lastCustomText = "";
 const originalFetch = globalThis.fetch;
 const originalAudio = (globalThis as { Audio?: unknown }).Audio;
 
-const heldUntilAborted = (init?: RequestInit) =>
-	new Promise<never>((_, reject) => {
+const holdRequest = (init?: RequestInit) =>
+	new Promise<void>((resolve, reject) => {
+		heldReleases.push(resolve);
 		init?.signal?.addEventListener("abort", () =>
 			reject(new DOMException("aborted", "AbortError")),
 		);
 	});
+
+const releaseHeldRequests = () => {
+	holdSynthesis = false;
+	for (const release of heldReleases.splice(0)) release();
+};
 
 beforeAll(() => {
 	if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register();
@@ -104,13 +112,14 @@ afterAll(() => {
 beforeEach(() => {
 	requests = [];
 	holdSynthesis = false;
+	heldReleases = [];
 	HeldAudio.instances = [];
 	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = String(input);
 		if (url === `${API_ENDPOINT}/synthesize`) {
 			const body = JSON.parse(String(init?.body));
 			requests.push({ text: body.text, speed: body.rate });
-			if (holdSynthesis) await heldUntilAborted(init);
+			if (holdSynthesis) await holdRequest(init);
 			return Response.json({
 				audio: btoa("audio"),
 				contentType: "audio/mpeg",
@@ -120,7 +129,7 @@ beforeEach(() => {
 		if (url === API_ENDPOINT) {
 			const body = JSON.parse(String(init?.body));
 			requests.push({ text: body.text, speed: body.speedRate });
-			if (holdSynthesis) await heldUntilAborted(init);
+			if (holdSynthesis) await holdRequest(init);
 			lastCustomText = body.text;
 			return Response.json({ audioContent: AUDIO_URL, word: MARKS_URL });
 		}
@@ -157,8 +166,7 @@ const coordinator = {
 const firstWord = (request: SynthesisRequest | undefined) =>
 	request?.text.trim().split(/[\s<]/)[0];
 
-/** Start reading the passage and wait until its first word has sounded. */
-const startReading = async (transportMode: "pie" | "custom") => {
+const createService = async (transportMode: "pie" | "custom") => {
 	const service = new TTSService();
 	await service.initialize(new ServerTTSProvider(), {
 		apiEndpoint: API_ENDPOINT,
@@ -167,10 +175,20 @@ const startReading = async (transportMode: "pie" | "custom") => {
 		endpointValidationMode: "none",
 	} as never);
 	service.setHighlightCoordinator(coordinator);
+	return service;
+};
+
+const read = (service: TTSService, html: string) => {
 	const element = document.createElement("div");
-	element.innerHTML = PASSAGE;
+	element.innerHTML = html;
 	document.body.append(element);
-	const reading = service.speak(element).catch(() => {});
+	return service.speak(element).catch(() => {});
+};
+
+/** Start reading the passage and wait until its first word has sounded. */
+const startReading = async (transportMode: "pie" | "custom") => {
+	const service = await createService(transportMode);
+	const reading = read(service, PASSAGE);
 	await waitFor(
 		() =>
 			service.getState() === PlaybackState.PLAYING &&
@@ -187,6 +205,18 @@ const startReading = async (transportMode: "pie" | "custom") => {
 		},
 	};
 };
+
+/** End clips until the read asks for audio past `count` requests, or runs out. */
+const playUntilRequestAfter = async (count: number) => {
+	for (let step = 0; step < 6 && requests.length === count; step++) {
+		await sleep(60);
+		if (requests.length > count) break;
+		HeldAudio.instances.at(-1)?.end();
+	}
+};
+
+const speedOf = (transportMode: "pie" | "custom", rate: number) =>
+	transportMode === "pie" ? rate : rate > 1 ? "fast" : "medium";
 
 describe.each(["pie", "custom"] as const)(
 	"a server read on the %s transport",
@@ -232,17 +262,61 @@ describe.each(["pie", "custom"] as const)(
 			expect(requests.length).toBe(before);
 
 			service.resume();
-			// End clips until the read asks for more audio, or runs out of it.
-			for (let step = 0; step < 6 && requests.length === before; step++) {
-				await sleep(60);
-				if (requests.length > before) break;
-				HeldAudio.instances.at(-1)?.end();
-			}
+			await playUntilRequestAfter(before);
 
 			const next = requests[before];
 			expect(firstWord(next)).toBe("One");
 			expect(next?.speed).not.toBe(speedBefore);
-			expect(next?.speed).toBe(transportMode === "pie" ? 1.5 : "fast");
+			expect(next?.speed).toBe(speedOf(transportMode, 1.5));
+			await finish();
+		});
+
+		test("a speed change while paused before the read sounds reaches its first request", async () => {
+			const service = await createService(transportMode);
+			holdSynthesis = true;
+			const reading = read(service, PASSAGE);
+			await waitFor(() => requests.length === 1);
+			service.pause();
+			const before = requests.length;
+			void service.setPlaybackRate(1.5);
+			await sleep(60);
+			expect(service.getState()).toBe(PlaybackState.PAUSED);
+
+			releaseHeldRequests();
+			service.resume();
+			await playUntilRequestAfter(before);
+
+			const next = requests[before];
+			expect(firstWord(next)).toBe("One");
+			expect(next?.speed).toBe(speedOf(transportMode, 1.5));
+			service.stop();
+			await reading;
+		});
+
+		test("a speed change while paused as a new read prepares restarts no earlier read", async () => {
+			const { service, finish } = await startReading(transportMode);
+			// A content step that takes a while, as generated math speech can.
+			const internals = service as unknown as {
+				resolveSpeechContent: (...args: unknown[]) => Promise<unknown>;
+			};
+			const resolveSpeechContent = internals.resolveSpeechContent.bind(service);
+			internals.resolveSpeechContent = async (...args: unknown[]) => {
+				await sleep(150);
+				return resolveSpeechContent(...args);
+			};
+			const before = requests.length;
+
+			void read(service, "<p>Bee bee.</p><p>Cee cee.</p>");
+			await sleep(20);
+			service.pause();
+			void service.setPlaybackRate(1.5);
+			await sleep(200);
+			service.resume();
+			await playUntilRequestAfter(before);
+
+			expect(firstWord(requests[before])).toBe("Bee");
+			expect(requests[before]?.speed).toBe(speedOf(transportMode, 1.5));
+			expect(requests.slice(before).map(firstWord)).not.toContain("One");
 			await finish();
 		});
 	},

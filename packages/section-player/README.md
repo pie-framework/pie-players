@@ -137,6 +137,7 @@ are clamped to their range.
 | `base-heading-level` | attribute | `2` (1–6) | The level of the card headings, from which every descendant's outline derives ([Heading structure](#heading-structure)) |
 | `show-toolbar` | attribute | `false` | Renders the section toolbar, which section-level tools need. Accepts `true`/`false`, `1`/`0` and `yes`/`no` |
 | `toolbar-position` | attribute | `right` | `top`, `right`, `bottom`, `left` or `none` |
+| `card-toolbar-position` | attribute | `top` | Where item and passage cards lay out their own toolbars: `top`, a bar in the card's header row, or `right`, a rail along the card's trailing edge ([Card toolbar position](#card-toolbar-position)). Other values read as `top` |
 | `tool-config-strictness` | attribute | `error` | `off`, `warn` or `error` for tool configuration validation |
 | `nds-icons` | attribute | — | Renders toolbar buttons as NDS icon buttons (below) |
 | `iife-bundle-host` | attribute | `https://proxy.pie-api.com/bundles/` | The IIFE bundle host for the element pre-warm and the item players when `runtime.player.loaderOptions.bundleHost` is unset |
@@ -964,15 +965,54 @@ Tab colors, spacing and track geometry are themed through
 `--pie-section-player-tab-track-padding` and
 `--pie-section-player-tab-padding-block`.
 
+### Card toolbar position
+
+`card-toolbar-position="right"` moves each item and passage card's toolbar from
+its header row to a rail along the card's trailing edge, beside the heading and
+the content. The rail is on the right left-to-right and on the left under a
+right-to-left direction, like a `right` section toolbar. On a card narrower than
+480px it shows at the top, as a side section toolbar does on a narrow viewport,
+so it keeps out of the content at 320px and at 400% zoom; the card measures its
+own width, so a card in a narrow column of a custom layout gets the bar too. The
+rail returns once the card is 544px wide, so a scrollbar that comes or goes with
+the switch cannot flip it back. A card sized to its content can grow when it
+moves to the bar, which lays the heading and every tool out in one row; that
+growth does not count toward the 544px.
+
+The toolbar keeps one node, right after the card heading, in both positions.
+Keyboard and reading order are the same (heading, tools, content), and tools
+stay open when a resize moves the rail to the top. Tool overlays such as the
+line reader and the ruler stay framed by the card. The toolbar stays inside its
+card: an item's tools act on that item, and the item and section toolbars stay
+separate, so a section with one item shows the item rail beside the section
+toolbar rather than one merged rail
+([ADR 0007](../../docs/adr/0007-item-and-passage-toolbars-render-inside-their-card.md)).
+
+Each card's frame carries `data-pie-card-toolbar-position` with the position it
+shows (`top` or `right`). In the rail the header row is `display: contents`:
+the heading and the rail take the header fill
+(`--pie-section-player-card-header-background` and its `-dark` variant) and
+its corner radius, and a header rule a host wrote against
+`.pie-section-player-content-card-header`'s own box no longer applies. A rail
+with no tools to show is hidden.
+
+```html
+<pie-section-player-splitpane
+  show-toolbar="true"
+  toolbar-position="right"
+  card-toolbar-position="right"
+></pie-section-player-splitpane>
+```
+
 ### Card styling hooks
 
 Passage and item cards share a frame and a header row
 (`.pie-section-player-content-card-header`, with the card-specific aliases
 `.pie-section-player-passage-header` and `.pie-section-player-item-header`).
 
-- Title and toolbar are centered vertically. A host that needs another
-  alignment overrides the selector in its own stylesheet; there is no attribute
-  for it.
+- In the header row (`top`), title and toolbar are centered vertically. A host
+  that needs another alignment overrides the selector in its own stylesheet;
+  there is no attribute for it.
 - Card corners default to `8px`; `--pie-section-player-card-radius` overrides
   them.
 - The frame's border color is `--pie-section-player-card-border`, falling back

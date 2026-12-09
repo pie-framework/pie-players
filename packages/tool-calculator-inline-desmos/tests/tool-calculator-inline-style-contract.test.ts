@@ -66,7 +66,7 @@ describe("tool-calculator-inline active trigger styling contract", () => {
 		expect(
 			cssRuleBody(".pie-tool-calculator-inline__button").replace(/\s+/g, ""),
 		).toContain(
-			"background-color:var(--pie-button-background-color,var(--pie-button-bg,var(--pie-white,#fff)))",
+			"background-color:var(--pie-tool-trigger-background,var(--pie-button-background-color,var(--pie-button-bg,var(--pie-white,#fff))))",
 		);
 		expect(
 			cssRuleBody(

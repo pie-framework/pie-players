@@ -590,6 +590,10 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		return shellContext?.scopeElement || null;
 	}
 
+	const toolbarEdge = $derived(
+		position === 'top' || position === 'left' || position === 'right' ? position : 'bottom'
+	);
+
 	/** The context every registration renders with; tool ids crossing it are base ids. */
 	function createToolbarContext(): ToolbarContext {
 		const coordinator = effectiveToolCoordinator || null;
@@ -608,7 +612,8 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 			language: effectiveLanguage,
 			i18n: interfaceI18n,
 			ui: {
-				size
+				size,
+				position: toolbarEdge
 			},
 			getScopeElement: resolveScopeElement,
 			getGlobalElementId: resolveGlobalElementId,

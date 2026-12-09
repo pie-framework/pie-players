@@ -168,8 +168,8 @@ Inputs outside the runtime config:
 - Identity (`section-id`, `attempt-id`, `section`): per-attempt host
   state, not configuration.
 - Layout-only shell knobs on the section-player layout elements
-  (`show-toolbar`, `toolbar-position`, `narrow-layout-breakpoint`,
-  `split-pane-collapse-strategy`): rendering concerns of the layout element.
+  (`show-toolbar`, `toolbar-position`, `card-toolbar-position`,
+  `narrow-layout-breakpoint`, `split-pane-collapse-strategy`): rendering concerns of the layout element.
 - Per-region toolbar tool placement: hosts populate
   `tools.placement.item` / `tools.placement.passage` (object form) or
   `runtime.tools.placement.{item,passage}` directly.
@@ -1242,7 +1242,19 @@ toolbar the player renders inside its own shadow root:
 | `--pie-tool-trigger-active-border-color` | `--pie-primary` | Its border (plain buttons only) |
 
 Every Base Theme and colour scheme sets the defaults as a contrast-checked pair.
-A host that sets the fill owns the glyph's contrast against it. The buttons
+A host that sets the fill owns the glyph's contrast against it. No Base Theme,
+colour scheme or provider theme sets the rest fill, while each sets the glyph
+(`--pie-button-color`), so a host rest fill stays put under the dark Base Theme
+or a learner's scheme while the glyph changes. The token inherits, so declare it
+on the theme target itself, which carries the resolved theme in `data-theme` and,
+while a scheme is active, `data-color-scheme`:
+`pie-theme[data-theme="light"]:not([data-color-scheme])` for a self-scoped
+`<pie-theme>`, `:root[data-theme="light"]:not([data-color-scheme])` under
+`scope="document"`, and `:root:not([data-theme]):not([data-color-scheme])` on a
+page with no `<pie-theme>`, where a scheme lands on `html`. A rule keyed on an
+ancestor's own `data-theme` keeps matching under a learner's scheme. `data-theme`
+is `light` or `dark`, under `theme="auto"` too, or the `theme` attribute's own
+value for any other id, such as a DaisyUI theme name. The buttons
 `<pie-nds-icon-button>` renders when the host enables `ndsIcons` have no border,
 so they take all but the last. The rest fill is the one to set for a button fill
 of its own: under `ndsIcons` it otherwise follows `--pie-background-dark`, which

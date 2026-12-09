@@ -80,6 +80,7 @@ const bn = {
 		itemsRegionA11y: "প্রশ্ন",
 		sectionToolsA11y: "বিভাগের সরঞ্জাম",
 		scrollDownA11y: "নিচে স্ক্রল করুন",
+		scrollableContentA11y: "স্ক্রলযোগ্য বিষয়বস্তু",
 		resizePanels: "প্যানেলের আকার পরিবর্তন করুন",
 		resizePassagesAndItemsA11y: "অনুচ্ছেদ ও প্রশ্নের প্যানেলের আকার পরিবর্তন করুন",
 		resizeMediaRegion: "মিডিয়া অঞ্চলের আকার পরিবর্তন করুন",

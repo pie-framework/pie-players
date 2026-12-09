@@ -88,6 +88,11 @@ const enUS = {
 		itemsRegionA11y: "Items",
 		sectionToolsA11y: "Section tools",
 		scrollDownA11y: "Scroll down",
+		/**
+		 * The item player's question or passage content while it is wider than
+		 * its column and scrolls sideways, like a wide table's own scroll region.
+		 */
+		scrollableContentA11y: "Scrollable content",
 		resizePanels: "Resize panels",
 		resizePassagesAndItemsA11y: "Resize passages and items panels",
 		resizeMediaRegion: "Resize media region",

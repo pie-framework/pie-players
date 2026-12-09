@@ -83,6 +83,7 @@ const km = {
 		itemsRegionA11y: "សំណួរ",
 		sectionToolsA11y: "ឧបករណ៍ផ្នែក",
 		scrollDownA11y: "រំកិលចុះក្រោម",
+		scrollableContentA11y: "ខ្លឹមសារដែលរំកិលបាន",
 		resizePanels: "កែទំហំបន្ទះ",
 		resizePassagesAndItemsA11y: "កែទំហំបន្ទះអត្ថបទ និង សំណួរ",
 		resizeMediaRegion: "កែទំហំតំបន់មេឌៀ",

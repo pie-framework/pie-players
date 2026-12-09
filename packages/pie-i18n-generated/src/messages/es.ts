@@ -93,6 +93,7 @@ const es = {
 		itemsRegionA11y: "Preguntas",
 		sectionToolsA11y: "Herramientas de la sección",
 		scrollDownA11y: "Desplazarse hacia abajo",
+		scrollableContentA11y: "Contenido desplazable",
 		resizePanels: "Cambiar el tamaño de los paneles",
 		resizePassagesAndItemsA11y:
 			"Cambiar el tamaño de los paneles de lecturas y preguntas",

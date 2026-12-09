@@ -77,6 +77,7 @@ const thTH = {
 		itemsRegionA11y: "ข้อสอบ",
 		sectionToolsA11y: "เครื่องมือของตอน",
 		scrollDownA11y: "เลื่อนลง",
+		scrollableContentA11y: "เนื้อหาที่เลื่อนได้",
 		resizePanels: "ปรับขนาดแผง",
 		resizePassagesAndItemsA11y: "ปรับขนาดแผงบทอ่านและแผงข้อสอบ",
 		resizeMediaRegion: "ปรับขนาดพื้นที่สื่อ",

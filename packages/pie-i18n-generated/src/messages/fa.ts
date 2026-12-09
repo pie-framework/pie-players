@@ -82,6 +82,7 @@ const fa = {
 		itemsRegionA11y: "پرسش‌ها",
 		sectionToolsA11y: "ابزارهای بخش",
 		scrollDownA11y: "پیمایش به پایین",
+		scrollableContentA11y: "محتوای قابل پیمایش",
 		resizePanels: "تغییر اندازه پنل‌ها",
 		resizePassagesAndItemsA11y: "تغییر اندازه پنل‌های متن‌ها و پرسش‌ها",
 		resizeMediaRegion: "تغییر اندازه ناحیه رسانه",

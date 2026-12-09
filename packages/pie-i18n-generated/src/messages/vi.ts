@@ -77,6 +77,7 @@ const vi = {
 		itemsRegionA11y: "Các câu hỏi",
 		sectionToolsA11y: "Công cụ của phần",
 		scrollDownA11y: "Cuộn xuống",
+		scrollableContentA11y: "Nội dung có thể cuộn",
 		resizePanels: "Điều chỉnh kích thước bảng",
 		resizePassagesAndItemsA11y: "Điều chỉnh kích thước bảng bài đọc và bảng câu hỏi",
 		resizeMediaRegion: "Điều chỉnh kích thước vùng đa phương tiện",

@@ -93,6 +93,7 @@ const zh = {
 		itemsRegionA11y: "题目",
 		sectionToolsA11y: "部分工具",
 		scrollDownA11y: "向下滚动",
+		scrollableContentA11y: "可滚动内容",
 		resizePanels: "调整面板大小",
 		resizePassagesAndItemsA11y: "调整文章和题目面板的大小",
 		resizeMediaRegion: "调整媒体区域大小",

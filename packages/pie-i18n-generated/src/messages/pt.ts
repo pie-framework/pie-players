@@ -92,6 +92,7 @@ const pt = {
 		itemsRegionA11y: "Perguntas",
 		sectionToolsA11y: "Ferramentas da seção",
 		scrollDownA11y: "Rolar para baixo",
+		scrollableContentA11y: "Conteúdo rolável",
 		resizePanels: "Redimensionar painéis",
 		resizePassagesAndItemsA11y:
 			"Redimensionar os painéis de textos e perguntas",

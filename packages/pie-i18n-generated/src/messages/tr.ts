@@ -77,6 +77,7 @@ const tr = {
 		itemsRegionA11y: "Sorular",
 		sectionToolsA11y: "Bölüm araçları",
 		scrollDownA11y: "Aşağı kaydır",
+		scrollableContentA11y: "Kaydırılabilir içerik",
 		resizePanels: "Panelleri yeniden boyutlandır",
 		resizePassagesAndItemsA11y: "Metinler ve sorular panellerini yeniden boyutlandır",
 		resizeMediaRegion: "Medya bölgesini yeniden boyutlandır",

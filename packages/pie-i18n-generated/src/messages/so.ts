@@ -84,6 +84,7 @@ const so = {
 		itemsRegionA11y: "Su'aalo",
 		sectionToolsA11y: "Qalabka qaybta",
 		scrollDownA11y: "Hoos u dhaqaaq",
+		scrollableContentA11y: "Nuxur la dhaqaajin karo",
 		resizePanels: "Beddel cabbirka xaashiyada",
 		resizePassagesAndItemsA11y:
 			"Beddel cabbirka xaashiyada qoraallada iyo su'aalaha",

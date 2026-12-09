@@ -13,6 +13,7 @@
   import { isInstrumentationProvider } from "../instrumentation/provider-guards.js";
   import type { LoaderConfig } from "../loader-config.js";
   import { DEFAULT_LOADER_CONFIG } from "../loader-config.js";
+  import { createOverwideContentTracker } from "../security/overwide-content.js";
   import { createOverwideRegionTracker } from "../security/overwide-regions.js";
   import {
     buildAuthoringAllowList,
@@ -251,6 +252,11 @@
   } = $props();
 
   const messages = $derived(resolveInterfaceI18n({ i18n }));
+  const scrollableContentLabel = $derived(
+    messages.t("player.scrollableContentA11y")
+  );
+  // The content tracker's re-measure, while one runs.
+  let syncContentRegions: (() => void) | null = null;
 
   // Track if correct responses have been added
   let correctResponsesAdded = $state(false);
@@ -1216,11 +1222,27 @@
   // editors are covered by the wrap, which leaves editing-host content alone.
   //
   // Every pass hands its wrappers to the region tracker, which keeps a wrapper a
-  // tab stop only while it scrolls.
+  // tab stop only while it scrolls, and re-measures the item and passage
+  // containers, which scroll sideways only while other content overflows them.
   $effect(() => {
     if (!rootElement || mode === "author") return;
     const root = rootElement;
     const regions = createOverwideRegionTracker(root);
+    // One name for both containers: the section player renders a passage card
+    // through this player as its item, so the container holding it says nothing
+    // about whether it is a question or a passage.
+    const content = createOverwideContentTracker(root, () => {
+      const label = scrollableContentLabel;
+      return [passageContainer, itemContainer]
+        .filter((element): element is HTMLDivElement => Boolean(element))
+        .map((element) => ({ element, label }));
+    });
+    syncContentRegions = content.sync;
+    const disconnectTrackers = () => {
+      syncContentRegions = null;
+      regions.disconnect();
+      content.disconnect();
+    };
 
     // A pass that wrapped nothing mutated nothing, so it queued no records of
     // its own and the next batch needs no filtering.
@@ -1231,11 +1253,12 @@
         wrapOverwideImagesInElement(root) + wrapOverwideTablesInElement(root);
       selfMutationsPending = wrapped > 0;
       regions.track();
+      content.sync();
       logger.debug("[PieItemPlayer] Post-render wrap pass wrapped", wrapped);
     };
 
     runWrapPass();
-    if (typeof MutationObserver === "undefined") return () => regions.disconnect();
+    if (typeof MutationObserver === "undefined") return disconnectTrackers;
 
     let pendingHandle: ReturnType<typeof setTimeout> | null = null;
 
@@ -1279,12 +1302,19 @@
 
     return () => {
       observer.disconnect();
-      regions.disconnect();
+      disconnectTrackers();
       if (pendingHandle !== null) {
         clearTimeout(pendingHandle);
         pendingHandle = null;
       }
     };
+  });
+
+  // A container takes its name when it is measured, so an interface locale
+  // change re-measures it.
+  $effect(() => {
+    void scrollableContentLabel;
+    untrack(() => syncContentRegions?.());
   });
 
   // Bind PIE elements that land in this player's subtree after initialization:
@@ -1489,6 +1519,31 @@
   .pie-item-player--passage-split > .pie-passage-container,
   .pie-item-player--passage-split > .pie-item-container {
     min-width: 0;
+  }
+
+  /*
+   * PIE-1774: a container is a group only while its content is wider than it
+   * (see `security/overwide-content.ts`), and scrolls sideways only then. The
+   * tracker sets the role, so the selector is global or Svelte drops it. Its
+   * focus ring is the theme's content ring, which every `[data-pie-content]`
+   * root draws.
+   */
+  .pie-passage-container:global([role="group"]),
+  .pie-item-container:global([role="group"]) {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  /*
+   * Room below the content for an open popup the group would otherwise clip,
+   * sized by the tracker. A pseudo-element, so the container's first child is
+   * still the item's first authored node.
+   */
+  .pie-passage-container:global([role="group"])::after,
+  .pie-item-container:global([role="group"])::after {
+    content: "";
+    display: block;
+    height: var(--pie-item-popup-space, 0px);
   }
 
   .pie-item-player--resize-allowed:not(.pie-item-player--passage-split)

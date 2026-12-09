@@ -318,7 +318,7 @@ text outside alternates read as written.
 - **An alternate** is an element hidden from sight only, by `sr-only`,
   `pie-sr-only` or `visually-hidden`, or by the clipped one-pixel box those
   classes draw. It sits right beside its counterpart: an element with
-  `aria-hidden="true"` that holds text.
+  `aria-hidden="true"` that holds text or math.
 - **Other text hidden from sight stays unread.** An element's instructions for
   screen-reader users, or a legend, stand in for nothing shown. Neither does an
   icon's label, since an icon holds no text.
@@ -342,6 +342,15 @@ text outside alternates read as written.
   a word and is read; math draws its own marks and is read as math. A blank
   drawn otherwise, such as by a border, pauses when it carries
   `data-tts-break-ms`.
+- **What an `aria-label` speaks for is read as shown.** Content hidden with
+  `aria-hidden` is read when a label on text stands in for it: the
+  `aria-label` of an empty element beside it, or of the element holding it and
+  nothing else a screen reader reads. Item banks write equations this way,
+  `<span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true">\(14-7=\) _____</span>`.
+  Read-aloud reads the math as math and pauses at the gap, and does not say the
+  label, which ARIA gives no meaning on text. A label on text is one on a
+  role-less `span`, `div` or `p`, or with `role="text"`; a control's label names
+  the control, and its hidden icon stays unread.
 
 An alternate also decides whether read-aloud is offered. The toolbar shows the
 read-aloud button when the content holds text it would speak, an alternate

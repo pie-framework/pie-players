@@ -276,6 +276,58 @@ describe("screen-reader alternates in read-aloud", () => {
 		]);
 	});
 
+	// Item banks also write an equation shown to sight only, spoken in a label.
+	test.each([
+		[
+			"labelled on an empty span",
+			'<span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true">14 − 7 = _____</span>',
+		],
+		[
+			"labelled on the span holding it",
+			'<span aria-label="14 minus 7 equals (blank)"><span aria-hidden="true">14 − 7 =&nbsp;___&nbsp;</span> </span>',
+		],
+	])("reads an equation %s as shown, pausing at its blank", (_form, equation) => {
+		const root = render(`<p>So ${equation} now.</p>`);
+		expect(textOf(root)).toBe("So 14 − 7 = now.");
+		const segments = speechPlanOf(root);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"So 14 − 7 =",
+			"now.",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("reads math labelled for screen readers as math", () => {
+		const root = render(
+			'<p>Solve <span aria-label="blank equals 20 minus 12"></span><span aria-hidden="true"><math><mi>n</mi><mo>=</mo><mn>20</mn><mo>-</mo><mn>12</mn></math></span>.</p>',
+		);
+		expect(collectMathAwareTextAndMap(root).visibleText).toBe(
+			"Solve n=20-12.",
+		);
+	});
+
+	test("reads the alternate of math MathJax rendered, which shows no text", () => {
+		const root = render(
+			'<p>Solve <span aria-hidden="true"><mjx-container><mjx-math aria-hidden="true"></mjx-math><mjx-assistive-mml><math><mi>x</mi></math></mjx-assistive-mml></mjx-container></span><span class="sr-only">x</span>.</p>',
+		);
+		const alternate = root.querySelector(".sr-only") as Element;
+		expect(isScreenReaderAlternate(alternate)).toBe(true);
+	});
+
+	test("leaves out what a control's label speaks for", () => {
+		const root = render(
+			'<p>Pick one.</p><button aria-label="Close"><span aria-hidden="true">×</span></button><span role="img" aria-label="star"><span aria-hidden="true">*</span></span>',
+		);
+		expect(textOf(root)).toBe("Pick one.");
+	});
+
+	test("leaves out hidden text beside a label on text of its own", () => {
+		const root = render(
+			'<p><span aria-label="Pick one">Pick <span aria-hidden="true">(sic)</span> one.</span></p>',
+		);
+		expect(textOf(root)).toBe("Pick one.");
+	});
+
 	test("still reads a label beside a symbol, which is no drawn line", () => {
 		const root = render(
 			'<p>6 <span aria-hidden="true">÷</span><span class="sr-only">divided by</span> 2</p>',
@@ -331,6 +383,16 @@ describe("whether an item has anything to read aloud", () => {
 				]),
 			),
 		).toBe(false);
+	});
+
+	test("reads an equation a label speaks for", () => {
+		expect(
+			hasSpokenContent(
+				itemWith([
+					'<span aria-label="12 minus 4 equals blank"></span><span aria-hidden="true">12 − 4 = ___</span>',
+				]),
+			),
+		).toBe(true);
 	});
 
 	test("finds nothing in text hidden from sight that stands in for nothing", () => {

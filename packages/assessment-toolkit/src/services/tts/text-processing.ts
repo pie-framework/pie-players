@@ -1,4 +1,5 @@
 import {
+	flatQuerySelector,
 	flatTreeParentElement,
 	flatTreeTextNodes,
 	rangeHoldsTextPosition,
@@ -37,8 +38,13 @@ export const createSpeechAlignmentTokenPattern = (): RegExp =>
 type TTSVisibility = "shown" | "visually-hidden" | "removed";
 
 const ttsVisibilityOf = (element: Element): TTSVisibility => {
-	if (element.getAttribute("aria-hidden") === "true") return "removed";
 	if (element.hasAttribute("inert")) return "removed";
+	if (
+		element.getAttribute("aria-hidden") === "true" &&
+		!isShownInPlaceOfLabel(element)
+	) {
+		return "removed";
+	}
 	return sightVisibilityOf(element);
 };
 
@@ -125,12 +131,63 @@ export const isNodeHiddenForTTS = (
  */
 export const hiddenTextCounterpartOf = (element: Element): Element | null =>
 	[element.previousElementSibling, element.nextElementSibling].find(
-		(sibling): sibling is Element => {
-			if (sibling?.getAttribute?.("aria-hidden") !== "true") return false;
-			const shown = shownTextOf(sibling);
-			return !!shown.trim() && !isDrawnGap(shown);
-		},
+		(sibling): sibling is Element =>
+			sibling?.getAttribute?.("aria-hidden") === "true" && showsContent(sibling),
 	) ?? null;
+
+/** Whether `element` shows text other than a drawn gap, or math. */
+const showsContent = (element: Element): boolean => {
+	const shown = shownTextOf(element);
+	return (
+		(!!shown.trim() && !isDrawnGap(shown)) ||
+		!!flatQuerySelector(element, "math, mjx-container")
+	);
+};
+
+/**
+ * Whether read-aloud reads `element`, shown but hidden from assistive
+ * technology, because an `aria-label` speaks for it: the label of an empty
+ * element beside it, or of the element holding it and nothing else a screen
+ * reader reads. Item banks write an equation this way:
+ * `<span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true">\(14-7=\) ___</span>`.
+ * ARIA gives a label on such text no meaning, so screen readers differ on
+ * saying it, and read-aloud reads what is shown: the math as math, a drawn gap
+ * as a pause. Only a label on text counts, a role-less `span`, `div` or `p` or
+ * `role="text"`: a control's label names it, and speaks for its icon.
+ */
+export const isShownInPlaceOfLabel = (element: Element): boolean => {
+	if (element.closest?.("math, mjx-container")) return false;
+	const labelsText = (labelled: Element | null): labelled is Element => {
+		if (!labelled?.getAttribute?.("aria-label")?.trim()) return false;
+		const role = labelled.getAttribute("role");
+		return role
+			? role === "text"
+			: ["span", "div", "p"].includes(labelled.localName);
+	};
+	const parent = element.parentElement;
+	const labelled =
+		[element.previousElementSibling, element.nextElementSibling].some(
+			(sibling) => labelsText(sibling) && !sibling.textContent?.trim(),
+		) ||
+		(labelsText(parent) && !textOutsideAriaHiddenOf(parent).trim());
+	return labelled && showsContent(element);
+};
+
+/** The text in `element` that assistive technology is not hidden from. */
+const textOutsideAriaHiddenOf = (element: Element): string => {
+	let text = "";
+	walkFlatTree(element, (node) => {
+		if (node.nodeType === 3) {
+			text += node.textContent ?? "";
+			return undefined;
+		}
+		return node.nodeType === 1 &&
+			(node as Element).getAttribute("aria-hidden") === "true"
+			? "skip"
+			: undefined;
+	});
+	return text;
+};
 
 /**
  * The text `element` shows: its text, less what its descendants hide from

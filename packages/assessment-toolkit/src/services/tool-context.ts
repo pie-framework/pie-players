@@ -7,7 +7,10 @@
 
 import { runtimeElementTags } from "@pie-players/pie-players-shared/pie";
 import { parseVersionedTagName } from "@pie-players/pie-players-shared/pie/tag-names";
-import { hiddenTextCounterpartOf } from "./tts/text-processing.js";
+import {
+	hiddenTextCounterpartOf,
+	isShownInPlaceOfLabel,
+} from "./tts/text-processing.js";
 import type {
 	AssessmentEntity,
 	AssessmentItemRef,
@@ -190,8 +193,8 @@ const VISUALLY_HIDDEN_CLASSES = ["sr-only", "pie-sr-only", "visually-hidden"];
 
 /**
  * Markup read-aloud leaves out, as far as the markup alone tells: hidden from
- * sight and assistive technology, or hidden from sight only without being a
- * screen-reader alternate. What only a stylesheet hides is known once the
+ * sight, or from assistive technology without a label speaking for it, or
+ * hidden from sight only without being a screen-reader alternate. What only a stylesheet hides is known once the
  * content renders, which is when read-aloud reads it.
  */
 const isUnspokenMarkup = (element: Element): boolean => {
@@ -199,7 +202,12 @@ const isUnspokenMarkup = (element: Element): boolean => {
 	if (element.hasAttribute("hidden") || element.hasAttribute("inert")) {
 		return true;
 	}
-	if (element.getAttribute("aria-hidden") === "true") return true;
+	if (
+		element.getAttribute("aria-hidden") === "true" &&
+		!isShownInPlaceOfLabel(element)
+	) {
+		return true;
+	}
 	const style = (element as HTMLElement).style;
 	if (style?.display === "none" || style?.visibility === "hidden") return true;
 	return (

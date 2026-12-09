@@ -1541,4 +1541,299 @@ describe("ServerTTSProvider", () => {
 			consoleInfo.mockRestore();
 		});
 	});
+
+	describe("speakSegments", () => {
+		type Timing = { word: string; charIndex: number; length: number };
+
+		// A mark per word of the request text, and one per `<break>`, as
+		// SchoolCity returns them.
+		const marksFor = (text: string) =>
+			Array.from(text.matchAll(/<break[^>]*\/>|[^\s<]+/g), (match, index) => ({
+				time: index * 100,
+				type: "word",
+				start: match.index,
+				end: match.index + match[0].length,
+				value: match[0],
+			}));
+
+		const abortable = (hold: Promise<void>, signal?: AbortSignal | null) =>
+			new Promise<void>((resolve, reject) => {
+				hold.then(resolve);
+				signal?.addEventListener("abort", () =>
+					reject(new DOMException("aborted", "AbortError")),
+				);
+			});
+
+		/**
+		 * A server on the given transport. `reply` may hold or fail the request
+		 * with the given index; the requested texts are recorded in order.
+		 */
+		const serve = (
+			transport: "custom" | "pie",
+			reply?: (index: number) => Promise<void> | Response | undefined,
+		) => {
+			const requests: Array<{ text: string; signal?: AbortSignal | null }> = [];
+			globalThis.fetch = vi.fn(
+				async (input: RequestInfo | URL, init?: RequestInit) => {
+					const url = String(input);
+					if (url.includes("/audio-")) {
+						return new Response(new Blob(["mp3"]), { status: 200 });
+					}
+					const { text } = JSON.parse(String(init?.body));
+					const index = requests.length;
+					requests.push({ text, signal: init?.signal });
+					const outcome = reply?.(index);
+					if (outcome instanceof Response) return outcome;
+					if (outcome) await abortable(outcome, init?.signal);
+					return transport === "custom"
+						? createJSONResponse({
+								audioContent: `https://tts.example/audio-${index}.mp3`,
+								speechMarks: marksFor(text),
+							})
+						: createJSONResponse({
+								audio: btoa("audio-bytes"),
+								contentType: "audio/mpeg",
+								speechMarks: marksFor(text),
+							});
+				},
+			) as unknown as typeof fetch;
+			return requests;
+		};
+
+		const initialize = async (transport: "custom" | "pie") => {
+			const impl = (await new ServerTTSProvider().initialize(
+				(transport === "custom"
+					? {
+							apiEndpoint: "https://tts.example/v1",
+							transportMode: "custom",
+							endpointMode: "rootPost",
+						}
+					: { apiEndpoint: "/api/tts" }) as any,
+			)) as any;
+			const clips: Timing[][] = [];
+			const ranges: unknown[] = [];
+			impl.onPlaybackStart = (playback?: { planRange?: unknown }) => {
+				ranges.push(playback?.planRange);
+				clips.push(
+					impl.wordTimings.map(({ word, charIndex, length }: Timing) => ({
+						word,
+						charIndex,
+						length,
+					})),
+				);
+			};
+			return { impl, clips, ranges };
+		};
+
+		const endClip = (index: number) => {
+			const audio = MockAudio.instances[index];
+			if (!audio) throw new Error(`no clip ${index}`);
+			audio.ended = true;
+			audio.onended?.();
+		};
+
+		// Segments laid out one space apart, as a plan's offsets run.
+		const plan = (
+			texts: string[],
+			pauseMsAfter = 0,
+		): Array<{ text: string; startOffset: number; pauseMsAfter: number }> => {
+			let startOffset = 0;
+			return texts.map((text) => {
+				const segment = { text, startOffset, pauseMsAfter };
+				startOffset += text.length + 1;
+				return segment;
+			});
+		};
+
+		test("reads a plan in one custom-transport request, its pauses as breaks and its text escaped", async () => {
+			const requests = serve("custom");
+			const { impl, clips, ranges } = await initialize("custom");
+
+			await impl.speakSegments([
+				{ text: "Pick the fruit.", startOffset: 0, pauseMsAfter: 280 },
+				{ text: "apple", startOffset: 16, pauseMsAfter: 180 },
+				{ text: "pear & peach", startOffset: 22, pauseMsAfter: 0 },
+			]);
+
+			expect(requests.map((request) => request.text)).toEqual([
+				'Pick the fruit. <break time="280ms"/> apple <break time="180ms"/> pear &amp; peach',
+			]);
+			expect(MockAudio.instances).toHaveLength(1);
+			// Plan offsets, the break marks dropped and the escape read back.
+			expect(clips).toEqual([
+				[
+					{ word: "Pick", charIndex: 0, length: 4 },
+					{ word: "the", charIndex: 5, length: 3 },
+					{ word: "fruit.", charIndex: 9, length: 6 },
+					{ word: "apple", charIndex: 16, length: 5 },
+					{ word: "pear", charIndex: 22, length: 4 },
+					{ word: "&", charIndex: 27, length: 1 },
+					{ word: "peach", charIndex: 29, length: 5 },
+				],
+			]);
+			expect(ranges).toEqual([{ start: 0, end: 34 }]);
+		});
+
+		test("splits a long read under the limit, a short first request, and fetches the next while one plays", async () => {
+			const requests = serve("custom");
+			const { impl, clips } = await initialize("custom");
+			MockAudio.autoEnd = false;
+			const segments = plan(
+				Array.from(
+					{ length: 150 },
+					(_, index) => `Sentence ${index} reads on for a while.`,
+				),
+				20,
+			);
+
+			const speaking = impl.speakSegments(segments);
+			await vi.waitFor(() => expect(requests).toHaveLength(2));
+			expect(MockAudio.instances).toHaveLength(1);
+			for (let clip = 0; ; clip++) {
+				await vi.waitFor(() =>
+					expect(MockAudio.instances.length).toBeGreaterThan(clip),
+				);
+				endClip(clip);
+				if (clip + 1 === requests.length) break;
+			}
+			await speaking;
+
+			const spokenText = (text: string) =>
+				text.replace(/ <break time="20ms"\/> /g, " ");
+			expect(requests.length).toBeGreaterThanOrEqual(3);
+			expect(spokenText(requests[0].text).length).toBeLessThanOrEqual(500);
+			for (const { text } of requests) {
+				expect(text.length).toBeLessThanOrEqual(3000);
+			}
+			expect(requests.map(({ text }) => spokenText(text)).join(" ")).toBe(
+				segments.map((segment) => segment.text).join(" "),
+			);
+			// The second clip's words index the plan, not its own request.
+			const secondStart = segments.find((segment) =>
+				requests[1].text.startsWith(segment.text),
+			);
+			expect(secondStart?.startOffset).toBeGreaterThan(0);
+			expect(clips[1][0].charIndex).toBe(secondStart?.startOffset);
+		});
+
+		test("requests each segment as written on the pie transport, the next fetched while one plays", async () => {
+			const requests = serve("pie");
+			const { impl, clips, ranges } = await initialize("pie");
+			MockAudio.autoEnd = false;
+
+			const speaking = impl.speakSegments([
+				{ text: "pear & peach", startOffset: 0, pauseMsAfter: 0 },
+				{ text: "apple", startOffset: 13, pauseMsAfter: 0 },
+			]);
+			await vi.waitFor(() => expect(requests).toHaveLength(2));
+			expect(MockAudio.instances).toHaveLength(1);
+			endClip(0);
+			await vi.waitFor(() => expect(MockAudio.instances).toHaveLength(2));
+			endClip(1);
+			await speaking;
+
+			expect(requests.map(({ text }) => text)).toEqual([
+				"pear & peach",
+				"apple",
+			]);
+			expect(clips).toEqual([
+				[
+					{ word: "pear", charIndex: 0, length: 4 },
+					{ word: "&", charIndex: 5, length: 1 },
+					{ word: "peach", charIndex: 7, length: 5 },
+				],
+				[{ word: "apple", charIndex: 13, length: 5 }],
+			]);
+			expect(ranges).toEqual([
+				{ start: 0, end: 12 },
+				{ start: 13, end: 18 },
+			]);
+		});
+
+		test("waits a request's last pause between two clips", async () => {
+			serve("pie");
+			const { impl } = await initialize("pie");
+			const starts: number[] = [];
+			impl.onPlaybackStart = () => starts.push(Date.now());
+
+			await impl.speakSegments(plan(["First.", "Second."], 60));
+
+			expect(starts).toHaveLength(2);
+			expect(starts[1] - starts[0]).toBeGreaterThanOrEqual(50);
+		});
+
+		test("a pause between two clips holds the next one until resume", async () => {
+			serve("pie");
+			const { impl, clips } = await initialize("pie");
+
+			const speaking = impl.speakSegments(plan(["First.", "Second."], 150));
+			await vi.waitFor(() => expect(MockAudio.instances[0]?.ended).toBe(true), {
+				interval: 5,
+			});
+			impl.pause();
+			await vi.waitFor(() => expect(MockAudio.instances).toHaveLength(2));
+			await new Promise((resolve) => setTimeout(resolve, 10));
+
+			expect(MockAudio.instances[1]?.paused).toBe(true);
+			expect(clips).toHaveLength(1);
+
+			impl.resume();
+			await speaking;
+			expect(clips).toHaveLength(2);
+		});
+
+		test("a stop ends the run and aborts the request being prefetched", async () => {
+			const requests = serve("custom", (index) =>
+				index === 1 ? new Promise<void>(() => {}) : undefined,
+			);
+			const { impl } = await initialize("custom");
+			MockAudio.autoEnd = false;
+
+			const speaking = impl.speakSegments(
+				plan(
+					Array.from(
+						{ length: 40 },
+						(_, index) => `Sentence ${index} goes on.`,
+					),
+				),
+			);
+			await vi.waitFor(() => expect(requests).toHaveLength(2));
+			impl.stop();
+			await speaking;
+
+			expect(requests[1].signal?.aborted).toBe(true);
+			expect(MockAudio.instances).toHaveLength(1);
+			expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:mock-audio");
+		});
+
+		test("a failed request fails the read", async () => {
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			serve("custom", (index) =>
+				index === 1 ? new Response("unavailable", { status: 503 }) : undefined,
+			);
+			const { impl } = await initialize("custom");
+
+			await expect(
+				impl.speakSegments(
+					plan(
+						Array.from(
+							{ length: 40 },
+							(_, index) => `Sentence ${index} goes on.`,
+						),
+					),
+				),
+			).rejects.toThrow("Server returned 503");
+			expect(MockAudio.instances).toHaveLength(1);
+		});
+
+		test("sends a segment as written when escaping it would pass the limit", async () => {
+			const requests = serve("custom");
+			const { impl } = await initialize("custom");
+			const text = `${"a".repeat(2980)} & ${"&".repeat(17)}`;
+
+			await impl.speakSegments([{ text, startOffset: 0, pauseMsAfter: 0 }]);
+
+			expect(requests.map((request) => request.text)).toEqual([text]);
+		});
+	});
 });

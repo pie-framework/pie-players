@@ -1372,7 +1372,10 @@ the runtime context supplies a TTS service.
 		   plain trigger's glyph is --pie-button-color either way. */
 		background: var(
 			--pie-tool-trigger-active-background,
-			var(--pie-button-background-color, var(--pie-button-bg, var(--pie-background, #fff)))
+			var(
+				--pie-tool-trigger-background,
+				var(--pie-button-background-color, var(--pie-button-bg, var(--pie-background, #fff)))
+			)
 		);
 		color: var(
 			--pie-tool-trigger-active-color,

@@ -227,7 +227,8 @@ against.
 
 If unset, the trigger looks the same open as closed: each hook falls back to the
 value the control already resolves to — background through
-`--pie-button-background-color` / `--pie-button-bg` / `--pie-background`, border
+`--pie-tool-trigger-background`, then `--pie-button-background-color` /
+`--pie-button-bg` / `--pie-background`, border
 through `--pie-button-border` / `--pie-border`, and
 foreground through `--pie-button-color` / `--pie-text`. Setting a hook is how a
 host opts into a distinct active/open appearance.

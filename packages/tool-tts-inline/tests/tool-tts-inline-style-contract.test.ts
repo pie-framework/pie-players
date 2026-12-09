@@ -317,6 +317,11 @@ describe("tool-tts-inline speed control accessibility contract", () => {
 		).replace(/\s+/g, "");
 
 		expect(body).toContain("var(--pie-tool-trigger-active-background,");
+		// Open falls back to the rest hook, so a host that sets only
+		// --pie-tool-trigger-background keeps its fill while the panel is open.
+		expect(body).toContain(
+			"var(--pie-tool-trigger-active-background,var(--pie-tool-trigger-background,",
+		);
 		expect(body).toContain("var(--pie-tool-trigger-active-color,");
 		expect(body).toContain("var(--pie-tool-trigger-active-border-color,");
 	});

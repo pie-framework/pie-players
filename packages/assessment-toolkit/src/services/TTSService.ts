@@ -76,8 +76,11 @@ import {
 	isScreenReaderAlternate,
 	type NormalizedTextMap,
 	normalizeTextForSpeech,
+	normalizeTextPartsWithMap,
 	rangeHoldsSpeakableElement,
 	rangeShowingScreenReaderAlternates,
+	readsScreenReaderAlternate,
+	type TextSource,
 	textInRange,
 } from "./tts/text-processing.js";
 import {
@@ -104,7 +107,11 @@ import type {
 	ToolkitTTSConfig,
 	ToolkitTTSProviderOptions,
 } from "./tts/provider-options.js";
-import { spellOutLetterRuns } from "./tts/spelled-letters.js";
+import {
+	type SpelledLetterText,
+	spelledBoundary,
+	spellOutLetterRuns,
+} from "./tts/spelled-letters.js";
 import { toTTSStartFailure } from "./tts/start-failure.js";
 import {
 	segmentSentences as segmentTextToSentences,
@@ -212,6 +219,11 @@ interface SpeechCompositionChunk {
 	mathAlignment?: MathAwareAlignment;
 	mathAlignments?: Array<{ element: Element; alignment: MathAwareAlignment }>;
 	visibleMap?: NormalizedTextMap;
+	/**
+	 * Where each character of `speechText` was read from, for text gathered
+	 * between catalog nodes, which takes no `visibleMap`.
+	 */
+	speechTextMap?: NormalizedTextMap;
 	/**
 	 * Recorded speech for this node, in place of synthesis. Present only for a
 	 * `spoken` card whose payload resolved to playable audio; `speechText` still
@@ -899,21 +911,23 @@ export class TTSService {
 	 * Speak `text`, in pieces when it exceeds the provider's `maxTextLength`. Word
 	 * boundaries keep indexing the whole text. An SSML document cannot be cut, so
 	 * one over the limit fails and the chunk's plain fallback reads instead.
-	 * `readsShownText` says `text` is the content's text as shown, whose spelled-out
-	 * words read as letter names; a script or math speech reads as written.
+	 * `sourceAt` places `text` in the content when it is the content's own text:
+	 * words it spells out in screen-reader alternates read as letter names.
 	 */
 	private async speakWithinLimit(
 		text: string,
 		runId: number,
-		readsShownText: boolean,
+		sourceAt?: TextSource,
 	): Promise<void> {
 		const provider = this.provider;
 		if (!provider) return;
 		const limit = this.maxTextLength();
-		if (!limit || text.length <= limit) {
+		const spelled = this.spellOut(text, sourceAt);
+		const spoken = spelled?.text ?? text;
+		if (!limit || spoken.length <= limit) {
 			await this.waitWhilePaused(runId);
 			if (runId !== this.speakRunId || this.provider !== provider) return;
-			await this.speakPiece(provider, text, 0, limit, readsShownText);
+			await this.speakPiece(provider, text, spelled, spoken, 0);
 			return;
 		}
 		if (isSsmlDocument(text)) {
@@ -923,7 +937,7 @@ export class TTSService {
 		}
 		const onWordBoundary = provider.onWordBoundary;
 		try {
-			for (const piece of splitTextToLength(text, limit, {
+			for (const piece of splitTextToLength(spoken, limit, {
 				locale: this.readLocale,
 			})) {
 				await this.waitWhilePaused(runId);
@@ -931,10 +945,10 @@ export class TTSService {
 				provider.onWordBoundary = onWordBoundary;
 				await this.speakPiece(
 					provider,
+					text,
+					spelled,
 					piece.text,
 					piece.offset,
-					limit,
-					readsShownText,
 				);
 			}
 		} finally {
@@ -945,54 +959,149 @@ export class TTSService {
 	}
 
 	/**
-	 * Speak `text`, whose word boundaries index the read's text from `offset`, with
-	 * its spelled-out words read as letter names. Boundaries in the initials the
-	 * provider is given map back to the spelling they stand for.
+	 * `text` with the words `sourceAt` places in screen-reader alternates spelled
+	 * out as initials, or null when it has none to spell.
+	 */
+	private spellOut(
+		text: string,
+		sourceAt: TextSource | undefined,
+	): SpelledLetterText | null {
+		if (!sourceAt || isSsmlDocument(text)) return null;
+		return spellOutLetterRuns(
+			text,
+			this.readLocale,
+			readsScreenReaderAlternate(text, sourceAt),
+		);
+	}
+
+	/**
+	 * Speak `piece`, which starts at `offset` in `text` as spoken, that is in
+	 * `spelled` when it spells words out. Word boundaries index `text`.
 	 */
 	private async speakPiece(
 		provider: ITTSProviderImplementation,
 		text: string,
+		spelled: SpelledLetterText | null,
+		piece: string,
 		offset: number,
-		limit: number | undefined,
-		readsShownText: boolean,
 	): Promise<void> {
-		const spelled =
-			readsShownText && !isSsmlDocument(text)
-				? spellOutLetterRuns(text, this.readLocale)
-				: null;
-		// Initials are longer than the spelling: one that no longer fits the
-		// provider's limit reads as written.
-		const spoken =
-			spelled && (!limit || spelled.text.length <= limit) ? spelled : null;
 		const onWordBoundary = provider.onWordBoundary;
-		if (!onWordBoundary || (!spoken && offset === 0)) {
-			await provider.speak(spoken?.text ?? text);
+		if (!onWordBoundary || (!spelled && offset === 0)) {
+			await provider.speak(piece);
 			return;
 		}
 		const installed: NonNullable<
 			ITTSProviderImplementation["onWordBoundary"]
 		> = (word, position, length) => {
-			if (!spoken) {
+			if (!spelled) {
 				onWordBoundary(word, position + offset, length);
 				return;
 			}
-			const start = spoken.sourceIndexOf(position);
-			const end =
-				spoken.sourceIndexOf(position + (length || word.length) - 1) + 1;
 			onWordBoundary(
-				text.slice(start, end) || word,
-				start + offset,
-				Math.max(1, end - start),
+				...spelledBoundary(text, spelled, word, position + offset, length),
 			);
 		};
 		provider.onWordBoundary = installed;
 		try {
-			await provider.speak(spoken?.text ?? text);
+			await provider.speak(piece);
 		} finally {
 			if (provider.onWordBoundary === installed) {
 				provider.onWordBoundary = onWordBoundary;
 			}
 		}
+	}
+
+	/**
+	 * Where the read's spoken text, from `offset`, sits in the content: it is the
+	 * content's visible text, which a selection indexes from
+	 * `activeWordBoundaryOffset`.
+	 */
+	private readTextSource(offset: number): TextSource | undefined {
+		const element = this.currentContentElement;
+		if (!element) return undefined;
+		return (index) => {
+			// The highlight position map, which a read without highlighting lacks.
+			if (this.normalizedToDOM.size === 0) {
+				this.normalizedToDOM = collectVisibleTextAndMap(
+					element,
+					this.getTextProcessingOptions(this.readLocale),
+				).map;
+			}
+			return this.normalizedToDOM.get(
+				index + offset + this.activeWordBoundaryOffset,
+			);
+		};
+	}
+
+	/** Where `chunk`'s speech sits in the content, when it is the content's text. */
+	private chunkTextSource(
+		chunk: SpeechCompositionChunk,
+	): TextSource | undefined {
+		const map =
+			chunk.speechTextMap ??
+			(chunk.speechMatchesVisibleText ? chunk.visibleMap : undefined);
+		return map ? (index) => map.get(index) : undefined;
+	}
+
+	/**
+	 * `segments` with the words they spell out in screen-reader alternates written
+	 * as initials, each segment's offset moved past the initials before it, and
+	 * the boundary in the read's text that a boundary in them reads.
+	 */
+	private spellOutSegments(segments: TTSSpeechSegment[]): {
+		segments: TTSSpeechSegment[];
+		boundary: (
+			word: string,
+			position: number,
+			length?: number,
+		) => [string, number, number | undefined];
+	} {
+		let shift = 0;
+		const entries = segments.map((segment) => {
+			const spelled = this.spellOut(
+				segment.text,
+				this.readTextSource(segment.startOffset),
+			);
+			const startOffset = segment.startOffset + shift;
+			if (spelled) shift += spelled.text.length - segment.text.length;
+			return { segment, spelled, startOffset };
+		});
+		if (!entries.some((entry) => entry.spelled)) {
+			return {
+				segments,
+				boundary: (word, position, length) => [word, position, length],
+			};
+		}
+		return {
+			segments: entries.map(({ segment, spelled, startOffset }) => ({
+				...segment,
+				text: spelled?.text ?? segment.text,
+				startOffset,
+			})),
+			boundary: (word, position, length) => {
+				let owner = entries[0];
+				for (const entry of entries) {
+					if (entry.startOffset > position) break;
+					owner = entry;
+				}
+				const local = position - owner.startOffset;
+				if (!owner.spelled) {
+					return [word, owner.segment.startOffset + local, length];
+				}
+				const [sourceWord, sourcePosition, sourceLength] = spelledBoundary(
+					owner.segment.text,
+					owner.spelled,
+					word,
+					local,
+					length,
+				);
+				return [
+					sourceWord,
+					owner.segment.startOffset + sourcePosition,
+					sourceLength,
+				];
+			},
+		};
 	}
 
 	/** Segments no longer than the provider's `maxTextLength`, offsets kept. */
@@ -1493,12 +1602,21 @@ export class TTSService {
 				return;
 			}
 			this.currentBoundaryOffset = 0;
+			const spoken = this.spellOutSegments(segments);
 			const originalOnWordBoundary = this.provider.onWordBoundary;
 			this.provider.onWordBoundary = (
-				word: string,
-				position: number,
-				length?: number,
+				spokenWord: string,
+				spokenPosition: number,
+				spokenLength?: number,
 			) => {
+				const [word, position, length] = spoken.boundary(
+					spokenWord,
+					spokenPosition,
+					spokenLength,
+				);
+				// The provider's positions index the whole text, where the word
+				// highlight counts from the offset reached.
+				this.currentBoundaryOffset = 0;
 				originalOnWordBoundary?.(word, position, length);
 				if (Number.isFinite(position)) {
 					this.currentBoundaryOffset = position;
@@ -1506,7 +1624,7 @@ export class TTSService {
 			};
 			try {
 				await providerWithPlan.speakSegments(
-					this.segmentsWithinLimit(segments),
+					this.segmentsWithinLimit(spoken.segments),
 				);
 			} finally {
 				if (runId === this.speakRunId && this.provider === providerWithPlan) {
@@ -1531,7 +1649,11 @@ export class TTSService {
 			}
 			this.wordlessPartHighlight = highlightSegment;
 			try {
-				await this.speakWithinLimit(segment.text, runId, true);
+				await this.speakWithinLimit(
+					segment.text,
+					runId,
+					this.readTextSource(segment.startOffset),
+				);
 			} finally {
 				if (this.wordlessPartHighlight === highlightSegment) {
 					this.wordlessPartHighlight = null;
@@ -2079,16 +2201,20 @@ export class TTSService {
 		const catalogResolver = this.catalogResolver;
 		if (!catalogResolver) return [];
 		const chunks: SpeechCompositionChunk[] = [];
-		let textBuffer = "";
+		let textParts: Array<{ node: Text; start: number; text: string }> = [];
 		const flushTextBuffer = () => {
-			const visibleText = normalizeTextForSpeech(textBuffer);
-			textBuffer = "";
+			const visibleText = normalizeTextForSpeech(
+				textParts.map((part) => ` ${part.text}`).join(""),
+			);
+			const mapped = normalizeTextPartsWithMap(textParts);
+			textParts = [];
 			if (!visibleText) return;
 			chunks.push({
 				speechText: visibleText,
 				visibleText,
 				sourceElement: null,
 				speechMatchesVisibleText: true,
+				speechTextMap: mapped.text === visibleText ? mapped.map : undefined,
 			});
 		};
 		// A docked node's spoken alternate can be a reading script, a recording, or
@@ -2164,10 +2290,19 @@ export class TTSService {
 			// suppression says it must not be spoken at all.
 			if (isNodeExcludedFromSpeech(node, root)) return;
 			if (node.nodeType === Node.TEXT_NODE) {
+				const textNode = node as Text;
 				if (!range) {
-					textBuffer += ` ${node.textContent || ""}`;
+					textParts.push({
+						node: textNode,
+						start: 0,
+						text: textNode.textContent || "",
+					});
 				} else if (rangeIntersectsComposedNode(range, node)) {
-					textBuffer += ` ${textInRange(node as Text, range)}`;
+					textParts.push({
+						node: textNode,
+						start: textNode === range.startContainer ? range.startOffset : 0,
+						text: textInRange(textNode, range),
+					});
 				}
 				return;
 			}
@@ -2791,7 +2926,7 @@ export class TTSService {
 				await this.speakWithinLimit(
 					chunk.speechText,
 					runId,
-					chunk.speechMatchesVisibleText,
+					this.chunkTextSource(chunk),
 				);
 			} finally {
 				if (
@@ -2826,7 +2961,7 @@ export class TTSService {
 			await this.speakWithinLimit(
 				chunk.speechText,
 				runId,
-				chunk.speechMatchesVisibleText,
+				this.chunkTextSource(chunk),
 			);
 		} finally {
 			if (
@@ -2873,7 +3008,7 @@ export class TTSService {
 		await this.speakWithinLimit(
 			args.contentToSpeak,
 			args.runId,
-			args.speechMatchesVisibleText,
+			args.speechMatchesVisibleText ? this.readTextSource(0) : undefined,
 		);
 	}
 

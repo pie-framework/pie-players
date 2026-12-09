@@ -137,6 +137,74 @@ const screenReaderAlternateCounterpart = (element: Element): Element | null => {
 export const isScreenReaderAlternate = (element: Element): boolean =>
 	screenReaderAlternateCounterpart(element) !== null;
 
+const isInScreenReaderAlternate = (node: Node): boolean => {
+	let current = flatTreeParentElement(node);
+	while (current) {
+		if (isScreenReaderAlternate(current)) return true;
+		current = flatTreeParentElement(current);
+	}
+	return false;
+};
+
+/** Where the character at `index` of a spoken text was read from, if known. */
+export type TextSource = (
+	index: number,
+) => { node: Text; offset: number } | undefined;
+
+/**
+ * Whether `text` from `start` to `end` was read from screen-reader alternates
+ * alone, each character from where `sourceAt` places it.
+ */
+export const readsScreenReaderAlternate = (
+	text: string,
+	sourceAt: TextSource,
+): ((start: number, end: number) => boolean) => {
+	const inAlternate = new Map<Text, boolean>();
+	return (start, end) => {
+		for (let index = start; index < end; index++) {
+			if (/\s/.test(text[index])) continue;
+			const source = sourceAt(index);
+			if (!source || source.node.data[source.offset] !== text[index]) {
+				return false;
+			}
+			let alternate = inAlternate.get(source.node);
+			if (alternate === undefined) {
+				alternate = isInScreenReaderAlternate(source.node);
+				inAlternate.set(source.node, alternate);
+			}
+			if (!alternate) return false;
+		}
+		return true;
+	};
+};
+
+/**
+ * `parts`, each prefixed with a space, as `normalizeTextForSpeech` normalizes
+ * them, with where each kept character came from.
+ */
+export const normalizeTextPartsWithMap = (
+	parts: ReadonlyArray<{ node: Text; start: number; text: string }>,
+): { text: string; map: NormalizedTextMap } => {
+	let text = "";
+	const map: NormalizedTextMap = new Map();
+	let pendingSpace = false;
+	for (const part of parts) {
+		pendingSpace = true;
+		for (let index = 0; index < part.text.length; index++) {
+			const character = part.text[index];
+			if (/\s/.test(character)) {
+				pendingSpace = true;
+				continue;
+			}
+			if (pendingSpace && text) text += " ";
+			pendingSpace = false;
+			map.set(text.length, { node: part.node, offset: part.start + index });
+			text += character;
+		}
+	}
+	return { text, map };
+};
+
 /**
  * Whether read-aloud skips `node` for being hidden: it is in content hidden from
  * sight, unless only a screen-reader alternate hides it from sight.

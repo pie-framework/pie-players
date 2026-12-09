@@ -13,6 +13,7 @@
   import { isInstrumentationProvider } from "../instrumentation/provider-guards.js";
   import type { LoaderConfig } from "../loader-config.js";
   import { DEFAULT_LOADER_CONFIG } from "../loader-config.js";
+  import { createOverwideContentTracker } from "../security/overwide-content.js";
   import { createOverwideRegionTracker } from "../security/overwide-regions.js";
   import {
     buildAuthoringAllowList,
@@ -1216,11 +1217,32 @@
   // editors are covered by the wrap, which leaves editing-host content alone.
   //
   // Every pass hands its wrappers to the region tracker, which keeps a wrapper a
-  // tab stop only while it scrolls.
+  // tab stop only while it scrolls, and re-measures the item and passage
+  // containers, which scroll sideways only while other content overflows them.
   $effect(() => {
     if (!rootElement || mode === "author") return;
     const root = rootElement;
     const regions = createOverwideRegionTracker(root);
+    const content = createOverwideContentTracker(root, () => {
+      const containers = [];
+      if (passageContainer) {
+        containers.push({
+          element: passageContainer,
+          label: messages.t("player.passage"),
+        });
+      }
+      if (itemContainer) {
+        containers.push({
+          element: itemContainer,
+          label: messages.t("player.question"),
+        });
+      }
+      return containers;
+    });
+    const disconnectTrackers = () => {
+      regions.disconnect();
+      content.disconnect();
+    };
 
     // A pass that wrapped nothing mutated nothing, so it queued no records of
     // its own and the next batch needs no filtering.
@@ -1231,11 +1253,12 @@
         wrapOverwideImagesInElement(root) + wrapOverwideTablesInElement(root);
       selfMutationsPending = wrapped > 0;
       regions.track();
+      content.sync();
       logger.debug("[PieItemPlayer] Post-render wrap pass wrapped", wrapped);
     };
 
     runWrapPass();
-    if (typeof MutationObserver === "undefined") return () => regions.disconnect();
+    if (typeof MutationObserver === "undefined") return disconnectTrackers;
 
     let pendingHandle: ReturnType<typeof setTimeout> | null = null;
 
@@ -1279,7 +1302,7 @@
 
     return () => {
       observer.disconnect();
-      regions.disconnect();
+      disconnectTrackers();
       if (pendingHandle !== null) {
         clearTimeout(pendingHandle);
         pendingHandle = null;
@@ -1489,6 +1512,27 @@
   .pie-item-player--passage-split > .pie-passage-container,
   .pie-item-player--passage-split > .pie-item-container {
     min-width: 0;
+  }
+
+  /*
+   * PIE-1774: a container is a region only while its content is wider than it
+   * (see `security/overwide-content.ts`), and scrolls sideways only then. The
+   * tracker sets the role, so the selector is global or Svelte drops it.
+   */
+  .pie-passage-container:global([role="region"]),
+  .pie-item-container:global([role="region"]) {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .pie-passage-container:global([role="region"]:focus-visible),
+  .pie-item-container:global([role="region"]:focus-visible) {
+    outline: 2px solid
+      var(
+        --pie-focus-ring-color,
+        var(--pie-focus-outline, var(--pie-button-focus-outline, #1a73e8))
+      );
+    outline-offset: 2px;
   }
 
   .pie-item-player--resize-allowed:not(.pie-item-player--passage-split)

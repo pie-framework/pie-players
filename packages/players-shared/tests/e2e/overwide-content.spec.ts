@@ -1,0 +1,257 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as esbuild from "esbuild";
+import { type Page, expect, test } from "@playwright/test";
+
+/**
+ * Pins, in a real layout engine, when an item player's content container is a
+ * sideways-scrolling region (PIE-1774): only while in-flow content is wider
+ * than it, never for an open popup or for a table its own wrapper scrolls.
+ * Overflow is measured from layout and resizes arrive through
+ * `ResizeObserver`, neither of which a DOM emulator provides.
+ *
+ * Bundles the compiled `dist/security/*.js`, as `overwide-regions.spec.ts`
+ * does. The container's CSS is the item player's own rule, repeated here.
+ */
+
+const PACKAGE_ROOT = path.resolve(
+	path.dirname(fileURLToPath(import.meta.url)),
+	"../..",
+);
+const CONTENT_ENTRY = path.join(
+	PACKAGE_ROOT,
+	"dist/security/overwide-content.js",
+);
+const TABLES_ENTRY = path.join(
+	PACKAGE_ROOT,
+	"dist/security/wrap-overwide-tables.js",
+);
+const THEME_CSS = path.resolve(PACKAGE_ROOT, "../theme/src/components.css");
+
+const CONTAINER_CSS = `
+	.pie-item-container { display: block; width: 100%; }
+	.pie-item-container[role="region"] { overflow-x: auto; overflow-y: hidden; }
+`;
+
+let bundledCode: string;
+
+test.beforeAll(async () => {
+	for (const entry of [CONTENT_ENTRY, TABLES_ENTRY]) {
+		if (!existsSync(entry)) {
+			throw new Error(
+				`[overwide-content.spec] ${entry} does not exist. Run "bun run build:e2e:players-shared" (or "bun run build") before this suite.`,
+			);
+		}
+	}
+
+	const result = await esbuild.build({
+		stdin: {
+			contents: `
+				export { createOverwideContentTracker, syncOverwideContent } from ${JSON.stringify(CONTENT_ENTRY)};
+				export { wrapOverwideTablesInElement } from ${JSON.stringify(TABLES_ENTRY)};
+			`,
+			resolveDir: PACKAGE_ROOT,
+			sourcefile: "overwide-content-under-test.js",
+		},
+		bundle: true,
+		platform: "browser",
+		format: "iife",
+		globalName: "PieOverwideContentUnderTest",
+		target: "es2020",
+		write: false,
+	});
+
+	bundledCode = result.outputFiles[0].text;
+});
+
+interface OverwideContentUnderTest {
+	createOverwideContentTracker: (
+		root: HTMLElement,
+		containers: () => Array<{ element: HTMLElement; label: string }>,
+	) => { sync(): void; disconnect(): void };
+	syncOverwideContent: (container: HTMLElement, label: string) => void;
+	wrapOverwideTablesInElement: (root: Element) => number;
+}
+
+declare global {
+	interface Window {
+		PieOverwideContentUnderTest: OverwideContentUnderTest;
+		pieContentTracker: { sync(): void; disconnect(): void };
+	}
+}
+
+/**
+ * Renders `markup` in a `width`-px item container inside a
+ * `[data-pie-content]` root, wraps its tables and starts tracking it.
+ */
+async function renderTracked(
+	page: Page,
+	markup: string,
+	width: number,
+	dir = "ltr",
+) {
+	await page.setContent(
+		`<!doctype html><html dir="${dir}"><body style="margin:0"><div id="root" data-pie-content style="width:${width}px"><div id="item" class="pie-item-container">${markup}</div></div></body></html>`,
+	);
+	await page.addStyleTag({ path: THEME_CSS });
+	await page.addStyleTag({ content: CONTAINER_CSS });
+	await page.addScriptTag({ content: bundledCode });
+	await page.evaluate(() => {
+		const root = document.getElementById("root") as HTMLElement;
+		const item = document.getElementById("item") as HTMLElement;
+		const api = window.PieOverwideContentUnderTest;
+		api.wrapOverwideTablesInElement(root);
+		window.pieContentTracker = api.createOverwideContentTracker(root, () => [
+			{ element: item, label: "Question" },
+		]);
+		window.pieContentTracker.sync();
+	});
+	await settle(page);
+}
+
+/** Lets the tracker's timer and any `ResizeObserver` delivery run. */
+async function settle(page: Page) {
+	await page.evaluate(
+		() =>
+			new Promise<void>((resolve) =>
+				requestAnimationFrame(() =>
+					requestAnimationFrame(() => setTimeout(resolve, 0)),
+				),
+			),
+	);
+	await page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+}
+
+function regionState(page: Page) {
+	return page.evaluate(() => {
+		const item = document.getElementById("item") as HTMLElement;
+		return {
+			tabindex: item.getAttribute("tabindex"),
+			role: item.getAttribute("role"),
+			label: item.getAttribute("aria-label"),
+			overflowX: getComputedStyle(item).overflowX,
+		};
+	});
+}
+
+const NO_REGION = {
+	tabindex: null,
+	role: null,
+	label: null,
+	overflowX: "visible",
+};
+
+const REGION = {
+	tabindex: "0",
+	role: "region",
+	label: "Question",
+	overflowX: "auto",
+};
+
+/** The Star spelling item's row of blanks: an authored minimum width. */
+const WIDE_ROW =
+	'<p>Spell the word.</p><div id="row" style="min-width:530px;height:75px"></div>';
+
+test.describe("item content container region", () => {
+	test("is a region while an authored minimum width overflows it, and scrolls to the end", async ({
+		page,
+	}) => {
+		await renderTracked(page, WIDE_ROW, 270);
+
+		expect(await regionState(page)).toEqual(REGION);
+		const reach = await page.evaluate(() => {
+			const item = document.getElementById("item") as HTMLElement;
+			item.scrollLeft = item.scrollWidth;
+			const row = (document.getElementById("row") as HTMLElement).getBoundingClientRect();
+			return row.right - item.getBoundingClientRect().right;
+		});
+		expect(Math.abs(reach)).toBeLessThanOrEqual(1);
+	});
+
+	test("stays a plain block when its content fits", async ({ page }) => {
+		await renderTracked(page, "<p>Short text that wraps inside the column.</p>", 270);
+
+		expect(await regionState(page)).toEqual(NO_REGION);
+	});
+
+	test("ignores an open popup wider than the column", async ({ page }) => {
+		await renderTracked(
+			page,
+			'<div style="position:relative"><span style="display:inline-block;width:50px;height:20px"></span><div style="position:absolute;top:100%;left:0;width:600px;height:200px"></div></div>',
+			270,
+		);
+
+		expect(await regionState(page)).toEqual(NO_REGION);
+	});
+
+	test("leaves an overwide table to its own scroll wrapper", async ({ page }) => {
+		await renderTracked(
+			page,
+			'<table style="width:445px"><tr><td>poem</td></tr></table>',
+			270,
+		);
+
+		expect(await regionState(page)).toEqual(NO_REGION);
+		expect(
+			await page.evaluate(() =>
+				document.querySelector(".pie-table-scroll")?.getAttribute("role"),
+			),
+		).toBe("region");
+	});
+
+	test("becomes a region when its column narrows, without a DOM change", async ({
+		page,
+	}) => {
+		await renderTracked(page, WIDE_ROW, 800);
+		expect(await regionState(page)).toEqual(NO_REGION);
+
+		await page.evaluate(() => {
+			(document.getElementById("root") as HTMLElement).style.width = "270px";
+		});
+		await settle(page);
+
+		expect(await regionState(page)).toEqual(REGION);
+	});
+
+	test("drops the region once the content fits again, unless it holds focus", async ({
+		page,
+	}) => {
+		await renderTracked(page, WIDE_ROW, 270);
+		await page.evaluate(() => {
+			(document.getElementById("item") as HTMLElement).focus();
+			(document.getElementById("row") as HTMLElement).style.minWidth = "0";
+			window.pieContentTracker.sync();
+		});
+		await settle(page);
+		expect(await regionState(page)).toEqual(REGION);
+
+		await page.evaluate(() => {
+			(document.getElementById("item") as HTMLElement).blur();
+			window.pieContentTracker.sync();
+		});
+		await settle(page);
+		expect(await regionState(page)).toEqual(NO_REGION);
+	});
+
+	test("measures overflow toward the start in a right-to-left column", async ({
+		page,
+	}) => {
+		await renderTracked(page, WIDE_ROW, 270, "rtl");
+
+		expect(await regionState(page)).toEqual(REGION);
+	});
+
+	test("measures overflow inside an open shadow root", async ({ page }) => {
+		await renderTracked(page, '<div id="host"></div>', 270);
+		await page.evaluate(() => {
+			const host = document.getElementById("host") as HTMLElement;
+			host.attachShadow({ mode: "open" }).innerHTML =
+				'<div style="width:530px;height:20px"></div>';
+			window.pieContentTracker.sync();
+		});
+		await settle(page);
+
+		expect(await regionState(page)).toEqual(REGION);
+	});
+});

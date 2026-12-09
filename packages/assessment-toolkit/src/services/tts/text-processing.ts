@@ -431,6 +431,12 @@ export const holdsSpokenText = (element: Element, root: Element): boolean => {
 export const CLOSING_PUNCTUATION_RUN =
 	/^(?:(?:[\p{Pe}".,!?;:…。，、！？；：]|[\p{Pf}'](?!\p{L}))+|\s+(?:[\p{Pe}.,!?;:…。，、！？；：]|\p{Pf}(?!\p{L}))+)(?!\p{Nd})/u;
 
+export type FlatTreeBreakEntry<TNode extends Node> = {
+	node: TNode;
+	afterLineBreak: boolean;
+	breakMsBefore: number;
+};
+
 /**
  * `root`'s text nodes in rendering order, each with what stands between it and
  * the text node before it: whether a spoken `<br>` (one neither hidden nor
@@ -443,23 +449,35 @@ export const CLOSING_PUNCTUATION_RUN =
  * through the blank. An element with a pause that does hold spoken text pauses
  * where that text begins, as a block does. Callers that skip a text node carry
  * what stood before it on to the next one.
+ *
+ * An element in `atoms`, such as an equation spoken as one chunk, stands in
+ * the order in place of its text nodes: MathJax output may hold no text node
+ * that is spoken.
  */
-export const flatTreeTextNodesWithBreaks = (
+export function flatTreeTextNodesWithBreaks(
 	root: Element,
-): Array<{ node: Text; afterLineBreak: boolean; breakMsBefore: number }> => {
-	const entries: Array<{
-		node: Text;
-		afterLineBreak: boolean;
-		breakMsBefore: number;
-	}> = [];
+): Array<FlatTreeBreakEntry<Text>>;
+export function flatTreeTextNodesWithBreaks(
+	root: Element,
+	atoms: ReadonlySet<Element>,
+): Array<FlatTreeBreakEntry<Text | Element>>;
+export function flatTreeTextNodesWithBreaks(
+	root: Element,
+	atoms?: ReadonlySet<Element>,
+): Array<FlatTreeBreakEntry<Text | Element>> {
+	const entries: Array<FlatTreeBreakEntry<Text | Element>> = [];
 	let afterLineBreak = false;
 	let breakMsBefore = 0;
 	walkFlatTree(root, (node) => {
-		if (node.nodeType === 3) {
-			entries.push({ node: node as Text, afterLineBreak, breakMsBefore });
+		if (node.nodeType === 3 || atoms?.has(node as Element)) {
+			entries.push({
+				node: node as Text | Element,
+				afterLineBreak,
+				breakMsBefore,
+			});
 			afterLineBreak = false;
 			breakMsBefore = 0;
-			return undefined;
+			return node.nodeType === 3 ? undefined : "skip";
 		}
 		if (node.nodeType !== 1) return undefined;
 		if (isLineBreakElement(node)) {
@@ -478,7 +496,7 @@ export const flatTreeTextNodesWithBreaks = (
 		return undefined;
 	});
 	return entries;
-};
+}
 
 export const collectVisibleTextAndMap = (
 	element: Element,

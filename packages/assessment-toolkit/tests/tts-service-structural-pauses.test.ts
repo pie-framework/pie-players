@@ -429,6 +429,30 @@ describe("TTSService structural pauses", () => {
 		expect(segments[0].pauseMsAfter).toBe(600);
 	});
 
+	test("keeps a block holding only a mark as its own segment", () => {
+		const segments = speechPlanOf(
+			`<p>Where is my hat${emptyBlank}</p><div>.</div><div>?</div><div>!</div><ul><li>3</li><li>?</li></ul>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"Where is my hat",
+			".",
+			"?",
+			"!",
+			"3",
+			"?",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+		expect(segments[1].pauseMsAfter).toBeGreaterThan(0);
+	});
+
+	test("pauses once, for the longer time, at two boundaries with only space between them", () => {
+		const segments = speechPlanOf(
+			`<p><span data-tts-break-ms="180">will</span> ${emptyBlank}go</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual(["will", "go"]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
 	test("pauses at blocks and an empty data-tts-break-ms element in generated math speech", async () => {
 		const chunks = await mathChunksOf(
 			`<p>Let <math><mi>x</mi></math> be a number.</p><p>I am going to ${emptyBlank} the car.</p>`,
@@ -443,6 +467,26 @@ describe("TTSService structural pauses", () => {
 		expect(chunks[2][1]).toBeGreaterThan(0);
 		expect(chunks[3][1]).toBe(600);
 		expect(chunks[4][1]).toBe(0);
+	});
+
+	test("pauses before a block's first equation in generated math speech", async () => {
+		// MathJax CHTML draws glyphs with CSS, so its output holds no spoken text.
+		const equation = (mi: string) =>
+			`<mjx-container><mjx-math aria-hidden="true"><mjx-mi><mjx-c></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"><math><mi>${mi}</mi></math></mjx-assistive-mml></mjx-container>`;
+		const chunks = await mathChunksOf(
+			`<p>Ana ate part of a pizza.</p><p>${equation("a")} of the pizza is left.</p><div>${equation("b")}</div><div>${equation("c")}</div>`,
+		);
+		expect(chunks.map(([text]) => text)).toEqual([
+			"Ana ate part of a pizza.",
+			"x",
+			"of the pizza is left.",
+			"x",
+			"x",
+		]);
+		expect(chunks[0][1]).toBeGreaterThan(0);
+		expect(chunks[1][1]).toBe(0);
+		expect(chunks[2][1]).toBeGreaterThan(0);
+		expect(chunks[3][1]).toBeGreaterThan(0);
 	});
 
 	test("speaks a period after an empty data-tts-break-ms element before the pause in generated math speech", async () => {

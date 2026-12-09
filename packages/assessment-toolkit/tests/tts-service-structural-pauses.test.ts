@@ -315,6 +315,48 @@ describe("TTSService structural pauses", () => {
 		expect(segments[0].pauseMsAfter).toBeGreaterThan(0);
 	});
 
+	// An empty answer blank has no text, so the speech ran through it: "I am going
+	// to the car" (PIE-1778). Its screen-reader text stays unspoken.
+	const emptyBlank =
+		'<span data-tts-break-ms="600"><span aria-hidden="true">&nbsp;</span><span class="sr-only">(blank)</span></span>';
+
+	test("pauses for its authored time at an empty data-tts-break-ms element", () => {
+		const segments = speechPlanOf(
+			`<p>I am going to ${emptyBlank} the car.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to",
+			"the car.",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("separates the words around an empty data-tts-break-ms element", () => {
+		const segments = speechPlanOf(`<p>going to${emptyBlank}the car.</p>`);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"going to",
+			"the car.",
+		]);
+	});
+
+	test("adds no pause for a hidden empty data-tts-break-ms element", () => {
+		const segments = speechPlanOf(
+			'<p>I am going to <span aria-hidden="true" data-tts-break-ms="600"></span> the car.</p>',
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to the car.",
+		]);
+	});
+
+	test("reads a filled blank inside the sentence once its pause is gone", () => {
+		const segments = speechPlanOf(
+			"<p>I am going to <span>drive</span> the car.</p>",
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to drive the car.",
+		]);
+	});
+
 	test("uses speech plan for generated content and scales pauses by rate", async () => {
 		const impl = new MockTTSImpl(true);
 		const service = new TTSService();

@@ -69,7 +69,8 @@ import {
 	type BoundarySpacingMode,
 	collectRangeTextForSpeech,
 	collectVisibleTextAndMap,
-	flatTreeTextNodesWithLineBreaks,
+	explicitBreakMsOf,
+	flatTreeTextNodesWithBreaks,
 	isElementHiddenForTTS,
 	isNodeExcludedFromSpeech,
 	isNodeSuppressedForTTS,
@@ -291,12 +292,6 @@ const firstDifference = (spoken: string, normalized: string) => {
 		}
 	}
 	return null;
-};
-
-/** The authored `data-tts-break-ms` pause, when it is a positive number. */
-const explicitBreakMsOf = (element: Element): number | null => {
-	const ms = Number(element.getAttribute("data-tts-break-ms"));
-	return Number.isFinite(ms) && ms > 0 ? ms : null;
 };
 
 const isBlockDisplay = (element: Element): boolean => {
@@ -1212,15 +1207,21 @@ export class TTSService {
 		// `<i>` starts a new text node in the same block, which is no place to cut
 		// the speech or pause it. A node that adds nothing, such as whitespace
 		// collapsed into the space before it, records nothing and carries a line
-		// break on, so the boundary falls on the first word after it.
-		const lineBreakUnits = this.getStructuralPauseProfile().units.minor;
+		// break on, so the boundary falls on the first word after it. An element
+		// with `data-tts-break-ms` and no spoken text, such as an empty answer
+		// blank, pauses for its authored time at the first word after it.
+		const profile = this.getStructuralPauseProfile();
+		const lineBreakUnits = profile.units.minor;
 		let previousBoundaryAnchor: Element | null = null;
 		let pendingLineBreak = false;
+		let pendingBreakMs = 0;
 		for (const {
 			node: textNode,
 			afterLineBreak,
-		} of flatTreeTextNodesWithLineBreaks(contentElement)) {
+			breakMsBefore,
+		} of flatTreeTextNodesWithBreaks(contentElement)) {
 			pendingLineBreak ||= afterLineBreak;
+			pendingBreakMs = Math.max(pendingBreakMs, breakMsBefore);
 			const parent = flatTreeParentElement(textNode);
 			if (parent && !isNodeExcludedFromSpeech(textNode, contentElement)) {
 				const boundaryPoint = nodeStartOffsets.get(textNode);
@@ -1230,10 +1231,14 @@ export class TTSService {
 					boundary && boundary.anchor !== previousBoundaryAnchor
 						? boundary.units
 						: null;
-				if (boundaryPoint > 0 && (blockUnits !== null || pendingLineBreak)) {
+				if (
+					boundaryPoint > 0 &&
+					(blockUnits !== null || pendingLineBreak || pendingBreakMs > 0)
+				) {
 					const units = Math.max(
 						blockUnits ?? 0,
 						pendingLineBreak ? lineBreakUnits : 0,
+						pendingBreakMs / profile.baseMs,
 					);
 					boundaries.set(
 						boundaryPoint,
@@ -1242,6 +1247,7 @@ export class TTSService {
 				}
 				if (boundary) previousBoundaryAnchor = boundary.anchor;
 				pendingLineBreak = false;
+				pendingBreakMs = 0;
 			}
 		}
 		return boundaries;

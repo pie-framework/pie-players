@@ -398,28 +398,62 @@ export const shouldInsertWordBoundarySpace = (
 export const isLineBreakElement = (node: Node): boolean =>
 	node.nodeType === 1 && (node as Element).localName?.toLowerCase() === "br";
 
+/** An element's authored `data-tts-break-ms` pause, when it is a positive number. */
+export const explicitBreakMsOf = (element: Element): number | null => {
+	const ms = Number(element.getAttribute?.("data-tts-break-ms"));
+	return Number.isFinite(ms) && ms > 0 ? ms : null;
+};
+
+const holdsSpokenText = (element: Element, root: Element): boolean =>
+	flatTreeTextNodes(element).some(
+		(textNode) =>
+			!!textNode.textContent?.trim() &&
+			!isNodeExcludedFromSpeech(textNode, root),
+	);
+
 /**
- * `root`'s text nodes in rendering order, each with whether a spoken `<br>` (one
- * neither hidden nor suppressed) stands between it and the text node before it.
+ * `root`'s text nodes in rendering order, each with what stands between it and
+ * the text node before it: whether a spoken `<br>` (one neither hidden nor
+ * suppressed) does, and the longest `data-tts-break-ms` pause of a spoken
+ * element that holds no spoken text, such as an empty answer blank.
  *
- * A `<br>` has no text, so a walk of text nodes alone joins the lines it breaks:
- * `food.<br>What` reads `food.What`, which a voice speaks as "food dot what".
- * Callers that skip a text node carry its line break on to the next one.
+ * Neither has text, so a walk of text nodes alone joins what they separate:
+ * `food.<br>What` reads `food.What`, which a voice speaks as "food dot what",
+ * and `going to <span data-tts-break-ms="600"></span> the car` reads straight
+ * through the blank. An element with a pause that does hold spoken text pauses
+ * where that text begins, as a block does. Callers that skip a text node carry
+ * what stood before it on to the next one.
  */
-export const flatTreeTextNodesWithLineBreaks = (
+export const flatTreeTextNodesWithBreaks = (
 	root: Element,
-): Array<{ node: Text; afterLineBreak: boolean }> => {
-	const entries: Array<{ node: Text; afterLineBreak: boolean }> = [];
+): Array<{ node: Text; afterLineBreak: boolean; breakMsBefore: number }> => {
+	const entries: Array<{
+		node: Text;
+		afterLineBreak: boolean;
+		breakMsBefore: number;
+	}> = [];
 	let afterLineBreak = false;
+	let breakMsBefore = 0;
 	walkFlatTree(root, (node) => {
 		if (node.nodeType === 3) {
-			entries.push({ node: node as Text, afterLineBreak });
+			entries.push({ node: node as Text, afterLineBreak, breakMsBefore });
 			afterLineBreak = false;
-		} else if (
-			isLineBreakElement(node) &&
-			!isNodeExcludedFromSpeech(node, root)
+			breakMsBefore = 0;
+			return undefined;
+		}
+		if (node.nodeType !== 1) return undefined;
+		if (isLineBreakElement(node)) {
+			if (!isNodeExcludedFromSpeech(node, root)) afterLineBreak = true;
+			return undefined;
+		}
+		const breakMs = explicitBreakMsOf(node as Element);
+		if (
+			breakMs !== null &&
+			!isNodeExcludedFromSpeech(node, root) &&
+			!holdsSpokenText(node as Element, root)
 		) {
-			afterLineBreak = true;
+			breakMsBefore = Math.max(breakMsBefore, breakMs);
+			return "skip";
 		}
 		return undefined;
 	});
@@ -440,14 +474,16 @@ export const collectVisibleTextAndMap = (
 	let lastCharWasWhitespace = false;
 	let lastMapped: { node: Text; offset: number } | null = null;
 	let previousVisibleChar: string | null = null;
-	// A `<br>` before this text, which reads as a space between the lines.
+	// A `<br>` or an empty pause before this text, which reads as a space
+	// between the words it separates.
 	let pendingLineBreak = false;
 
 	for (const {
 		node: textNode,
 		afterLineBreak,
-	} of flatTreeTextNodesWithLineBreaks(element)) {
-		pendingLineBreak ||= afterLineBreak;
+		breakMsBefore,
+	} of flatTreeTextNodesWithBreaks(element)) {
+		pendingLineBreak ||= afterLineBreak || breakMsBefore > 0;
 		const parent = flatTreeParentElement(textNode);
 		if (parent && !isNodeExcludedFromSpeech(textNode, element)) {
 			const raw = textNode.textContent || "";

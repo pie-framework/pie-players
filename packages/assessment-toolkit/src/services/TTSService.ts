@@ -69,6 +69,7 @@ import {
 	type BoundarySpacingMode,
 	collectRangeTextForSpeech,
 	collectVisibleTextAndMap,
+	CLOSING_PUNCTUATION_RUN,
 	explicitBreakMsOf,
 	flatTreeTextNodesWithBreaks,
 	isElementHiddenForTTS,
@@ -304,6 +305,13 @@ const isBlockDisplay = (element: Element): boolean => {
 		display === "flex" ||
 		display === "grid"
 	);
+};
+
+/** An inline-level box that lays out its own content: inline-block and kin. */
+const isAtomicInlineDisplay = (element: Element): boolean => {
+	if (typeof window === "undefined") return false;
+	const display = window.getComputedStyle(element).display;
+	return display.startsWith("inline-");
 };
 
 /** `[start, end)` of `text` with its surrounding whitespace excluded. */
@@ -1133,6 +1141,9 @@ export class TTSService {
 				continue;
 			}
 			if (isElementHiddenForTTS(current)) return null;
+			// A block inside an inline-block box, such as a filled answer blank
+			// holding a `<p>`, flows with the text around the box.
+			if (isAtomicInlineDisplay(current)) best = null;
 			const explicitBreakMs = explicitBreakMsOf(current);
 			if (explicitBreakMs !== null) {
 				return {
@@ -1194,7 +1205,7 @@ export class TTSService {
 		const boundaries = new Map<number, number>();
 		// The same locale the position map used, so the boundary offsets index the
 		// text the map built.
-		const { map } = collectVisibleTextAndMap(
+		const { text, map } = collectVisibleTextAndMap(
 			contentElement,
 			this.getTextProcessingOptions(language),
 		);
@@ -1209,7 +1220,9 @@ export class TTSService {
 		// collapsed into the space before it, records nothing and carries a line
 		// break on, so the boundary falls on the first word after it. An element
 		// with `data-tts-break-ms` and no spoken text, such as an empty answer
-		// blank, pauses for its authored time at the first word after it.
+		// blank, pauses at the first word after it for its authored time, scaled by
+		// the rate and clamped like every structural pause; punctuation right after
+		// it is spoken before the pause.
 		const profile = this.getStructuralPauseProfile();
 		const lineBreakUnits = profile.units.minor;
 		let previousBoundaryAnchor: Element | null = null;
@@ -1224,13 +1237,19 @@ export class TTSService {
 			pendingBreakMs = Math.max(pendingBreakMs, breakMsBefore);
 			const parent = flatTreeParentElement(textNode);
 			if (parent && !isNodeExcludedFromSpeech(textNode, contentElement)) {
-				const boundaryPoint = nodeStartOffsets.get(textNode);
-				if (boundaryPoint === undefined) continue;
+				const nodeStart = nodeStartOffsets.get(textNode);
+				if (nodeStart === undefined) continue;
 				const boundary = this.getBoundaryAnchor(textNode, contentElement);
 				const blockUnits =
 					boundary && boundary.anchor !== previousBoundaryAnchor
 						? boundary.units
 						: null;
+				const boundaryPoint =
+					blockUnits === null && !pendingLineBreak && pendingBreakMs > 0
+						? nodeStart +
+							(text.slice(nodeStart).match(CLOSING_PUNCTUATION_RUN)?.[0]
+								.length ?? 0)
+						: nodeStart;
 				if (
 					boundaryPoint > 0 &&
 					(blockUnits !== null || pendingLineBreak || pendingBreakMs > 0)

@@ -404,12 +404,28 @@ export const explicitBreakMsOf = (element: Element): number | null => {
 	return Number.isFinite(ms) && ms > 0 ? ms : null;
 };
 
-const holdsSpokenText = (element: Element, root: Element): boolean =>
-	flatTreeTextNodes(element).some(
-		(textNode) =>
-			!!textNode.textContent?.trim() &&
-			!isNodeExcludedFromSpeech(textNode, root),
-	);
+const holdsSpokenText = (element: Element, root: Element): boolean => {
+	let holds = false;
+	walkFlatTree(element, (node) => {
+		if (
+			node.nodeType === 3 &&
+			!!node.textContent?.trim() &&
+			!isNodeExcludedFromSpeech(node, root)
+		) {
+			holds = true;
+			return "stop";
+		}
+		return undefined;
+	});
+	return holds;
+};
+
+/**
+ * The punctuation that closes what comes before it, which a pause before it
+ * would leave to be spoken on its own: `going to [blank].` reads the period with
+ * "going to", then pauses.
+ */
+export const CLOSING_PUNCTUATION_RUN = /^[\p{Pe}\p{Pf}.,!?;:…。，、！？；：]+/u;
 
 /**
  * `root`'s text nodes in rendering order, each with what stands between it and
@@ -475,22 +491,29 @@ export const collectVisibleTextAndMap = (
 	let lastMapped: { node: Text; offset: number } | null = null;
 	let previousVisibleChar: string | null = null;
 	// A `<br>` or an empty pause before this text, which reads as a space
-	// between the words it separates.
+	// between the words it separates; punctuation after a pause joins the word
+	// before it.
 	let pendingLineBreak = false;
+	let pendingPause = false;
 
 	for (const {
 		node: textNode,
 		afterLineBreak,
 		breakMsBefore,
 	} of flatTreeTextNodesWithBreaks(element)) {
-		pendingLineBreak ||= afterLineBreak || breakMsBefore > 0;
+		pendingLineBreak ||= afterLineBreak;
+		pendingPause ||= breakMsBefore > 0;
 		const parent = flatTreeParentElement(textNode);
 		if (parent && !isNodeExcludedFromSpeech(textNode, element)) {
 			const raw = textNode.textContent || "";
 			const firstVisibleMatch = raw.match(/\S/);
 			const firstVisibleChar = firstVisibleMatch ? firstVisibleMatch[0] : null;
-			const breaksLine = pendingLineBreak && firstVisibleChar !== null;
+			const breaksLine =
+				firstVisibleChar !== null &&
+				(pendingLineBreak ||
+					(pendingPause && !CLOSING_PUNCTUATION_RUN.test(firstVisibleChar)));
 			pendingLineBreak = false;
+			pendingPause = false;
 
 			if (
 				!inLeadingWhitespace &&

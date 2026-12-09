@@ -12,7 +12,8 @@ import { type Page, expect, test } from "@playwright/test";
  * `ResizeObserver`, neither of which a DOM emulator provides.
  *
  * Bundles the compiled `dist/security/*.js`, as `overwide-regions.spec.ts`
- * does. The container's CSS is the item player's own rule, repeated here.
+ * does. The container's CSS is the item player's own rule, repeated here; the
+ * section player's reflow spec runs the rule itself, in the real players.
  */
 
 const PACKAGE_ROOT = path.resolve(
@@ -90,9 +91,10 @@ async function renderTracked(
 	markup: string,
 	width: number,
 	dir = "ltr",
+	rootStyle = "",
 ) {
 	await page.setContent(
-		`<!doctype html><html dir="${dir}"><body style="margin:0"><div id="root" data-pie-content style="width:${width}px"><div id="item" class="pie-item-container">${markup}</div></div></body></html>`,
+		`<!doctype html><html dir="${dir}"><body style="margin:0"><div id="root" data-pie-content style="width:${width}px;${rootStyle}"><div id="item" class="pie-item-container">${markup}</div></div></body></html>`,
 	);
 	await page.addStyleTag({ path: THEME_CSS });
 	await page.addStyleTag({ content: CONTAINER_CSS });
@@ -121,6 +123,12 @@ async function settle(page: Page) {
 			),
 	);
 	await page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+}
+
+/** Waits out the tracker's settle delay for style, class and text changes. */
+async function settleMutations(page: Page) {
+	await page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve, 200)));
+	await settle(page);
 }
 
 function regionState(page: Page) {
@@ -214,24 +222,89 @@ test.describe("item content container region", () => {
 		expect(await regionState(page)).toEqual(REGION);
 	});
 
-	test("drops the region once the content fits again, unless it holds focus", async ({
+	test("drops the region once the content fits again, as soon as focus leaves it", async ({
 		page,
 	}) => {
-		await renderTracked(page, WIDE_ROW, 270);
+		await renderTracked(page, `${WIDE_ROW}<button id="after">After</button>`, 270);
 		await page.evaluate(() => {
 			(document.getElementById("item") as HTMLElement).focus();
 			(document.getElementById("row") as HTMLElement).style.minWidth = "0";
-			window.pieContentTracker.sync();
 		});
-		await settle(page);
+		await settleMutations(page);
 		expect(await regionState(page)).toEqual(REGION);
 
 		await page.evaluate(() => {
-			(document.getElementById("item") as HTMLElement).blur();
-			window.pieContentTracker.sync();
+			(document.getElementById("after") as HTMLElement).focus();
 		});
 		await settle(page);
 		expect(await regionState(page)).toEqual(NO_REGION);
+	});
+
+	test("re-measures content widened by a style change alone", async ({ page }) => {
+		await renderTracked(page, '<div id="row" style="width:100px;height:20px"></div>', 270);
+		expect(await regionState(page)).toEqual(NO_REGION);
+
+		await page.evaluate(() => {
+			(document.getElementById("row") as HTMLElement).style.width = "530px";
+		});
+		await settleMutations(page);
+
+		expect(await regionState(page)).toEqual(REGION);
+	});
+
+	for (const [name, markup] of [
+		["nowrap text", `<p style="white-space:nowrap">${"word ".repeat(80)}</p>`],
+		["preformatted text", `<pre>${"x".repeat(200)}</pre>`],
+		["a word longer than the column", `<p>${"long".repeat(40)}</p>`],
+	]) {
+		test(`is a region while ${name} runs past it`, async ({ page }) => {
+			await renderTracked(page, markup, 270);
+
+			expect(await regionState(page)).toEqual(REGION);
+		});
+	}
+
+	test("measures against a scaled ancestor in the container's own pixels", async ({
+		page,
+	}) => {
+		// 1.2 times the column, inside an ancestor shown at half size.
+		await renderTracked(
+			page,
+			'<div style="width:324px;height:20px"></div>',
+			270,
+			"ltr",
+			"transform:scale(0.5);transform-origin:0 0",
+		);
+		expect(await regionState(page)).toEqual(REGION);
+
+		// 0.8 times the column, shown at double size.
+		await renderTracked(
+			page,
+			'<div style="width:216px;height:20px"></div>',
+			270,
+			"ltr",
+			"transform:scale(2);transform-origin:0 0",
+		);
+		expect(await regionState(page)).toEqual(NO_REGION);
+	});
+
+	test("writes no attribute a sync leaves unchanged", async ({ page }) => {
+		await renderTracked(page, WIDE_ROW, 270);
+		const records = await page.evaluate(async () => {
+			const item = document.getElementById("item") as HTMLElement;
+			const seen: string[] = [];
+			const observer = new MutationObserver((list) => {
+				for (const record of list) seen.push(record.attributeName ?? "");
+			});
+			observer.observe(item, { attributes: true });
+			window.pieContentTracker.sync();
+			await new Promise((resolve) => setTimeout(resolve, 50));
+			observer.disconnect();
+			return seen;
+		});
+
+		expect(records).toEqual([]);
+		expect(await regionState(page)).toEqual(REGION);
 	});
 
 	test("measures overflow toward the start in a right-to-left column", async ({

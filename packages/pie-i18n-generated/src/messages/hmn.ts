@@ -85,6 +85,7 @@ const hmn = {
 		itemsRegionA11y: "Cov kev nug",
 		sectionToolsA11y: "Cov khoom siv ntawm feem",
 		scrollDownA11y: "Scroll mus qab",
+		scrollableContentA11y: "Cov ntsiab lus uas scroll tau",
 		resizePanels: "Hloov qhov loj ntawm cov panel",
 		resizePassagesAndItemsA11y: "Hloov qhov loj ntawm cov panel tsab xovntawv thiab kev nug",
 		resizeMediaRegion: "Hloov qhov loj ntawm qhov chaw media",

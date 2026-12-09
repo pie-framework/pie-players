@@ -79,6 +79,7 @@ const ur = {
 		itemsRegionA11y: "سوالات",
 		sectionToolsA11y: "حصے کے آلات",
 		scrollDownA11y: "نیچے سکرول کریں",
+		scrollableContentA11y: "سکرول ہونے والا مواد",
 		resizePanels: "پینل کا سائز تبدیل کریں",
 		resizePassagesAndItemsA11y: "متون اور سوالات کے پینلز کا سائز تبدیل کریں",
 		resizeMediaRegion: "میڈیا کے علاقے کا سائز تبدیل کریں",

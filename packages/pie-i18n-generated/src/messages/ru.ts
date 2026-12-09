@@ -81,6 +81,7 @@ const ru = {
 		itemsRegionA11y: "Задания",
 		sectionToolsA11y: "Инструменты раздела",
 		scrollDownA11y: "Прокрутите вниз",
+		scrollableContentA11y: "Прокручиваемое содержимое",
 		resizePanels: "Изменить размер панелей",
 		resizePassagesAndItemsA11y: "Изменить размер панелей текстов и заданий",
 		resizeMediaRegion: "Изменить размер области медиафайлов",

@@ -95,6 +95,7 @@ const cy = {
 		itemsRegionA11y: "Cwestiynau",
 		sectionToolsA11y: "Offer yr adran",
 		scrollDownA11y: "Sgrolio i lawr",
+		scrollableContentA11y: "Cynnwys y gellir ei sgrolio",
 		resizePanels: "Newid maint y paneli",
 		resizePassagesAndItemsA11y: "Newid maint paneli'r testunau a'r cwestiynau",
 		resizeMediaRegion: "Newid maint y rhanbarth cyfryngau",

@@ -1223,21 +1223,14 @@
     if (!rootElement || mode === "author") return;
     const root = rootElement;
     const regions = createOverwideRegionTracker(root);
+    // One name for both containers: the section player renders a passage card
+    // through this player as its item, so the container holding it says nothing
+    // about whether it is a question or a passage.
     const content = createOverwideContentTracker(root, () => {
-      const containers = [];
-      if (passageContainer) {
-        containers.push({
-          element: passageContainer,
-          label: messages.t("player.passage"),
-        });
-      }
-      if (itemContainer) {
-        containers.push({
-          element: itemContainer,
-          label: messages.t("player.question"),
-        });
-      }
-      return containers;
+      const label = messages.t("player.scrollableContentA11y");
+      return [passageContainer, itemContainer]
+        .filter((element): element is HTMLDivElement => Boolean(element))
+        .map((element) => ({ element, label }));
     });
     const disconnectTrackers = () => {
       regions.disconnect();
@@ -1517,22 +1510,14 @@
   /*
    * PIE-1774: a container is a region only while its content is wider than it
    * (see `security/overwide-content.ts`), and scrolls sideways only then. The
-   * tracker sets the role, so the selector is global or Svelte drops it.
+   * tracker sets the role, so the selector is global or Svelte drops it. Its
+   * focus ring is the theme's content ring, which every `[data-pie-content]`
+   * root draws.
    */
   .pie-passage-container:global([role="region"]),
   .pie-item-container:global([role="region"]) {
     overflow-x: auto;
     overflow-y: hidden;
-  }
-
-  .pie-passage-container:global([role="region"]:focus-visible),
-  .pie-item-container:global([role="region"]:focus-visible) {
-    outline: 2px solid
-      var(
-        --pie-focus-ring-color,
-        var(--pie-focus-outline, var(--pie-button-focus-outline, #1a73e8))
-      );
-    outline-offset: 2px;
   }
 
   .pie-item-player--resize-allowed:not(.pie-item-player--passage-split)

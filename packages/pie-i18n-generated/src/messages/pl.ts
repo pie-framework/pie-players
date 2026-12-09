@@ -79,6 +79,7 @@ const pl = {
 		itemsRegionA11y: "Zadania",
 		sectionToolsA11y: "Narzędzia części",
 		scrollDownA11y: "Przewiń w dół",
+		scrollableContentA11y: "Przewijana zawartość",
 		resizePanels: "Zmień rozmiar paneli",
 		resizePassagesAndItemsA11y: "Zmień rozmiar paneli tekstów i zadań",
 		resizeMediaRegion: "Zmień rozmiar obszaru mediów",

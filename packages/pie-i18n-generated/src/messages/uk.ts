@@ -79,6 +79,7 @@ const uk = {
 		itemsRegionA11y: "Завдання",
 		sectionToolsA11y: "Інструменти розділу",
 		scrollDownA11y: "Прокрутіть вниз",
+		scrollableContentA11y: "Прокручуваний вміст",
 		resizePanels: "Змінити розмір панелей",
 		resizePassagesAndItemsA11y: "Змінити розмір панелей текстів і завдань",
 		resizeMediaRegion: "Змінити розмір області медіа",

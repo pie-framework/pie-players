@@ -84,6 +84,7 @@ const it = {
 		itemsRegionA11y: "Domande",
 		sectionToolsA11y: "Strumenti della sezione",
 		scrollDownA11y: "Scorrere verso il basso",
+		scrollableContentA11y: "Contenuto scorrevole",
 		resizePanels: "Ridimensionare i pannelli",
 		resizePassagesAndItemsA11y:
 			"Ridimensionare i pannelli dei brani e delle domande",

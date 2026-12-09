@@ -83,6 +83,7 @@ const ht = {
 		itemsRegionA11y: "Kesyon yo",
 		sectionToolsA11y: "Zouti seksyon an",
 		scrollDownA11y: "Defile anba",
+		scrollableContentA11y: "Kontni ki ka defile",
 		resizePanels: "Chanje gwosè panèl yo",
 		resizePassagesAndItemsA11y:
 			"Chanje gwosè panèl tèks yo ak panèl kesyon yo",

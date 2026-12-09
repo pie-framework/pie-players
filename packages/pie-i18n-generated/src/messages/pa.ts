@@ -81,6 +81,7 @@ const pa = {
 		itemsRegionA11y: "ਸਵਾਲ",
 		sectionToolsA11y: "ਭਾਗ ਦੇ ਸਾਧਨ",
 		scrollDownA11y: "ਹੇਠਾਂ ਸਕ੍ਰੌਲ ਕਰੋ",
+		scrollableContentA11y: "ਸਕ੍ਰੌਲ ਹੋਣ ਵਾਲੀ ਸਮੱਗਰੀ",
 		resizePanels: "ਪੈਨਲਾਂ ਦਾ ਆਕਾਰ ਬਦਲੋ",
 		resizePassagesAndItemsA11y: "ਪਾਠ ਅਤੇ ਸਵਾਲਾਂ ਦੇ ਪੈਨਲਾਂ ਦਾ ਆਕਾਰ ਬਦਲੋ",
 		resizeMediaRegion: "ਮੀਡੀਆ ਖੇਤਰ ਦਾ ਆਕਾਰ ਬਦਲੋ",

@@ -18,7 +18,10 @@ import { TABLE_SPEC } from "./wrap-overwide-tables.js";
 import { type OverwideWrapSpec, syncOverwideRegions } from "./wrap-overwide.js";
 
 const SPECS: OverwideWrapSpec[] = [IMAGE_SPEC, TABLE_SPEC];
-const WRAPPER_SELECTOR = SPECS.map((spec) => `.${spec.wrapperClass}`).join(",");
+/** Every scroll wrapper the players build, the table and image wrappers today. */
+export const OVERWIDE_WRAPPER_SELECTOR = SPECS.map(
+	(spec) => `.${spec.wrapperClass}`,
+).join(",");
 
 export interface OverwideRegionTracker {
 	/** Starts observing every wrapper under the root not yet observed. */
@@ -40,7 +43,7 @@ export function createOverwideRegionTracker(
 	const observer = new ResizeObserver((entries) => {
 		const wrappers = new Set<Element>();
 		for (const { target } of entries) {
-			const wrapper = target.matches(WRAPPER_SELECTOR)
+			const wrapper = target.matches(OVERWIDE_WRAPPER_SELECTOR)
 				? target
 				: target.parentElement;
 			if (wrapper) wrappers.add(wrapper);
@@ -57,7 +60,7 @@ export function createOverwideRegionTracker(
 				observed.delete(wrapper);
 			}
 			for (const wrapper of Array.from(
-				root.querySelectorAll(WRAPPER_SELECTOR),
+				root.querySelectorAll(OVERWIDE_WRAPPER_SELECTOR),
 			)) {
 				if (observed.has(wrapper)) continue;
 				const content = wrapper.firstElementChild;

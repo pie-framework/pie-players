@@ -89,6 +89,7 @@ const enAU = {
 		itemsRegionA11y: "Questions",
 		sectionToolsA11y: "Section tools",
 		scrollDownA11y: "Scroll down",
+		scrollableContentA11y: "Scrollable content",
 		resizePanels: "Resize panels",
 		resizePassagesAndItemsA11y: "Resize passages and questions panels",
 		resizeMediaRegion: "Resize media region",

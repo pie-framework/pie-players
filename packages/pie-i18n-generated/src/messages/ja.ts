@@ -92,6 +92,7 @@ const ja = {
 		itemsRegionA11y: "問題",
 		sectionToolsA11y: "セクションツール",
 		scrollDownA11y: "下へスクロール",
+		scrollableContentA11y: "スクロール可能なコンテンツ",
 		resizePanels: "パネルのサイズ変更",
 		resizePassagesAndItemsA11y: "文章パネルと問題パネルのサイズ変更",
 		resizeMediaRegion: "メディア領域のサイズ変更",

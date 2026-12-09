@@ -95,6 +95,7 @@ const fr = {
 		itemsRegionA11y: "Questions",
 		sectionToolsA11y: "Outils de la partie",
 		scrollDownA11y: "Défiler vers le bas",
+		scrollableContentA11y: "Contenu défilable",
 		resizePanels: "Redimensionner les panneaux",
 		resizePassagesAndItemsA11y:
 			"Redimensionner les panneaux des textes et des questions",

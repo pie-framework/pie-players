@@ -83,6 +83,7 @@ const fil = {
 		itemsRegionA11y: "Mga Tanong",
 		sectionToolsA11y: "Mga kagamitan ng bahagi",
 		scrollDownA11y: "Mag-scroll pababa",
+		scrollableContentA11y: "Nilalamang maaaring i-scroll",
 		resizePanels: "Baguhin ang laki ng mga panel",
 		resizePassagesAndItemsA11y:
 			"Baguhin ang laki ng mga panel ng akda at tanong",

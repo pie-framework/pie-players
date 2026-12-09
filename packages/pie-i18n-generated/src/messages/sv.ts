@@ -94,6 +94,7 @@ const sv = {
 		itemsRegionA11y: "Uppgifter",
 		sectionToolsA11y: "Avsnittsverktyg",
 		scrollDownA11y: "Bläddra nedåt",
+		scrollableContentA11y: "Rullningsbart innehåll",
 		resizePanels: "Ändra storlek på panelerna",
 		resizePassagesAndItemsA11y:
 			"Ändra storlek på panelerna för texter och uppgifter",

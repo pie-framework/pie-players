@@ -85,6 +85,7 @@ const am = {
 		itemsRegionA11y: "ጥያቄዎች",
 		sectionToolsA11y: "የክፍል መሣሪያዎች",
 		scrollDownA11y: "ወደ ታች ሸራተፍ",
+		scrollableContentA11y: "ሊሸበለል የሚችል ይዘት",
 		resizePanels: "የሰሌዳዎችን መጠን ቀይር",
 		resizePassagesAndItemsA11y: "የጽሑፎችና ጥያቄዎች ሰሌዳዎች መጠን ቀይር",
 		resizeMediaRegion: "የሚዲያ አካባቢ መጠን ቀይር",

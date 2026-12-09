@@ -84,6 +84,7 @@ const lo = {
 		itemsRegionA11y: "ຄຳຖາມ",
 		sectionToolsA11y: "ເຄື່ອງມືຂອງພາກ",
 		scrollDownA11y: "ເລື່ອນລົງ",
+		scrollableContentA11y: "ເນື້ອໃນທີ່ເລື່ອນໄດ້",
 		resizePanels: "ປັບຂະໜາດແຜງ",
 		resizePassagesAndItemsA11y: "ປັບຂະໜາດແຜງບົດອ່ານ ແລະ ຄຳຖາມ",
 		resizeMediaRegion: "ປັບຂະໜາດພື້ນທີ່ສື່",

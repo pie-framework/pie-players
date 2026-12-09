@@ -92,6 +92,7 @@ const ko = {
 		itemsRegionA11y: "문항",
 		sectionToolsA11y: "섹션 도구",
 		scrollDownA11y: "아래로 스크롤",
+		scrollableContentA11y: "스크롤 가능한 콘텐츠",
 		resizePanels: "패널 크기 조절",
 		resizePassagesAndItemsA11y: "지문 및 문항 패널 크기 조절",
 		resizeMediaRegion: "미디어 영역 크기 조절",

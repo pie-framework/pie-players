@@ -86,6 +86,7 @@ const nlNL = {
 		itemsRegionA11y: "Vragen",
 		sectionToolsA11y: "Hulpmiddelen voor dit onderdeel",
 		scrollDownA11y: "Omlaag scrollen",
+		scrollableContentA11y: "Scrollbare inhoud",
 		resizePanels: "Panelen verkleinen of vergroten",
 		resizePassagesAndItemsA11y:
 			"Panelen met teksten en vragen verkleinen of vergroten",

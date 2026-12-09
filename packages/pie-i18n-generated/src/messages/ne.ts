@@ -85,6 +85,7 @@ const ne = {
 		itemsRegionA11y: "प्रश्नहरू",
 		sectionToolsA11y: "खण्ड उपकरणहरू",
 		scrollDownA11y: "तल स्क्रोल गर्नुहोस्",
+		scrollableContentA11y: "स्क्रोल गर्न मिल्ने सामग्री",
 		resizePanels: "प्यानलहरूको आकार परिवर्तन गर्नुहोस्",
 		resizePassagesAndItemsA11y:
 			"गद्यांश र प्रश्न प्यानलहरूको आकार परिवर्तन गर्नुहोस्",

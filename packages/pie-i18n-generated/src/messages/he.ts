@@ -80,6 +80,7 @@ const he = {
 		itemsRegionA11y: "שאלות",
 		sectionToolsA11y: "כלי המקטע",
 		scrollDownA11y: "גלילה מטה",
+		scrollableContentA11y: "תוכן נגלל",
 		resizePanels: "שינוי גודל החלוניות",
 		resizePassagesAndItemsA11y: "שינוי גודל חלוניות הקטעים והשאלות",
 		resizeMediaRegion: "שינוי גודל אזור המדיה",

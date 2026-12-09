@@ -79,6 +79,7 @@ const ro = {
 		itemsRegionA11y: "Itemi",
 		sectionToolsA11y: "Instrumentele secțiunii",
 		scrollDownA11y: "Derulează în jos",
+		scrollableContentA11y: "Conținut derulabil",
 		resizePanels: "Redimensionează panourile",
 		resizePassagesAndItemsA11y: "Redimensionează panourile cu texte și itemi",
 		resizeMediaRegion: "Redimensionează zona media",

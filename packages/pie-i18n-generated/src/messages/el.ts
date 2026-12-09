@@ -79,6 +79,7 @@ const el = {
 		itemsRegionA11y: "Ερωτήσεις",
 		sectionToolsA11y: "Εργαλεία της ενότητας",
 		scrollDownA11y: "Κύλιση προς τα κάτω",
+		scrollableContentA11y: "Περιεχόμενο με κύλιση",
 		resizePanels: "Αλλαγή μεγέθους των πάνελ",
 		resizePassagesAndItemsA11y:
 			"Αλλαγή μεγέθους των πάνελ κειμένων και ερωτήσεων",

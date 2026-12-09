@@ -47,7 +47,7 @@ describe("answer blanks math draws as boxes", () => {
 	test("pauses at a box between an equation's terms, leaving its name unread", async () => {
 		expect(
 			await chunksOf(
-				"<p>So <math><mn>7</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>9</mn></math> holds.</p>",
+				"<p>So <math><mn>7</mn><mo>+</mo><mi>▭</mi><mo>=</mo><mn>9</mn></math> holds.</p>",
 			),
 		).toEqual([
 			["So", 0],

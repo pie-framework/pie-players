@@ -2,10 +2,11 @@ import { canonicalizeMathML } from "./mathml-sanitization.js";
 
 /**
  * Boxes math draws an answer blank with: `\square` and `\Box` (◻), MathML's
- * `□`, `⬜`, `☐`, `▢`, `◽` and the dotted `⬚`. Unicode classes these as
- * symbols like any other, so they are listed.
+ * `□`, the rectangle `▭`, `⬜`, `☐`, `▢`, `◽` and the dotted `⬚`. Unicode
+ * classes these as symbols like any other, so they are listed.
  */
-const BOX_BLANK = /^[□▢◻◽☐⬚⬜]$/u;
+const BOXES = "□▭▢◻◽☐⬚⬜";
+const BOX_BLANK = new RegExp(`^[${BOXES}]$`, "u");
 
 const TOKEN_ELEMENTS = new Set(["mi", "mn", "mo", "mtext"]);
 
@@ -40,8 +41,10 @@ const topRowOf = (math: Element): Element => {
 /** One part of an equation split at its answer blanks. */
 export type MathBlankPart = { mathml: string } | { blank: true };
 
-const MAY_NEED_PREPARING =
-	/[\u25A1\u25A2\u25FB\u25FD\u2610\u2B1A\u2B1C]|menclose|<mtext[^>]*>\s*<\/mtext>/u;
+const MAY_NEED_PREPARING = new RegExp(
+	`[${BOXES}]|menclose|<mtext[^>]*>\\s*</mtext>`,
+	"u",
+);
 
 /**
  * `mathml` as read-aloud speaks it, cut at each box it draws an answer blank

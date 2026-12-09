@@ -342,7 +342,7 @@ text outside alternates read as written.
   a word and is read. A blank drawn otherwise, such as by a border, pauses when
   it carries `data-tts-break-ms`.
 - **A box in math pauses.** Math draws a blank as a box: `\square`, `\Box`,
-  `□`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around nothing
+  `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around nothing
   or `?`. Unicode classes boxes as symbols like any other, so these are listed.
   A box among an equation's terms cuts it: read-aloud speaks the math before
   it, pauses 600 ms and speaks the rest, and the equation highlights whole. A

@@ -143,8 +143,8 @@ test.describe("section player splitpane reflow", () => {
 			});
 			return container;
 		};
-		const expectScrollingRegion = async (container: Locator, pane: Locator) => {
-			await expect(container).toHaveAttribute("role", "region");
+		const expectScrollingGroup = async (container: Locator, pane: Locator) => {
+			await expect(container).toHaveAttribute("role", "group");
 			await expect(container).toHaveAttribute("tabindex", "0");
 			await expect(container).toHaveAttribute("aria-label", "Scrollable content");
 			expect(
@@ -173,7 +173,7 @@ test.describe("section player splitpane reflow", () => {
 			.locator('[data-pie-purpose="item-label"][role="tab"]')
 			.first();
 		if ((await itemsTab.count()) > 0) await itemsTab.click();
-		await expectScrollingRegion(await widen(itemPane), itemPane);
+		await expectScrollingGroup(await widen(itemPane), itemPane);
 
 		// The section player renders a passage card through the item player as
 		// its item, so the passage is held in an item container too.
@@ -186,7 +186,7 @@ test.describe("section player splitpane reflow", () => {
 				'.pie-section-player-tab-panel[role="tabpanel"][id$="-panel-passage"], .pie-section-player-tab-panel--passages, .pie-section-player-passages-pane, .pie-section-player-passages-section',
 			)
 			.first();
-		await expectScrollingRegion(await widen(passagePane), passagePane);
+		await expectScrollingGroup(await widen(passagePane), passagePane);
 	});
 
 	test("keeps wide default layout in splitpane", async ({ page }) => {

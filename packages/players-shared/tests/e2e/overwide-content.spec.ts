@@ -6,7 +6,7 @@ import { type Page, expect, test } from "@playwright/test";
 
 /**
  * Pins, in a real layout engine, when an item player's content container is a
- * sideways-scrolling region (PIE-1774): only while in-flow content is wider
+ * sideways-scrolling group (PIE-1774): only while in-flow content is wider
  * than it, never for an open popup or for a table its own wrapper scrolls.
  * Overflow is measured from layout and resizes arrive through
  * `ResizeObserver`, neither of which a DOM emulator provides.
@@ -32,8 +32,8 @@ const THEME_CSS = path.resolve(PACKAGE_ROOT, "../theme/src/components.css");
 
 const CONTAINER_CSS = `
 	.pie-item-container { display: block; width: 100%; }
-	.pie-item-container[role="region"] { overflow-x: auto; overflow-y: hidden; }
-	.pie-item-container[role="region"]::after {
+	.pie-item-container[role="group"] { overflow-x: auto; overflow-y: hidden; }
+	.pie-item-container[role="group"]::after {
 		content: "";
 		display: block;
 		height: var(--pie-item-popup-space, 0px);
@@ -136,7 +136,7 @@ async function settleMutations(page: Page) {
 	await settle(page);
 }
 
-function regionState(page: Page) {
+function scrollState(page: Page) {
 	return page.evaluate(() => {
 		const item = document.getElementById("item") as HTMLElement;
 		return {
@@ -148,16 +148,16 @@ function regionState(page: Page) {
 	});
 }
 
-const NO_REGION = {
+const NOT_SCROLLING = {
 	tabindex: null,
 	role: null,
 	label: null,
 	overflowX: "visible",
 };
 
-const REGION = {
+const SCROLLING = {
 	tabindex: "0",
-	role: "region",
+	role: "group",
 	label: "Question",
 	overflowX: "auto",
 };
@@ -166,13 +166,13 @@ const REGION = {
 const WIDE_ROW =
 	'<p>Spell the word.</p><div id="row" style="min-width:530px;height:75px"></div>';
 
-test.describe("item content container region", () => {
-	test("is a region while an authored minimum width overflows it, and scrolls to the end", async ({
+test.describe("item content container scrolling", () => {
+	test("scrolls while an authored minimum width overflows it, to the end", async ({
 		page,
 	}) => {
 		await renderTracked(page, WIDE_ROW, 270);
 
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 		const reach = await page.evaluate(() => {
 			const item = document.getElementById("item") as HTMLElement;
 			item.scrollLeft = item.scrollWidth;
@@ -185,7 +185,7 @@ test.describe("item content container region", () => {
 	test("stays a plain block when its content fits", async ({ page }) => {
 		await renderTracked(page, "<p>Short text that wraps inside the column.</p>", 270);
 
-		expect(await regionState(page)).toEqual(NO_REGION);
+		expect(await scrollState(page)).toEqual(NOT_SCROLLING);
 	});
 
 	test("ignores an open popup wider than the column", async ({ page }) => {
@@ -195,7 +195,7 @@ test.describe("item content container region", () => {
 			270,
 		);
 
-		expect(await regionState(page)).toEqual(NO_REGION);
+		expect(await scrollState(page)).toEqual(NOT_SCROLLING);
 	});
 
 	test("leaves an overwide table to its own scroll wrapper", async ({ page }) => {
@@ -205,7 +205,7 @@ test.describe("item content container region", () => {
 			270,
 		);
 
-		expect(await regionState(page)).toEqual(NO_REGION);
+		expect(await scrollState(page)).toEqual(NOT_SCROLLING);
 		expect(
 			await page.evaluate(() =>
 				document.querySelector(".pie-table-scroll")?.getAttribute("role"),
@@ -213,21 +213,21 @@ test.describe("item content container region", () => {
 		).toBe("region");
 	});
 
-	test("becomes a region when its column narrows, without a DOM change", async ({
+	test("starts scrolling when its column narrows, without a DOM change", async ({
 		page,
 	}) => {
 		await renderTracked(page, WIDE_ROW, 800);
-		expect(await regionState(page)).toEqual(NO_REGION);
+		expect(await scrollState(page)).toEqual(NOT_SCROLLING);
 
 		await page.evaluate(() => {
 			(document.getElementById("root") as HTMLElement).style.width = "270px";
 		});
 		await settle(page);
 
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 	});
 
-	test("drops the region once the content fits again, as soon as focus leaves it", async ({
+	test("stops scrolling once the content fits again, as soon as focus leaves it", async ({
 		page,
 	}) => {
 		await renderTracked(page, `${WIDE_ROW}<button id="after">After</button>`, 270);
@@ -236,25 +236,25 @@ test.describe("item content container region", () => {
 			(document.getElementById("row") as HTMLElement).style.minWidth = "0";
 		});
 		await settleMutations(page);
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 
 		await page.evaluate(() => {
 			(document.getElementById("after") as HTMLElement).focus();
 		});
 		await settle(page);
-		expect(await regionState(page)).toEqual(NO_REGION);
+		expect(await scrollState(page)).toEqual(NOT_SCROLLING);
 	});
 
 	test("re-measures content widened by a style change alone", async ({ page }) => {
 		await renderTracked(page, '<div id="row" style="width:100px;height:20px"></div>', 270);
-		expect(await regionState(page)).toEqual(NO_REGION);
+		expect(await scrollState(page)).toEqual(NOT_SCROLLING);
 
 		await page.evaluate(() => {
 			(document.getElementById("row") as HTMLElement).style.width = "530px";
 		});
 		await settleMutations(page);
 
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 	});
 
 	for (const [name, markup] of [
@@ -262,10 +262,10 @@ test.describe("item content container region", () => {
 		["preformatted text", `<pre>${"x".repeat(200)}</pre>`],
 		["a word longer than the column", `<p>${"long".repeat(40)}</p>`],
 	]) {
-		test(`is a region while ${name} runs past it`, async ({ page }) => {
+		test(`scrolls while ${name} runs past it`, async ({ page }) => {
 			await renderTracked(page, markup, 270);
 
-			expect(await regionState(page)).toEqual(REGION);
+			expect(await scrollState(page)).toEqual(SCROLLING);
 		});
 	}
 
@@ -280,7 +280,7 @@ test.describe("item content container region", () => {
 			"ltr",
 			"transform:scale(0.5);transform-origin:0 0",
 		);
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 
 		// 0.8 times the column, shown at double size.
 		await renderTracked(
@@ -290,7 +290,7 @@ test.describe("item content container region", () => {
 			"ltr",
 			"transform:scale(2);transform-origin:0 0",
 		);
-		expect(await regionState(page)).toEqual(NO_REGION);
+		expect(await scrollState(page)).toEqual(NOT_SCROLLING);
 	});
 
 	test("writes no attribute a sync leaves unchanged", async ({ page }) => {
@@ -309,7 +309,7 @@ test.describe("item content container region", () => {
 		});
 
 		expect(records).toEqual([]);
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 	});
 
 	test("measures overflow toward the start in a right-to-left column", async ({
@@ -317,7 +317,7 @@ test.describe("item content container region", () => {
 	}) => {
 		await renderTracked(page, WIDE_ROW, 270, "rtl");
 
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 	});
 
 	test("measures overflow inside an open shadow root", async ({ page }) => {
@@ -330,7 +330,7 @@ test.describe("item content container region", () => {
 		});
 		await settle(page);
 
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 	});
 });
 
@@ -372,7 +372,7 @@ test.describe("item content container popups", () => {
 		await renderTracked(page, OPEN_KEYPAD, 270);
 		await settleMutations(page);
 
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 		expect(await popupState(page)).toMatchObject({
 			clipsVertically: false,
 			keypadInside: true,
@@ -404,7 +404,7 @@ test.describe("item content container popups", () => {
 			style: null,
 			height: closedHeight,
 		});
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 	});
 
 	test("reserves nothing for a popup placed against the container itself", async ({
@@ -451,6 +451,6 @@ test.describe("item content container popups", () => {
 		});
 
 		expect(writes).toBe(0);
-		expect(await regionState(page)).toEqual(REGION);
+		expect(await scrollState(page)).toEqual(SCROLLING);
 	});
 });

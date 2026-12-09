@@ -1,5 +1,5 @@
 /**
- * Makes an item player's content container a horizontally scrollable region
+ * Makes an item player's content container a horizontally scrollable group
  * while its content is wider than it (PIE-1774, WCAG 1.4.10 Reflow).
  *
  * The table and image wrappers give authored tables and images their own
@@ -7,11 +7,16 @@
  * other overwide content — an authored `min-width`, nowrap or preformatted text,
  * a long URL, an element's fixed-width layout — sits past the column's edge,
  * reachable only by Tab. The container is the fallback: a named, focusable
- * region while something in it overflows, a plain block otherwise. It stays a
- * plain block whenever it can, because a region clips: `overflow-x: auto` forces
- * `overflow-y` off `visible`. A popup an element positions inside the item and
- * opens past its bottom, a math keypad among them, would be cut off while the
- * container scrolls, so a region reserves room below its content for every open
+ * group while something in it overflows, a plain block otherwise. A group, where
+ * the table and image wrappers are regions, because a page shows several item
+ * players, a passage and its question among them, and landmarks need names that
+ * tell them apart, which the container's one name cannot.
+ *
+ * It stays a plain block whenever it can, because a scrolling container clips:
+ * `overflow-x: auto` forces `overflow-y` off `visible`. A popup an element
+ * positions inside the item and opens past its bottom, a math keypad among them,
+ * would be cut off while the container scrolls, so a scrolling container
+ * reserves room below its content for every open
  * popup, through the `::after` the item player sizes from
  * {@link POPUP_SPACE_PROPERTY}. The popup is then shown whole, and scrolls
  * sideways with the content when it is wider than the column.
@@ -28,10 +33,13 @@ import { clearRegion, isFocused, markRegion } from "./wrap-overwide.js";
 
 const POPUP_POSITIONS = new Set(["absolute", "fixed"]);
 
+/** The container's role while it scrolls. */
+export const SCROLLING_ROLE = "group";
+
 /**
- * The height, in CSS pixels, of the room a region reserves below its content
- * for open popups. Set on the container itself; the item player's `::after`
- * on a region reads it.
+ * The height, in CSS pixels, of the room a scrolling container reserves below
+ * its content for open popups. Set on the container itself; the item player's
+ * `::after` on a scrolling container reads it.
  */
 export const POPUP_SPACE_PROPERTY = "--pie-item-popup-space";
 
@@ -150,7 +158,7 @@ function openPopups(container: HTMLElement, view: Window): Element[] {
 	return popups;
 }
 
-/** The reserve a region last grew to, and where its popups ended then. */
+/** The reserve a container last grew to, and where its popups ended then. */
 interface PopupReserve {
 	grewBy: number;
 	bottom: number;
@@ -189,7 +197,7 @@ function reservePopupSpace(container: HTMLElement, view: Window): void {
 	}
 
 	// Popup edges in the container's own pixels, from its border box's top
-	// edge and before any scroll: a region clipping a popup can still be
+	// edge and before any scroll: a container clipping a popup can still be
 	// scrolled vertically, by focus moving into the clipped part.
 	const bounds = container.getBoundingClientRect();
 	const scale = bounds.width / container.offsetWidth || 1;
@@ -222,9 +230,9 @@ function reservePopupSpace(container: HTMLElement, view: Window): void {
 }
 
 /**
- * Sets or clears the region on `container` to match its content, and sizes a
- * region's room for open popups. A container holding focus keeps its region,
- * so a sync never drops focus.
+ * Makes `container` a scrolling group, or a plain block, to match its content,
+ * and sizes a scrolling container's room for open popups. A container holding
+ * focus keeps scrolling, so a sync never drops focus.
  */
 export function syncOverwideContent(
 	container: HTMLElement,
@@ -235,9 +243,9 @@ export function syncOverwideContent(
 	const focused = isFocused(container);
 	if (
 		contentOverflowsContainer(container) ||
-		(focused && container.getAttribute("role") === "region")
+		(focused && container.getAttribute("role") === SCROLLING_ROLE)
 	) {
-		markRegion(container, label);
+		markRegion(container, label, SCROLLING_ROLE);
 		if (view) reservePopupSpace(container, view);
 		return;
 	}
@@ -278,7 +286,7 @@ const CONTENT_MUTATIONS: MutationObserverInit = {
  * pass it runs. The tracker writes `tabindex`, `role` and `aria-label`, which
  * it does not observe, and the popup reserve, which it does: the measurement
  * that follows discounts the reserve and writes nothing. A container holding
- * focus keeps its region until focus leaves it, which syncs it again. Every
+ * focus keeps scrolling until focus leaves it, which syncs it again. Every
  * measurement runs on a timer, so a burst of changes is measured once.
  */
 export function createOverwideContentTracker(

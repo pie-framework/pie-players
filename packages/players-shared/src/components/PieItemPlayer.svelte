@@ -1310,8 +1310,8 @@
     };
   });
 
-  // A container takes its region name when it is measured, so an interface
-  // locale change re-measures it.
+  // A container takes its name when it is measured, so an interface locale
+  // change re-measures it.
   $effect(() => {
     void scrollableContentLabel;
     untrack(() => syncContentRegions?.());
@@ -1522,25 +1522,25 @@
   }
 
   /*
-   * PIE-1774: a container is a region only while its content is wider than it
+   * PIE-1774: a container is a group only while its content is wider than it
    * (see `security/overwide-content.ts`), and scrolls sideways only then. The
    * tracker sets the role, so the selector is global or Svelte drops it. Its
    * focus ring is the theme's content ring, which every `[data-pie-content]`
    * root draws.
    */
-  .pie-passage-container:global([role="region"]),
-  .pie-item-container:global([role="region"]) {
+  .pie-passage-container:global([role="group"]),
+  .pie-item-container:global([role="group"]) {
     overflow-x: auto;
     overflow-y: hidden;
   }
 
   /*
-   * Room below the content for an open popup the region would otherwise clip,
+   * Room below the content for an open popup the group would otherwise clip,
    * sized by the tracker. A pseudo-element, so the container's first child is
    * still the item's first authored node.
    */
-  .pie-passage-container:global([role="region"])::after,
-  .pie-item-container:global([role="region"])::after {
+  .pie-passage-container:global([role="group"])::after,
+  .pie-item-container:global([role="group"])::after {
     content: "";
     display: block;
     height: var(--pie-item-popup-space, 0px);

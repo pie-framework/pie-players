@@ -202,7 +202,7 @@ test.describe("section player interface locale", () => {
 		expect(pageErrors).toEqual([]);
 	});
 
-	test("a scrolling item container's region name follows a live locale change", async ({
+	test("a scrolling item container's name follows a live locale change", async ({
 		page,
 	}) => {
 		// The item player names the container when it measures it, which a locale
@@ -221,7 +221,7 @@ test.describe("section player interface locale", () => {
 
 		await page.getByTestId("demo-locale-select").selectOption("nl-NL");
 		await expect(container).toHaveAttribute("aria-label", "Scrollbare inhoud");
-		await expect(container).toHaveAttribute("role", "region");
+		await expect(container).toHaveAttribute("role", "group");
 	});
 
 	test("an unshipped locale renders English rather than message keys", async ({

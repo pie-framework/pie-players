@@ -192,13 +192,18 @@ function setRegion(wrapper: Element, node: Element, spec: OverwideWrapSpec) {
 }
 
 /**
- * Makes `element` a named, focusable region. An attribute already holding its
- * value is not written again: observers of the item's subtree, the magnifier's
- * mirror and the answer eliminator among them, act on every attribute record.
+ * Makes `element` a named, focusable region, or another `role`. An attribute
+ * already holding its value is not written again: observers of the item's
+ * subtree, the magnifier's mirror and the answer eliminator among them, act on
+ * every attribute record.
  */
-export function markRegion(element: Element, label: string): void {
+export function markRegion(
+	element: Element,
+	label: string,
+	role = "region",
+): void {
 	setChanged(element, "tabindex", "0");
-	setChanged(element, "role", "region");
+	setChanged(element, "role", role);
 	setChanged(element, "aria-label", label);
 }
 

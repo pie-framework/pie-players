@@ -1000,10 +1000,10 @@ spans still matches a span carrying a style attribute.
 
 On 2026-12-08 the live item player began treating its item and passage
 containers the same way: `.pie-item-container` and `.pie-passage-container`
-carry `tabindex="0"`, `role="region"` and an `aria-label`, and scroll sideways,
+carry `tabindex="0"`, `role="group"` and an `aria-label`, and scroll sideways,
 only while in-flow content overflows them. While one scrolls and an element has
 a popup open inside it, an inline `--pie-item-popup-space` sizes a `::after`
-that keeps the popup inside the region. A host that renders the item player
+that keeps the popup inside the container. A host that renders the item player
 outside the section player now sees an overwide item scroll inside the container
 instead of widening the page. A targeted lookup of the host checkouts the same
 day, Host P's two preloaded branches included, found no host source naming

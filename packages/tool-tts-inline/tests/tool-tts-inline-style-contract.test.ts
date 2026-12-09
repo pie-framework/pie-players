@@ -147,7 +147,10 @@ describe("tool-tts-inline trigger styling contract", () => {
 			.replace(/\/\*[\s\S]*?\*\//g, "")
 			.replace(/\s+/g, "");
 		expect(declarations).toContain(
-			"--color-new-gray:var(--pie-background-dark,#f3f5f7)",
+			"--color-new-gray:var(--pie-tool-trigger-background,var(--pie-background-dark,#f3f5f7))",
+		);
+		expect(declarations).toContain(
+			".pie-tool-tts-inline__trigger--plain{background:var(--pie-tool-trigger-background,var(--pie-button-background-color,var(--pie-button-bg,var(--pie-background,#fff))));}",
 		);
 		expect(declarations).toContain(
 			"--color-primary-white:var(--pie-button-background-color,var(--pie-button-bg,var(--pie-white,#ffffff)))",
@@ -314,6 +317,11 @@ describe("tool-tts-inline speed control accessibility contract", () => {
 		).replace(/\s+/g, "");
 
 		expect(body).toContain("var(--pie-tool-trigger-active-background,");
+		// Open falls back to the rest hook, so a host that sets only
+		// --pie-tool-trigger-background keeps its fill while the panel is open.
+		expect(body).toContain(
+			"var(--pie-tool-trigger-active-background,var(--pie-tool-trigger-background,",
+		);
 		expect(body).toContain("var(--pie-tool-trigger-active-color,");
 		expect(body).toContain("var(--pie-tool-trigger-active-border-color,");
 	});

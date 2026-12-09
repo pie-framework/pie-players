@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { ElementVersionSelector } from "@pie-players/demo-ui";
 	import { SharedFloatingPanel } from "@pie-players/pie-section-player-tools-shared";
 	import {
 		extractPackageInfo,
 		type ElementOverrides
 	} from '@pie-players/pie-players-shared/pie';
-	import ElementVersionSelector from '#lib/components/ElementVersionSelector.svelte';
 
 	type ElementsMap = Record<string, string>;
 

@@ -40,6 +40,7 @@
 				section={demo.section}
 				assessment={demoAssessment}
 				toolbar-position="right"
+				card-toolbar-position={demo.cardToolbarPosition}
 				show-toolbar={true}
 				ontoolkit-ready={handleToolkitReady}
 			></pie-section-player-vertical>
@@ -52,6 +53,7 @@
 				section={demo.section}
 				assessment={demoAssessment}
 				toolbar-position="right"
+				card-toolbar-position={demo.cardToolbarPosition}
 				show-toolbar={true}
 				ontoolkit-ready={handleToolkitReady}
 			></pie-section-player-splitpane>

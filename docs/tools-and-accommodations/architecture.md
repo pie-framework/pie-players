@@ -365,9 +365,11 @@ Tools placed at section level sit on the section toolbar and serve every item in
 - **Periodic table** (`periodicTable`): reference material
 - **Protractor** (`protractor`) and **ruler** (`ruler`): measure angles and lengths in diagrams
 - **Line reader** (`lineReader`): reading guide overlay
-- **Color-scheme tool** (`theme`): applies a color scheme, such as high contrast, to all content
+- **Color-scheme tool** (`theme`): applies a color scheme, such as high contrast, to the PIE container
 
 Every example except the color-scheme tool also supports item placement, and the line reader passage and rubric placement as well. The color-scheme tool supports assessment and section placement.
+
+The color-scheme tool sets `scheme` on the nearest `<pie-theme>` around the player. The scheme recolors what reads that element's `--pie-*` tokens: PIE content, player chrome and toolbars. Host markup outside the element, and host markup that reads its own palette, keeps its colors. A host whose header, navigation and buttons change with the accommodation adopts one assessment-level theme instead: one `<pie-theme scope="document">` around the page, its chrome aliased to `--pie-*`, its own scheme switcher, and `theme` left out of placement or listed in `tools.policy.blocked`. [Page-level color schemes](../theming/how-theming-works.md#page-level-color-schemes) has the steps.
 
 **Element reuse:**
 

@@ -107,6 +107,7 @@
 				section={demo.section}
 				{toolRegistry}
 				toolbar-position="right"
+				card-toolbar-position={demo.cardToolbarPosition}
 				show-toolbar={true}
 				locale={demo.locale}
 			></pie-section-player-vertical>
@@ -119,6 +120,7 @@
 				section={demo.section}
 				{toolRegistry}
 				toolbar-position="right"
+				card-toolbar-position={demo.cardToolbarPosition}
 				show-toolbar={true}
 				locale={demo.locale}
 			></pie-section-player-splitpane>

@@ -291,6 +291,10 @@
 							"description": "Canonical font scaling token used by PIE theme font-size utilities."
 						},
 						{
+							"name": "--pie-highlight",
+							"description": "Canonical fill behind marked text that keeps the page's own ink, such as select-text's predefined tokens in authoring. Base Themes and color schemes set it to var(--pie-annotation-yellow-highlight), so it follows the yellow annotation fill, including a host palette's own and the fill a palette takes from its polarity. Hosts overriding it must keep it opaque and keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
+						},
+						{
 							"name": "--pie-incorrect",
 							"description": "Canonical incorrect feedback token; do not reuse for unrelated decorative chrome."
 						},

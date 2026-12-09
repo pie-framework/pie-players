@@ -28,6 +28,7 @@ A floating, draggable debug panel for one item player: a host passes it the play
 
 <script lang="ts">
 	import { coerceBooleanAttributes } from "@pie-players/pie-players-shared/ui/attribute-coercion";
+	import { cloneSnapshot } from "@pie-players/pie-players-shared/object";
 	// Content styles are installed by this component's entry point, not imported
 	// here — see the note in PieItemPlayer.svelte and pie-item-player.ts.
 	import {
@@ -151,18 +152,6 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		score: null,
 	});
 
-	function cloneValue<T>(value: T): T {
-		try {
-			return structuredClone(value);
-		} catch {
-			try {
-				return JSON.parse(JSON.stringify(value)) as T;
-			} catch {
-				return value;
-			}
-		}
-	}
-
 	function asItemConfig(value: unknown): ItemConfigLike | null {
 		if (!value || typeof value !== "object") {
 			return null;
@@ -185,7 +174,7 @@ A floating, draggable debug panel for one item player: a host passes it the play
 			return null;
 		}
 		const normalizedConfig: ConfigEntity = {
-			...cloneValue(rawConfig),
+			...cloneSnapshot(rawConfig),
 			elements: rawConfig.elements,
 			models: rawConfig.models,
 			markup: rawConfig.markup,
@@ -197,18 +186,18 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		const transformedConfig = transformed.config;
 		const sessionContainer =
 			nextSession && typeof nextSession === "object"
-				? cloneValue(nextSession as ItemSessionContainerLike)
+				? cloneSnapshot(nextSession as ItemSessionContainerLike)
 				: { id: "", data: [] };
 		const sessionData = Array.isArray(sessionContainer.data) ? sessionContainer.data : [];
 		const currentEnv =
 			nextEnv && typeof nextEnv === "object"
-				? cloneValue(nextEnv as Env)
+				? cloneSnapshot(nextEnv as Env)
 				: ({ mode: "gather", role: "student" } satisfies Env);
 
 		const filteredModels = await Promise.all(
 			transformedConfig.models.map(async (model) => {
-				const baseModel = cloneValue(model);
-				const entrySession = cloneValue(
+				const baseModel = cloneSnapshot(model);
+				const entrySession = cloneSnapshot(
 					findOrAddSession(
 						sessionData as any[],
 						String(baseModel.id || ""),
@@ -404,9 +393,9 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		snapshot = {
 			itemId: itemId || null,
 			updatedAt: Date.now(),
-			session: cloneValue(session),
-			env: cloneValue(env),
-			score: cloneValue(score),
+			session: cloneSnapshot(session),
+			env: cloneSnapshot(env),
+			score: cloneSnapshot(score),
 		};
 	});
 

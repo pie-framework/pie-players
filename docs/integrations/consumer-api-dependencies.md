@@ -371,6 +371,23 @@ alone sets `nds-icons`, links no Roboto or Font Awesome stylesheet and serves fr
 a Renaissance origin, so its buttons keep the Roboto and Font Awesome Free they
 load today. Row verification dates are unchanged.
 
+On 2026-12-08 `ServerTTSProvider` gained `speakSegments`, so a word-mode read
+reaches the server in as few requests as its transport allows. On the custom
+transport a read's segments share a request of up to 3000 characters, the first
+up to 500 spoken ones, with each structural pause a `<break time="…ms"/>` and
+`&` and `<` escaped; the pie transport still requests each segment, fetching the
+next while one plays, because its servers apply rate and pitch to plain text
+only. `TTSPlaybackStart` gained an optional `planRange`, the plan offsets a
+playback voices, which the toolkit highlights when that playback has no speech
+marks. Checked against the checkouts of Hosts A, C, P, R and V and Host S's story
+branch, each scan reaching `@pie-players` imports; Host M's checkout holds no
+source on its current branch. No host implements a TTS provider or reads a
+playback start. Hosts A, R and S set the custom transport, so their requests now
+carry break tags and escaped text: Host R's endpoint hands the text to
+`tts-server-sc`, whose 3000-character limit the requests stay within, and Host
+A's and Host S's hand it through their own backend to the same service. Row
+verification dates are unchanged.
+
 The 2026-09-17 session-commit change was checked against the
 recorded rows rather than re-derived from the checkouts. It renames and removes
 nothing: `pie-item-player` gains one opt-in property, `session-snapshot`, one
@@ -2176,6 +2193,36 @@ reset list need not name. Host M's adapter supplies none, so its choices take
 the item's colours or the element's fallbacks, the hover from the
 `--pie-background-dark` the adapter sets on the same element, or the inverted
 states under a dark shell palette.
+
+On 2026-12-04 the read-along highlights took their accent from a registry entry
+of their own, `--pie-tts-highlight-accent` in the `tts-highlight` category, in
+place of `--pie-missing`. Both base themes and eight built-in schemes set amber,
+and Black on rose and Black on violet a darker amber. The highlight coordinator
+now picks the opacities so the text keeps 4.5:1 against the sentence band and
+against the word painted on it, and the band holds 1.25:1 against the page; the
+five `--pie-tts-*` tokens and their `!important` override path are unchanged.
+No checkout sets or reads the accent. Host A sets all five `--pie-tts-*` tokens
+with `!important` and keeps its colours. Every other host that reads aloud,
+setting none of the five, paints amber where it painted red, at opacities that
+differ per scheme; under a host-registered scheme or a provider palette that
+leaves the accent unset, the light base's amber applies and the coordinator
+measures it against that page. Host R's inspector lists the entry under
+`tts-highlight` with no edit on its side, and it is not in its contrast-pair
+list. `updateTTSHighlightStyle` now holds the same floors, and no checkout calls
+it.
+
+On 2026-12-07 `--pie-highlight` became a `canonical-semantic`, `required`
+registry entry for the fill behind marked text that keeps the page's own ink.
+Both base themes and every built-in scheme set it to
+`var(--pie-annotation-yellow-highlight)`, so it resolves to the yellow
+annotation fill, a host palette's own and the fill a palette takes from its
+polarity included. It changes no existing value. No checkout sets or reads it,
+and none sets the yellow fill it follows. Host R's inspector lists it under
+`surface` with no edit on its side, and its `tokens.css` import gains the
+declaration. Host M's adapter supplies neither name, so it takes the yellow fill
+the polarity of its shell palette picks. Its first reader is pie-elements-ng's
+select-text tokenizer in authoring, which falls back to the fill it painted
+before.
 
 Host M sets thirteen, all `canonical-semantic`, through its provider adapter, so
 they land as values on its `<pie-theme>` element rather than through a

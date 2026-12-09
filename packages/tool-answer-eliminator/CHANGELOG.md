@@ -1,5 +1,17 @@
 # @pie-players/pie-tool-answer-eliminator
 
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- Updated dependencies [effc992]
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [7a1a629]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.13
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
@@ -32,7 +44,7 @@
   unselectable when the element re-renders its inputs. The NDS eliminator toggle
   and the NDS inline TTS trigger keep their accent when pressed, so
   `--pie-tool-trigger-active-color` no longer recolours either.
-  
+
   Strikethrough and cross draw SVG marks in the choice's container, over the
   content and outside its dim, so a strike keeps its full colour and reaches
   images and MathJax output, and the content's markup stays as the element
@@ -62,9 +74,9 @@
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 - Updated dependencies [e566569]
 - Updated dependencies [022bb44]
@@ -123,7 +135,7 @@
   and debugger custom elements, sharing their inputs with the current Svelte components.
   Properties remain optional until mount. The calculator wrapper re-exports the
   provider-neutral calculator element interface.
-  
+
   Existing tags, inputs, runtime exports and filenames stay the same. Hosts can import
   the native types and use document.createElement/querySelector without requiring
   Svelte declarations or casting to copied interfaces.
@@ -351,7 +363,7 @@
   `@pie-players/pie-item-player`, so a page with both players defines one
   `pie-item-player` and fetches one MathJax module. The toolkit's `sideEffects`
   lists only its custom elements.
-  
+
   The section player's `./contracts/*` and `./policies` subpaths register no
   element and import in Node. Each exports only its own module's names, so import
   anything else from the package root. `pie-players-shared` drops
@@ -367,7 +379,7 @@
 - 598ac56: Published type declarations no longer import `svelte`, which a host without
   Svelte cannot resolve: under `skipLibCheck: false` its type-check failed with
   TS2307.
-  
+
   The section-player debugger and TTS settings panels, `tool-answer-eliminator`,
   the inline calculators and `tool-tts-inline` now declare nothing from their root
   entry, because importing one only registers its element. A TypeScript import of
@@ -523,10 +535,10 @@
 ### Patch Changes
 
 - e66efff: Make each tool package's root type entry describe what its root runtime entry actually provides. `insertTypesEntry` derives that entry from the bundle entry — a `.svelte` component — and overwrites the `index.d.ts` emitted from `index.ts`, so any package whose bundle entry is a component published a root entry that ignored its own `index.ts`.
-  
-  Where `index.ts` re-exported *types*, they now ship: `@pie-players/pie-tool-dictionary` exports `DictionaryEntry`, `DictionaryLookup`, `DictionaryLookupRequest`, `DictionaryLookupResult` and `DictionarySense`; `@pie-players/pie-tool-picture-dictionary` exports `PictureLookup`, `PictureLookupRequest`, `PictureLookupResult` and `PictureResult`; `@pie-players/pie-tool-calculator-desmos` exports `CalculatorType`. Additive — no name changed, and nothing could import these before because they were never in a published tarball. A host supplying a dictionary or picture-dictionary endpoint can now type its response against the shape the tool reads, instead of declaring that shape itself.
-  
-  Where `index.ts` re-exported a *value*, the re-export was removed instead. `@pie-players/pie-tool-answer-eliminator` re-exported `AdapterRegistry` from its root, but the root runtime entry is the built bundle, which exports the component and nothing named — so shipping that type export would have type-checked and then been `undefined` at run time. `AdapterRegistry` is reached through the `./adapters/adapter-registry` subpath, which its README now shows.
+
+  Where `index.ts` re-exported _types_, they now ship: `@pie-players/pie-tool-dictionary` exports `DictionaryEntry`, `DictionaryLookup`, `DictionaryLookupRequest`, `DictionaryLookupResult` and `DictionarySense`; `@pie-players/pie-tool-picture-dictionary` exports `PictureLookup`, `PictureLookupRequest`, `PictureLookupResult` and `PictureResult`; `@pie-players/pie-tool-calculator-desmos` exports `CalculatorType`. Additive — no name changed, and nothing could import these before because they were never in a published tarball. A host supplying a dictionary or picture-dictionary endpoint can now type its response against the shape the tool reads, instead of declaring that shape itself.
+
+  Where `index.ts` re-exported a _value_, the re-export was removed instead. `@pie-players/pie-tool-answer-eliminator` re-exported `AdapterRegistry` from its root, but the root runtime entry is the built bundle, which exports the component and nothing named — so shipping that type export would have type-checked and then been `undefined` at run time. `AdapterRegistry` is reached through the `./adapters/adapter-registry` subpath, which its README now shows.
 - b0223d6: Stop publishing `dist/vite.config.d.ts`. Nine packages emitted a declaration for their own Vite config because the dts pass ran over an unbounded TypeScript glob, and every one of them ships `dist`, so the file reached the tarball. No `exports` entry ever pointed at it, so nothing could import it — this is tarball contents, not API. `check:pack-integrity` now rejects a packed build-config declaration, so a new package cannot reintroduce one.
 - Updated dependencies [ced07e0]
 - Updated dependencies [004d38e]
@@ -546,7 +558,7 @@
 
 - 27284f8: Re-register a tool with the coordinator when the coordinator instance changes,
   so stacking and visibility keep working after a runtime-context republish.
-  
+
   Six tools registered once and never again. The guard was a `$state` boolean
   flipped inside a tracked `$effect` — `if (coordinator && toolId && !registered)`
   — so the first coordinator to arrive won permanently. The coordinator does not
@@ -558,18 +570,18 @@
   Teardown had the mirror fault: it unregistered `toolId` from whichever
   coordinator happened to be current, which after a swap is not the one holding
   the registration.
-  
+
   Each of the six now tracks the coordinator and id it actually registered
   against, unregisters from that one before re-registering when either changes,
   and unregisters from it on destroy. The bookkeeping moved from `$state` to plain
   `let`, because a reactive write inside a tracked effect body is what AGENTS.md's
   Svelte Subscription Safety section rules out; the effect is now idempotent and
   compares stable identities rather than relying on a one-shot flag.
-  
+
   `pie-tool-answer-eliminator` already re-registered correctly and is unchanged in
   behaviour. Its bookkeeping moves to plain `let` for the same reason, so all
   seven tools now carry one pattern.
-  
+
   No public surface changes. A host that never republishes the runtime context
   sees exactly what it saw before.
 - Updated dependencies [2d8ce6a]

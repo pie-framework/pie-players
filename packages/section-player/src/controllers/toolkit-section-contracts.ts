@@ -1,5 +1,7 @@
 export type {
+	SectionControllerEvent,
 	SectionControllerHandle,
+	SectionControllerLoadedRenderable,
 	SectionSessionPersistenceConfig,
 	SectionControllerRuntimeState,
 	SectionControllerSessionState,

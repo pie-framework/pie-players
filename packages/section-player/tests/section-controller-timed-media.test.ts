@@ -8,9 +8,16 @@ import type {
 	MediaTimeSourceNotification,
 	TimedMediaCue,
 } from "@pie-players/pie-players-shared/timed-media";
-import { getTimedMediaItemView } from "../src/components/shared/section-player-view-state";
-import { SectionController } from "../src/controllers/SectionController";
-import type { SectionControllerChangeEvent } from "../src/controllers/types";
+import type { SectionControllerEvent } from "@pie-players/pie-assessment-toolkit";
+
+// The view state reaches the item player's root, whose components need a DOM to
+// load; the stand-in serves its element-load path alone, as the view-state
+// tests do.
+await import("./support/item-player-load.js");
+const { getTimedMediaItemView } = await import(
+	"../src/components/shared/section-player-view-state"
+);
+const { SectionController } = await import("../src/controllers/SectionController");
 
 /**
  * The controller half of timed media: the port, the live cue state, the session
@@ -162,12 +169,12 @@ async function bootstrap(section: AssessmentSection) {
 		assessmentId: "assessment-1",
 		view: ["candidate"],
 	});
-	const events: SectionControllerChangeEvent[] = [];
+	const events: SectionControllerEvent[] = [];
 	controller.subscribe((event) => events.push(event));
 	return { controller, events };
 }
 
-const eventTypes = (events: SectionControllerChangeEvent[]) =>
+const eventTypes = (events: SectionControllerEvent[]) =>
 	events.map((event) => event.type);
 
 describe("SectionController timed media", () => {

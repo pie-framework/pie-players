@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import type { Attachment } from 'svelte/attachments';
 	import type { I18nServiceApi } from '@pie-players/pie-players-shared/i18n';
-	import { PLAYER_OPTIONS } from '#lib/demo-runtime/demo-page-helpers.js';
+	import { CARD_TOOLBAR_OPTIONS, PLAYER_OPTIONS } from '#lib/demo-runtime/demo-page-helpers.js';
 
 	/**
 	 * What a page's `player` snippet renders its layout element from. Reading a
@@ -28,6 +28,12 @@
 		};
 		/** The layout's `locale`: the switcher's choice, else empty. */
 		readonly locale: string;
+		/**
+		 * The layout's `card-toolbar-position`: where the item and passage cards lay
+		 * out their toolbars, from `?cardToolbar=` (`right` puts them in a rail along
+		 * each card's trailing edge), else `top`.
+		 */
+		readonly cardToolbarPosition: (typeof CARD_TOOLBAR_OPTIONS)[number];
 		/** Attach to the layout element; the shell persists on its `session-changed`. */
 		readonly attach: Attachment<HTMLElement>;
 	}
@@ -203,6 +209,8 @@
 	let layoutType = $state<'splitpane' | 'vertical'>(
 		getUrlEnumParam('layout', LAYOUT_OPTIONS, 'splitpane')
 	);
+	// Where the item and passage cards lay out their toolbars: `?cardToolbar=right`.
+	const cardToolbarPosition = getUrlEnumParam('cardToolbar', CARD_TOOLBAR_OPTIONS, 'top');
 	let selectedDaisyTheme = $state<string>(DEFAULT_DAISY_THEME);
 	let routerReady = $state(false);
 	afterNavigate(({ shallow, type }) => {
@@ -270,6 +278,7 @@
 		get locale() {
 			return playerLocale;
 		},
+		cardToolbarPosition,
 		attach: attachPlayer
 	};
 

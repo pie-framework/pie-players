@@ -11,6 +11,7 @@ import type {
 	ITTSProvider,
 	ITTSProviderImplementation,
 	TTSConfig,
+	TTSPlaybackStart,
 	TTSProviderCapabilities,
 	TTSSpeechSegment,
 } from "@pie-players/pie-tts";
@@ -177,6 +178,35 @@ class SegmentReportingImpl extends WordReportingImpl {
 	}
 }
 
+/**
+ * A provider that plays each segment as one clip without speech marks, the way
+ * a server read does when its responses carry none.
+ */
+class WordlessClipImpl extends WordReportingImpl {
+	segmentCalls: string[] = [];
+	onPlaybackStart?: (playback?: TTSPlaybackStart) => void;
+	onClip?: (index: number) => Promise<void>;
+	private run = 0;
+	async speakSegments(segments: TTSSpeechSegment[]): Promise<void> {
+		const run = ++this.run;
+		for (const [index, segment] of segments.entries()) {
+			if (run !== this.run) return;
+			this.segmentCalls.push(segment.text);
+			this.onPlaybackStart?.({
+				planRange: {
+					start: segment.startOffset,
+					end: segment.startOffset + segment.text.trimEnd().length,
+				},
+				wordBoundaries: false,
+			});
+			await this.onClip?.(index);
+		}
+	}
+	stop(): void {
+		this.run++;
+	}
+}
+
 describe("read-aloud of spelled-out words", () => {
 	const newService = async (
 		impl: WordReportingImpl = new WordReportingImpl(),
@@ -186,17 +216,20 @@ describe("read-aloud of spelled-out words", () => {
 		const service = new TTSService();
 		await service.initialize(new WordReportingProvider(impl, capabilities));
 		const highlighted: string[] = [];
+		const sentences: string[] = [];
 		if (highlight) {
 			service.setHighlightCoordinator({
 				highlightTTSWord: (ranges: Range[]) => {
 					highlighted.push(ranges.join(""));
 				},
-				highlightTTSSentence: () => {},
+				highlightTTSSentence: (ranges: Range[]) => {
+					sentences.push(ranges.join(""));
+				},
 				clearTTS: () => {},
 				clearTTSWord: () => {},
 			} as any);
 		}
-		return { impl, service, highlighted };
+		return { impl, service, highlighted, sentences };
 	};
 
 	test("reads a screen-reader alternate's spelling by letter name", async () => {
@@ -274,6 +307,36 @@ describe("read-aloud of spelled-out words", () => {
 			pair("fed"),
 			`${pair("fed")}.`,
 		]);
+	});
+
+	test("highlights and seeks a wordless clip after an alternate in the read's own text", async () => {
+		const impl = new WordlessClipImpl();
+		const { service, sentences } = await newService(impl, {
+			supportsWordBoundary: true,
+			defaultHighlightMode: "word",
+		});
+		const root = render(
+			`<p>Pick ${choice("hay")}, ${choice("dog")} or ${choice("cat")}.</p><p>Go.</p><p>Then press next.</p><p>Last one.</p>`,
+		);
+		let seeked = false;
+		impl.onClip = async (index) => {
+			if (index !== 1 || seeked) return;
+			seeked = true;
+			await service.seekForward();
+		};
+
+		await service.speak(root);
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		expect(impl.segmentCalls[0]).toContain("H. A. Y.");
+		expect([...new Set(sentences)]).toEqual([
+			`Pick ${pair("hay")}, ${pair("dog")} or ${pair("cat")}.`,
+			"Go.",
+			"Then press next.",
+			"Last one.",
+		]);
+		// The seek during "Go." restarts at the paragraph after it.
+		expect(impl.segmentCalls.slice(1, 3)).toEqual(["Go.", "Then press next."]);
 	});
 
 	test("highlights each word on a provider given the read's segments", async () => {

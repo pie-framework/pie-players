@@ -165,6 +165,7 @@ const MIN_PLAYBACK_RATE = 0.25;
 const MAX_PLAYBACK_RATE = 4;
 
 type HighlightMode = "word" | "sentence";
+type PlanRange = NonNullable<TTSPlaybackStart["planRange"]>;
 
 /** What a speak reads, once {@link TTSService.speak} has resolved its target. */
 interface SpeakContentOptions {
@@ -438,6 +439,8 @@ export class TTSService {
 	// What the plan part being spoken paints in sentence mode.
 	private wordlessPartHighlight: (() => void) | null = null;
 	private lastRenderedRegionTarget: RenderableHighlightTarget | null = null;
+	// The read's own plan range for one a provider reports in spelled segments.
+	private spokenPlanRange: ((range: PlanRange) => PlanRange) | null = null;
 	private telemetryReporter:
 		| ((
 				eventName: string,
@@ -475,18 +478,22 @@ export class TTSService {
 			this.activeRecordedAudio?.element.pause();
 			this.provider?.pause();
 		}
+		// A provider reports the plan range in the spelled segments it was given.
+		const planRange =
+			playback?.planRange &&
+			(this.spokenPlanRange?.(playback.planRange) ?? playback.planRange);
 		// A seek before this playback's first word starts from its first segment.
-		if (playback?.planRange) {
-			this.currentBoundaryOffset = playback.planRange.start;
+		if (planRange) {
+			this.currentBoundaryOffset = planRange.start;
 		}
-		this.playbackSynthesizedAhead = Boolean(playback?.planRange);
+		this.playbackSynthesizedAhead = Boolean(planRange);
 		this.markPlaying();
 		const pendingHighlights = this.pendingPlaybackStartHighlights.splice(0);
 		for (const applyHighlight of pendingHighlights) {
 			applyHighlight();
 		}
 		if (playback?.wordBoundaries === false) {
-			this.highlightWordlessPlayback(playback.planRange);
+			this.highlightWordlessPlayback(planRange);
 		}
 	}
 
@@ -1097,7 +1104,8 @@ export class TTSService {
 	/**
 	 * `segments` with the words they spell out in screen-reader alternates written
 	 * as initials, each segment's offset moved past the initials before it, and
-	 * the boundary in the read's text that a boundary in them reads.
+	 * the boundary and plan range in the read's text that a boundary or plan range
+	 * in them reads.
 	 */
 	private spellOutSegments(segments: TTSSpeechSegment[]): {
 		segments: TTSSpeechSegment[];
@@ -1106,6 +1114,7 @@ export class TTSService {
 			position: number,
 			length?: number,
 		) => [string, number, number | undefined];
+		planRange?: (range: PlanRange) => PlanRange;
 	} {
 		let shift = 0;
 		const entries = segments.map((segment) => {
@@ -1123,6 +1132,22 @@ export class TTSService {
 				boundary: (word, position, length) => [word, position, length],
 			};
 		}
+		const ownerOf = (position: number) => {
+			let owner = entries[0];
+			for (const entry of entries) {
+				if (entry.startOffset > position) break;
+				owner = entry;
+			}
+			return owner;
+		};
+		const sourceOffset = (position: number): number => {
+			const owner = ownerOf(position);
+			const local = position - owner.startOffset;
+			return (
+				owner.segment.startOffset +
+				(owner.spelled ? owner.spelled.sourceIndexOf(local) : local)
+			);
+		};
 		return {
 			segments: entries.map(({ segment, spelled, startOffset }) => ({
 				...segment,
@@ -1130,11 +1155,7 @@ export class TTSService {
 				startOffset,
 			})),
 			boundary: (word, position, length) => {
-				let owner = entries[0];
-				for (const entry of entries) {
-					if (entry.startOffset > position) break;
-					owner = entry;
-				}
+				const owner = ownerOf(position);
 				const local = position - owner.startOffset;
 				if (!owner.spelled) {
 					return [word, owner.segment.startOffset + local, length];
@@ -1152,6 +1173,11 @@ export class TTSService {
 					sourceLength,
 				];
 			},
+			// The end is exclusive, so it maps through the last character it holds.
+			planRange: ({ start, end }) => ({
+				start: sourceOffset(start),
+				end: end > start ? sourceOffset(end - 1) + 1 : sourceOffset(end),
+			}),
 		};
 	}
 
@@ -1938,11 +1964,14 @@ export class TTSService {
 						: reached;
 				}
 			};
+			const planRange = spoken.planRange ?? null;
+			this.spokenPlanRange = planRange;
 			try {
 				await providerWithPlan.speakSegments(
 					this.segmentsWithinLimit(spoken.segments),
 				);
 			} finally {
+				if (this.spokenPlanRange === planRange) this.spokenPlanRange = null;
 				if (runId === this.speakRunId && this.provider === providerWithPlan) {
 					this.provider.onWordBoundary = originalOnWordBoundary;
 				}

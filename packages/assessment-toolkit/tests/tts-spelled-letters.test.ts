@@ -59,6 +59,17 @@ describe("spelled-out words", () => {
 		expect(spellOutLetterRuns("h a y", "en-US", () => false)).toBeNull();
 	});
 
+	test("are spelled apart from shown letters beside them", () => {
+		expect(
+			spellOutLetterRuns("I have a h a y.", "en-US", (start) => start > 8)
+				?.text,
+		).toBe("I have a H. A. Y.");
+		expect(
+			spellOutLetterRuns("the d o g a bone", "en-US", (start) => start < 10)
+				?.text,
+		).toBe("the D. O. G. a bone");
+	});
+
 	test("are read as written outside English, and any English tag reads", () => {
 		expect(spelled("h a y", "es-ES")).toBeNull();
 		expect(spelled("h a y", "en_US")).toBe("H. A. Y.");
@@ -206,6 +217,21 @@ describe("read-aloud of spelled-out words", () => {
 		await service.speak(element);
 
 		expect(impl.speakCalls).toEqual(["Take vitamin D a day. Spell it h a y."]);
+	});
+
+	test("spells an alternate beside shown one-letter words", async () => {
+		const { impl, service } = await newService();
+		const blank = (word: string) =>
+			`<span class="cloze-marker pie-blank-slot"><span aria-hidden="true">${word}</span><span class="sr-only">${word.split("").join(" ")}</span></span>`;
+		const root = render(
+			`<p>I have a ${blank("hay")}.</p><p>Give the ${blank("dog")} a bone.</p>`,
+		);
+
+		await service.speak(root);
+
+		expect(impl.speakCalls.join(" ")).toBe(
+			"I have a H. A. Y. Give the D. O. G. a bone.",
+		);
 	});
 
 	test("highlights the shown word an alternate's initials stand for", async () => {

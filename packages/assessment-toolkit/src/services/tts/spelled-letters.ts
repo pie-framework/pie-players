@@ -7,8 +7,8 @@
  * rushed sound. Written as initials, `H. A. Y.`, each letter reads by name with
  * a pause after it, and no provider needs SSML for that.
  *
- * Only runs the caller marks as spellings are rewritten: in prose, "a B" and
- * "D a day" are words. English only, and only runs of two or more single letters
+ * Only letters the caller marks as spellings are rewritten: in prose, "a B" and
+ * "D a day" are words, and in "I have a h a y" only "h a y" is spelled. English only, and only runs of two or more single letters
  * that are not made of its one-letter words alone: "am I a match" keeps its
  * "I a". A language with more one-letter words, such as Spanish "y" and "a",
  * cannot tell a spelling from prose this way, so its text is read as written.
@@ -58,12 +58,9 @@ export const spellOutLetterRuns = (
 		}
 		copied = end;
 	};
-	for (const match of text.matchAll(LETTER_RUN)) {
-		const letters = match[0].split(" ");
-		if (letters.every((letter) => ENGLISH_WORD_LETTERS.test(letter))) continue;
-		const start = match.index ?? 0;
-		const end = start + match[0].length;
-		if (!isSpelling(start, end)) continue;
+	const spell = (letters: string[], start: number, end: number) => {
+		if (letters.length < 2) return;
+		if (letters.every((letter) => ENGLISH_WORD_LETTERS.test(letter))) return;
 		copy(start);
 		// A run that ends a sentence keeps the one period it already has.
 		const endsAtPeriod = text[end] === ".";
@@ -86,6 +83,25 @@ export const spellOutLetterRuns = (
 			position += letter.length + 1;
 		});
 		copied = end;
+	};
+	for (const match of text.matchAll(LETTER_RUN)) {
+		// A spelling can sit beside shown one-letter words, "a h a y", so the
+		// letters the caller accepts are spelled apart from the rest of the run.
+		let spelling: string[] = [];
+		let spellingStart = 0;
+		let position = match.index ?? 0;
+		for (const letter of match[0].split(" ")) {
+			const end = position + letter.length;
+			if (isSpelling(position, end)) {
+				if (spelling.length === 0) spellingStart = position;
+				spelling.push(letter);
+			} else {
+				spell(spelling, spellingStart, position - 1);
+				spelling = [];
+			}
+			position = end + 1;
+		}
+		spell(spelling, spellingStart, position - 1);
 	}
 	if (copied === 0) return null;
 	copy(text.length);

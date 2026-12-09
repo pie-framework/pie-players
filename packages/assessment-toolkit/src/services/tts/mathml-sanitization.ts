@@ -150,11 +150,23 @@ const serializeMathNode = (node: Node): string | null => {
 	return `<${tagName}${attrText}>${children.join("")}</${tagName}>`;
 };
 
-const parseMathML = (input: string): Document | null => {
-	if (typeof DOMParser !== "undefined") {
-		return new DOMParser().parseFromString(input, "application/xml");
+/** The root element of `input` parsed as XML, or null when it does not parse. */
+const parseMathML = (input: string): Element | null => {
+	if (typeof DOMParser === "undefined") return null;
+	const parsed = new DOMParser().parseFromString(input, "application/xml");
+	if (parsed.getElementsByTagName("parsererror").length === 0) {
+		return parsed.documentElement;
 	}
-	return null;
+	// Math read from an HTML page carries HTML's character references, which XML
+	// does not define: MathJax's MathML for TeX's `\ ` is `<mtext>&nbsp;</mtext>`.
+	// The HTML parser reads them.
+	const html = new DOMParser().parseFromString(input, "text/html").body;
+	const root = html.firstElementChild;
+	const alone =
+		!!root &&
+		root === html.lastElementChild &&
+		(html.textContent ?? "").trim() === (root.textContent ?? "").trim();
+	return alone ? root : null;
 };
 
 /**
@@ -162,15 +174,13 @@ const parseMathML = (input: string): Document | null => {
  * Null for empty or unparseable input, no DOMParser, a non-<math> root, a
  * disallowed element or a node other than element/text/comment, or an xmlns
  * other than MathML's. Comments, attributes off the allow-list and values
- * containing javascript: or data:text/html are dropped.
+ * containing javascript: or data:text/html are dropped. Markup serialized as
+ * HTML parses as HTML, character references included.
  */
 export const canonicalizeMathML = (input: string): string | null => {
 	const trimmed = String(input || "").trim();
 	if (!trimmed) return null;
-	const parsed = parseMathML(trimmed);
-	if (!parsed) return null;
-	if (parsed.getElementsByTagName("parsererror").length > 0) return null;
-	const root = parsed.documentElement;
+	const root = parseMathML(trimmed);
 	if (!root || root.localName.toLowerCase() !== "math") return null;
 	return serializeMathNode(root);
 };

@@ -1,0 +1,136 @@
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { TTSService } from "../src/services/TTSService";
+import { speakableMathPartsOf } from "../src/services/tts/math-box-blanks";
+
+beforeAll(() => {
+	if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register();
+});
+
+afterAll(() => {
+	if (GlobalRegistrator.isRegistered) GlobalRegistrator.unregister();
+});
+
+const roots: Element[] = [];
+
+afterEach(() => {
+	for (const element of roots.splice(0)) element.remove();
+});
+
+// Speaks an equation's tokens as written, so a test reads which parts were spoken.
+const chunksOf = async (markup: string) => {
+	const root = document.createElement("div");
+	root.innerHTML = markup;
+	document.body.append(root);
+	roots.push(root);
+	const service = new TTSService() as any;
+	service.generatedMathSpeechResolver = async (chunk: { mathml: string }) => {
+		const math = new DOMParser().parseFromString(chunk.mathml, "application/xml");
+		const tokens = Array.from(math.getElementsByTagName("*"))
+			.filter((element) => element.children.length === 0)
+			.map((element) => element.textContent?.trim())
+			.filter(Boolean);
+		return {
+			speechText: tokens.length ? tokens.join(" ") : "empty",
+			usedMathSpeech: true,
+			usedFallback: false,
+		};
+	};
+	const resolved = await service.resolveGeneratedSpeechContent(root, "", "en-US");
+	return resolved.speechChunks.map((chunk: any) => [
+		chunk.speechText,
+		chunk.pauseMsAfter ?? 0,
+	]);
+};
+
+describe("answer blanks math draws as boxes", () => {
+	test("pauses at a box between an equation's terms, leaving its name unread", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mn>7</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>9</mn></math> holds.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["7 +", 600],
+			["= 9", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("pauses before an equation that starts with a box", async () => {
+		expect(
+			await chunksOf(
+				"<p>Find <math><mrow><mi>⬜</mi><mo>=</mo><mn>4</mn></mrow></math> now.</p>",
+			),
+		).toEqual([
+			["Find", 600],
+			["= 4", 0],
+			["now.", 0],
+		]);
+	});
+
+	test("pauses at a boxed question mark and at each of several boxes", async () => {
+		expect(
+			await chunksOf(
+				'<p>Fill <math><mi>x</mi><mo>+</mo><mi>◻</mi><mo>=</mo><mn>7</mn><mo>+</mo><menclose notation="box"><mtext>?</mtext></menclose></math> in.</p>',
+			),
+		).toEqual([
+			["Fill", 0],
+			["x +", 600],
+			["= 7 +", 600],
+			["in.", 0],
+		]);
+	});
+
+	test("leaves a box inside a term unread, without a pause", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mfrac><mi>□</mi><mn>4</mn></mfrac><mo>+</mo><mn>1</mn></math> holds.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["4 + 1", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("takes no pause after a box that ends the text", async () => {
+		expect(
+			await chunksOf("<p><math><mn>15</mn><mo>-</mo><mn>7</mn><mo>=</mo><mi>⬜</mi></math></p>"),
+		).toEqual([["15 - 7 =", 0]]);
+	});
+
+	test("leaves math without boxes whole", () => {
+		expect(
+			speakableMathPartsOf(
+				'<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><menclose notation="longdiv"><mn>4</mn></menclose></math>',
+			),
+		).toBeNull();
+	});
+});
+
+describe("math read from an HTML page", () => {
+	test("reads math holding HTML's character references, such as TeX's spaces", async () => {
+		expect(
+			await chunksOf(
+				"<p>Add <math><mn>2</mn><mtext>&nbsp;</mtext><mo>+</mo><mtext>&nbsp;</mtext><mi>□</mi></math> now.</p>",
+			),
+		).toEqual([
+			["Add", 0],
+			["2 +", 600],
+			["now.", 0],
+		]);
+	});
+
+	test("leaves TeX's spaces unspoken, which a speech engine reads as empty", async () => {
+		expect(
+			await chunksOf(
+				"<p>Add <math><mn>2</mn><mtext>&nbsp;</mtext><mo>+</mo><mtext>&nbsp;</mtext><mn>3</mn></math> now.</p>",
+			),
+		).toEqual([
+			["Add", 0],
+			["2 + 3", 0],
+			["now.", 0],
+		]);
+	});
+});

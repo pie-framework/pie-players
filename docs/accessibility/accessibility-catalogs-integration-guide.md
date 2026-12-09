@@ -339,9 +339,17 @@ text outside alternates read as written.
   `aria-hidden`, marks and punctuation alone draw one when an underscore or
   dash is among them, as in `<span aria-hidden="true">_____</span>` beside
   `<span class="sr-only">(blank)</span>`. One hyphen or dash in visible text is
-  a word and is read; math draws its own marks and is read as math. A blank
-  drawn otherwise, such as by a border, pauses when it carries
-  `data-tts-break-ms`.
+  a word and is read. A blank drawn otherwise, such as by a border, pauses when
+  it carries `data-tts-break-ms`.
+- **A box in math pauses.** Math draws a blank as a box: `\square`, `\Box`,
+  `□`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around nothing
+  or `?`. Unicode classes boxes as symbols like any other, so these are listed.
+  A box among an equation's terms cuts it: read-aloud speaks the math before
+  it, pauses 600 ms and speaks the rest, and the equation highlights whole. A
+  box deeper in, such as a fraction's numerator, goes unspoken without a pause.
+  Neither says the box's name ("white medium square"). Text in math that is
+  only space, such as TeX's `\ `, goes unspoken; a speech engine reads it as
+  "empty".
 - **What an `aria-label` speaks for is read as shown.** Content hidden with
   `aria-hidden` is read when a label on text stands in for it: the
   `aria-label` of an empty element beside it, or of the element holding it and

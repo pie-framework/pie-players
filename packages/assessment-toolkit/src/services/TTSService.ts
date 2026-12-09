@@ -1683,7 +1683,25 @@ export class TTSService {
 			(node) => contributing.has(node),
 			atoms,
 		);
-		if (breaks.size === 0 && inNode.size === 0) return chunks;
+		// A pause the plan put after a chunk, such as at an answer blank math
+		// draws, scales with the rate as every structural pause does.
+		const baseMs = this.getStructuralPauseProfile().baseMs;
+		const plannedUnits = (chunk: SpeechCompositionChunk) =>
+			chunk.pauseMsAfter ? chunk.pauseMsAfter / baseMs : undefined;
+		const withPlannedPause = (
+			chunk: SpeechCompositionChunk,
+		): SpeechCompositionChunk => {
+			const units = plannedUnits(chunk);
+			return units === undefined
+				? { ...chunk }
+				: { ...chunk, pauseMsAfter: this.resolvePauseMsFromUnits(units) };
+		};
+		if (breaks.size === 0 && inNode.size === 0) {
+			const planned = chunks.map(withPlannedPause);
+			const last = planned[planned.length - 1];
+			if (last) last.pauseMsAfter = 0;
+			return planned;
+		}
 		// Each gap drawn in a text node, by where the speech resumes after it.
 		const gapsLeft = new Map<Text, Array<{ offset: number; units: number }>>(
 			Array.from(inNode, ([node, gaps]) => [node, [...gaps]]),
@@ -1710,7 +1728,7 @@ export class TTSService {
 				const leading = first && !started.has(first) ? breaks.get(first) : null;
 				if (leading) pauseAfterLast(leading.units);
 				for (const node of chunkTextNodes[chunkIndex]) started.add(node);
-				out.push({ ...chunk });
+				out.push(withPlannedPause(chunk));
 				return;
 			}
 			const text = chunk.visibleText;
@@ -1745,7 +1763,7 @@ export class TTSService {
 				if (nodeBreak) cutAt(index, nodeBreak);
 			}
 			if (cuts.size === 0) {
-				out.push({ ...chunk });
+				out.push(withPlannedPause(chunk));
 				return;
 			}
 			// Pieces between the cuts; punctuation alone after an authored pause
@@ -1778,6 +1796,10 @@ export class TTSService {
 					continue;
 				}
 				pieces.push({ ...span, units });
+			}
+			const lastPiece = pieces[pieces.length - 1];
+			if (lastPiece) {
+				lastPiece.units = maxUnits(lastPiece.units, plannedUnits(chunk));
 			}
 			for (const piece of pieces) {
 				const pieceMap: NormalizedTextMap = new Map();

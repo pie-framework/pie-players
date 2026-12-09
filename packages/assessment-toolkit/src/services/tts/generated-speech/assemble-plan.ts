@@ -6,7 +6,11 @@ import {
 	type ResolvedMathSpeech,
 	type SREMathSpeechOptions,
 } from "../math-speech.js";
-import { normalizeTextForSpeech } from "../text-processing.js";
+import { speakableMathPartsOf } from "../math-box-blanks.js";
+import {
+	DRAWN_BLANK_BREAK_MS,
+	normalizeTextForSpeech,
+} from "../text-processing.js";
 import { segmentSentences as segmentTextToSentences } from "../text-segmentation.js";
 import type { AssembledSegment, AssembledSpeech } from "./types.js";
 
@@ -126,12 +130,50 @@ export const assembleGeneratedSpeech = async (args: {
 			continue;
 		}
 		const visibleSpan = nextVisibleSpan(chunk.fallbackText);
-		const generated = await resolveMathSpeech(chunk, {
-			language: args.language,
-			produceSsml: args.produceSsml,
-			mathSpeech: args.mathSpeech,
-			loadSre,
-		});
+		const speak = (mathml: string) =>
+			resolveMathSpeech(
+				{ ...chunk, mathml },
+				{
+					language: args.language,
+					produceSsml: args.produceSsml,
+					mathSpeech: args.mathSpeech,
+					loadSre,
+				},
+			);
+		// An answer blank math draws pauses, as one drawn in text does: the
+		// equation is read in parts around it. When any part goes unread, the
+		// equation is read whole.
+		const parts = speakableMathPartsOf(chunk.mathml);
+		if (parts) {
+			const spoken = await Promise.all(
+				parts.map((part) => ("mathml" in part ? speak(part.mathml) : null)),
+			);
+			if (spoken.every((generated) => generated === null || generated.speechText)) {
+				parts.forEach((part, partIndex) => {
+					const generated = spoken[partIndex];
+					if (!("mathml" in part) || !generated) {
+						const previous = segments[segments.length - 1]?.segment;
+						if (previous) previous.pauseMsAfter = DRAWN_BLANK_BREAK_MS;
+						return;
+					}
+					segments.push({
+						sourceChunkIndex: index,
+						segment: {
+							kind: "math",
+							spokenText: generated.speechText,
+							mathml: part.mathml,
+							fallbackText: chunk.fallbackText,
+							visibleSpan,
+							usedFallback: false,
+							ssml: generated.ssml,
+						},
+					});
+					speechParts.push(generated.speechText);
+				});
+				continue;
+			}
+		}
+		const generated = await speak(chunk.mathml);
 		const usedFallback = !generated.speechText;
 		const spokenText = generated.speechText || chunk.fallbackText;
 		segments.push({

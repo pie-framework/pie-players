@@ -12,6 +12,10 @@ import { withBrowserZoom } from "../../../test-support/browser-zoom";
 const WIDE = { width: 1500, height: 950 };
 const RAIL_ROUTE = "/question-passage?mode=candidate&layout=splitpane&cardToolbar=right";
 const BAR_ROUTE = "/question-passage?mode=candidate&layout=splitpane";
+const RTL_ROUTES = {
+	rail: "/interface-locale?locale=ar&cardToolbar=right",
+	bar: "/interface-locale?locale=ar",
+} as const;
 const CARD = ".pie-section-player-content-card[data-pie-card-toolbar-position]";
 const ITEM_CARD = "[data-section-item-card]";
 
@@ -233,22 +237,44 @@ test.describe("section player card toolbar position", () => {
 		test(`the read-aloud panel leaves the ${layout}'s tools uncovered (${dir})`, async ({ page }) => {
 			await holdSilentSpeech(page);
 			await page.setViewportSize(WIDE);
-			await page.goto(route, { waitUntil: "networkidle" });
-			await waitForToolbars(page);
+			// Right-to-left through an Arabic interface locale, the way a host opts in:
+			// it sets the direction of the card and of the toolbar's own root together,
+			// where a `dir` on the shell alone leaves the toolbar left-to-right. Only
+			// the interface-locale demo serves a catalog for it.
+			await page.goto(dir === "rtl" ? RTL_ROUTES[layout] : route, { waitUntil: "networkidle" });
+			const itemToolbar = page.locator(`${ITEM_CARD} pie-item-toolbar`).first();
 			if (dir === "rtl") {
-				await page.evaluate(() => {
-					document.querySelector("pie-section-player-shell")?.setAttribute("dir", "rtl");
-				});
+				await expect(itemToolbar.locator("pie-tool-tts-inline")).toBeVisible({ timeout: 30_000 });
+				await expect
+					.poll(() =>
+						itemToolbar.evaluate((toolbar) =>
+							toolbar.shadowRoot?.querySelector(".item-toolbar")?.getAttribute("dir"),
+						),
+					)
+					.toBe("rtl");
+				await expect(page.locator(CARD).first()).toHaveAttribute(
+					"data-pie-card-toolbar-position",
+					layout === "rail" ? "right" : "top",
+				);
+			} else {
+				await waitForToolbars(page);
 			}
-			const tts = page.locator(`${ITEM_CARD} pie-item-toolbar pie-tool-tts-inline`);
-			await tts.locator(".pie-tool-tts-inline__trigger").click();
-			await expect(tts.locator(".pie-tool-tts-inline__panel")).toBeVisible();
+			const tts = itemToolbar.locator("pie-tool-tts-inline");
+			const trigger = tts.locator(".pie-tool-tts-inline__trigger");
+			await trigger.click();
+			const panel = tts.locator(".pie-tool-tts-inline__panel");
+			await expect(panel).toBeVisible();
 			// The panel is placed on a frame after it opens.
-			await expect
-				.poll(() =>
-					tts.locator(".pie-tool-tts-inline__panel").evaluate((panel) => panel.getAttribute("style") ?? ""),
-				)
-				.toContain("top:");
+			await expect.poll(() => panel.evaluate((node) => node.getAttribute("style") ?? "")).toContain("top:");
+			if (dir === "rtl") {
+				// Under a right-to-left interface the panel opens to the trigger's
+				// right, beside it rather than below: toward the content from a rail,
+				// and away from the toolbar's other tools in a bar.
+				const triggerBox = await trigger.boundingBox();
+				const panelBox = await panel.boundingBox();
+				expect(triggerBox && panelBox && panelBox.x >= triggerBox.x + triggerBox.width - 1).toBe(true);
+				expect(triggerBox && panelBox && panelBox.y < triggerBox.y + triggerBox.height).toBe(true);
+			}
 
 			const hits = await page.evaluate((itemCard) => {
 				const toolbar = document.querySelector(`${itemCard} pie-item-toolbar`) as HTMLElement;

@@ -76,7 +76,7 @@
 		"@axe-core/playwright": "^4.14.1",
 		"@happy-dom/global-registrator": "^21.0.4",
 		"@pie-players/pie-theme": "workspace:*",
-		"@playwright/test": "^1.65.1",
+		"@playwright/test": "^1.65.2",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/node": "^26.6.11",
 		"svelte": "^5.60.2",

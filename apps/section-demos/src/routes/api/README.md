@@ -19,6 +19,13 @@ This directory contains SvelteKit API routes used by section demos for developme
 integrations are expected to run through backend translation using `transportMode: "custom"`
 at the client provider boundary.
 
+The synthesize and voices routes re-export the handlers in
+`@pie-players/demo-ui/server/tts-routes`, which assessment-demos serves as well.
+`/api/tts/voices` answers as `/api/tts/polly/voices` does, with the voices of the
+`engine` query parameter (`neural` or `standard`, else `quality` when it names one,
+else `neural`). Polly and Google read their credentials from `.env` only, and answer
+503 naming the missing variables.
+
 `POST /api/tts/sc` requires server env vars with no defaults:
 
 - `TTS_SCHOOLCITY_URL`
@@ -87,6 +94,10 @@ reference implementation of a real corpus.
 - `GET /api/session-demo/state/stream` - Stream DB state updates as Server-Sent Events
 
 These endpoints back the `session-hydrate-db` demo and are intentionally lightweight for local use.
+The tables and the `state` routes come from `@pie-players/demo-ui/server/session-demo-db`,
+which assessment-demos uses too; [`db.ts`](./session-demo/db.ts) keys snapshots by section.
+An item session is stored when it is complete or holds a learner response, as players-shared's
+`hasLearnerResponse` reads one.
 
 ### Element Versions
 

@@ -39,6 +39,9 @@ Two apps serve no pages of their own: `apps/local-esm-cdn` is the
 locale selector, element version selector and element-version helpers the demo
 apps share.
 
+The demo TTS routes and the database behind the `session-hydrate-db` demo live in
+demo-ui's `src/server/` too, and section-demos and assessment-demos both serve them.
+
 ## Local Commands
 
 Demo commands run from the repository root. Each root `dev:*` script runs under

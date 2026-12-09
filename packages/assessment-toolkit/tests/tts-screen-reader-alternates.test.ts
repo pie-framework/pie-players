@@ -141,6 +141,63 @@ describe("screen-reader alternates in read-aloud", () => {
 		expect(textOf(root)).toBe("Pick one.");
 	});
 
+	// Imported item-bank content draws an answer blank as a line, labelled for
+	// screen readers.
+	const drawnBlank = (line = "_____") =>
+		`<span class="lrn-qe-aria-label-widget"><span aria-hidden="true">${line}</span><span class="sr-only">(blank)</span></span>`;
+
+	test("pauses at an answer blank drawn as a line, saying neither the line nor its label", () => {
+		const root = render(
+			`<p>Yesterday, we ${drawnBlank()} up and down on the trampoline.</p>`,
+		);
+		expect(textOf(root)).toBe("Yesterday, we up and down on the trampoline.");
+		const segments = speechPlanOf(root);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"Yesterday, we",
+			"up and down on the trampoline.",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("pauses at a drawn blank in bold, of dashes, or before punctuation", () => {
+		const root = render(
+			`<p>Miss Smith ${drawnBlank("<strong>_____</strong>")} us. It is ${drawnBlank("——")}, I think ${drawnBlank()}.</p>`,
+		);
+		const segments = speechPlanOf(root);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"Miss Smith",
+			"us. It is ,",
+			"I think .",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+		expect(segments[1].pauseMsAfter).toBe(600);
+	});
+
+	test("pauses at a drawn blank in content with math", () => {
+		const root = render(
+			`<p>Is <math><mi>x</mi></math> the ${drawnBlank()} one?</p>`,
+		);
+		expect(collectMathAwareTextAndMap(root).visibleText).toBe(
+			"Is x the one?",
+		);
+	});
+
+	test("takes no pause at a drawn blank hidden from everyone or suppressed", () => {
+		const root = render(
+			`<p>Pick <span aria-hidden="true">${drawnBlank()}</span> one <span data-tts-suppress="computer-read-aloud">${drawnBlank()}</span> now.</p>`,
+		);
+		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
+			"Pick one now.",
+		]);
+	});
+
+	test("still reads a label beside a symbol, which is no drawn line", () => {
+		const root = render(
+			'<p>6 <span aria-hidden="true">÷</span><span class="sr-only">divided by</span> 2</p>',
+		);
+		expect(textOf(root)).toBe("6 divided by 2");
+	});
+
 	test("still reports an alternate as hidden from sight, for highlight geometry", () => {
 		const root = render(CHOICES);
 		const alternate = root.querySelector(".sr-only") as Element;

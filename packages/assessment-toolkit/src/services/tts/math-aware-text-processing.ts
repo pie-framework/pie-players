@@ -7,8 +7,7 @@ import {
 import { canonicalizeMathML } from "./mathml-sanitization.js";
 import {
 	collectVisibleTextAndMap,
-	explicitBreakMsOf,
-	holdsSpokenText,
+	silentBreakMsOf,
 	type NormalizedTextMap,
 	type TextProcessingOptions,
 	isLineBreakElement,
@@ -422,8 +421,17 @@ const collectMathAware = (
 	};
 
 	const processNode = (node: Node): void => {
-		if (isNodeExcludedFromSpeech(node, root)) return;
 		if (range && !rangeIntersectsComposedNode(range, node)) return;
+		// A pause with no text to speak, such as an empty answer blank, separates
+		// the words around it as a `<br>` does.
+		if (
+			node.nodeType === 1 &&
+			silentBreakMsOf(node as Element, root) !== null
+		) {
+			acc.pendingLineBreak = true;
+			return;
+		}
+		if (isNodeExcludedFromSpeech(node, root)) return;
 		if (node.nodeType === 3) {
 			const sourceElement = resolveTextChunkSourceElement(node as Text, root);
 			if (textChunkSourceElement && sourceElement !== textChunkSourceElement) {
@@ -441,12 +449,7 @@ const collectMathAware = (
 		}
 		if (node.nodeType !== 1) return;
 		const element = node as Element;
-		// A pause with no text to speak, such as an empty answer blank, separates
-		// the words around it as a `<br>` does.
-		if (
-			isLineBreakElement(element) ||
-			(explicitBreakMsOf(element) !== null && !holdsSpokenText(element, root))
-		) {
+		if (isLineBreakElement(element)) {
 			acc.pendingLineBreak = true;
 			return;
 		}

@@ -329,6 +329,11 @@ text outside alternates read as written.
   highlight its counterpart, since its own text is clipped.
 - **Suppression still wins.** `data-tts-suppress` on an alternate or its
   ancestors keeps it unread.
+- **A drawn blank pauses.** A counterpart that only draws a line, underscores
+  or dashes such as `<span aria-hidden="true">_____</span>` beside
+  `<span class="sr-only">(blank)</span>`, is an answer blank. A screen reader
+  says the label; read-aloud says neither and pauses 600 ms, as at an empty
+  answer blank, so a pause stands for a blank in every language.
 
 An alternate also decides whether read-aloud is offered. The toolbar shows the
 read-aloud button when the content holds text it would speak, an alternate

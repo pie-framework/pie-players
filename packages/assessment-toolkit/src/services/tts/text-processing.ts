@@ -115,13 +115,36 @@ export const isNodeHiddenForTTS = (
  * The counterpart must hold text, so an icon's `sr-only` label (beside an
  * `aria-hidden` icon) is no alternate, and neither is the rest of what content
  * hides from sight for screen-reader users, such as an element's instructions.
+ * A drawn line is no text either: `____` beside `(blank)` is an answer blank,
+ * which read-aloud pauses at.
  */
 export const hiddenTextCounterpartOf = (element: Element): Element | null =>
 	[element.previousElementSibling, element.nextElementSibling].find(
 		(sibling) =>
 			sibling?.getAttribute?.("aria-hidden") === "true" &&
-			!!sibling.textContent?.trim(),
+			!!sibling.textContent?.trim() &&
+			!DRAWN_LINE.test(sibling.textContent),
 	) ?? null;
+
+/** Text that only draws a line: underscores, dashes and spaces. */
+const DRAWN_LINE = /^[\s\p{Pc}\p{Pd}]+$/u;
+
+/**
+ * The pause read-aloud takes at an answer blank drawn as a line, `____` hidden
+ * from assistive technology beside a screen-reader label such as `(blank)`: as
+ * long as an empty answer blank's `data-tts-break-ms`. A screen reader says the
+ * label; read-aloud says neither and pauses.
+ */
+export const DRAWN_BLANK_BREAK_MS = 600;
+
+const isDrawnBlankLabel = (element: Element): boolean =>
+	ttsVisibilityOf(element) === "visually-hidden" &&
+	[element.previousElementSibling, element.nextElementSibling].some(
+		(sibling) =>
+			sibling?.getAttribute?.("aria-hidden") === "true" &&
+			!!sibling.textContent?.trim() &&
+			DRAWN_LINE.test(sibling.textContent),
+	);
 
 /** The counterpart of `element` when it is a screen-reader alternate. */
 const screenReaderAlternateCounterpart = (element: Element): Element | null => {
@@ -472,6 +495,33 @@ export const explicitBreakMsOf = (element: Element): number | null => {
 	return Number.isFinite(ms) && ms > 0 ? ms : null;
 };
 
+/**
+ * The pause `element` stands for when it holds no spoken text: its
+ * `data-tts-break-ms`, such as an empty answer blank's, or the pause of an
+ * answer blank drawn as a line. Null when it is no such pause, or is hidden or
+ * suppressed.
+ */
+export const silentBreakMsOf = (
+	element: Element,
+	root: Element,
+): number | null => {
+	const explicit = explicitBreakMsOf(element);
+	if (explicit !== null) {
+		return isNodeExcludedFromSpeech(element, root) ||
+			holdsSpokenText(element, root)
+			? null
+			: explicit;
+	}
+	if (!isDrawnBlankLabel(element)) return null;
+	// The label is hidden from sight on purpose; what hides the blank is above it.
+	const parent = flatTreeParentElement(element);
+	return parent &&
+		!isNodeExcludedFromSpeech(parent, root) &&
+		!isNodeSuppressedForTTS(element, root)
+		? DRAWN_BLANK_BREAK_MS
+		: null;
+};
+
 /** Whether `element` holds text read-aloud speaks. */
 export const holdsSpokenText = (element: Element, root: Element): boolean => {
 	let holds = false;
@@ -552,12 +602,8 @@ export function flatTreeTextNodesWithBreaks(
 			if (!isNodeExcludedFromSpeech(node, root)) afterLineBreak = true;
 			return undefined;
 		}
-		const breakMs = explicitBreakMsOf(node as Element);
-		if (
-			breakMs !== null &&
-			!isNodeExcludedFromSpeech(node, root) &&
-			!holdsSpokenText(node as Element, root)
-		) {
+		const breakMs = silentBreakMsOf(node as Element, root);
+		if (breakMs !== null) {
 			breakMsBefore = Math.max(breakMsBefore, breakMs);
 			return "skip";
 		}

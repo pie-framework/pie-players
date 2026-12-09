@@ -180,6 +180,28 @@ describe("HighlightCoordinator TTS style contrast", () => {
 		expect(annotationCss).not.toContain("--pie-secondary-light");
 	});
 
+	test("tints an image inside an annotation with 35% of its fill, on screen only", () => {
+		const { styleStore } = setupHighlightDom();
+		new HighlightCoordinator();
+
+		const css = styleStore.get("pie-highlight-styles-v2").textContent as string;
+		// Chromium and WebKit paint a highlight's background over an image in its
+		// range, so the opaque fill on its own hid the image. 35% of it shows the
+		// highlight and keeps black on white inside the image at 7:1 or more. The
+		// section-player spec section-annotation-highlight-images reads the pixels.
+		const screen =
+			css.split("@media not print {")[1]?.split("\n      }\n")[0] ?? "";
+		for (const color of ["yellow", "green", "blue", "pink", "orange"]) {
+			const fill = new RegExp(
+				`::highlight\\(pie-annotation-${color}\\) \\{\\n\\s+background-color: (var\\([^;]+\\));`,
+			).exec(css)?.[1];
+			expect(fill, color).toBeTruthy();
+			expect(screen).toContain(
+				`:is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-${color}) {\n          background-color: color-mix(in srgb, ${fill} 35%, transparent);`,
+			);
+		}
+	});
+
 	test("lightens the annotation underline for dark themes", () => {
 		const { styleStore } = setupHighlightDom();
 		new HighlightCoordinator();

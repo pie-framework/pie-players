@@ -57,18 +57,20 @@ export default defineConfig({
 		// The esm strategy's import maps: Firefox rejects a map added after the
 		// page's first module load, or after another map, so the player loads
 		// through es-module-shims there. The preloaded npm demo runs in every
-		// engine, as a host's pages do.
+		// engine, as a host's pages do, and so does an annotation over an image,
+		// which each engine paints its own way.
 		{
 			name: "firefox",
-			testMatch: /section-(demos-esm|player-host-section-switch|player-preloaded-npm)\.spec\.ts/,
+			testMatch: /section-(demos-esm|player-host-section-switch|player-preloaded-npm|annotation-highlight-images)\.spec\.ts/,
 			use: { ...devices["Desktop Firefox"] },
 		},
 		// Focus order: WebKit does not focus a clicked button. The ruler's,
 		// protractor's and line reader's pointer handling runs here too, since
-		// Safari's pointer capture is what iPads get.
+		// Safari's pointer capture is what iPads get, and the annotation over an
+		// image, as in Firefox.
 		{
 			name: "webkit",
-			testMatch: /section-(player-host-section-switch|player-preloaded-npm|ruler-pointer|protractor-pointer|line-reader-pointer)\.spec\.ts/,
+			testMatch: /section-(player-host-section-switch|player-preloaded-npm|ruler-pointer|protractor-pointer|line-reader-pointer|annotation-highlight-images)\.spec\.ts/,
 			use: { ...devices["Desktop Safari"] },
 		},
 		...a11yMediaProjects(/section-(demos-chrome-a11y|player-tts-ssml)\.spec\.ts/),

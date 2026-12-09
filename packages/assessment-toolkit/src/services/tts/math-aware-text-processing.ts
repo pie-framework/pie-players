@@ -4,7 +4,10 @@ import {
 	flatTreeParentElement,
 	rangeIntersectsComposedNode,
 } from "./flat-tree.js";
-import { canonicalizeMathML } from "./mathml-sanitization.js";
+import {
+	canonicalizeMathML,
+	canonicalizeMathMLElement,
+} from "./mathml-sanitization.js";
 import {
 	collectVisibleTextAndMap,
 	silentBreakMsOf,
@@ -80,14 +83,9 @@ const getDataMathML = (element: Element): string | null => {
 	return value && value.trim() ? value : null;
 };
 
-const findAssistiveMathML = (element: Element): string | null => {
-	const assistive = flatQuerySelector(element, "mjx-assistive-mml math");
-	return assistive?.outerHTML || null;
-};
-
 const findCanonicalMathML = (element: Element): string | null => {
 	if (element.tagName.toLowerCase() === "math") {
-		return canonicalizeMathML(element.outerHTML);
+		return canonicalizeMathMLElement(element);
 	}
 	const dataMath = getDataMathML(element);
 	if (dataMath) {
@@ -95,11 +93,10 @@ const findCanonicalMathML = (element: Element): string | null => {
 		if (canonical) return canonical;
 	}
 	if (isMathJaxElement(element)) {
-		const assistive = findAssistiveMathML(element);
-		if (assistive) {
-			const canonical = canonicalizeMathML(assistive);
-			if (canonical) return canonical;
-		}
+		const canonical = canonicalizeMathMLElement(
+			flatQuerySelector(element, "mjx-assistive-mml math"),
+		);
+		if (canonical) return canonical;
 	}
 	return null;
 };

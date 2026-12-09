@@ -1365,7 +1365,8 @@ the runtime context supplies a TTS service.
 	   Keyed off [aria-expanded='true'], which the markup already maintains, so
 	   there is no new state to keep in sync. */
 	.pie-tool-tts-inline__trigger--plain[aria-expanded="true"] {
-		/* All three fallbacks are `__control`'s chains, including the glyph colour.
+		/* All three fallbacks are `__control`'s chains, including the glyph colour;
+		   the background first takes the rest hook, so open matches closed.
 		   Not `--plain`'s: that rule also declares `color`, but `__control` repeats
 		   it further down the sheet at equal specificity, so `__control` wins and
 		   `--plain`'s accent declaration never applies. Measured in Chromium: the

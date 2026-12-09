@@ -1242,7 +1242,12 @@ toolbar the player renders inside its own shadow root:
 | `--pie-tool-trigger-active-border-color` | `--pie-primary` | Its border (plain buttons only) |
 
 Every Base Theme and colour scheme sets the defaults as a contrast-checked pair.
-A host that sets the fill owns the glyph's contrast against it. The buttons
+A host that sets the fill owns the glyph's contrast against it. No colour scheme
+sets the rest fill, while every scheme sets the glyph (`--pie-button-color`), so a
+host rest fill stays put under a learner's dark or high-contrast scheme while the
+glyph changes. Set it only while no scheme is active: the theme target (the
+`<pie-theme>` element, or `html` under `scope="document"`) carries
+`data-color-scheme` while one is. The buttons
 `<pie-nds-icon-button>` renders when the host enables `ndsIcons` have no border,
 so they take all but the last. The rest fill is the one to set for a button fill
 of its own: under `ndsIcons` it otherwise follows `--pie-background-dark`, which

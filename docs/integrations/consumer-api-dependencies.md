@@ -998,6 +998,18 @@ same day as a targeted lookup, so it does not advance the verification date: no
 host reads the wrapper's attributes, and Host A's strip of `pie-image-scroll`
 spans still matches a span carrying a style attribute.
 
+On 2026-12-08 the live item player began treating its item and passage
+containers the same way: `.pie-item-container` and `.pie-passage-container`
+carry `tabindex="0"`, `role="region"` and an `aria-label`, and scroll sideways,
+only while in-flow content overflows them. A host that renders the item player
+outside the section player now sees an overwide item scroll inside the container
+instead of widening the page. A targeted lookup of the host checkouts the same
+day, Host P's two preloaded branches included, found no host source naming
+either class outside vendored player bundles except Host P's read recorded under
+`pie-item-player`, which the change leaves intact because it adds attributes
+only. Host M's checkout holds only a build. Row verification dates are
+unchanged.
+
 On 2026-10-16 `loaderOptions.esmCdnUrl` started covering every load the players
 make from a CDN: the print player's element modules, the Font Awesome sheet the
 toolbars and inline read-aloud install when the page links none, and the speech
@@ -1336,6 +1348,18 @@ so it can assign these properties before `pie-item-player` is defined. Svelte
 adopts a pre-upgrade value only for a name in the element's declared `props`
 map, so every property Host P sets has to stay declared there; one that leaves
 the map drops its pre-upgrade value without an error.
+
+In a testing mode Host P also reaches into the player's DOM once the item is
+ready: it takes the first `.pie-item-container` in the document, reads its first
+child node's tag name, and sets `audioComplete` on the first element with that
+tag, so a tester need not wait for prompt audio. Its main line, on the
+predecessor player, does the same. That relies on the class name, on the
+container staying in the document's light DOM (`pie-item-player` renders without
+a shadow root), and on the container holding the item markup directly, its first
+authored node first. An element inserted ahead of the markup sends
+`audioComplete` to the wrong element, so the wait is not skipped and nothing
+errors; a text or comment node ahead of it has no tag name, and the host's
+handler throws.
 
 Host M creates the element itself and sets four properties: `strategy` to
 `"preloaded"`, `config`, `session` and `env`. `env` is `{ mode, role: "student" }`,
@@ -2623,6 +2647,9 @@ shipping.**
   `pie-resource-*` events Host P listens for, stopping one bubbling out of
   `pie-item-player`, or emitting `player-error` or `pie-resource-load-error` for
   a condition the player recovers from
+- Renaming `pie-item-container`, moving it into a shadow root, or putting any
+  node ahead of the item markup inside it: Host P's testing mode reads its first
+  child's tag name
 - Gating the resource monitor's DOM events on `trackPageActions` or on provider
   readiness, rounding their `detail.duration`, or reporting a relative
   `detail.url`

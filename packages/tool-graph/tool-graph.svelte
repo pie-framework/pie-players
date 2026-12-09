@@ -646,7 +646,7 @@ cursor along the minor grid and Enter or Space applies the current mode at it.
 
 	/* Toolbar */
 	/* The bar is a raised surface and the tool labels are its text, the pair every theme
-	   certifies; the pressed tool takes the toolbar's pressed pairing, ink on --pie-primary. */
+	   certifies; the pressed tool inverts the page's own pair, the page colour on the ink. */
 	.pie-tool-graph__toolbar {
 		padding: 8px;
 		background: var(--pie-surface, #ebecf1);
@@ -683,10 +683,13 @@ cursor along the minor grid and Enter or Space applies the current mode at it.
 		border-color: var(--pie-text, #222);
 	}
 
+	/* Not --pie-white on --pie-primary: themes certify that pair at 3:1, for a glyph, and
+	   this label is text. Under DaisyUI it is base-100 on primary, 3.9:1 in the demo's
+	   `light`. --pie-text on --pie-background holds 4.5:1 in every theme. */
 	.pie-tool-graph__tool-button.pie-tool-graph__tool-button--active {
-		background: var(--pie-primary, #3f51b5);
-		color: var(--pie-white, #fff);
-		border-color: var(--pie-primary, #3f51b5);
+		background: var(--pie-text, #222);
+		color: var(--pie-background, #fff);
+		border-color: var(--pie-text, #222);
 	}
 
 	.pie-tool-graph__tool-icon {

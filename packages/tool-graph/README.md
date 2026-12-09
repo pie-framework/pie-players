@@ -64,11 +64,11 @@ describes.
 ## Styling
 
 The tool reads the canonical semantic tokens `--pie-background`, `--pie-surface`,
-`--pie-white`, `--pie-text`, `--pie-border-light`, `--pie-border-dark`,
-`--pie-primary`, `--pie-primary-dark`, `--pie-correct`, `--pie-missing`,
-`--pie-missing-icon` and `--pie-button-focus-outline`. The toolbar sits on
-`--pie-surface` with its labels in `--pie-text`; the pressed tool is `--pie-white`
-on `--pie-primary`.
+`--pie-text`, `--pie-border-light`, `--pie-border-dark`, `--pie-primary`,
+`--pie-primary-dark`, `--pie-correct`, `--pie-missing`, `--pie-missing-icon` and
+`--pie-button-focus-outline`. The toolbar sits on `--pie-surface` with its labels
+in `--pie-text`; the pressed tool inverts the page's pair, `--pie-background` on
+`--pie-text`.
 
 ## Related documentation
 

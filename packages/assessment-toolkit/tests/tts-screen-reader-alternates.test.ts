@@ -706,6 +706,22 @@ describe("naming answer blanks", () => {
 		).toEqual([["Go filled now.", 0]]);
 	});
 
+	test.each([
+		["a separator rule", "<p>See the note.</p><p>__________</p><p>1. A note.</p>"],
+		["a write-on answer line", "<p>Explain why.</p><p>____________________</p>"],
+		["an underlined space on its own line", "<p>Explain why.</p><p><u>&nbsp;&nbsp;&nbsp;&nbsp;</u></p>"],
+	])("names no blank at %s, alone on its line", (_form, markup) => {
+		expect(planOf(markup).map(([text]) => text)).not.toContain("blank");
+	});
+
+	test("names a blank that shares its line with a label", () => {
+		expect(planOf("<p>Explain why.</p><p>Answer: ______</p>").map(([text]) => text)).toEqual([
+			"Explain why.",
+			"Answer:",
+			"blank",
+		]);
+	});
+
 	test("names no authored pause", () => {
 		expect(
 			planOf('<p>Go <span data-tts-break-ms="600"></span> now.</p>'),

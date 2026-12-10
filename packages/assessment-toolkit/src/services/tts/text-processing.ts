@@ -431,6 +431,32 @@ const shownTextAround = (textNode: Text): { before: string; after: string } => {
 };
 
 /**
+ * Whether `node` sits on a line that shows nothing but drawn gaps, as a
+ * separator rule or a write-on answer line does: a line no sentence holds,
+ * which braille transcription leaves out (BANA Braille Formats §10.5.1), so
+ * read-aloud pauses there and names no blank. An element on a line of its own
+ * counts itself out of what that line shows.
+ */
+export const fillsLineAlone = (node: Text | Element): boolean => {
+	const ownLine = node.nodeType === 1 && isOwnLine(node as Element);
+	let line: Element | null = flatTreeParentElement(node);
+	while (line && !isOwnLine(line)) {
+		const parent = flatTreeParentElement(line);
+		if (!parent) break;
+		line = parent;
+	}
+	if (!line) return false;
+	const shown = piecesOfLine(line)
+		.pieces.map((piece) => (typeof piece === "string" ? piece : piece.data))
+		.join("");
+	const objects = shown.split(OBJECT).length - 1;
+	return (
+		objects <= (ownLine ? 1 : 0) &&
+		!withoutDrawnGaps(shown).replaceAll(OBJECT, "").trim()
+	);
+};
+
+/**
  * Whether a gap drawn in `text` may reach past its start or end: it starts with
  * a mark or a closing bracket, or ends with a mark or an opening one, or holds
  * a box, which the sign beside it may be past either edge.
@@ -919,7 +945,8 @@ export const silentBreakOf = (
 	}
 	const blank = { ms: DRAWN_BLANK_BREAK_MS, blank: true };
 	if (isLineUnderSpace(element)) {
-		return isNodeExcludedFromSpeech(element, root) ? null : blank;
+		if (isNodeExcludedFromSpeech(element, root)) return null;
+		return fillsLineAlone(element) ? { ...blank, blank: false } : blank;
 	}
 	if (!isHiddenDrawnGap(element)) return null;
 	// The gap is hidden from assistive technology on purpose; what hides it from

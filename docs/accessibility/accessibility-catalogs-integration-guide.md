@@ -340,7 +340,9 @@ text outside alternates read as written.
   `answerBlanks: "pause"`, as Smarter Balanced reads to a listener who sees the
   item, read-aloud pauses alone, as at an empty answer blank. Punctuation
   closing a blank is said with its word ("She went blank."), and a blank that
-  starts or ends the text is said too. An interaction's empty response slot
+  starts or ends the text is said too. A gap alone on its line, such as a
+  separator rule or a write-on answer line, which braille transcription leaves
+  out (BANA Braille Formats §10.5.1), pauses without the word. An interaction's empty response slot
   reads the same way when it carries `data-tts-blank`; one that holds an
   answer reads the answer. In a sentence, a gap is a run of
   three or more underscores or dashes, or two when one is an underscore

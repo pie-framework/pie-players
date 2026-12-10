@@ -73,6 +73,7 @@ import {
 	CLOSING_PUNCTUATION_RUN,
 	DRAWN_BLANK_BREAK_MS,
 	answerBlankWordOf,
+	fillsLineAlone,
 	drawnGapsIn,
 	explicitBreakMsOf,
 	flatTreeTextNodesWithBreaks,
@@ -235,10 +236,13 @@ type StructuralBreaks = {
 	trailingBlanks: number;
 	/**
 	 * The pauses at gaps drawn in a text node, each at the node offset where
-	 * the speech resumes after the gap, in order.
+	 * the speech resumes after the gap, in order, and whether it is a blank
+	 * read-aloud may name: one not alone on its line, as a separator rule is.
 	 */
-	inNode: Map<Text, Array<{ offset: number; units: number }>>;
+	inNode: Map<Text, Array<DrawnGapPause>>;
 };
+
+type DrawnGapPause = { offset: number; units: number; named: boolean };
 
 /** A copy of `inNode`'s gaps, to take each from once the speech reaches it. */
 const drawnGapsLeftOf = (
@@ -250,9 +254,9 @@ const drawnGapsLeftOf = (
 const takeDrawnGapsReached = (
 	left: StructuralBreaks["inNode"],
 	mapping: { node: Text; offset: number },
-): Array<{ offset: number; units: number }> => {
+): DrawnGapPause[] => {
 	const gaps = left.get(mapping.node);
-	const reached: Array<{ offset: number; units: number }> = [];
+	const reached: DrawnGapPause[] = [];
 	while (gaps?.length && mapping.offset >= gaps[0].offset) {
 		const gap = gaps.shift();
 		if (gap) reached.push(gap);
@@ -264,15 +268,15 @@ const takeDrawnGapsReached = (
 const drawnGapResumeIndexes = (
 	map: NormalizedTextMap,
 	inNode: StructuralBreaks["inNode"],
-): Array<{ index: number; units: number }> => {
+): Array<{ index: number; units: number; named: boolean }> => {
 	if (inNode.size === 0) return [];
-	const found: Array<{ index: number; units: number }> = [];
+	const found: Array<{ index: number; units: number; named: boolean }> = [];
 	const left = drawnGapsLeftOf(inNode);
 	for (const index of [...map.keys()].sort((a, b) => a - b)) {
 		const mapping = map.get(index);
 		if (!mapping) continue;
-		for (const { units } of takeDrawnGapsReached(left, mapping)) {
-			found.push({ index, units });
+		for (const { units, named } of takeDrawnGapsReached(left, mapping)) {
+			found.push({ index, units, named });
 		}
 	}
 	return found;
@@ -1610,8 +1614,8 @@ export class TTSService {
 		for (const [node, { units, pauseOnly, blanks }] of atNode) {
 			add(nodeStartOffsets.get(node as Text) ?? 0, units, pauseOnly, blanks);
 		}
-		for (const { index, units } of drawnGapResumeIndexes(map, inNode)) {
-			add(index, units, true, 1);
+		for (const { index, units, named } of drawnGapResumeIndexes(map, inNode)) {
+			add(index, units, true, named ? 1 : 0);
 		}
 		if (trailingBlanks > 0) {
 			add(
@@ -1675,26 +1679,32 @@ export class TTSService {
 			}
 			// A gap drawn in the text pauses where the speech resumes after it, in
 			// this node or, when nothing follows it here, before the next one.
+			// A gap alone on its line, as a separator rule is, pauses and is no
+			// blank to name.
 			let gapsEndingNode = 0;
+			let blanksEndingNode = 0;
 			if (textNode.nodeType === 3) {
 				const speakable = speakableTextOf(textNode as Text);
+				let alone: boolean | undefined;
 				for (const { end, endsHere } of drawnGapsIn(textNode as Text)) {
 					// A gap markup splits pauses once, where it ends.
 					if (!endsHere) continue;
+					alone ??= fillsLineAlone(textNode as Text);
 					const resume = speakable.slice(end).search(/\S/);
 					if (resume === -1) {
 						gapsEndingNode++;
+						if (!alone) blanksEndingNode++;
 						continue;
 					}
 					const gaps = inNode.get(textNode as Text) ?? [];
-					gaps.push({ offset: end + resume, units: gapUnits });
+					gaps.push({ offset: end + resume, units: gapUnits, named: !alone });
 					inNode.set(textNode as Text, gaps);
 				}
 			}
 			if (!contributes(textNode)) {
 				if (gapsEndingNode > 0) {
 					pendingBreakMs = Math.max(pendingBreakMs, DRAWN_BLANK_BREAK_MS);
-					pendingBlanks += gapsEndingNode;
+					pendingBlanks += blanksEndingNode;
 				}
 				continue;
 			}
@@ -1722,7 +1732,7 @@ export class TTSService {
 			if (boundary) previousBoundaryAnchor = boundary.anchor;
 			pendingLineBreak = false;
 			pendingBreakMs = gapsEndingNode > 0 ? DRAWN_BLANK_BREAK_MS : 0;
-			pendingBlanks = gapsEndingNode;
+			pendingBlanks = blanksEndingNode;
 		}
 		return { atNode: breaks, inNode, trailingBlanks: pendingBlanks };
 	}
@@ -1877,7 +1887,11 @@ export class TTSService {
 				const mapping = map.get(index);
 				if (!mapping) continue;
 				for (const gap of takeDrawnGapsReached(gapsLeft, mapping)) {
-					cutAt(index, { units: gap.units, pauseOnly: true, blanks: 1 });
+					cutAt(index, {
+						units: gap.units,
+						pauseOnly: true,
+						blanks: gap.named ? 1 : 0,
+					});
 				}
 				if (started.has(mapping.node)) continue;
 				started.add(mapping.node);

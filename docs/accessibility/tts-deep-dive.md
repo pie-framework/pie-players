@@ -289,7 +289,8 @@ or `( )`, pauses for 600 ms the same way, its marks and any screen-reader label
 unspoken; inside a text node, the pause falls where the speech resumes after
 it. By default read-aloud then says "blank", in its own segment, which
 highlights nothing, and pauses again; the closing punctuation is said with the
-word, and a blank at the start or end of the text keeps its word. The
+word, and a blank at the start or end of the text keeps its word. A gap alone
+on its line, such as a separator rule, pauses without it. The
 `answerBlanks: "pause"` setting of the `textToSpeech` tool config leaves the
 pause alone. The [catalogs integration guide](./accessibility-catalogs-integration-guide.md)
 defines a drawn gap and the word in each language.

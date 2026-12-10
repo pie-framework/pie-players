@@ -7,7 +7,7 @@
 			"declarations": [
 				{
 					"kind": "class",
-					"description": "Process-of-elimination tool for the item in its enclosing `<pie-item-scope>`: it adds a toggle to each choice an element supplies for `answer-masking` that strikes the choice through, crosses it out or masks it, per `strategy`. The toggle renders as the NDS icon button when the runtime context sets `ndsIcons`. It renders nothing of its own and is active while `visible` or `always-on` is set; `elementIds` limits the toggles to those elements' choices. Eliminations persist in the runtime context's element tool state store, under the key `elementStateKeys` gives each PIE element.",
+					"description": "Process-of-elimination tool for the item in its enclosing `<pie-item-scope>`: it adds a toggle to each choice an element supplies for `answer-masking` that strikes the choice through, crosses it out, masks it or hatches it, per `strategy`; with `interaction=\"mode\"` the tool is a masking mode instead, in which the whole choice is the toggle and no choice can be selected while the tool is on. The toggle renders as the NDS icon button when the runtime context sets `ndsIcons`. It renders nothing of its own and is active while `visible` or `always-on` is set; `elementIds` limits the toggles to those elements' choices. Eliminations persist in the runtime context's element tool state store, under the key `elementStateKeys` gives each PIE element.",
 					"name": "ToolAnswerEliminator",
 					"tagName": "pie-tool-answer-eliminator",
 					"customElement": true,
@@ -25,11 +25,21 @@
 							"kind": "field",
 							"name": "strategy",
 							"type": {
-								"text": "'strikethrough' | 'cross' | 'mask'"
+								"text": "'strikethrough' | 'cross' | 'mask' | 'hatch'"
 							},
 							"default": "'strikethrough'",
-							"description": "How an eliminated choice is painted: `strikethrough` strikes its text and crosses out its images and math, `cross` draws an X over block content and a line through inline content, and `mask` dims and blurs it.",
+							"description": "How an eliminated choice is painted: `strikethrough` strikes its text and crosses out its images and math, `cross` draws an X over block content and a line through inline content, `mask` dims and blurs it, and `hatch` lays a hatched box over the whole choice with its text greyed.",
 							"attribute": "strategy"
+						},
+						{
+							"kind": "field",
+							"name": "interaction",
+							"type": {
+								"text": "'toggle' | 'mode'"
+							},
+							"default": "'toggle'",
+							"description": "How the learner eliminates: `toggle` gives each choice its own toggle beside its control, and `mode` makes the tool a masking mode, where the whole choice is the toggle and no choice can be selected until the tool is turned off. In `mode`, an eliminated choice can be restored only with the tool on.",
+							"attribute": "interaction"
 						},
 						{
 							"kind": "field",
@@ -75,8 +85,17 @@
 								"text": "string"
 							},
 							"default": "'strikethrough'",
-							"description": "How an eliminated choice is painted: `strikethrough` strikes its text and crosses out its images and math, `cross` draws an X over block content and a line through inline content, and `mask` dims and blurs it.",
+							"description": "How an eliminated choice is painted: `strikethrough` strikes its text and crosses out its images and math, `cross` draws an X over block content and a line through inline content, `mask` dims and blurs it, and `hatch` lays a hatched box over the whole choice with its text greyed.",
 							"fieldName": "strategy"
+						},
+						{
+							"name": "interaction",
+							"type": {
+								"text": "string"
+							},
+							"default": "'toggle'",
+							"description": "How the learner eliminates: `toggle` gives each choice its own toggle beside its control, and `mode` makes the tool a masking mode, where the whole choice is the toggle and no choice can be selected until the tool is turned off. In `mode`, an eliminated choice can be restored only with the tool on.",
+							"fieldName": "interaction"
 						},
 						{
 							"name": "always-on",

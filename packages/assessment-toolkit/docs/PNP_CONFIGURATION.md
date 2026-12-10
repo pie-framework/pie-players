@@ -35,7 +35,7 @@ AssessmentEntity
     │
     └── toolParameters             # Feature parameters by support id
         ├── calculator: { type }
-        └── answerEliminator: { strategy }
+        └── answerEliminator: { strategy, interaction }
 
 AssessmentItemRef
 └── settings: ItemSettings         # Per-item rules, registered by the item's <pie-item-scope>
@@ -366,7 +366,8 @@ Tool parameters are feature parameters keyed by support id, from three layers: t
 | Support id | Parameter | Effect |
 | --- | --- | --- |
 | `calculator` | `type` | The flavor it opens: `basic`, `scientific` or `graphing` |
-| `answerEliminator` | `strategy` | `strikethrough`, `cross` or `mask` |
+| `answerEliminator` | `strategy` | `strikethrough`, `cross`, `mask` or `hatch` |
+| `answerEliminator` | `interaction` | `toggle`, a toggle beside each choice, or `mode`, a masking mode in which the whole choice is the toggle and no choice can be selected while the tool is on |
 | `itemTranslation` | `language` | The language the learner reads items in; a host passes it to delivery as `requestedLanguages` |
 | `signLanguage` | `signLang` | The requested sign language |
 | `textToSpeech` | `rate` | Multiplies every speed the control offers; 1 is normal |

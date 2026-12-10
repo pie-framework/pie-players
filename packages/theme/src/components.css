@@ -1066,6 +1066,65 @@ mjx-c.mjx-c27 {
 }
 
 /*
+ * The hatch strategy: a hatched box over the whole choice, control and text
+ * alike, with the text dimmed further than the shared dim, as a masking mode
+ * shows a masked choice. Forced colours drop the hatch and keep the outline.
+ */
+:where([data-pie-content])
+	[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched {
+	background-image: repeating-linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--pie-border, #c6c6c6) 40%, transparent) 0 1px,
+		transparent 1px 10px
+	);
+	outline: 1px solid var(--pie-border, #c6c6c6);
+	outline-offset: -1px;
+}
+
+:where([data-pie-content])
+	[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched
+	[data-pie-answer-eliminator-label="true"]:not(:where([data-color-scheme] *)) {
+	opacity: 0.45;
+}
+
+/*
+ * The masking mode's toggle: a transparent button laid over the whole choice,
+ * which is positioned for it, so a click anywhere on the choice eliminates or
+ * restores it. Hover outlines the choice; focus rings it.
+ */
+:where([data-pie-content]) [data-pie-answer-eliminator-cover="true"] {
+	position: relative;
+}
+
+:where([data-pie-content]) .pie-answer-eliminator-toggle--cover {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+:where([data-pie-content]) .pie-answer-eliminator-toggle--cover:hover:not(:disabled) {
+	outline: 1px solid var(--pie-text, #333);
+	outline-offset: -1px;
+}
+
+:where([data-pie-content]) .pie-answer-eliminator-toggle--cover:focus-visible {
+	outline: 2px solid var(--pie-button-focus-outline, #0066cc);
+	outline-offset: -2px;
+}
+
+:where([data-pie-content]) .pie-answer-eliminator-toggle--cover:disabled {
+	cursor: not-allowed;
+}
+
+/*
  * The strikethrough strategy's marks: a line through each line of text and
  * each single-row expression, an X over each image and each expression with
  * rules of its own (a fraction or a table). The eliminator positions each mark

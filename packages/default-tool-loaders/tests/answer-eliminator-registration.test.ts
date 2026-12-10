@@ -78,8 +78,17 @@ test("the answer eliminator's button draws its registration's icon", () => {
 test("the answer eliminator takes its strategy from its policy parameters", () => {
 	expect(renderStrategy({ strategy: "mask" })).toBe("mask");
 	expect(renderStrategy({ strategy: "cross" })).toBe("cross");
+	expect(renderStrategy({ strategy: "hatch" })).toBe("hatch");
 	expect(renderStrategy({ strategy: "erase" })).toBe("strikethrough");
 	expect(renderStrategy(null)).toBe("strikethrough");
+});
+
+test("the answer eliminator takes its interaction from its policy parameters", () => {
+	const renderInteraction = (parameters: Record<string, unknown> | null) =>
+		renderToolbar(parameters)?.elements?.[0]?.element?.getAttribute("interaction");
+	expect(renderInteraction({ interaction: "mode" })).toBe("mode");
+	expect(renderInteraction({ interaction: "modal" })).toBe("toggle");
+	expect(renderInteraction(null)).toBe("toggle");
 });
 
 function itemContext(config: Record<string, unknown>): ToolContext {

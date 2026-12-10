@@ -21,11 +21,13 @@ import {
 } from "./eliminated-state.js";
 import type {
 	ElementStateKeys,
+	EliminationInteraction,
 	EliminationStrategyName,
 } from "./element-props.js";
 import { isOwned } from "./owned-nodes.js";
 import { CrossStrategy } from "./strategies/cross-strategy.js";
 import type { EliminationStrategy } from "./strategies/elimination-strategy.js";
+import { HatchStrategy } from "./strategies/hatch-strategy.js";
 import { MaskStrategy } from "./strategies/mask-strategy.js";
 import { StrikethroughStrategy } from "./strategies/strikethrough-strategy.js";
 
@@ -56,6 +58,8 @@ interface TrackedChoice {
 }
 
 const STATE_TOOL_ID = "answerEliminator";
+// On a container whose toggle covers it, which the theme positions.
+const COVER_HOST_ATTR = "data-pie-answer-eliminator-cover";
 
 /**
  * Core engine for answer eliminator tool
@@ -88,6 +92,12 @@ export class AnswerEliminatorCore {
 	// while struck choices keep their strikethrough and a visible button so the
 	// student can still undo them.
 	private active: boolean = true;
+	// `mode`: the tool is a masking mode, in which each choice is its own
+	// toggle and none can be selected while the tool is on.
+	private interaction: EliminationInteraction = "toggle";
+	// Choices the masking mode blocks, apart from their elimination: restoring
+	// one leaves it blocked until the mode ends.
+	private modeBlocked = new Set<string>();
 
 	// Live selection tracking (see `attachSelectionListener`): `change` is the
 	// fast path, the observer catches controlled widgets' later commits.
@@ -151,6 +161,33 @@ export class AnswerEliminatorCore {
 		const next = enabled && ndsToggleAvailable();
 		if (next === this.ndsIcons) return;
 		this.ndsIcons = next;
+		this.rebuildToggles();
+	}
+
+	/**
+	 * Make the tool a masking mode, or give each choice a toggle beside its
+	 * control. Toggles are replaced in place, keeping their state and focus, and
+	 * eliminations are repainted, since a covered container is positioned.
+	 */
+	setInteraction(interaction: EliminationInteraction): void {
+		const next: EliminationInteraction = interaction === "mode" ? "mode" : "toggle";
+		if (next === this.interaction) return;
+		this.interaction = next;
+		this.rebuildToggles();
+		for (const key of this.eliminated) {
+			const tracked = this.choices.get(key);
+			if (tracked) this.paint(tracked);
+		}
+		this.syncModeBlocks();
+	}
+
+	/** Whether selection is blocked on every choice: the masking mode, on. */
+	private get masking(): boolean {
+		return this.interaction === "mode" && this.active;
+	}
+
+	/** Replaces every toggle with one in the current style, keeping focus. */
+	private rebuildToggles(): void {
 		for (const [key, tracked] of this.choices) {
 			const previous = tracked.toggle;
 			if (!previous) continue;
@@ -159,8 +196,39 @@ export class AnswerEliminatorCore {
 			const toggle = this.createToggle(key, tracked);
 			tracked.toggle = toggle;
 			this.updateButtonVisibility(key);
-			toggle.mount(tracked.target.container);
+			this.mountToggle(toggle, tracked);
 			if (focused) toggle.focus();
+		}
+	}
+
+	/**
+	 * Appends a toggle as its container's last child, in flow, so the element's
+	 * own layout decides where it lands; a cover marks its container, which the
+	 * theme positions for it.
+	 */
+	private mountToggle(toggle: ChoiceToggle, tracked: TrackedChoice): void {
+		const { container } = tracked.target;
+		if (this.interaction === "mode") {
+			if (container.getAttribute(COVER_HOST_ATTR) !== "true") {
+				container.setAttribute(COVER_HOST_ATTR, "true");
+			}
+		} else if (container.hasAttribute(COVER_HOST_ATTR)) {
+			container.removeAttribute(COVER_HOST_ATTR);
+		}
+		toggle.mount(container);
+	}
+
+	/**
+	 * Blocks selection on every tracked choice while the masking mode is on,
+	 * and lifts it from the choices that are not eliminated once it ends.
+	 */
+	private syncModeBlocks(): void {
+		const masking = this.masking;
+		for (const [key, tracked] of this.choices) {
+			if (masking === this.modeBlocked.has(key)) continue;
+			if (masking) this.modeBlocked.add(key);
+			else this.modeBlocked.delete(key);
+			if (!this.eliminated.has(key)) tracked.target.setEliminated(masking);
 		}
 	}
 
@@ -255,6 +323,7 @@ export class AnswerEliminatorCore {
 	}
 
 	private createToggle(key: string, tracked: TrackedChoice): ChoiceToggle {
+		const style = this.interaction === "mode" ? "cover" : "inline";
 		const toggle = createChoiceToggle(this.ndsIcons, tracked.choiceId, {
 			activate: () => this.toggleElimination(key),
 			focus: () => {
@@ -269,7 +338,7 @@ export class AnswerEliminatorCore {
 					}
 				});
 			},
-		});
+		}, style);
 		this.labelToggle(toggle, tracked);
 		toggle.setPressed(this.eliminated.has(key));
 		return toggle;
@@ -350,8 +419,9 @@ export class AnswerEliminatorCore {
 		this.strategy.remove(tracked.strategyKey);
 		clearEliminated(tracked.target);
 
-		// Re-enable selection now that the choice is no longer struck through.
-		tracked.target.setEliminated(false);
+		// Re-enable selection now that the choice is no longer struck through,
+		// unless the masking mode blocks it.
+		if (!this.modeBlocked.has(key)) tracked.target.setEliminated(false);
 
 		tracked.toggle?.setPressed(false);
 
@@ -454,10 +524,11 @@ export class AnswerEliminatorCore {
 	 * them, so no input is left disabled.
 	 */
 	private restoreAllSelectable(): void {
-		for (const key of this.eliminated) {
+		for (const key of new Set([...this.eliminated, ...this.modeBlocked])) {
 			const tracked = this.choices.get(key);
 			tracked?.target.setEliminated(false);
 		}
+		this.modeBlocked.clear();
 	}
 
 	/**
@@ -476,7 +547,8 @@ export class AnswerEliminatorCore {
 	/**
 	 * The single rule for a choice's toggle:
 	 * - A struck-through choice always keeps its toggle (so it can be undone),
-	 *   even when the feature is toggled off.
+	 *   even when the feature is toggled off, except in the masking mode, where
+	 *   it is restored only with the mode on.
 	 * - When the feature is off, a non-struck choice's toggle leaves the layout.
 	 * - When the feature is on, a non-struck choice hides its toggle while it
 	 *   is selected (a selected answer must not be eliminable), keeping its
@@ -489,7 +561,9 @@ export class AnswerEliminatorCore {
 		key: string,
 		tracked: TrackedChoice,
 	): "shown" | "reserved" | "removed" {
-		if (this.eliminated.has(key)) return "shown";
+		if (this.eliminated.has(key)) {
+			return this.interaction === "mode" && !this.active ? "removed" : "shown";
+		}
 		if (!this.active) return "removed";
 		if (tracked.target.isSelected()) return "reserved";
 		return tracked.target.canEliminate() ? "shown" : "removed";
@@ -515,7 +589,10 @@ export class AnswerEliminatorCore {
 	 */
 	private refreshSelectionState(): void {
 		for (const [key, tracked] of this.choices) {
-			if (!tracked.owner && this.eliminated.has(key)) {
+			if (
+				!tracked.owner &&
+				(this.eliminated.has(key) || this.modeBlocked.has(key))
+			) {
 				tracked.target.setEliminated(true);
 			}
 			this.updateButtonVisibility(key);
@@ -595,6 +672,17 @@ export class AnswerEliminatorCore {
 		for (const [key, before] of previous) {
 			if (next.get(key) === before) continue;
 			before.toggle?.destroy();
+			// The masking mode's block carries over as an elimination does: an
+			// element that supplied the replacement still holds it; a new instance
+			// or a legacy choice is blocked again below, by `syncModeBlocks`.
+			if (this.modeBlocked.delete(key)) {
+				const replacement = next.get(key);
+				if (replacement && before.owner && replacement.owner === before.owner) {
+					this.modeBlocked.add(key);
+				} else if (!replacement && !this.eliminated.has(key)) {
+					before.target.setEliminated(false);
+				}
+			}
 			if (!this.eliminated.delete(key)) continue;
 			this.strategy.remove(before.strategyKey);
 			clearEliminated(before.target);
@@ -609,7 +697,7 @@ export class AnswerEliminatorCore {
 			if (before === tracked) {
 				const toggle = tracked.toggle;
 				if (toggle && toggle.element.parentElement !== tracked.target.container) {
-					toggle.mount(tracked.target.container);
+					this.mountToggle(toggle, tracked);
 				}
 				if (this.eliminated.has(key) === wanted) {
 					this.updateButtonVisibility(key);
@@ -623,14 +711,16 @@ export class AnswerEliminatorCore {
 			const toggle = this.createToggle(key, tracked);
 			tracked.toggle = toggle;
 			this.updateButtonVisibility(key);
-			// In flow as the container's last child: the element's own layout
-			// decides where it lands.
-			toggle.mount(tracked.target.container);
+			this.mountToggle(toggle, tracked);
 			const ownerHolds =
 				held.has(key) && !!before?.owner && before.owner === tracked.owner;
 			if (wanted && this.applyElimination(key, tracked, !ownerHolds)) continue;
-			if (ownerHolds) tracked.target.setEliminated(false);
+			if (ownerHolds && !this.modeBlocked.has(key)) {
+				tracked.target.setEliminated(false);
+			}
 		}
+
+		this.syncModeBlocks();
 
 		if (focusedKey !== null) {
 			const toggle = this.choices.get(focusedKey)?.toggle;
@@ -734,8 +824,9 @@ export class AnswerEliminatorCore {
 		this.detachSelectionListener();
 		this.focusedKey = null;
 
-		for (const { toggle } of this.choices.values()) {
+		for (const { toggle, target } of this.choices.values()) {
 			toggle?.destroy();
+			target.container.removeAttribute(COVER_HOST_ATTR);
 		}
 		this.choices.clear();
 	}
@@ -761,10 +852,13 @@ export class AnswerEliminatorCore {
 	 * (non-selectable) input, and a visible/usable eliminate button all remain
 	 * so the student can still undo them. Only the eliminate buttons for
 	 * choices that are NOT struck through are hidden. Nothing is destroyed, so
-	 * toggling the feature back on simply re-reveals the hidden buttons.
+	 * toggling the feature back on simply re-reveals the hidden buttons. The
+	 * masking mode ends: the other choices become selectable again, and the
+	 * struck ones lose their buttons until it is back on.
 	 */
 	cleanup(): void {
 		this.active = false;
+		this.syncModeBlocks();
 		this.refreshSelectionState();
 	}
 
@@ -785,6 +879,8 @@ function createStrategy(type: string): EliminationStrategy {
 			return new MaskStrategy();
 		case "cross":
 			return new CrossStrategy();
+		case "hatch":
+			return new HatchStrategy();
 		default:
 			return new StrikethroughStrategy();
 	}

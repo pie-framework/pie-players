@@ -561,6 +561,18 @@ reset hands back `--pie-button-bg` and `--pie-button-color`, which the NDS
 toggle's fill and glyph take through the palette bridge. Host C places no
 eliminator, and Host M's checkout holds only a build.
 
+The answer eliminator's opt-in masking mode was assessed on 2026-12-10 against
+every recorded checkout, Hosts P and S on their preloaded-player branches, and
+does not advance the verification date. It adds `hatch` to `strategy`, an
+`interaction` attribute (`toggle` by default, `mode` for masking), the same two
+keys on `ToolParameterMap.answerEliminator`, and `components.css` rules that
+match only the new `pie-answer-eliminator-hatched` class, the
+`pie-answer-eliminator-toggle--cover` toggle and the
+`data-pie-answer-eliminator-cover` container attribute. No host source sets
+`strategy`, `interaction` or eliminator tool parameters, reads
+`ToolParameterMap`, or styles an eliminator hook. Hosts R and S place the
+eliminator and keep the default strikethrough toggle unchanged.
+
 On 2026-11-17 the section player's `./browser` build began exporting
 `SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT` and
 `createUniversalPersonalNeedsProfile`, and `pie-theme` began exporting

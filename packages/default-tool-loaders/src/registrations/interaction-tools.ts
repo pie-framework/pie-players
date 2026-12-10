@@ -26,11 +26,17 @@ import {
 import { resolveOverlayElement } from "./overlay-element-cache.js";
 import { resolveToolbarFaGlyph } from "./toolbar-glyphs.js";
 
-type EliminationStrategy = "strikethrough" | "cross" | "mask";
+type EliminationStrategy = "strikethrough" | "cross" | "mask" | "hatch";
 
 /** The policy parameters' `strategy`, defaulting to strikethrough. */
 const normalizeEliminationStrategy = (value: unknown): EliminationStrategy =>
-	value === "cross" || value === "mask" ? value : "strikethrough";
+	value === "cross" || value === "mask" || value === "hatch"
+		? value
+		: "strikethrough";
+
+/** The policy parameters' `interaction`, defaulting to a toggle per choice. */
+const normalizeEliminationInteraction = (value: unknown): "toggle" | "mode" =>
+	value === "mode" ? "mode" : "toggle";
 
 /** The AfA PNP 3.0 support term an element declares to take the eliminator. */
 const ANSWER_MASKING = "answer-masking";
@@ -237,11 +243,14 @@ export const answerEliminatorToolRegistration: ToolRegistration = {
 					elementIds?: readonly string[];
 				},
 		);
+		const parameters = toolbarContext.getToolParameters?.("answerEliminator");
 		overlay.setAttribute(
 			"strategy",
-			normalizeEliminationStrategy(
-				toolbarContext.getToolParameters?.("answerEliminator")?.strategy,
-			),
+			normalizeEliminationStrategy(parameters?.strategy),
+		);
+		overlay.setAttribute(
+			"interaction",
+			normalizeEliminationInteraction(parameters?.interaction),
 		);
 
 		const icon =

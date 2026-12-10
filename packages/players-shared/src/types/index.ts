@@ -708,7 +708,15 @@ export interface AssessmentSettings {
  */
 export interface ToolParameterMap {
 	calculator: { type?: "basic" | "scientific" | "graphing" };
-	answerEliminator: { strategy?: "strikethrough" | "cross" | "mask" };
+	/**
+	 * `strategy` paints an eliminated choice; `interaction: "mode"` makes the
+	 * tool a masking mode, where the whole choice is the toggle and no choice
+	 * can be selected while it is on.
+	 */
+	answerEliminator: {
+		strategy?: "strikethrough" | "cross" | "mask" | "hatch";
+		interaction?: "toggle" | "mode";
+	};
 	signLanguage: { signLang?: string };
 	/**
 	 * `language` is the BCP 47 content language the learner reads items in. A

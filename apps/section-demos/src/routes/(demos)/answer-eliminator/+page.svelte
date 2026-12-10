@@ -5,7 +5,8 @@
 	 * `answerEliminator`, AfA's `answer-masking`; the strategy is a tool parameter in the assessment's
 	 * settings, the toggle style the toolkit's `nds-icons`, and the mode the item
 	 * players' `env`. Each control is mirrored in the URL, so a state can be
-	 * linked: `?strategy=mask&nds=1&mode=evaluate`.
+	 * linked: `?strategy=mask&nds=1&mode=evaluate`, or Learnosity's masking look
+	 * and behaviour with `?strategy=hatch&interaction=mode`.
 	 */
 	import { browser } from '$app/env';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -34,7 +35,12 @@
 	const STRATEGIES = [
 		{ value: 'strikethrough', label: 'Strike through' },
 		{ value: 'cross', label: 'Cross' },
-		{ value: 'mask', label: 'Mask' }
+		{ value: 'mask', label: 'Mask' },
+		{ value: 'hatch', label: 'Hatch' }
+	] as const;
+	const INTERACTIONS = [
+		{ value: 'toggle', label: 'Toggle per choice' },
+		{ value: 'mode', label: 'Masking mode' }
 	] as const;
 	const MODES = [
 		{ value: 'gather', label: 'Gather' },
@@ -42,9 +48,13 @@
 	] as const;
 	type Strategy = (typeof STRATEGIES)[number]['value'];
 	type Mode = (typeof MODES)[number]['value'];
+	type Interaction = (typeof INTERACTIONS)[number]['value'];
 
 	let strategy = $state<Strategy>(
 		getUrlEnumParam('strategy', STRATEGIES.map(({ value }) => value), 'strikethrough')
+	);
+	let interaction = $state<Interaction>(
+		getUrlEnumParam('interaction', INTERACTIONS.map(({ value }) => value), 'toggle')
 	);
 	let mode = $state<Mode>(getUrlEnumParam('mode', MODES.map(({ value }) => value), 'gather'));
 	let ndsIcons = $state(getUrlEnumParam('nds', ['0', '1'], '0') === '1');
@@ -58,6 +68,7 @@
 		if (!routerReady) return;
 		const url = new URL(window.location.href);
 		url.searchParams.set('strategy', strategy);
+		url.searchParams.set('interaction', interaction);
 		url.searchParams.set('mode', mode);
 		url.searchParams.set('nds', ndsIcons ? '1' : '0');
 		if (url.href !== window.location.href) goto(url, { shallow: true, replace: true });
@@ -83,7 +94,7 @@
 		id: 'section-demos.answer-eliminator',
 		name: 'Answer Eliminator',
 		personalNeedsProfile: { supports: ['answerEliminator'] },
-		settings: { toolParameters: { answerEliminator: { strategy } } }
+		settings: { toolParameters: { answerEliminator: { strategy, interaction } } }
 	} as AssessmentEntity);
 
 	const playerConfig = withDemoLoaderOptions<{ loaderOptions?: Record<string, unknown> }>({});
@@ -117,6 +128,15 @@
 				{#each STRATEGIES as option (option.value)}
 					<label>
 						<input type="radio" name="answer-eliminator-strategy" value={option.value} bind:group={strategy} />
+						{option.label}
+					</label>
+				{/each}
+			</fieldset>
+			<fieldset>
+				<legend>Interaction</legend>
+				{#each INTERACTIONS as option (option.value)}
+					<label>
+						<input type="radio" name="answer-eliminator-interaction" value={option.value} bind:group={interaction} />
 						{option.label}
 					</label>
 				{/each}

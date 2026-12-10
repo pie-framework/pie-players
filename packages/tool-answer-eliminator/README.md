@@ -5,7 +5,8 @@ Test-taking strategy tool that allows students to eliminate answer choices they 
 ## Features
 
 - **Element-Level State**: Answer eliminations tracked per PIE element (not per item)
-- **Visual Feedback**: Strikethrough, cross-out or mask styling for eliminated choices
+- **Visual Feedback**: Strikethrough, cross-out, mask or hatch styling for eliminated choices
+- **Masking mode**: An opt-in interaction where the whole choice is the toggle, for parity with Learnosity's Response Masking
 - **Global Uniqueness**: Uses composite keys for state management across sections
 - **Separate from session data**: Eliminations never enter the PIE session; the coordinator's `saveToolState` hook persists them ([Persistence Integration](#persistence-integration))
 - **ElementToolStateStore Integration**: Works with Assessment Toolkit's state management
@@ -87,8 +88,9 @@ For a custom layout inside the toolkit. The tool detects choices under the item 
 | Property | Attribute | Type | Default | Description |
 |----------|-----------|------|---------|-------------|
 | `visible` | `visible` | `boolean` | `false` | Shows the elimination buttons; the toolbar toggle sets it |
+| `interaction` | `interaction` | `'toggle' \| 'mode'` | `'toggle'` | How the learner eliminates ([Masking mode](#5-masking-mode)); any other value uses `toggle`. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.interaction`, which overrides the attribute |
 | `alwaysOn` | `always-on` | `boolean` | `false` | Shows the buttons regardless of `visible`, for a profile-based accommodation |
-| `strategy` | `strategy` | `'strikethrough' \| 'cross' \| 'mask'` | `'strikethrough'` | Elimination styling ([Visual Feedback](#3-visual-feedback)); any other value uses `strikethrough`. A change repaints eliminated choices in place, with the tool on or off. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.strategy` in the profile, the assessment's `settings` or the item's `settings` ([PNP configuration](../assessment-toolkit/docs/PNP_CONFIGURATION.md)), which overrides the attribute |
+| `strategy` | `strategy` | `'strikethrough' \| 'cross' \| 'mask' \| 'hatch'` | `'strikethrough'` | Elimination styling ([Visual Feedback](#3-visual-feedback)); any other value uses `strikethrough`. A change repaints eliminated choices in place, with the tool on or off. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.strategy` in the profile, the assessment's `settings` or the item's `settings` ([PNP configuration](../assessment-toolkit/docs/PNP_CONFIGURATION.md)), which overrides the attribute |
 | `elementStateKeys` | | `Record<string, string>` | `{}` | Composite key `assessmentId:sectionId:attemptId:itemId:elementId` per PIE element, by model id, into the runtime context's element tool state store. A choice is tracked under its nearest ancestor with a listed id and persists under that key; choices outside a listed element are kept in memory only |
 | `elementIds` | | `string[]` | unset | Model ids of the PIE elements whose choices take a toggle; unset, every element's do. A choice belongs to an element when that element or one of its ancestors up to the item has a listed id. The toolbar sets it from the host's element list |
 
@@ -258,6 +260,7 @@ The core owns the eliminated state: it sets `data-pie-answer-eliminated="true"` 
 | `strikethrough` (default) | A line through each line of text, an X over each image, and a line or an X over rendered math |
 | `cross` | An X corner to corner over block content, and a line through each line box of inline content |
 | `mask` | Dims and blurs the content |
+| `hatch` | A hatched box over the whole choice, control included, with its text dimmed further |
 
 Every strategy also dims the content, so elimination survives a strike colour the learner cannot tell from the text. The dim stops at the content, so the toggle and its focus ring keep their contrast; under a colour scheme it is lighter, since the scheme certifies a contrast a full dim breaks.
 
@@ -283,6 +286,12 @@ Each choice gets a toggle (class `pie-answer-eliminator-toggle`) appended as its
 The plain toggle (`pie-answer-eliminator-toggle--plain`) is sized in `em` of the surrounding text, 28px at a 16px base, and paints from the shared trigger tokens: `--pie-tool-trigger-background` then `--pie-button-background-color`, `--pie-button-color`, `--pie-button-border` and `--pie-button-focus-outline` at rest, `--pie-button-hover-background-color` and a border and ring in `--pie-button-hover-border` on hover, and, pressed, the calculator and TTS triggers' `--pie-tool-trigger-active-background`, `--pie-tool-trigger-active-border-color` and `--pie-tool-trigger-active-color`. The pressed glyph defaults to `--pie-white`, which every theme pairs with `--pie-primary`, and a pressed toggle darkens to `--pie-primary-dark` on hover. With `ndsIcons` set in the runtime context, the `nds-icons` attribute on the players, the toggle is the NDS icon button (`pie-answer-eliminator-toggle--nds`), loaded on first use, with its palette bridged to the same tokens. It keeps its accent when pressed, as in the NDS design: the turned glyph and `aria-pressed` carry the state, and the button owns the fill the pressed tokens are chosen against. Disabled, the plain toggle takes the NDS button's treatment, half opacity and a `not-allowed` cursor. Forced colours fill a pressed toggle with `Highlight` and paint a disabled one `GrayText`. The toggle's transitions and the cross wipe run only under `prefers-reduced-motion: no-preference`.
 
 The toggle's accessible name ("Eliminate {choice}", the same pressed or not, with "Unlabeled choice" standing in for a choice without text) and the "(eliminated)" announcement come from the players' catalog under `tools.answerEliminator`, in the interface locale of the runtime context. Both carry that locale's `lang` and `dir` while the choice content keeps its own, and a locale change relabels them in place without dropping eliminations.
+
+### 5. Masking mode
+
+`interaction="mode"` makes the tool a masking mode, the interaction of Learnosity's Response Masking, for hosts that want parity with it; with `strategy="hatch"` it also takes that look. It is opt-in: the default is a toggle beside each choice.
+
+While the tool is on, each choice's toggle is a transparent button laid over the whole choice (`pie-answer-eliminator-toggle--cover`, in a container marked `data-pie-answer-eliminator-cover`), so a click anywhere on the choice eliminates or restores it, and hover outlines the choice. The toggle keeps its name and `aria-pressed`, and the choices stay in the accessibility tree. The tool blocks selecting every choice through `setEliminated(true)`, so the learner answers with the tool off; a selected choice offers no toggle, as in toggle mode. Turning the tool off lifts the block from the choices that are not eliminated and removes every toggle: an eliminated choice stays blocked and is restored only with the tool on again. The cover is always the plain button, `nds-icons` included.
 
 ## Cleanup
 

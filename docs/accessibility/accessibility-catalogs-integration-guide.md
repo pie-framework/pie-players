@@ -359,11 +359,11 @@ text outside alternates read as written.
   the equation highlights whole. When the speech engine cannot read a part, the
   equation is read whole. A blank deeper in, such as a fraction's
   numerator, cannot be cut at: it reads as the speech engine's own "empty",
-  in its language, and is never named. A blank in a script, such as the
-  exponent of `10^\square`, stays as drawn and is named, since a speech engine
-  says nothing for an empty script and `10^\square = 1000` would read "10
-  equals 1000".
-  Neither says the box's name ("white medium square"). Text in math that is
+  in its language. Neither a cut nor a deeper blank says the box's name
+  ("white medium square"). A blank in a script, such as the exponent of
+  `10^\square`, reads as a box and is named, whatever marks draw it, since a
+  speech engine says nothing for an empty script and `10^\square = 1000` would
+  read "10 equals 1000". Text in math that is
   only space, such as TeX's `\ `, goes unspoken; a speech engine reads it as
   "empty".
 - **What an `aria-label` speaks for is read as shown.** Content hidden with

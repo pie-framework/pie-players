@@ -108,6 +108,17 @@ describe("answer blanks math draws as boxes", () => {
 		).toBeNull();
 	});
 
+	test("reads a gap drawn in an exponent as a box", () => {
+		const parts = speakableMathPartsOf(
+			'<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>10</mn><mtext>___</mtext></msup><mo>=</mo><mn>1000</mn></math>',
+		);
+		expect(parts).toHaveLength(1);
+		const [part] = parts ?? [];
+		const mathml = part && "mathml" in part ? part.mathml : "";
+		expect(mathml).toContain("<mn>10</mn><mi>□</mi></msup>");
+		expect(mathml).not.toContain("___");
+	});
+
 	test("pauses at a line of several marks under space", async () => {
 		expect(
 			await chunksOf(

@@ -13,6 +13,11 @@ const TOKEN_ELEMENTS = new Set(["mi", "mn", "mo", "mtext"]);
 
 const nameOf = (element: Element): string => element.localName.toLowerCase();
 
+/** Whether `element` is a token holding one box. */
+const isBox = (element: Element): boolean =>
+	TOKEN_ELEMENTS.has(nameOf(element)) &&
+	BOX_BLANK.test((element.textContent ?? "").trim());
+
 /**
  * Whether `element` draws an answer blank: a token holding one box or a gap
  * drawn as in text, such as `\text{___}`; a `menclose` box around nothing, a
@@ -21,7 +26,7 @@ const nameOf = (element: Element): string => element.localName.toLowerCase();
 const isBoxBlank = (element: Element): boolean => {
 	const name = nameOf(element);
 	const text = (element.textContent ?? "").trim();
-	if (TOKEN_ELEMENTS.has(name)) return BOX_BLANK.test(text) || isDrawnGap(text);
+	if (TOKEN_ELEMENTS.has(name)) return isBox(element) || isDrawnGap(text);
 	if (name === "munder") {
 		const [base, line] = Array.from(element.children);
 		const mark = (line?.textContent ?? "").trim();
@@ -107,7 +112,7 @@ const MAY_NEED_PREPARING = new RegExp(
  * read-aloud pauses there as at a blank drawn in text; null when it needs no
  * change. A blank deeper in, such as a fraction's numerator, cannot be cut at:
  * it reads as the speech engine's "empty", unnamed, but in a script, such as an
- * exponent, as the box it is. Text that is only space,
+ * exponent, as a box, named. Text that is only space,
  * such as TeX's `\ `, which a speech engine also reads as "empty", goes
  * unspoken.
  */
@@ -128,18 +133,25 @@ export const speakableMathPartsOf = (
 	const unspoken = Array.from(math.getElementsByTagName("*")).filter(
 		(element) =>
 			!blanks.some((blank) => blank.contains(element)) &&
-			((isBoxBlank(element) && !inScriptOf(element, math)) ||
+			((isBoxBlank(element) && !(isBox(element) && inScriptOf(element, math))) ||
 				(nameOf(element) === "mtext" && !element.textContent?.trim())),
 	);
 	if (unspoken.length === 0 && blanks.length === 0) return null;
 	// A blank deeper in reads as the speech engine's own "empty", in its
-	// language; nothing in its place reads "denominator equals 1". A blank in a
-	// script, which nothing can stand for, stays as drawn.
+	// language; nothing in its place reads "denominator equals 1". A speech
+	// engine says nothing for an empty script, so a blank in one is a box, which
+	// it names, whatever marks draw it.
 	const placeholders: Element[] = [];
 	for (const element of unspoken) {
 		if (!element.isConnected) continue;
 		if (nameOf(element) === "mtext" && !element.textContent?.trim()) {
 			element.replaceWith(parsed.createElementNS(math.namespaceURI, "mrow"));
+			continue;
+		}
+		if (inScriptOf(element, math)) {
+			const box = parsed.createElementNS(math.namespaceURI, "mi");
+			box.textContent = "□";
+			element.replaceWith(box);
 			continue;
 		}
 		const placeholder = parsed.createElementNS(math.namespaceURI, "mspace");

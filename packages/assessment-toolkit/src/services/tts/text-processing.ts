@@ -256,6 +256,13 @@ const shownTextOf = (element: Element): string => {
 };
 
 /**
+ * Boxes an answer blank is drawn with: `\square` and `\Box` (◻), MathML's `□`,
+ * the rectangle `▭`, `⬜`, `☐`, `▢`, `◽` and the dotted `⬚`. Unicode classes
+ * these as symbols like any other, so they are listed.
+ */
+export const BOXES = "□▭▢◻◽☐⬚⬜";
+
+/**
  * A gap drawn in text: a run of underscores or dashes, spaces between them
  * allowed (`_____`, `---`, `_ _ _`), or brackets holding only such a run or
  * space (`( )`, `（　）`, `( ___ )`). Unicode classes, so every script's marks
@@ -263,10 +270,19 @@ const shownTextOf = (element: Element): string => {
  * opening and closing punctuation. In a sentence a run takes three marks, or
  * two when one is a connector: two dashes are punctuation, as in `5 - -3`,
  * `It was--` or Chinese `——`, and brackets around one, as in `(-)`, name a
- * key.
+ * key. Boxes are a gap in an equation written as text, beside a digit or a
+ * math sign (`□ + 3 = 5`), as math draws one; beside words, as in "count the
+ * □", a box is a shape.
  */
-const DRAWN_GAP_CANDIDATE =
-	/[\p{Pc}\p{Pd}](?:\s*[\p{Pc}\p{Pd}])+|\p{Ps}[\s\p{Pc}\p{Pd}]+\p{Pe}/gu;
+const DRAWN_GAP_CANDIDATE = new RegExp(
+	[
+		"[\\p{Pc}\\p{Pd}](?:\\s*[\\p{Pc}\\p{Pd}])+",
+		"\\p{Ps}[\\s\\p{Pc}\\p{Pd}]+\\p{Pe}",
+		`(?<=[\\p{Sm}\\p{Nd}\\-][\\s\\p{Ps}]*)[${BOXES}](?:\\s*[${BOXES}])*`,
+		`[${BOXES}](?:\\s*[${BOXES}])*(?=[\\s\\p{Pe}]*[\\p{Sm}\\p{Nd}\\-])`,
+	].join("|"),
+	"gu",
+);
 
 const drawsGap = (run: string): boolean => {
 	const marks = run.match(/[\p{Pc}\p{Pd}]/gu)?.length ?? 0;
@@ -278,6 +294,15 @@ export const drawnGapRunsOf = (text: string): Array<[number, number]> =>
 	Array.from(text.matchAll(DRAWN_GAP_CANDIDATE))
 		.filter((match) => drawsGap(match[0]))
 		.map((match) => [match.index, match.index + match[0].length]);
+
+/** `text` with each drawn gap as spaces, as read-aloud reads it. */
+export const withoutDrawnGaps = (text: string): string => {
+	let out = text;
+	for (const [start, end] of drawnGapRunsOf(text)) {
+		out = out.slice(0, start) + " ".repeat(end - start) + out.slice(end);
+	}
+	return out;
+};
 
 /**
  * Whether `shown`, in an element of its own, is only a drawn gap: two or more
@@ -291,6 +316,159 @@ export const isDrawnGap = (shown: string): boolean =>
 	((shown.match(/[\p{Pc}\p{Pd}]/gu)?.length ?? 0) >= 2 ||
 		/\p{Ps}\s+\p{Pe}/u.test(shown));
 
+const HOLDS_BOX = new RegExp(`[${BOXES}]`, "u");
+
+const MAY_DRAW_GAP = new RegExp(`[\\p{Pc}\\p{Pd}\\p{Ps}\\p{Pe}${BOXES}]`, "u");
+
+/** What a gap is drawn with, and the space between. */
+const GAP_CHARACTER = new RegExp(`[\\s\\p{Pc}\\p{Pd}\\p{Ps}\\p{Pe}${BOXES}]`, "u");
+
+/** Stands for what shows no text in a line, such as an image or an equation. */
+const OBJECT = "￼";
+
+/** Content in a line that shows no text, and ends any gap drawn beside it. */
+const SHOWS_NO_TEXT =
+	"img, svg, canvas, video, audio, iframe, object, embed, input, select, textarea, button, br";
+
+/** How `element` lays out; inline where nothing says, as an element is by default. */
+const displayOf = (element: Element): string =>
+	(typeof window !== "undefined" &&
+		window.getComputedStyle(element).display) ||
+	"inline";
+
+/** Whether `element` lays out on a line of its own, out of the text around it. */
+const isOwnLine = (element: Element): boolean => {
+	if (typeof window === "undefined") return true;
+	const display = displayOf(element);
+	return display !== "inline" && display !== "contents";
+};
+
+type LinePieces = {
+	pieces: Array<string | Text>;
+	indexOf: Map<Text, number>;
+};
+
+// A read asks after every text node of a line in one task, so a line's pieces
+// are walked once per task.
+let linePiecesThisTask: Map<Element, LinePieces> | null = null;
+
+/**
+ * What `line` shows, in order: its text nodes, and `OBJECT` for each thing in
+ * it that shows no text.
+ */
+const piecesOfLine = (line: Element): LinePieces => {
+	if (!linePiecesThisTask) {
+		linePiecesThisTask = new Map();
+		queueMicrotask(() => {
+			linePiecesThisTask = null;
+		});
+	}
+	const known = linePiecesThisTask.get(line);
+	if (known) return known;
+	const pieces: Array<string | Text> = [];
+	const indexOf = new Map<Text, number>();
+	walkFlatTree(line, (node) => {
+		if (node.nodeType === 3) {
+			indexOf.set(node as Text, pieces.length);
+			pieces.push(node as Text);
+			return undefined;
+		}
+		if (node === line || node.nodeType !== 1) return undefined;
+		const element = node as Element;
+		if (sightVisibilityOf(element) !== "shown") return "skip";
+		if (
+			element.matches?.(SHOWS_NO_TEXT) ||
+			element.matches?.(MATH_ELEMENTS) ||
+			explicitBreakMsOf(element) !== null ||
+			isOwnLine(element)
+		) {
+			pieces.push(OBJECT);
+			return "skip";
+		}
+		return undefined;
+	});
+	const walked = { pieces, indexOf };
+	linePiecesThisTask.set(line, walked);
+	return walked;
+};
+
+/**
+ * The text shown in `textNode`'s line on each side of it, as far as a gap drawn
+ * across both reaches, and the first character past it. Markup within a line,
+ * such as `__<b>_</b>`, splits a gap into text nodes; what shows no text, such
+ * as an image, an equation or an answer blank, ends it.
+ */
+const shownTextAround = (textNode: Text): { before: string; after: string } => {
+	let line: Element | null = flatTreeParentElement(textNode);
+	while (line && !isOwnLine(line)) {
+		const parent = flatTreeParentElement(line);
+		if (!parent) break;
+		line = parent;
+	}
+	if (!line) return { before: "", after: "" };
+	const { pieces, indexOf } = piecesOfLine(line);
+	const at = indexOf.get(textNode);
+	if (at === undefined) return { before: "", after: "" };
+	const textOf = (piece: string | Text) =>
+		typeof piece === "string" ? piece : piece.data;
+	let before = "";
+	for (let index = at - 1; index >= 0; index--) {
+		const text = textOf(pieces[index]);
+		let start = text.length;
+		while (start > 0 && GAP_CHARACTER.test(text[start - 1])) start--;
+		before = text.slice(Math.max(0, start - 1)) + before;
+		if (start > 0) break;
+	}
+	let after = "";
+	for (let index = at + 1; index < pieces.length; index++) {
+		const text = textOf(pieces[index]);
+		let end = 0;
+		while (end < text.length && GAP_CHARACTER.test(text[end])) end++;
+		after += text.slice(0, end + 1);
+		if (end < text.length) break;
+	}
+	return { before, after };
+};
+
+/**
+ * Whether a gap drawn in `text` may reach past its start or end: it starts with
+ * a mark or a closing bracket, or ends with a mark or an opening one, or holds
+ * a box, which the sign beside it may be past either edge.
+ */
+const mayReachPastEdge = (text: string): boolean => {
+	const trimmed = text.trim();
+	if (!trimmed) return false;
+	if (HOLDS_BOX.test(trimmed)) return true;
+	return (
+		/^[\p{Pc}\p{Pd}\p{Pe}]/u.test(trimmed) ||
+		/[\p{Pc}\p{Pd}\p{Ps}]$/u.test(trimmed)
+	);
+};
+
+/**
+ * The part of each drawn gap in `textNode`, as `[start, end)` offsets into it,
+ * and whether the gap ends there: a gap split across text nodes, as by markup
+ * within a line, is one gap.
+ */
+export const drawnGapsIn = (
+	textNode: Text,
+): Array<{ start: number; end: number; endsHere: boolean }> => {
+	const raw = textNode.textContent || "";
+	if (!MAY_DRAW_GAP.test(raw)) return [];
+	const { before, after } = mayReachPastEdge(raw)
+		? shownTextAround(textNode)
+		: { before: "", after: "" };
+	const from = before.length;
+	const to = from + raw.length;
+	return drawnGapRunsOf(before + raw + after)
+		.filter(([start, end]) => end > from && start < to)
+		.map(([start, end]) => ({
+			start: Math.max(start, from) - from,
+			end: Math.min(end, to) - from,
+			endsHere: end <= to,
+		}));
+};
+
 /**
  * `textNode`'s text as read-aloud reads it: each drawn gap's marks as spaces,
  * so a voice never names them ("underscore") and every offset still indexes
@@ -298,10 +476,11 @@ export const isDrawnGap = (shown: string): boolean =>
  */
 export const speakableTextOf = (textNode: Text): string => {
 	const raw = textNode.textContent || "";
-	if (!/[\p{Pc}\p{Pd}\p{Ps}]/u.test(raw)) return raw;
-	return raw.replace(DRAWN_GAP_CANDIDATE, (run) =>
-		drawsGap(run) ? " ".repeat(run.length) : run,
-	);
+	let out = raw;
+	for (const { start, end } of drawnGapsIn(textNode)) {
+		out = out.slice(0, start) + " ".repeat(end - start) + out.slice(end);
+	}
+	return out;
 };
 
 /**
@@ -322,6 +501,34 @@ const isHiddenDrawnGap = (element: Element): boolean =>
 	!flatQuerySelector(element, MATH_ELEMENTS) &&
 	sightVisibilityOf(element) === "shown" &&
 	isDrawnGap(shownTextOf(element));
+
+/**
+ * Whether `element` is an answer blank drawn as a line under space, within a
+ * line of text: `<u>&nbsp;&nbsp;&nbsp;</u>`, or an inline box with a bottom
+ * border and only space in it.
+ */
+const isLineUnderSpace = (element: Element): boolean => {
+	if (typeof window === "undefined" || element.textContent?.trim()) return false;
+	if (
+		element.children.length > 0 ||
+		element.matches?.(SHOWS_NO_TEXT) ||
+		element.closest?.(MATH_ELEMENTS)
+	) {
+		return false;
+	}
+	const style = window.getComputedStyle(element);
+	const display = displayOf(element);
+	if (!display.startsWith("inline")) return false;
+	const underlined =
+		element.localName === "u" ||
+		/underline/.test(style.textDecorationLine || style.textDecoration || "");
+	const bordered =
+		!["", "none", "hidden"].includes(style.borderBottomStyle) &&
+		Number.parseFloat(style.borderBottomWidth || "0") > 0;
+	// An underline draws under text only, so it needs space to draw under.
+	return (bordered && (display !== "inline" || !!element.textContent)) ||
+		(underlined && !!element.textContent);
+};
 
 /** The counterpart of `element` when it is a screen-reader alternate. */
 const screenReaderAlternateCounterpart = (element: Element): Element | null => {
@@ -689,6 +896,9 @@ export const silentBreakMsOf = (
 			holdsSpokenText(element, root)
 			? null
 			: explicit;
+	}
+	if (isLineUnderSpace(element)) {
+		return isNodeExcludedFromSpeech(element, root) ? null : DRAWN_BLANK_BREAK_MS;
 	}
 	if (!isHiddenDrawnGap(element)) return null;
 	// The gap is hidden from assistive technology on purpose; what hides it from

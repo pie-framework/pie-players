@@ -520,3 +520,92 @@ describe("highlighting a screen-reader alternate", () => {
 		expect(rangeShowingScreenReaderAlternates(range)).toBe(range);
 	});
 });
+
+describe("answer blanks drawn in text", () => {
+	const segmentsOf = (markup: string) =>
+		speechPlanOf(render(markup)).map((segment) => segment.text);
+
+	test.each([
+		["markup within it", "<p>I have a __<b>_</b> of shoes.</p>"],
+		["marks each in its own element", "<p>I have a <u>_</u><u>_</u><u>_</u> of shoes.</p>"],
+		["brackets around underlined space", "<p>I have a (<u>&nbsp;&nbsp;</u>) of shoes.</p>"],
+	])("pauses once at a gap split by %s, its marks unread", (_form, markup) => {
+		expect(segmentsOf(markup)).toEqual(["I have a", "of shoes."]);
+	});
+
+	test("leaves two dashes split by markup as punctuation", () => {
+		expect(segmentsOf("<p>So 5 -<b>-3</b> is 8.</p>")).toEqual(["So 5 --3 is 8."]);
+	});
+
+	test("ends a gap at an image beside it", () => {
+		expect(segmentsOf('<p>It is _<img alt="">__ now.</p>')).toEqual([
+			"It is _",
+			"now.",
+		]);
+	});
+
+	test("pauses at a box in an equation written as text", () => {
+		expect(segmentsOf("<p>Find the number: 3 + □ = 5.</p>")).toEqual([
+			"Find the number: 3 +",
+			"= 5.",
+		]);
+	});
+
+	test("pauses at a box marked up apart from its equation", () => {
+		expect(segmentsOf("<p>Solve 12 ÷ <b>☐</b> = 4 now.</p>")).toEqual([
+			"Solve 12 ÷",
+			"= 4 now.",
+		]);
+	});
+
+	test("reads a box beside words as a shape", () => {
+		expect(segmentsOf("<p>Count each □ in the row.</p>")).toEqual([
+			"Count each □ in the row.",
+		]);
+	});
+
+	test.each([
+		["an underline", "<p>I have a <u>&nbsp;&nbsp;&nbsp;&nbsp;</u> of shoes.</p>"],
+		[
+			"a bottom border",
+			'<p>I have a <span style="display:inline-block;width:4em;border-bottom:1px solid"></span> of shoes.</p>',
+		],
+	])("pauses at a blank drawn as %s under space", (_form, markup) => {
+		expect(segmentsOf(markup)).toEqual(["I have a", "of shoes."]);
+	});
+
+	test("takes no pause at underlined words or a bordered block", () => {
+		expect(
+			segmentsOf(
+				'<p>A <u>big</u> dog.</p><div style="border-bottom:1px solid"></div>',
+			),
+		).toEqual(["A big dog."]);
+	});
+});
+
+describe("whether content that is only answer blanks has anything to read", () => {
+	const itemPrompting = (prompt: string): ToolContext => ({
+		level: "item",
+		assessment: {} as any,
+		itemRef: {} as any,
+		item: {
+			config: {
+				markup: '<text-element id="m1"></text-element>',
+				elements: { "text-element": "@pie-element/text@latest" },
+				models: [{ id: "m1", element: "text-element", prompt }],
+			},
+		} as any,
+	});
+
+	test.each([
+		["drawn gaps", "<p>____ ____.</p>"],
+		["a gap split by markup", "<p>__<b>_</b></p>"],
+		["brackets around space", "<p>( &nbsp; )</p>"],
+	])("finds nothing in %s alone", (_form, prompt) => {
+		expect(hasSpokenContent(itemPrompting(prompt))).toBe(false);
+	});
+
+	test("reads words beside a gap", () => {
+		expect(hasSpokenContent(itemPrompting("<p>I have a ____.</p>"))).toBe(true);
+	});
+});

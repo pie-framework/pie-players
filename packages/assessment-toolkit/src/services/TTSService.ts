@@ -72,7 +72,7 @@ import {
 	collectVisibleTextAndMap,
 	CLOSING_PUNCTUATION_RUN,
 	DRAWN_BLANK_BREAK_MS,
-	drawnGapRunsOf,
+	drawnGapsIn,
 	explicitBreakMsOf,
 	flatTreeTextNodesWithBreaks,
 	isElementHiddenForTTS,
@@ -1620,9 +1620,9 @@ export class TTSService {
 			let gapEndsNode = false;
 			if (textNode.nodeType === 3) {
 				const speakable = speakableTextOf(textNode as Text);
-				for (const [, end] of drawnGapRunsOf(
-					(textNode as Text).textContent || "",
-				)) {
+				for (const { end, endsHere } of drawnGapsIn(textNode as Text)) {
+					// A gap markup splits pauses once, where it ends.
+					if (!endsHere) continue;
 					const resume = speakable.slice(end).search(/\S/);
 					if (resume === -1) {
 						gapEndsNode = true;

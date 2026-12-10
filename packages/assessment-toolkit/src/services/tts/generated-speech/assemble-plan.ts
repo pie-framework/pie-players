@@ -145,8 +145,25 @@ export const assembleGeneratedSpeech = async (args: {
 		// equation is read whole.
 		const parts = speakableMathPartsOf(chunk.mathml);
 		if (parts) {
+			// A blank read as space reads as the engine's "empty"; where the
+			// engine says nothing for it, the part reads it as a box, named.
+			const speakPart = async (
+				part: Extract<(typeof parts)[number], { mathml: string }>,
+			) => {
+				const [generated, unnamed] = await Promise.all([
+					speak(part.mathml),
+					part.named && part.unnamed ? speak(part.unnamed) : null,
+				]);
+				const named =
+					part.named && unnamed && generated.speechText === unnamed.speechText
+						? part.named
+						: null;
+				return named
+					? { mathml: named, ...(await speak(named)) }
+					: { mathml: part.mathml, ...generated };
+			};
 			const spoken = await Promise.all(
-				parts.map((part) => ("mathml" in part ? speak(part.mathml) : null)),
+				parts.map((part) => ("mathml" in part ? speakPart(part) : null)),
 			);
 			// A part read from its visible fallback would say the whole equation.
 			if (
@@ -168,7 +185,7 @@ export const assembleGeneratedSpeech = async (args: {
 						segment: {
 							kind: "math",
 							spokenText: generated.speechText,
-							mathml: part.mathml,
+							mathml: generated.mathml,
 							fallbackText: chunk.fallbackText,
 							visibleSpan,
 							usedFallback: false,

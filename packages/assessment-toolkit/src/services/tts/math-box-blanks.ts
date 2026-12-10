@@ -1,47 +1,108 @@
 import { canonicalizeMathML } from "./mathml-sanitization.js";
-import { isDrawnGap } from "./text-processing.js";
+import { BOXES, isDrawnGap } from "./text-processing.js";
 
-/**
- * Boxes math draws an answer blank with: `\square` and `\Box` (◻), MathML's
- * `□`, the rectangle `▭`, `⬜`, `☐`, `▢`, `◽` and the dotted `⬚`. Unicode
- * classes these as symbols like any other, so they are listed.
- */
-const BOXES = "□▭▢◻◽☐⬚⬜";
 const BOX_BLANK = new RegExp(`^[${BOXES}]$`, "u");
 
 const TOKEN_ELEMENTS = new Set(["mi", "mn", "mo", "mtext"]);
 
 const nameOf = (element: Element): string => element.localName.toLowerCase();
 
+/** The text `element` shows: its text, less what an `mphantom` only spaces for. */
+const shownTextOf = (element: Element): string =>
+	nameOf(element) === "mphantom"
+		? ""
+		: element.children.length === 0
+			? (element.textContent ?? "")
+			: Array.from(element.childNodes, (node) =>
+					node.nodeType === 1
+						? shownTextOf(node as Element)
+						: (node.textContent ?? ""),
+				).join("");
+
 /** Whether `element` is a token holding one box. */
 const isBox = (element: Element): boolean =>
 	TOKEN_ELEMENTS.has(nameOf(element)) &&
 	BOX_BLANK.test((element.textContent ?? "").trim());
 
+/** A line drawn over or under, as `\underline` and `\overline` draw one. */
+const isLine = (mark: string): boolean =>
+	/^[\p{Pc}\p{Pd}¯‾]$/u.test(mark) || isDrawnGap(mark);
+
 /**
  * Whether `element` draws an answer blank: a token holding one box or a gap
  * drawn as in text, such as `\text{___}`; a `menclose` box around nothing, a
- * box or `?`; or a line under nothing, as `\underline{\qquad}` draws.
+ * box or `?`; a line over or under nothing, as `\underline{\qquad}` draws; or a
+ * rule, as `\rule{2em}{0.4pt}` draws. What `\phantom` spaces for shows nothing.
  */
 const isBoxBlank = (element: Element): boolean => {
 	const name = nameOf(element);
-	const text = (element.textContent ?? "").trim();
+	const text = shownTextOf(element).trim();
 	if (TOKEN_ELEMENTS.has(name)) return isBox(element) || isDrawnGap(text);
-	if (name === "munder") {
+	if (name === "munder" || name === "mover") {
 		const [base, line] = Array.from(element.children);
-		const mark = (line?.textContent ?? "").trim();
 		return (
 			!!base &&
-			!base.textContent?.trim() &&
-			(/^[\p{Pc}\p{Pd}]$/u.test(mark) || isDrawnGap(mark))
+			!shownTextOf(base).trim() &&
+			isLine((line?.textContent ?? "").trim())
 		);
 	}
+	if (name === "mspace") return isRule(element);
 	if (name !== "menclose") return false;
 	const notation = (element.getAttribute("notation") ?? "longdiv").split(/\s+/);
 	return (
 		notation.includes("box") &&
 		(text === "" || text === "?" || BOX_BLANK.test(text))
 	);
+};
+
+/** Whether `element` is an `mspace` drawn in colour and wide, as a rule is. */
+const isRule = (element: Element): boolean =>
+	nameOf(element) === "mspace" &&
+	(element.hasAttribute("mathbackground") ||
+		/background/.test(element.getAttribute("style") ?? "")) &&
+	!/^\s*0*(?:\.0*)?\s*[a-z%]*\s*$/i.test(element.getAttribute("width") ?? "0");
+
+/**
+ * Whether `element` shows nothing and says nothing: space, such as `\quad`,
+ * `\ ` or `\phantom{00}`, or a group of it.
+ */
+const isSilent = (element: Element): boolean =>
+	!isBoxBlank(element) &&
+	!shownTextOf(element).trim() &&
+	["mspace", "mtext", "mrow", "mpadded", "mstyle", "mphantom"].includes(
+		nameOf(element),
+	) &&
+	Array.from(element.children).every(isSilent);
+
+/** Whether `element` is a fence of one bracket, opening or closing. */
+const isFence = (element: Element | undefined, opening: boolean): boolean =>
+	!!element &&
+	nameOf(element) === "mo" &&
+	(opening ? /^\p{Ps}$/u : /^\p{Pe}$/u).test(
+		(element.textContent ?? "").trim(),
+	);
+
+/**
+ * The answer blanks `siblings` draw, each as the run of siblings drawing it:
+ * one blank element, or brackets around space, as `(\quad)` draws, as text
+ * draws `( )`.
+ */
+const blankRunsOf = (siblings: Element[]): Element[][] => {
+	const runs: Element[][] = [];
+	for (let index = 0; index < siblings.length; index++) {
+		if (isBoxBlank(siblings[index])) {
+			runs.push([siblings[index]]);
+			continue;
+		}
+		if (!isFence(siblings[index], true)) continue;
+		let close = index + 1;
+		while (close < siblings.length && isSilent(siblings[close])) close++;
+		if (close > index + 1 && isFence(siblings[close], false)) {
+			runs.push(siblings.slice(index, close + 1));
+			index = close;
+		}
+	}
+	return runs;
 };
 
 /** Elements that group terms, adding style or spacing to them, and say nothing. */
@@ -51,7 +112,8 @@ const WRAPPERS = new Set(["mrow", "mstyle", "mpadded"]);
 const holdsTermBlank = (element: Element): boolean =>
 	isBoxBlank(element) ||
 	(WRAPPERS.has(nameOf(element)) &&
-		Array.from(element.children).some(holdsTermBlank));
+		(blankRunsOf(Array.from(element.children)).length > 0 ||
+			Array.from(element.children).some(holdsTermBlank)));
 
 /**
  * The terms `parent` is read in, cut at its blanks: its children, with every
@@ -99,11 +161,19 @@ const inScriptOf = (element: Element, math: Element): boolean => {
 	return false;
 };
 
-/** One part of an equation split at its answer blanks. */
-export type MathBlankPart = { mathml: string } | { blank: true };
+/**
+ * One part of an equation split at its answer blanks. A part holding a blank
+ * it cannot be cut at, such as a numerator, reads it as space, which a speech
+ * engine reads as its "empty"; `named` reads it as a box instead, for an
+ * engine with no word for empty, which reads the part as `unnamed`, the blank
+ * left out.
+ */
+export type MathBlankPart =
+	| { mathml: string; named?: string; unnamed?: string }
+	| { blank: true };
 
 const MAY_NEED_PREPARING = new RegExp(
-	`[${BOXES}]|menclose|munder|<mtext[^>]*>\\s*</mtext>|>[^<]*[\\p{Pc}\\p{Pd}][^<]*[\\p{Pc}\\p{Pd}]|\\p{Ps}\\s+\\p{Pe}`,
+	`[${BOXES}]|menclose|munder|mover|mathbackground|<mtext[^>]*>\\s*</mtext>|>[^<]*[\\p{Pc}\\p{Pd}][^<]*[\\p{Pc}\\p{Pd}]|\\p{Ps}\\s+\\p{Pe}|>\\s*\\p{Ps}\\s*</mo>\\s*<(?:mspace|mtext|mrow|mpadded|mstyle|mphantom)`,
 	"u",
 );
 
@@ -111,10 +181,10 @@ const MAY_NEED_PREPARING = new RegExp(
  * `mathml` as read-aloud speaks it, cut at each blank among its terms, so
  * read-aloud pauses there as at a blank drawn in text; null when it needs no
  * change. A blank deeper in, such as a fraction's numerator, cannot be cut at:
- * it reads as the speech engine's "empty", unnamed, but in a script, such as an
- * exponent, as a box, named. Text that is only space,
- * such as TeX's `\ `, which a speech engine also reads as "empty", goes
- * unspoken.
+ * it reads as the speech engine's "empty", unnamed, or as a box where the
+ * engine has no word for empty, and in a script, such as an exponent, as a box,
+ * named. Text that is only space, such as TeX's `\ `, which a speech engine
+ * also reads as "empty", goes unspoken.
  */
 export const speakableMathPartsOf = (
 	mathml: string,
@@ -129,62 +199,108 @@ export const speakableMathPartsOf = (
 	const parsed = new DOMParser().parseFromString(mathml, "application/xml");
 	if (parsed.getElementsByTagName("parsererror").length > 0) return null;
 	const math = parsed.documentElement;
-	const blanks = termsOf(math).filter(isBoxBlank);
-	const unspoken = Array.from(math.getElementsByTagName("*")).filter(
+	const blanks = blankRunsOf(termsOf(math));
+	const inBlank = (element: Element) =>
+		blanks.some((run) => run.some((blank) => blank.contains(element)));
+	// Blanks deeper in, among the children of whatever holds them.
+	const nested = [math, ...Array.from(math.getElementsByTagName("*"))]
+		.filter((parent) => !inBlank(parent))
+		.flatMap((parent) => blankRunsOf(Array.from(parent.children)))
+		.filter(
+			(run) =>
+				!inBlank(run[0]) && !(run.length === 1 && isBox(run[0]) && inScriptOf(run[0], math)),
+		);
+	const spaces = Array.from(math.getElementsByTagName("mtext")).filter(
 		(element) =>
-			!blanks.some((blank) => blank.contains(element)) &&
-			((isBoxBlank(element) && !(isBox(element) && inScriptOf(element, math))) ||
-				(nameOf(element) === "mtext" && !element.textContent?.trim())),
+			!element.textContent?.trim() &&
+			!inBlank(element) &&
+			!nested.some((run) => run.some((blank) => blank.contains(element))),
 	);
-	if (unspoken.length === 0 && blanks.length === 0) return null;
+	if (nested.length === 0 && spaces.length === 0 && blanks.length === 0) {
+		return null;
+	}
+	const create = (name: string, text?: string) => {
+		const element = parsed.createElementNS(math.namespaceURI, name);
+		if (text) element.textContent = text;
+		return element;
+	};
+	for (const space of spaces) space.replaceWith(create("mrow"));
 	// A blank deeper in reads as the speech engine's own "empty", in its
 	// language; nothing in its place reads "denominator equals 1". A speech
 	// engine says nothing for an empty script, so a blank in one is a box, which
-	// it names, whatever marks draw it.
+	// it names, whatever draws it.
 	const placeholders: Element[] = [];
-	for (const element of unspoken) {
-		if (!element.isConnected) continue;
-		if (nameOf(element) === "mtext" && !element.textContent?.trim()) {
-			element.replaceWith(parsed.createElementNS(math.namespaceURI, "mrow"));
+	for (const [first, ...rest] of nested) {
+		if (!first.isConnected) continue;
+		for (const element of rest) element.remove();
+		if (inScriptOf(first, math)) {
+			first.replaceWith(create("mi", "□"));
 			continue;
 		}
-		if (inScriptOf(element, math)) {
-			const box = parsed.createElementNS(math.namespaceURI, "mi");
-			box.textContent = "□";
-			element.replaceWith(box);
-			continue;
-		}
-		const placeholder = parsed.createElementNS(math.namespaceURI, "mspace");
+		const placeholder = create("mspace");
 		placeholder.setAttribute("width", "1em");
-		element.replaceWith(placeholder);
+		first.replaceWith(placeholder);
 		placeholders.push(placeholder);
 	}
 	const serializer = new XMLSerializer();
 	const open = serializer
 		.serializeToString(math.cloneNode(false))
 		.replace(/\/>$|><\/[^>]+>$/, ">");
+	/** `terms` as one equation, its placeholders as `swap` makes them. */
+	const serialize = (
+		terms: Element[],
+		swap?: () => Element,
+	): string | null => {
+		const swapped = swap
+			? placeholders
+					.filter((placeholder) => terms.some((term) => term.contains(placeholder)))
+					.map((placeholder) => {
+						const replacement = swap();
+						placeholder.replaceWith(replacement);
+						return [placeholder, replacement] as const;
+					})
+			: [];
+		const body = terms.map((term) => serializer.serializeToString(term));
+		for (const [placeholder, replacement] of swapped) {
+			replacement.replaceWith(placeholder);
+		}
+		return canonicalizeMathML(`${open}${body.join("")}</math>`) || null;
+	};
 	const parts: MathBlankPart[] = [];
-	let terms: Element[] = [];
+	let pending: Element[] = [];
 	// Terms that show no text, such as spacing, have nothing to say.
 	const flush = () => {
-		const speaks = (term: Element) =>
-			!!term.textContent?.trim() ||
-			placeholders.some((placeholder) => term.contains(placeholder));
-		if (!terms.some(speaks)) {
-			terms = [];
+		const held = pending;
+		pending = [];
+		const holdsPlaceholder = placeholders.some((placeholder) =>
+			held.some((term) => term.contains(placeholder)),
+		);
+		if (!holdsPlaceholder && !held.some((term) => term.textContent?.trim())) {
 			return;
 		}
-		const body = terms.map((term) => serializer.serializeToString(term));
-		const piece = canonicalizeMathML(`${open}${body.join("")}</math>`);
-		if (piece) parts.push({ mathml: piece });
-		terms = [];
+		const piece = serialize(held);
+		if (!piece) return;
+		if (!holdsPlaceholder) {
+			parts.push({ mathml: piece });
+			return;
+		}
+		const named = serialize(held, () => create("mi", "□"));
+		const unnamed = serialize(held, () => create("mrow"));
+		parts.push({
+			mathml: piece,
+			...(named ? { named } : {}),
+			...(unnamed ? { unnamed } : {}),
+		});
 	};
-	for (const term of termsOf(math)) {
-		if (blanks.includes(term)) {
+	const terms = termsOf(math);
+	for (let index = 0; index < terms.length; index++) {
+		const run = blanks.find((blank) => blank[0] === terms[index]);
+		if (run) {
 			flush();
 			parts.push({ blank: true });
+			index += run.length - 1;
 		} else {
-			terms.push(term);
+			pending.push(terms[index]);
 		}
 	}
 	flush();

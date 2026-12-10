@@ -338,20 +338,31 @@ text outside alternates read as written.
   (`_____`, `---`, `__`, `_ _ _`, `＿＿＿`), or brackets around space or such a
   run (`( )`, `（　）`), classed by Unicode category. Fewer marks are
   punctuation and are read: a hyphen, `5 - -3`, `it was--`, Chinese `——`, the
-  `(-)` key. An element hidden with `aria-hidden` that shows only two or more
-  underscores or dashes and punctuation draws a gap, as in
+  `(-)` key. A gap is read across the markup within a line of text, so
+  `__<b>_</b>` and `<u>_</u><u>_</u><u>_</u>` are one gap and pause once; an
+  image, an equation or a block ends it. A box (`□`, `☐` and the others math
+  draws a blank with) is a gap in an equation written as text, beside a digit
+  or a math sign, as in `3 + □ = 5`; beside words, as in "count each □", it is
+  a shape and is read. An element hidden with `aria-hidden` that shows only two
+  or more underscores or dashes and punctuation draws a gap, as in
   `<span aria-hidden="true">——</span>` beside
   `<span class="sr-only">(blank)</span>`; one mark there is a sign, read by its
   alternate. Hidden text that shows more than a gap, such as
   `<span aria-hidden="true">5 + ___ = 8</span>`, is content: an `sr-only`
-  alternate beside it is read in its place, as for any other text. A blank
-  drawn otherwise, such as by a border, pauses when it carries
-  `data-tts-break-ms`.
+  alternate beside it is read in its place, as for any other text. A line drawn
+  under space within a line of text is a blank too: an underline, as in
+  `<u>&nbsp;&nbsp;&nbsp;</u>`, or the bottom border of an inline box holding
+  only space. A blank drawn any other way pauses when it carries
+  `data-tts-break-ms`. Content that shows only gaps has nothing to read aloud,
+  so read-aloud is not offered for it.
 - **A box in math pauses.** Math draws a blank as a box: `\square`, `\Box`,
-  `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around nothing
-  or `?`. Unicode classes boxes as symbols like any other, so these are listed.
-  A token holding a gap drawn as in text, such as `\text{___}`, is a blank too,
-  and so is a line under nothing, as `\underline{\qquad}` draws. A blank among
+  `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around nothing,
+  `?` or a phantom, as `\boxed{\phantom{00}}` draws. Unicode classes boxes as
+  symbols like any other, so these are listed. A token holding a gap drawn as
+  in text, such as `\text{___}`, is a blank too, and so are a line under or
+  over nothing, as `\underline{\qquad}` and `\overline{\qquad}` draw, a rule
+  with width, as `\rule{2em}{0.4pt}` draws, and brackets around space, as
+  `(\quad)` and `\left(\ \ \right)` draw. A blank among
   an equation's terms cuts it, also inside an `mrow`, `mstyle` or `mpadded`
   grouping them, as TeX's `{\square}`, `\color{red}{\square}` and
   `\left(\square+2\right)` write, and in the presentation of `semantics`:
@@ -359,11 +370,11 @@ text outside alternates read as written.
   the equation highlights whole. When the speech engine cannot read a part, the
   equation is read whole. A blank deeper in, such as a fraction's
   numerator, cannot be cut at: it reads as the speech engine's own "empty",
-  in its language. Neither a cut nor a deeper blank says the box's name
-  ("white medium square"). A blank in a script, such as the exponent of
-  `10^\square`, reads as a box and is named, whatever marks draw it, since a
-  speech engine says nothing for an empty script and `10^\square = 1000` would
-  read "10 equals 1000". Text in math that is
+  in its language, or, where the engine has no word for empty and would say
+  nothing, as Spanish does, as a box, named ("cuadrado"). A blank in a script,
+  such as the exponent of `10^\square`, reads as a box and is named, whatever
+  draws it, since a speech engine says nothing for an empty script and
+  `10^\square = 1000` would read "10 equals 1000". Text in math that is
   only space, such as TeX's `\ `, goes unspoken; a speech engine reads it as
   "empty".
 - **What an `aria-label` speaks for is read as shown.** Content hidden with

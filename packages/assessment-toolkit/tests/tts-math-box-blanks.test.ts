@@ -18,8 +18,12 @@ afterEach(() => {
 });
 
 // Speaks an equation's tokens as written, and space as a speech engine does,
-// "empty", so a test reads which parts were spoken.
-const chunksOf = async (markup: string) => {
+// "empty" or, in a language with no word for it, nothing, so a test reads
+// which parts were spoken.
+const chunksOf = async (
+	markup: string,
+	{ empty = "empty" }: { empty?: string } = {},
+) => {
 	const root = document.createElement("div");
 	root.innerHTML = markup;
 	document.body.append(root);
@@ -30,11 +34,11 @@ const chunksOf = async (markup: string) => {
 		const tokens = Array.from(math.getElementsByTagName("*"))
 			.filter((element) => element.children.length === 0)
 			.map((element) =>
-				element.localName === "mspace" ? "empty" : element.textContent?.trim(),
+				element.localName === "mspace" ? empty : element.textContent?.trim(),
 			)
 			.filter(Boolean);
 		return {
-			speechText: tokens.length ? tokens.join(" ") : "empty",
+			speechText: tokens.length ? tokens.join(" ") : empty,
 			usedMathSpeech: true,
 			usedFallback: false,
 		};
@@ -222,6 +226,64 @@ describe("answer blanks math draws as boxes", () => {
 			["= 5", 0],
 			["holds.", 0],
 		]);
+	});
+
+	test.each([
+		["brackets around space", '<mo stretchy="false">(</mo><mspace width="1em"></mspace><mo stretchy="false">)</mo>'],
+		["stretched brackets around space", '<mrow><mo>(</mo><mtext>&#xA0;</mtext><mtext>&#xA0;</mtext><mo>)</mo></mrow>'],
+		["a line over space", '<mover><mrow><mspace width="2em"></mspace></mrow><mo accent="true">―</mo></mover>'],
+		["a rule", '<mspace width="2em" height="0.4pt" mathbackground="black"></mspace>'],
+		["a box around a phantom", '<menclose notation="box"><mphantom><mn>00</mn></mphantom></menclose>'],
+	])("pauses at %s", async (_form, blank) => {
+		expect(
+			await chunksOf(
+				`<p>So <math><mn>3</mn><mo>+</mo>${blank}<mo>=</mo><mn>5</mn></math> holds.</p>`,
+			),
+		).toEqual([
+			["So", 0],
+			["3 +", 600],
+			["= 5", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("reads brackets around space inside a term as empty", async () => {
+		expect(
+			await chunksOf(
+				'<p>So <math><mfrac><mn>3</mn><mrow><mo>(</mo><mspace width="1em"></mspace><mo>)</mo></mrow></mfrac><mo>=</mo><mn>1</mn></math> holds.</p>',
+			),
+		).toEqual([
+			["So", 0],
+			["3 empty = 1", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("reads a blank inside a term as a box where the engine has no word for empty", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mfrac><mn>3</mn><mi>□</mi></mfrac><mo>=</mo><mn>1</mn></math> holds.</p>",
+				{ empty: "" },
+			),
+		).toEqual([
+			["So", 0],
+			["3 □ = 1", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("leaves empty brackets, a rule of no width and spacing as drawn", () => {
+		for (const body of [
+			"<mi>f</mi><mo>(</mo><mo>)</mo>",
+			'<mspace width="0em" height="2ex" mathbackground="black"></mspace><mi>x</mi>',
+			'<mi>x</mi><mspace width="1em"></mspace><mi>y</mi>',
+		]) {
+			expect(
+				speakableMathPartsOf(
+					`<math xmlns="http://www.w3.org/1998/Math/MathML">${body}</math>`,
+				),
+			).toBeNull();
+		}
 	});
 
 	test("leaves math without boxes whole", () => {

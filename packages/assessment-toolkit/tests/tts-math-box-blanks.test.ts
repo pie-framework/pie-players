@@ -191,6 +191,45 @@ describe("answer blanks math draws as boxes", () => {
 		]);
 	});
 
+	test.each([
+		["a line", "<mi intent='blank'>__</mi>"],
+		["a question mark", "<mi intent='blank'>?</mi>"],
+		["space", "<mspace intent='blank' width='3em'></mspace>"],
+		["a box property", "<mo intent=':blank'>□</mo>"],
+		["a concept in capitals", "<mtext intent='Blank'>x</mtext>"],
+	])("pauses at %s MathML intent names a blank", async (_form, blank) => {
+		expect(
+			await chunksOf(
+				`<p>So <math><mn>3</mn><mo>+</mo>${blank}<mo>=</mo><mn>5</mn></math> holds.</p>`,
+			),
+		).toEqual([
+			["So", 0],
+			["3 +", 600],
+			["= 5", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("reads a box MathML intent names something else as drawn", () => {
+		expect(
+			speakableMathPartsOf(
+				'<math xmlns="http://www.w3.org/1998/Math/MathML"><mi intent="square">□</mi><mi>A</mi><mi>B</mi><mi>C</mi><mi>D</mi></math>',
+			),
+		).toBeNull();
+	});
+
+	test("reads a blank MathML intent names inside a term as empty", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mfrac><mi intent='blank'>?</mi><mn>4</mn></mfrac><mo>=</mo><mn>1</mn></math> holds.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["empty 4 = 1", 0],
+			["holds.", 0],
+		]);
+	});
+
 	test("pauses at a blank among a group's terms", async () => {
 		expect(
 			await chunksOf(

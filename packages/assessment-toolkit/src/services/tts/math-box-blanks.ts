@@ -29,12 +29,31 @@ const isLine = (mark: string): boolean =>
 	/^[\p{Pc}\p{Pd}¯‾]$/u.test(mark) || isDrawnGap(mark);
 
 /**
- * Whether `element` draws an answer blank: a token holding one box or a gap
- * drawn as in text, such as `\text{___}`; a `menclose` box around nothing, a
+ * What MathML `intent` says `element` is: a blank, as `intent="blank"` and the
+ * `:blank` property say; something else, as any other concept or literal says;
+ * or null when it says nothing of what the element is, as a property alone or a
+ * reference to an argument does. Concept names match case-insensitively.
+ */
+const intentBlankOf = (element: Element): boolean | null => {
+	const intent = element.getAttribute("intent")?.trim();
+	if (!intent) return null;
+	const [, head = "", properties = ""] =
+		/^([^\s:()$]*)((?::[^\s:()]+)*)/.exec(intent) ?? [];
+	if (/(?:^|:)blank$|:blank:/i.test(properties)) return true;
+	if (!head || intent.startsWith("$")) return null;
+	return head.toLowerCase() === "blank";
+};
+
+/**
+ * Whether `element` draws an answer blank: one MathML `intent` names a blank,
+ * whatever draws it; unless `intent` names it something else, a token holding
+ * one box or a gap drawn as in text, such as `\text{___}`; a `menclose` box around nothing, a
  * box or `?`; a line over or under nothing, as `\underline{\qquad}` draws; or a
  * rule, as `\rule{2em}{0.4pt}` draws. What `\phantom` spaces for shows nothing.
  */
 const isBoxBlank = (element: Element): boolean => {
+	const intended = intentBlankOf(element);
+	if (intended !== null) return intended;
 	const name = nameOf(element);
 	const text = shownTextOf(element).trim();
 	if (TOKEN_ELEMENTS.has(name)) return isBox(element) || isDrawnGap(text);
@@ -173,7 +192,7 @@ export type MathBlankPart =
 	| { blank: true };
 
 const MAY_NEED_PREPARING = new RegExp(
-	`[${BOXES}]|menclose|munder|mover|mathbackground|<mtext[^>]*>\\s*</mtext>|>[^<]*[\\p{Pc}\\p{Pd}][^<]*[\\p{Pc}\\p{Pd}]|\\p{Ps}\\s+\\p{Pe}|>\\s*\\p{Ps}\\s*</mo>\\s*<(?:mspace|mtext|mrow|mpadded|mstyle|mphantom)`,
+	`[${BOXES}]|intent=["'][^"']*\\b[Bb][Ll][Aa][Nn][Kk]|menclose|munder|mover|mathbackground|<mtext[^>]*>\\s*</mtext>|>[^<]*[\\p{Pc}\\p{Pd}][^<]*[\\p{Pc}\\p{Pd}]|\\p{Ps}\\s+\\p{Pe}|>\\s*\\p{Ps}\\s*</mo>\\s*<(?:mspace|mtext|mrow|mpadded|mstyle|mphantom)`,
 	"u",
 );
 

@@ -362,7 +362,11 @@ text outside alternates read as written.
   in text, such as `\text{___}`, is a blank too, and so are a line under or
   over nothing, as `\underline{\qquad}` and `\overline{\qquad}` draw, a rule
   with width, as `\rule{2em}{0.4pt}` draws, and brackets around space, as
-  `(\quad)` and `\left(\ \ \right)` draw. A blank among
+  `(\quad)` and `\left(\ \ \right)` draw. MathML `intent` decides first: an
+  element whose intent is the core concept `blank` or carries the `:blank`
+  property is a blank whatever draws it, as `<mi intent="blank">?</mi>` writes,
+  and an element whose intent names any other concept is not, as
+  `<mi intent="square">□</mi>` keeps a shape's name. A blank among
   an equation's terms cuts it, also inside an `mrow`, `mstyle` or `mpadded`
   grouping them, as TeX's `{\square}`, `\color{red}{\square}` and
   `\left(\square+2\right)` write, and in the presentation of `semantics`:

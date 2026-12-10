@@ -98,6 +98,9 @@ const ALLOWED_ATTRIBUTES = new Set([
 	"xml:lang",
 ]);
 
+/** Elements whose text a speech engine reads, as "empty" where it is only space. */
+const TOKEN_ELEMENTS = new Set(["mi", "mn", "mo", "mtext"]);
+
 const isUnsafeAttribute = (name: string, value: string): boolean => {
 	const lowerName = name.toLowerCase();
 	const lowerValue = value.trim().toLowerCase();
@@ -132,6 +135,13 @@ const serializeMathNode = (node: Node): string | null => {
 	const element = node as Element;
 	if (!isAllowedMathElement(element)) return null;
 	const tagName = element.localName.toLowerCase();
+	if (
+		TOKEN_ELEMENTS.has(tagName) &&
+		!element.hasAttribute("intent") &&
+		!element.textContent?.trim()
+	) {
+		return "<mrow></mrow>";
+	}
 	const attrs: string[] = [];
 	for (const attr of Array.from(element.attributes)) {
 		const name = attr.name.toLowerCase();
@@ -160,8 +170,10 @@ const parseMathML = (input: string): Document | null => {
 };
 
 /**
- * MathML re-serialized from an allow-list, with a MathML xmlns on the root.
- * Null for empty or unparseable input, no DOMParser, a non-<math> root, a
+ * MathML re-serialized from an allow-list, with a MathML xmlns on the root, and
+ * each token that shows only space and has no `intent`, such as MathJax's
+ * `<mtext>&nbsp;</mtext>` for TeX's `\ `, an empty `mrow`, which a speech
+ * engine reads as nothing. Null for empty or unparseable input, no DOMParser, a non-<math> root, a
  * disallowed element or a node other than element/text/comment, or an xmlns
  * other than MathML's. Comments, attributes off the allow-list and values
  * containing javascript: or data:text/html are dropped.

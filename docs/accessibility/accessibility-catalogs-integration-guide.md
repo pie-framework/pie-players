@@ -362,18 +362,25 @@ text outside alternates read as written.
 - **What draws a gap.** In visible text, a gap is a run of three or more
   underscores or dashes, or two when one is an underscore (`_____`, `---`, `__`,
   `＿＿＿`), classed by Unicode category. Space between single marks joins them,
-  as in `_ _ _`; space between longer runs parts them, so `________ _________`
+  as in `_ _ _`, and a single underscore beside a line is part of it, as in
+  `________ _`; space between longer runs parts them, so `________ _________`
   is two blanks, as print sets one write-on line beside another ([BANA Braille
   Formats 2016
   §10.6.3](https://www.brailleauthority.org/formats/2016manual-web/section10.html)).
+  A single dash between two lines of underscores parts them too and is read, so
+  `________-________=________` is three blanks and a minus.
   Fewer marks are punctuation and are read: a hyphen, `5 - -3`, `it was--`,
   Chinese `——`, the `(-)` key. So are dashes that draw an arrow (`-->`,
   `<---`) or join two words or digits (`word---word`), and a dash at the edge of
-  a line of underscores beside a letter, a digit or a math sign past it: the
-  minus in `12 - ____ = 7` and `12 -____ = 7` is read before the blank, and
-  `pre-____` keeps its hyphen. Dashes set between words with space, as in
-  "Fashion --- Foster", pause without the word, since a dash there is as often
-  punctuation as a gap. Brackets around such a run draw a gap, as in
+  a line of underscores that a letter, a digit or a math sign touches, or that a
+  digit or a math sign stands past with space between: the minus in
+  `12 - ____ = 7` and `12 -____ = 7` is read before the blank, and `pre-____`
+  keeps its hyphen. A dash with a word past space, as in `________- a push`, is
+  drawn with the line. Three dashes set between words with space, as in
+  "Fashion --- Foster", pause without the word, since a typed em dash is as
+  often punctuation as a gap; four or more are a blank. A line, a number of one
+  or two digits, bare or in brackets, and a line, with no space between, as in
+  `__1__` and `__(1)__`, are one numbered blank, read "blank 1". Brackets around such a run draw a gap, as in
   `( ___ )`, and so do brackets around space: full-width ones such as `（　）`
   wherever they stand, and ASCII `( )` and `[ ]` beside a number or a math
   sign, as in `3 + ( ) = 5`. After a word or in prose, as in `turnLeft( );`,
@@ -401,8 +408,9 @@ text outside alternates read as written.
   that does not continue an underline around or beside it, or the bottom border
   of a box holding only space. An interaction's empty response slot reads as a
   blank when it carries `data-tts-blank`, also when it is hidden with
-  `aria-hidden` beside a label a screen reader reads; one that shows an answer
-  reads the answer. A blank drawn any
+  `aria-hidden` beside a label a screen reader reads. Once it shows an answer, a
+  visible slot reads the answer, and a hidden one is read as hidden text is, by
+  the alternate beside it, and not at all without one. A blank drawn any
   other way pauses when it carries `data-tts-break-ms`. Content that shows only
   gaps has nothing to read aloud, so read-aloud is not offered for it.
 - **Blanks the rules do not see.** A blank drawn by a stylesheet around a
@@ -411,18 +419,22 @@ text outside alternates read as written.
   written only as an empty element's `aria-label`, shows nothing, so the
   sentence reads straight through it; `data-tts-blank` on that element makes it
   a blank. A single underscore for a missing letter (`_ed`) reads as written,
-  and numbered marks (`_1_`) read their label, whatever marks them. Content read in parts that spoken
+  and numbered marks (`_1_`) read their label, whatever marks them. A numbered
+  blank whose number is an element of its own, as in `__<b>1</b>__`, reads
+  "blank 1 blank". Content read in parts that spoken
   catalog cards voice, composed with its visible text, pauses at no drawn blank
   in that text.
 - **A box in math is a blank.** Math draws a blank as a box: `\square`, `\Box`,
   `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around
   nothing, `?` or a phantom, as `\boxed{\phantom{00}}` draws. Unicode classes
-  boxes as symbols like any other, so these are listed. A token holding a gap
-  drawn as in text, such as `\text{___}`, is a blank too, and so are a line
-  under or over nothing, as `\underline{\qquad}` and `\overline{\qquad}` draw, a
+  boxes as symbols like any other, so these are listed. A token holding only a
+  gap drawn as in text, such as `\text{___}`, is a blank too, and so are
+  underscores drawn one to a token, as `<mi>_</mi><mi>_</mi><mi>_</mi>` writes,
+  a line under or over nothing, as `\underline{\qquad}` and `\overline{\qquad}` draw, a
   rule with width, as `\rule{2em}{0.4pt}` draws, and brackets around space, as
   `(\quad)` and `\left(\ \ \right)` draw; braces around space are the empty
-  set. MathML `intent` decides first: an
+  set, and a token holding more than a gap, such as `<mo>) ___</mo>`, is read
+  as written. MathML `intent` decides first: an
   element whose intent is the core concept `blank`, or carries a `:blank`
   property, which PIE reads though MathML defines none, is a blank whatever
   draws it, as `<mi intent="blank">?</mi>` writes,
@@ -441,15 +453,16 @@ text outside alternates read as written.
   presentation of `semantics`: read-aloud speaks the math before it, pauses, and
   speaks the rest, the pause being the gap between the two requests. A blank a
   sign follows is not cut at, since the rest would read as a signed number
-  ("negative 7"). That blank, and one deeper in, such as a fraction's numerator,
+  ("negative 7"), nor is one beside a division sign, which a speech engine
+  reads at a part's edge as the noun ("42 division"). That blank, and one deeper in, such as a fraction's numerator,
   reads as the speech engine's own "empty", in its language, or, where the
   engine has no word for empty and would say nothing, as Spanish does, as a box,
   named ("cuadrado"). A blank in a script, such as the exponent of `10^\square`,
   reads as a box and is named, since a speech engine says nothing for an empty
   script and `10^\square = 1000` would read "10 equals 1000". When the speech
-  engine cannot read a part, the equation is read whole. Text in math that is
-  only space, such as TeX's `\ `, goes unspoken; a speech engine reads it as
-  "empty".
+  engine cannot read a part, the equation is read whole. A token in math that
+  shows only space, such as TeX's `\ ` or a no-break space in an `mo`, goes
+  unspoken; a speech engine reads it as "empty".
 - **What an `aria-label` speaks for is read as shown.** Content hidden with
   `aria-hidden` is read when a label on text stands in for it: the
   `aria-label` of an empty element beside it, or of the element holding it and

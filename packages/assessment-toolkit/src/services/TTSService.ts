@@ -1751,6 +1751,10 @@ export class TTSService {
 		let pendingLineBreak = false;
 		let pendingBreakMs = 0;
 		let pendingBlanks = 0;
+		// Whether the last text spoken lies outside what is read, as text before
+		// or past a selection does: no blank from there to the next text read is
+		// part of the read.
+		let pastUnread = false;
 		const oneBlockBoxes = new Map<Element, boolean>();
 		const entries = flatTreeTextNodesWithBreaks(contentElement, atoms);
 		for (const {
@@ -1797,20 +1801,23 @@ export class TTSService {
 				}
 			}
 			if (!contributes(textNode)) {
-				// Blanks before text outside what is read, such as before or past a
-				// selection, are no part of the read.
+				// Text that speaks and is not read lies outside what is read; a gap
+				// alone in its node speaks nothing, and is read with the text around.
 				if (
 					textNode.nodeType !== 3 ||
 					speakableTextOf(textNode as Text).trim()
 				) {
-					pendingBlanks = 0;
+					pastUnread = true;
 				}
+				if (pastUnread) pendingBlanks = 0;
 				if (gapsEndingNode > 0) {
 					pendingBreakMs = Math.max(pendingBreakMs, DRAWN_BLANK_BREAK_MS);
-					pendingBlanks += blanksEndingNode;
+					if (!pastUnread) pendingBlanks += blanksEndingNode;
 				}
 				continue;
 			}
+			if (pastUnread) pendingBlanks = 0;
+			pastUnread = false;
 			const boundary = this.getBoundaryAnchor(
 				textNode,
 				contentElement,
@@ -1841,7 +1848,7 @@ export class TTSService {
 		return {
 			atNode: breaks,
 			inNode,
-			trailingBlanks: pendingBlanks + entries.blanksAfter,
+			trailingBlanks: pastUnread ? 0 : pendingBlanks + entries.blanksAfter,
 		};
 	}
 
@@ -1994,6 +2001,12 @@ export class TTSService {
 			for (let index = 0; index < text.length; index++) {
 				const mapping = map.get(index);
 				if (!mapping) continue;
+				// Gaps before a node's first character read, as before a selection
+				// starting in it, are no part of the read.
+				if (!started.has(mapping.node)) {
+					const gaps = gapsLeft.get(mapping.node);
+					while (gaps?.length && gaps[0].offset < mapping.offset) gaps.shift();
+				}
 				for (const gap of takeDrawnGapsReached(gapsLeft, mapping)) {
 					cutAt(index, {
 						units: gap.units,

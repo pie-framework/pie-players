@@ -314,15 +314,28 @@ const shownBeyond = (text: string, index: number, step: 1 | -1): string => {
 	return "";
 };
 
-/** What a minus, a hyphen or a dash stands beside: a letter, a digit or a math sign. */
-const SIGNED = /[\p{L}\p{N}\p{Sm}]/u;
+/**
+ * Whether the dash next to `index` of `text`, going by `step` from it, is a
+ * sign: a letter, digit or math sign touches it, or a digit or math sign stands
+ * past space, as a minus does. A letter past space, as in "____- a push", leaves
+ * the dash drawn with the line.
+ */
+const signsBeyond = (text: string, index: number, step: 1 | -1): boolean => {
+	const touching = text[index] ?? "";
+	return (
+		/[\p{L}\p{N}\p{Sm}]/u.test(touching) ||
+		(/\s/u.test(touching) && /[\p{N}\p{Sm}]/u.test(shownBeyond(text, index, step)))
+	);
+};
 
 /**
  * The lines a run of marks from `start` to `end` of `text` draws: space between
  * two marks of several, as in `____ ____`, parts two blanks, as print sets one
- * write-on line beside another; spaced single marks, as in `_ _ _`, are one. A
- * dash at the edge of a line of underscores, beside a letter, digit or math sign
- * past it, is that sign: `12 -____ = 7` is a minus, `pre-____` a hyphen.
+ * write-on line beside another, and so does a single dash between two lines of
+ * underscores, a sign, as in `___-___`; spaced single marks, as in `_ _ _`, are
+ * one, and a single underscore beside a line, as in `____ _`, is part of it. A
+ * dash at the edge of a line of underscores that is a sign, as `signsBeyond`
+ * tells, is read: `12 -____ = 7` is a minus, `pre-____` a hyphen.
  */
 const linesOfRun = (
 	text: string,
@@ -330,23 +343,38 @@ const linesOfRun = (
 	end: number,
 ): Array<[number, number]> => {
 	const lines: Array<[number, number]> = [];
-	let previous = 0;
-	for (const marks of text.slice(start, end).matchAll(/[\p{Pc}\p{Pd}]+/gu)) {
-		const length = marks[0].length;
-		const last = lines[lines.length - 1];
-		if (last && previous === 1 && length === 1) {
-			last[1] = start + marks.index + 1;
-		} else {
-			lines.push([start + marks.index, start + marks.index + length]);
-		}
-		previous = length;
+	const lone = (marks: string) => marks.length === 1;
+	let previous = "";
+	for (const group of text.slice(start, end).matchAll(/[\p{Pc}\p{Pd}]+/gu)) {
+		const groupStart = start + group.index;
+		const cuts = Array.from(
+			group[0].matchAll(/(?<=\p{Pc}{2})\p{Pd}(?=\p{Pc}{2})/gu),
+			(dash) => dash.index,
+		);
+		[-1, ...cuts].forEach((cut, index) => {
+			const from = groupStart + cut + 1;
+			const marks = group[0].slice(cut + 1, cuts[index] ?? group[0].length);
+			const last = lines[lines.length - 1];
+			if (
+				index === 0 &&
+				last &&
+				((lone(previous) && lone(marks)) ||
+					(lone(marks) && /\p{Pc}/u.test(marks)) ||
+					(lone(previous) && /\p{Pc}/u.test(previous)))
+			) {
+				last[1] = from + marks.length;
+			} else {
+				lines.push([from, from + marks.length]);
+			}
+			previous = marks;
+		});
 	}
 	return lines.map(([from, to]) => {
 		if (!/\p{Pc}/u.test(text.slice(from, to))) return [from, to];
 		while (
 			to - from > 1 &&
 			/\p{Pd}/u.test(text[from]) &&
-			SIGNED.test(shownBeyond(text, from - 1, -1))
+			signsBeyond(text, from - 1, -1)
 		) {
 			from++;
 			while (/\s/u.test(text[from])) from++;
@@ -354,7 +382,7 @@ const linesOfRun = (
 		while (
 			to - from > 1 &&
 			/\p{Pd}/u.test(text[to - 1]) &&
-			SIGNED.test(shownBeyond(text, to, 1))
+			signsBeyond(text, to, 1)
 		) {
 			to--;
 			while (/\s/u.test(text[to - 1])) to--;
@@ -400,14 +428,23 @@ export const drawnGapRunsOf = (text: string): Array<[number, number]> =>
 	);
 
 /**
- * Whether the gap from `start` to `end` of `text` is dashes set between words
- * with space, as a dash is: "Fashion --- Foster". Read-aloud pauses there and
- * names no blank, since a dash between words is as often punctuation as a gap.
+ * Whether the gap from `start` to `end` of `text` is three dashes set between
+ * words with space, as a typed em dash is: "Fashion --- Foster". Read-aloud
+ * pauses there and names no blank, since three dashes between words are as
+ * often punctuation as a gap; four or more are a blank.
  */
 const dashesBetweenWords = (text: string, start: number, end: number): boolean =>
 	/^[\p{Pd}\s]+$/u.test(text.slice(start, end)) &&
+	(text.slice(start, end).match(/\p{Pd}/gu)?.length ?? 0) <= 3 &&
 	/[\p{L}\p{N}]/u.test(shownBeyond(text, start - 1, -1)) &&
 	/[\p{L}\p{N}]/u.test(shownBeyond(text, end, 1));
+
+/**
+ * Whether the gap starting at `start` of `text` closes a numbered blank, as in
+ * `__1__` or `__(1)__`: one blank, read "blank 1".
+ */
+const closesNumberedBlank = (text: string, start: number): boolean =>
+	/\p{Pc}(?:\d{1,2}|\(\d{1,2}\))$/u.test(text.slice(0, start));
 
 /** `text` with each drawn gap as spaces, as read-aloud reads it. */
 export const withoutDrawnGaps = (text: string): string => {
@@ -689,8 +726,8 @@ const mayReachPastEdge = (text: string): boolean => {
 /**
  * The part of each drawn gap in `textNode`, as `[start, end)` offsets into it,
  * whether the gap ends there, and whether it is a blank to name: a gap split
- * across text nodes, as by markup within a line, is one gap, and dashes between
- * words are named no blank.
+ * across text nodes, as by markup within a line, is one gap, and neither dashes
+ * between words nor the line closing a numbered blank are named.
  */
 export const drawnGapsIn = (
 	textNode: Text,
@@ -709,7 +746,9 @@ export const drawnGapsIn = (
 			start: Math.max(start, from) - from,
 			end: Math.min(end, to) - from,
 			endsHere: end <= to,
-			named: !dashesBetweenWords(shown, start, end),
+			named:
+				!dashesBetweenWords(shown, start, end) &&
+				!closesNumberedBlank(shown, start),
 		}));
 };
 

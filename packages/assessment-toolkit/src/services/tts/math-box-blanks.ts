@@ -24,6 +24,20 @@ const isBox = (element: Element): boolean =>
 	TOKEN_ELEMENTS.has(nameOf(element)) &&
 	BOX_BLANK.test((element.textContent ?? "").trim());
 
+/**
+ * Whether `text`, a token's, is only a gap's marks: a line, or brackets around
+ * one or around space. `) ___` holds a bracket the gap does not draw.
+ */
+const isOnlyGap = (text: string): boolean =>
+	isDrawnGap(text) &&
+	/^(?:[\s\p{Pc}\p{Pd}]+|[^\P{Ps}{][\s\p{Pc}\p{Pd}]*[^\P{Pe}}])$/u.test(text);
+
+/** Whether `element` is a token holding only underscores, as `<mi>_</mi>` does. */
+const isUnderscores = (element: Element): boolean =>
+	TOKEN_ELEMENTS.has(nameOf(element)) &&
+	!element.hasAttribute("intent") &&
+	/^\p{Pc}+$/u.test((element.textContent ?? "").trim());
+
 /** A line drawn over or under, as `\underline` and `\overline` draw one. */
 const isLine = (mark: string): boolean =>
 	/^[\p{Pc}\p{Pd}¯‾]$/u.test(mark) || isDrawnGap(mark);
@@ -56,7 +70,7 @@ const isBoxBlank = (element: Element): boolean => {
 	if (intended !== null) return intended;
 	const name = nameOf(element);
 	const text = shownTextOf(element).trim();
-	if (TOKEN_ELEMENTS.has(name)) return isBox(element) || isDrawnGap(text);
+	if (TOKEN_ELEMENTS.has(name)) return isBox(element) || isOnlyGap(text);
 	if (name === "munder" || name === "mover") {
 		const [base, line] = Array.from(element.children);
 		return (
@@ -106,12 +120,28 @@ const isFence = (element: Element | undefined, opening: boolean): boolean =>
 
 /**
  * The answer blanks `siblings` draw, each as the run of siblings drawing it:
- * one blank element, or brackets around space, as `(\quad)` draws, as text
- * draws `( )`.
+ * one blank element; underscores in tokens of their own that draw a line
+ * together, as `<mi>_</mi><mi>_</mi><mi>_</mi>` does; or brackets around space,
+ * as `(\quad)` draws, as text draws `( )`.
  */
 const blankRunsOf = (siblings: Element[]): Element[][] => {
 	const runs: Element[][] = [];
 	for (let index = 0; index < siblings.length; index++) {
+		let marks = index;
+		while (marks < siblings.length && isUnderscores(siblings[marks])) marks++;
+		if (
+			marks > index + 1 &&
+			isDrawnGap(
+				siblings
+					.slice(index, marks)
+					.map((element) => element.textContent?.trim())
+					.join(""),
+			)
+		) {
+			runs.push(siblings.slice(index, marks));
+			index = marks - 1;
+			continue;
+		}
 		if (isBoxBlank(siblings[index])) {
 			runs.push([siblings[index]]);
 			continue;
@@ -195,7 +225,7 @@ export type MathBlankPart =
 	| { blank: true };
 
 const MAY_NEED_PREPARING = new RegExp(
-	`[${BOXES}]|intent=["'][^"']*\\b[Bb][Ll][Aa][Nn][Kk]|menclose|munder|mover|mathbackground|<mtext[^>]*>\\s*</mtext>|>[^<]*[\\p{Pc}\\p{Pd}][^<]*[\\p{Pc}\\p{Pd}]|\\p{Ps}\\s+\\p{Pe}|>\\s*\\p{Ps}\\s*</mo>\\s*<(?:mspace|mtext|mrow|mpadded|mstyle|mphantom)`,
+	`[${BOXES}]|intent=["'][^"']*\\b[Bb][Ll][Aa][Nn][Kk]|menclose|munder|mover|mathbackground|>[^<]*[\\p{Pc}\\p{Pd}][^<]*[\\p{Pc}\\p{Pd}]|>\\s*\\p{Pc}+\\s*</m(?:i|n|o|text)>\\s*<m(?:i|n|o|text)\\b[^>]*>\\s*\\p{Pc}|\\p{Ps}\\s+\\p{Pe}|>\\s*\\p{Ps}\\s*</mo>\\s*<(?:mspace|mtext|mrow|mpadded|mstyle|mphantom)`,
 	"u",
 );
 
@@ -206,17 +236,26 @@ const isSignOperator = (element: Element | undefined): boolean =>
 	/^[+\-−﹣－]$/u.test((element.textContent ?? "").trim());
 
 /**
+ * Whether `element` is a division sign, which a speech engine reads as the noun
+ * ("division") when it starts or ends an equation.
+ */
+const isDivisionOperator = (element: Element | undefined): boolean =>
+	!!element &&
+	nameOf(element) === "mo" &&
+	/^[÷/∕]$/u.test((element.textContent ?? "").trim());
+
+/**
  * `mathml` as read-aloud speaks it; null when it needs no change. Where
  * read-aloud says a word for an answer blank, `word`, the equation is read
  * whole with the word in each blank's place, wherever it is: "3 plus blank
  * equals 5", "10 raised to the blank power". Otherwise it is cut at each blank
  * among its terms, so read-aloud pauses there as at a blank drawn in text,
  * unless a sign follows the blank, which an engine would read as one starting
- * the part after the cut ("negative 7"). A blank it is not cut at, such as a
+ * the part after the cut ("negative 7"), or a division sign stands beside it,
+ * which an engine would read as a noun ("42 division"). A blank it is not cut at, such as a
  * fraction's numerator, reads as the speech engine's "empty", unnamed, or as a
  * box where the engine has no word for empty, and in a script, such as an
- * exponent, as a box, named. Text that is only space, such as TeX's `\ `,
- * which a speech engine also reads as "empty", goes unspoken.
+ * exponent, as a box, named.
  */
 export const speakableMathPartsOf = (
 	mathml: string,
@@ -240,9 +279,15 @@ export const speakableMathPartsOf = (
 	const serializer = new XMLSerializer();
 	if (word) return withWordAtBlanks(math, word, create, serializer);
 	const allTerms = termsOf(math);
-	const blanks = blankRunsOf(allTerms).filter(
-		(run) => !isSignOperator(allTerms[allTerms.indexOf(run[run.length - 1]) + 1]),
-	);
+	const blanks = blankRunsOf(allTerms).filter((run) => {
+		const before = allTerms[allTerms.indexOf(run[0]) - 1];
+		const after = allTerms[allTerms.indexOf(run[run.length - 1]) + 1];
+		return (
+			!isSignOperator(after) &&
+			!isDivisionOperator(before) &&
+			!isDivisionOperator(after)
+		);
+	});
 	const inBlank = (element: Element) =>
 		blanks.some((run) => run.some((blank) => blank.contains(element)));
 	// Blanks deeper in, among the children of whatever holds them.
@@ -253,16 +298,7 @@ export const speakableMathPartsOf = (
 			(run) =>
 				!inBlank(run[0]) && !(run.length === 1 && isBox(run[0]) && inScriptOf(run[0], math)),
 		);
-	const spaces = Array.from(math.getElementsByTagName("mtext")).filter(
-		(element) =>
-			!element.textContent?.trim() &&
-			!inBlank(element) &&
-			!nested.some((run) => run.some((blank) => blank.contains(element))),
-	);
-	if (nested.length === 0 && spaces.length === 0 && blanks.length === 0) {
-		return null;
-	}
-	for (const space of spaces) space.replaceWith(create("mrow"));
+	if (nested.length === 0 && blanks.length === 0) return null;
 	// A blank deeper in reads as the speech engine's own "empty", in its
 	// language; nothing in its place reads "denominator equals 1". A speech
 	// engine says nothing for an empty script, so a blank in one is a box, which
@@ -350,8 +386,9 @@ export const speakableMathPartsOf = (
 };
 
 /**
- * `math` read whole with `word` in each answer blank's place, and text that is
- * only space unspoken; null when it holds neither.
+ * `math` read whole with `word` in each answer blank's place, as a string
+ * literal, which a speech engine reads as written and as a term, keeping the
+ * operator before it ("4 times blank"); null when it holds no blank.
  */
 const withWordAtBlanks = (
 	math: Element,
@@ -364,17 +401,11 @@ const withWordAtBlanks = (
 	const runs = [math, ...Array.from(math.getElementsByTagName("*"))].flatMap(
 		(parent) => blankRunsOf(Array.from(parent.children)),
 	);
-	const spaces = Array.from(math.getElementsByTagName("mtext")).filter(
-		(element) => !element.textContent?.trim(),
-	);
-	if (runs.length === 0 && spaces.length === 0) return null;
+	if (runs.length === 0) return null;
 	for (const [first, ...rest] of runs) {
 		if (!first.isConnected) continue;
 		for (const element of rest) element.remove();
-		first.replaceWith(create("mtext", word));
-	}
-	for (const space of spaces) {
-		if (space.isConnected) space.replaceWith(create("mrow"));
+		first.replaceWith(create("ms", word));
 	}
 	const mathml = canonicalizeMathML(serializer.serializeToString(math));
 	return mathml ? [{ mathml }] : null;

@@ -2,6 +2,8 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { TTSService } from "../src/services/TTSService";
 import { speakableMathPartsOf } from "../src/services/tts/math-box-blanks";
+import { resolveMathSpeechFromChunks } from "../src/services/tts/math-speech";
+import { canonicalizeMathML } from "../src/services/tts/mathml-sanitization";
 
 beforeAll(() => {
 	if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register();
@@ -41,7 +43,10 @@ const chunksOf = async (
 		const tokens = Array.from(math.getElementsByTagName("*"))
 			.filter((element) => element.children.length === 0)
 			.map((element) =>
-				element.localName === "mspace" ? empty : element.textContent?.trim(),
+				element.localName === "mspace" ||
+				(element.localName !== "mrow" && !element.textContent?.trim())
+					? empty
+					: element.textContent?.trim(),
 			)
 			.filter(Boolean);
 		return {
@@ -264,6 +269,33 @@ describe("answer blanks math draws as boxes", () => {
 		]);
 	});
 
+	test("reads a blank beside a division sign in place, which a cut would read as a noun", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mn>42</mn><mo>÷</mo><mi>□</mi><mo>=</mo><mn>6</mn></math> and <math><mn>9</mn><mo>=</mo><mi>□</mi><mo>/</mo><mn>3</mn></math> hold.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["42 ÷ empty = 6", 0],
+			["and", 0],
+			["9 = empty / 3", 0],
+			["hold.", 0],
+		]);
+	});
+
+	test("pauses at underscores drawn one to a token", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mn>27</mn><mo>+</mo><mi>_</mi><mi>_</mi><mi>_</mi><mi>_</mi><mo>=</mo><mn>50</mn></math> holds.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["27 +", 600],
+			["= 50", 0],
+			["holds.", 0],
+		]);
+	});
+
 	test("pauses at annotated math that is only a box", async () => {
 		expect(
 			await chunksOf(
@@ -344,12 +376,15 @@ describe("answer blanks math draws as boxes", () => {
 		]);
 	});
 
-	test("leaves empty brackets, braces around space, a rule of no width and spacing as drawn", () => {
+	test("leaves empty brackets, braces around space, a rule of no width, spacing, signs and a token holding more than a gap as drawn", () => {
 		for (const body of [
 			"<mi>f</mi><mo>(</mo><mo>)</mo>",
 			'<mi>A</mi><mo>=</mo><mo>{</mo><mspace width="1em"></mspace><mo>}</mo>',
 			'<mspace width="0em" height="2ex" mathbackground="black"></mspace><mi>x</mi>',
 			'<mi>x</mi><mspace width="1em"></mspace><mi>y</mi>',
+			"<mn>5</mn><mo>-</mo><mo>-</mo><mn>3</mn>",
+			"<mi>a</mi><mo>_</mo><mi>b</mi>",
+			"<mn>8</mn><mo>(</mo><mi>n</mi><mo>−</mo><mn>5</mn><mo>) _____</mo>",
 		]) {
 			expect(
 				speakableMathPartsOf(
@@ -385,6 +420,7 @@ describe("naming answer blanks math draws", () => {
 	});
 
 	test.each([
+		["underscores are drawn one to a token", "<mn>27</mn><mo>+</mo><mi>_</mi><mi>_</mi><mi>_</mi><mo>=</mo><mn>50</mn>", "27 + blank = 50"],
 		["a sign follows it", "<mi>□</mi><mo>-</mo><mn>7</mn><mo>=</mo><mn>3</mn>", "blank - 7 = 3"],
 		["it ends the equation", "<mn>15</mn><mo>-</mo><mn>7</mn><mo>=</mo><mi>⬜</mi>", "15 - 7 = blank"],
 		["it is an exponent", "<msup><mn>10</mn><mi>□</mi></msup><mo>=</mo><mn>1000</mn>", "10 blank = 1000"],
@@ -465,6 +501,18 @@ describe("math read from an HTML page", () => {
 		]);
 	});
 
+	test("leaves space in any token unspoken, which a speech engine reads as empty", async () => {
+		expect(
+			await chunksOf(
+				"<p>Find <math><mn>16</mn><mo>&nbsp;</mo><mo>÷</mo><mi>&nbsp;</mi><mn>2</mn></math> now.</p>",
+			),
+		).toEqual([
+			["Find", 0],
+			["16 ÷ 2", 0],
+			["now.", 0],
+		]);
+	});
+
 	test("leaves TeX's spaces unspoken, which a speech engine reads as empty", async () => {
 		expect(
 			await chunksOf(
@@ -475,5 +523,43 @@ describe("math read from an HTML page", () => {
 			["2 + 3", 0],
 			["now.", 0],
 		]);
+	});
+});
+
+describe("answer blanks read by the speech engine", () => {
+	const NS = 'xmlns="http://www.w3.org/1998/Math/MathML"';
+	const spoken = async (mathml: string, language: string) =>
+		(
+			await resolveMathSpeechFromChunks(
+				[{ type: "math", mathml, fallbackText: "" }],
+				{ language },
+			)
+		).speechText;
+	const withWord = (body: string, word: string) => {
+		const [part] = speakableMathPartsOf(
+			canonicalizeMathML(`<math ${NS}>${body}</math>`) ?? "",
+			word,
+		) ?? [];
+		return part && "mathml" in part ? part.mathml : "";
+	};
+
+	test.each([
+		["en-US", "blank", "<mn>32</mn><mo>=</mo><mn>4</mn><mo>×</mo><mi>□</mi>", "32 equals 4 times blank"],
+		["en-US", "blank", "<mn>42</mn><mo>÷</mo><mi>□</mi><mo>=</mo><mn>6</mn>", "42 divided by blank equals 6"],
+		["es-ES", "espacio en blanco", "<mn>32</mn><mo>=</mo><mn>4</mn><mo>×</mo><mi>□</mi>", "32 igual 4 por espacio en blanco"],
+		["es-ES", "espacio en blanco", "<mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn>", "3 más espacio en blanco igual 5"],
+	])("in %s says the word as a term, keeping the operator before it", async (language, word, body, expected) => {
+		expect(await spoken(withWord(body, word), language)).toBe(expected);
+	});
+
+	test("says nothing for a token that shows only space", async () => {
+		expect(
+			await spoken(
+				canonicalizeMathML(
+					`<math ${NS}><mn>16</mn><mo>&#xA0;</mo><mo>÷</mo><mo>&#xA0;</mo><mn>2</mn></math>`,
+				) ?? "",
+				"en-US",
+			),
+		).toBe("16 divided by 2");
 	});
 });

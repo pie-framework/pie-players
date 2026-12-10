@@ -892,6 +892,53 @@ describe("naming answer blanks", () => {
 		]);
 	});
 
+	test("says blank at four or more dashes set between words", () => {
+		expect(
+			planOf("<p>Suzy has the ---------------------- horrse I have ever seen.</p>").map(
+				([text]) => text,
+			),
+		).toEqual(["Suzy has the", "blank", "horrse I have ever seen."]);
+	});
+
+	test("reads a single underscore beside a line as part of it", () => {
+		expect(planOf("<p>Yo ________ _(tener) frío.</p>").map(([text]) => text)).toEqual([
+			"Yo",
+			"blank",
+			"(tener) frío.",
+		]);
+	});
+
+	test("reads a dash past a line as drawn with it unless a number or math sign stands past", () => {
+		expect(
+			planOf("<p>________- a push or a pull.</p>").map(([text]) => text),
+		).toEqual(["blank", "a push or a pull."]);
+		expect(planOf("<p>So -57 ____-65 holds.</p>").map(([text]) => text)).toEqual([
+			"So -57",
+			"blank",
+			"-65 holds.",
+		]);
+	});
+
+	test("says blank for each line a single dash parts", () => {
+		expect(
+			planOf("<p>Write ________-________=________</p>").map(([text]) => text),
+		).toEqual(["Write", "blank", "-", "blank", "=", "blank"]);
+	});
+
+	test("says blank once at a numbered blank, then its number", () => {
+		for (const markup of [
+			"<p>The girl always _____1______ the rules.</p>",
+			"<p>The girl always ____(1)____ the rules.</p>",
+		]) {
+			expect(planOf(markup).map(([text]) => text)).toEqual([
+				"The girl always",
+				"blank",
+				expect.stringMatching(/^\(?1\)?$/),
+				"the rules.",
+			]);
+		}
+	});
+
 	test("says blank for each of two lines set side by side", () => {
 		expect(
 			planOf("<p>the tadpoles ________ _________ out</p>").map(([text]) => text),
@@ -921,6 +968,91 @@ describe("naming answer blanks", () => {
 					.map((segment: TTSSpeechSegment) => segment.text),
 			).not.toContain("blank");
 		}
+	});
+
+	test.each([
+		[
+			"before the next paragraph",
+			"<p>Solve <math><mi>x</mi></math> now.</p><p>Write your answer here: ________</p>",
+			(root: Element) => root.querySelector("p"),
+		],
+		[
+			"past the paragraph before",
+			"<p>Answer: ____</p><p>Then solve <math><mi>x</mi></math> now.</p>",
+			(root: Element) => root.querySelectorAll("p")[1],
+		],
+		[
+			"past a blank drawn alone in the paragraph before",
+			"<p>Answer: <u>____</u></p><p>Then solve <math><mi>x</mi></math> now.</p>",
+			(root: Element) => root.querySelectorAll("p")[1],
+		],
+	])("says no blank outside a selection in content with math, %s", async (_where, markup, selected) => {
+		const service = naming();
+		service.generatedMathSpeechResolver = async () => ({
+			speechText: "x",
+			usedMathSpeech: true,
+			usedFallback: false,
+		});
+		const root = render(markup);
+		const range = document.createRange();
+		range.selectNodeContents(selected(root) as Element);
+		const resolved = await service.resolveGeneratedSpeechContent(
+			root,
+			"",
+			"en-US",
+			range,
+		);
+		const spoken = resolved.speechChunks.map((chunk: any) => chunk.speechText);
+		expect(spoken).toContain("x");
+		expect(spoken).not.toContain("blank");
+	});
+
+	test("says no blank before a selection that starts in the text after it, in content with math", async () => {
+		const service = naming();
+		service.generatedMathSpeechResolver = async () => ({
+			speechText: "x",
+			usedMathSpeech: true,
+			usedFallback: false,
+		});
+		const root = render(
+			"<p>Write ___ first. Then solve for <math><mi>x</mi></math> now.</p>",
+		);
+		const first = root.querySelector("p")?.firstChild as Text;
+		const range = document.createRange();
+		range.setStart(first, (first.textContent ?? "").indexOf("Then"));
+		range.setEndAfter(root.querySelector("p") as Element);
+		const resolved = await service.resolveGeneratedSpeechContent(
+			root,
+			"",
+			"en-US",
+			range,
+		);
+		const spoken = resolved.speechChunks.map((chunk: any) => chunk.speechText);
+		expect(spoken).toContain("x");
+		expect(spoken).not.toContain("blank");
+	});
+
+	test("says a blank drawn alone in its node inside a selection, in content with math", async () => {
+		const service = naming();
+		service.generatedMathSpeechResolver = async () => ({
+			speechText: "x",
+			usedMathSpeech: true,
+			usedFallback: false,
+		});
+		const root = render(
+			"<p>Skip.</p><p>So <math><mi>x</mi></math> is <u>____</u> here.</p>",
+		);
+		const range = document.createRange();
+		range.selectNodeContents(root.querySelectorAll("p")[1]);
+		const resolved = await service.resolveGeneratedSpeechContent(
+			root,
+			"",
+			"en-US",
+			range,
+		);
+		expect(
+			resolved.speechChunks.map((chunk: any) => chunk.speechText),
+		).toEqual(["So", "x", "is", "blank", "here."]);
 	});
 
 	test("names a blank that shares its line with a label", () => {

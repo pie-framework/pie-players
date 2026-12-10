@@ -341,14 +341,16 @@ test.describe("annotation highlight over an image", () => {
 				expect(text.cover, "the text keeps the full fill").toBeGreaterThan(0.3);
 
 				await pressOnHighlight(page, figure, "Remove this annotation");
-				expect(await annotationRanges(page, name.toLowerCase())).toBe(0);
-				const restored = await compare(
-					page,
-					clean,
-					await shot(page, box),
-					fill,
-				);
-				expect(restored.changed, "the image is as it was").toBeLessThan(0.01);
+				await expect
+					.poll(() => annotationRanges(page, name.toLowerCase()))
+					.toBe(0);
+				await expect
+					.poll(
+						async () =>
+							(await compare(page, clean, await shot(page, box), fill)).changed,
+						{ message: "the image is as it was" },
+					)
+					.toBeLessThan(0.01);
 			});
 		}
 	});
@@ -366,8 +368,13 @@ test.describe("annotation highlight over an image", () => {
 		);
 
 		await pressOnHighlight(page, figure, "Clear all annotations from document");
-		expect(await annotationRanges(page, "green")).toBe(0);
-		const restored = await compare(page, clean, await shot(page, box), fill);
-		expect(restored.changed, "the image is as it was").toBeLessThan(0.01);
+		await expect.poll(() => annotationRanges(page, "green")).toBe(0);
+		await expect
+			.poll(
+				async () =>
+					(await compare(page, clean, await shot(page, box), fill)).changed,
+				{ message: "the image is as it was" },
+			)
+			.toBeLessThan(0.01);
 	});
 });

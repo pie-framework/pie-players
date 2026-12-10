@@ -417,8 +417,12 @@ const fil = {
 			description: "I-cross out ang mga pagpipilian sa sagot",
 			buttonA11y: "I-Cross Out, alisin ang mga pagpipilian sa sagot",
 			tooltip: "I-Cross Out",
+			maskingButtonA11y: "Takpan ang Sagot, takpan ang mga pagpipilian sa sagot",
+			maskingTooltip: "Takpan ang Sagot",
 			toggleA11y: "I-cross out ang {choice}",
 			eliminatedA11y: "(na-cross out)",
+			maskToggleA11y: "Takpan ang {choice}",
+			maskedA11y: "(natakpan)",
 			unlabeledChoice: "Pagpipiliang walang label",
 		},
 		highlighter: {

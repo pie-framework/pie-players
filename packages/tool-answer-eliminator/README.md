@@ -88,7 +88,7 @@ For a custom layout inside the toolkit. The tool detects choices under the item 
 | Property | Attribute | Type | Default | Description |
 |----------|-----------|------|---------|-------------|
 | `visible` | `visible` | `boolean` | `false` | Shows the elimination buttons; the toolbar toggle sets it |
-| `interaction` | `interaction` | `'toggle' \| 'mode'` | `'toggle'` | How the learner eliminates ([Masking mode](#5-masking-mode)); any other value uses `toggle`. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.interaction`, which overrides the attribute |
+| `interaction` | `interaction` | `'toggle' \| 'masking'` | `'toggle'` | How the learner eliminates ([Masking mode](#5-masking-mode)); any other value, or `alwaysOn`, uses `toggle`. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.interaction`, which overrides the attribute |
 | `alwaysOn` | `always-on` | `boolean` | `false` | Shows the buttons regardless of `visible`, for a profile-based accommodation |
 | `strategy` | `strategy` | `'strikethrough' \| 'cross' \| 'mask' \| 'hatch'` | `'strikethrough'` | Elimination styling ([Visual Feedback](#3-visual-feedback)); any other value uses `strikethrough`. A change repaints eliminated choices in place, with the tool on or off. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.strategy` in the profile, the assessment's `settings` or the item's `settings` ([PNP configuration](../assessment-toolkit/docs/PNP_CONFIGURATION.md)), which overrides the attribute |
 | `elementStateKeys` | | `Record<string, string>` | `{}` | Composite key `assessmentId:sectionId:attemptId:itemId:elementId` per PIE element, by model id, into the runtime context's element tool state store. A choice is tracked under its nearest ancestor with a listed id and persists under that key; choices outside a listed element are kept in memory only |
@@ -210,12 +210,12 @@ Every field is required, and a choice missing one is skipped with a console warn
 | Field | Contract |
 | --- | --- |
 | `id` | Unique within the element and stable across renders: eliminations persist by it. |
-| `label` | The choice's accessible name; the toggle is named "Eliminate `label`". |
-| `container` | Takes the toggle as its last child, in flow, so the element's own layout places it, and carries `data-pie-answer-eliminated`. The `strikethrough` and `cross` strategies position their marks in it, setting `position: relative` while a choice is eliminated if the container is static. An inline container, such as a token in running text, takes the toggle in the line. |
+| `label` | The choice's name in its toggle, "Eliminate `label`": plain text, which may be the choice's key where its content holds math. A label read from `content` may end with the tool's announcement, which the tool drops. |
+| `container` | Takes the toggle as its last child, in flow, so the element's own layout places it, and carries `data-pie-answer-eliminated`. The `strikethrough` and `cross` strategies position their marks in it, setting `position: relative` while a choice is eliminated if the container is static. An inline container, such as a token in running text, takes the toggle in the line. The masking mode covers the container, which needs a box of its own for that: under `display: contents` the cover spans its nearest positioned ancestor. |
 | `content` | What the strategy paints and the dim reaches: the choice's text and media, without the selection control or the toggle. It must be inside `container` and differ from it. |
 | `isSelected()` | Whether the learner has chosen it. A selected choice hides its toggle, keeping its space, and is never eliminated. |
 | `isEliminable()` | False in evaluate and view modes, and for disabled or selected choices. It answers for an eliminated choice as for any other: where it is false, the toggle cannot restore the choice either. |
-| `setEliminated(eliminated)` | Blocks or restores the learner's selection of the choice. The element owns this: the tool never disables controls it did not render. A call with the value the choice already has changes nothing. |
+| `setEliminated(eliminated)` | Blocks or restores the learner's selection of the choice. The element owns this: the tool never disables controls it did not render. A call with the value the choice already has changes nothing. The masking mode blocks the selected choice too, and the block keeps its selection: it stops the learner changing it. |
 
 The toolbar reads the same `static pieSupports` declaration to decide whether to offer the eliminator, so an element built outside this repository needs no change here. A declaration that omits `answer-masking`, including `[]`, means the element takes no eliminator.
 
@@ -253,7 +253,7 @@ Eliminated choices are stored by choice ID:
 
 ### 3. Visual Feedback
 
-The core owns the eliminated state: it sets `data-pie-answer-eliminated="true"` on the container and appends a visually hidden "(eliminated)" announcement, in the interface language, to the content. It sets no `aria-disabled`: the container holds the toggle, which stays operable, and the element blocks selection itself through `setEliminated`. The container is never `aria-hidden` either (WCAG 4.1.2). A pluggable `EliminationStrategy` only paints, and three ship:
+The core owns the eliminated state: it sets `data-pie-answer-eliminated="true"` on the container and appends a visually hidden "(eliminated)" announcement, in the interface language, to the content. It sets no `aria-disabled`: the container holds the toggle, which stays operable, and the element blocks selection itself through `setEliminated`. The container is never `aria-hidden` either (WCAG 4.1.2). A pluggable `EliminationStrategy` only paints, and four ship:
 
 | `strategy` | Paint |
 | --- | --- |
@@ -289,9 +289,9 @@ The toggle's accessible name ("Eliminate {choice}", the same pressed or not, wit
 
 ### 5. Masking mode
 
-`interaction="mode"` makes the tool a masking mode, the interaction of Learnosity's Response Masking, for hosts that want parity with it; with `strategy="hatch"` it also takes that look. It is opt-in: the default is a toggle beside each choice.
+`interaction="masking"` makes the tool a masking mode, the interaction of Learnosity's Response Masking, for hosts that want parity with it; with `strategy="hatch"` it also takes that look. It is opt-in: the default is a toggle beside each choice.
 
-While the tool is on, each choice's toggle is a transparent button laid over the whole choice (`pie-answer-eliminator-toggle--cover`, in a container marked `data-pie-answer-eliminator-cover`), so a click anywhere on the choice eliminates or restores it, and hover outlines the choice. The toggle keeps its name and `aria-pressed`, and the choices stay in the accessibility tree. The tool blocks selecting every choice through `setEliminated(true)`, so the learner answers with the tool off; a selected choice offers no toggle, as in toggle mode. Turning the tool off lifts the block from the choices that are not eliminated and removes every toggle: an eliminated choice stays blocked and is restored only with the tool on again. The cover is always the plain button, `nds-icons` included.
+While the tool is on, each choice's toggle is a transparent button laid over the whole choice (`pie-answer-eliminator-toggle--cover`, in a container marked `data-pie-answer-eliminator-cover`), so a click anywhere on the choice eliminates or restores it, and hover outlines the choice. An inline container, such as a token that wraps across lines, has no single box to cover: it takes the clicks on the choice itself and passes them to its visually hidden toggle, and outlines the choice on hover and while the toggle has focus. The toggle is named "Mask {choice}", with `aria-pressed` for its state, a masked choice is announced "(masked)" (`maskToggleA11y` and `maskedA11y` in the catalog), and the choices stay in the accessibility tree. The tool blocks selecting every choice through `setEliminated(true)`, so the learner answers with the tool off; a selected choice offers no toggle, as in toggle mode. Turning the tool off lifts the block from the choices that are not eliminated and removes every toggle: an eliminated choice stays blocked and is restored only with the tool on again. The cover is always the plain button, `nds-icons` included. Under `always-on` the tool takes `toggle`, since a mode that is never turned off would leave no choice selectable.
 
 ## Cleanup
 

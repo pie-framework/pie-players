@@ -390,8 +390,12 @@ const pa = {
 			description: "ਉੱਤਰ ਦੇ ਵਿਕਲਪਾਂ 'ਤੇ ਕੱਟ ਲਗਾਓ",
 			buttonA11y: "ਕੱਟੋ, ਉੱਤਰ ਦੇ ਵਿਕਲਪ ਹਟਾਓ",
 			tooltip: "ਕੱਟੋ",
+			maskingButtonA11y: "ਉੱਤਰ ਢੱਕੋ, ਉੱਤਰ ਦੇ ਵਿਕਲਪ ਢੱਕੋ",
+			maskingTooltip: "ਉੱਤਰ ਢੱਕੋ",
 			toggleA11y: "{choice} ਹਟਾਓ",
 			eliminatedA11y: "(ਹਟਾਇਆ ਗਿਆ)",
+			maskToggleA11y: "{choice} ਢੱਕੋ",
+			maskedA11y: "(ਢੱਕਿਆ ਗਿਆ)",
 			unlabeledChoice: "ਬਿਨਾਂ-ਨਾਮ ਵਿਕਲਪ",
 		},
 		highlighter: {

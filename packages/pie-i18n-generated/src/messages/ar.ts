@@ -397,8 +397,12 @@ const ar = {
 			description: "شطب خيارات الإجابة",
 			buttonA11y: "شطب، استبعاد خيارات الإجابة",
 			tooltip: "شطب",
+			maskingButtonA11y: "حجب الإجابات، حجب خيارات الإجابة",
+			maskingTooltip: "حجب الإجابات",
 			toggleA11y: "شطب {choice}",
 			eliminatedA11y: "(مشطوب)",
+			maskToggleA11y: "حجب {choice}",
+			maskedA11y: "(محجوب)",
 			unlabeledChoice: "خيار بلا تسمية",
 		},
 		highlighter: {

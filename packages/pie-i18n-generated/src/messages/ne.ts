@@ -397,8 +397,12 @@ const ne = {
 			description: "उत्तर विकल्पहरूमा काट्नु",
 			buttonA11y: "काट्नु, उत्तर विकल्पहरू हटाउनुहोस्",
 			tooltip: "काट्नु",
+			maskingButtonA11y: "उत्तर छोप्नु, उत्तर विकल्पहरू छोप्नुहोस्",
+			maskingTooltip: "उत्तर छोप्नु",
 			toggleA11y: "{choice} काट्नुहोस्",
 			eliminatedA11y: "(काटिएको)",
+			maskToggleA11y: "{choice} छोप्नुहोस्",
+			maskedA11y: "(छोपिएको)",
 			unlabeledChoice: "नाम नभएको विकल्प",
 		},
 		highlighter: {

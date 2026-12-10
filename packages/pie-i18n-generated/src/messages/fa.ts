@@ -388,8 +388,12 @@ const fa = {
 			description: "خط زدن گزینه‌های پاسخ",
 			buttonA11y: "خط زدن، کنار گذاشتن گزینه‌های پاسخ",
 			tooltip: "خط زدن",
+			maskingButtonA11y: "پوشاندن پاسخ‌ها، پوشاندن گزینه‌های پاسخ",
+			maskingTooltip: "پوشاندن پاسخ‌ها",
 			toggleA11y: "خط زدن {choice}",
 			eliminatedA11y: "(خط خورده)",
+			maskToggleA11y: "پوشاندن {choice}",
+			maskedA11y: "(پوشیده)",
 			unlabeledChoice: "گزینهٔ بدون برچسب",
 		},
 		highlighter: {

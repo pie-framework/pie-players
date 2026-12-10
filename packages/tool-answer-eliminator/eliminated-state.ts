@@ -65,6 +65,20 @@ export function clearEliminated({ container, content }: MarkedParts): void {
 	findAnnouncement(content)?.remove();
 }
 
+/**
+ * A choice's label without the announcement this package wrote into its
+ * content, which an element naming the choice from that content reads too.
+ */
+export function labelWithoutAnnouncement({
+	label,
+	content,
+}: Pick<ChoiceTarget, "label" | "content">): string {
+	const announced = findAnnouncement(content)?.textContent?.trim();
+	const trimmed = label.trimEnd();
+	if (!announced || !trimmed.endsWith(announced)) return label;
+	return trimmed.slice(0, -announced.length).trimEnd();
+}
+
 /** Relabels a marked choice's announcement in place, for a locale change. */
 export function relabelEliminated(
 	{ content }: MarkedParts,

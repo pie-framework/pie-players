@@ -391,8 +391,12 @@ const am = {
 			description: "የመልስ ምርጫዎችን በመስመር መሻገር",
 			buttonA11y: "በመስመር መሻገር፣ የመልስ ምርጫዎችን ማስወጋት",
 			tooltip: "በመስመር መሻገር",
+			maskingButtonA11y: "መልስ መሸፈን፣ የመልስ ምርጫዎችን መሸፈን",
+			maskingTooltip: "መልስ መሸፈን",
 			toggleA11y: "{choice}ን አስወጋ",
 			eliminatedA11y: "(የተወጋ)",
+			maskToggleA11y: "{choice}ን ሸፍን",
+			maskedA11y: "(የተሸፈነ)",
 			unlabeledChoice: "ያልተሰየመ ምርጫ",
 		},
 		highlighter: {

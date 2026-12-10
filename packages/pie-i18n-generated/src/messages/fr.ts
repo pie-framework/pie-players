@@ -407,8 +407,12 @@ const fr = {
 			description: "Barrer les options de réponse",
 			buttonA11y: "Barrer, éliminer des options de réponse",
 			tooltip: "Barrer",
+			maskingButtonA11y: "Masquer les réponses, masquer des options de réponse",
+			maskingTooltip: "Masquer les réponses",
 			toggleA11y: "Barrer {choice}",
 			eliminatedA11y: "(barrée)",
+			maskToggleA11y: "Masquer {choice}",
+			maskedA11y: "(masquée)",
 			unlabeledChoice: "Option sans libellé",
 		},
 		highlighter: {

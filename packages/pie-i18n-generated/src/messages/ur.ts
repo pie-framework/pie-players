@@ -385,8 +385,12 @@ const ur = {
 			description: "جواب کے انتخاب کو لکیر کشی سے کاٹنا",
 			buttonA11y: "لکیر کشی، جواب کے انتخاب کاٹنا",
 			tooltip: "لکیر کشی",
+			maskingButtonA11y: "جواب چھپانا، جواب کے انتخاب چھپانا",
+			maskingTooltip: "جواب چھپانا",
 			toggleA11y: "{choice} کو کاٹیں",
 			eliminatedA11y: "(کاٹا گیا)",
+			maskToggleA11y: "{choice} کو چھپائیں",
+			maskedA11y: "(چھپایا گیا)",
 			unlabeledChoice: "بغیر نام کا انتخاب",
 		},
 		highlighter: {

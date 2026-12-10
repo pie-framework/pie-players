@@ -6,7 +6,7 @@
 	 * settings, the toggle style the toolkit's `nds-icons`, and the mode the item
 	 * players' `env`. Each control is mirrored in the URL, so a state can be
 	 * linked: `?strategy=mask&nds=1&mode=evaluate`, or Learnosity's masking look
-	 * and behaviour with `?strategy=hatch&interaction=mode`.
+	 * and behaviour with `?strategy=hatch&interaction=masking`.
 	 */
 	import { browser } from '$app/env';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -40,7 +40,7 @@
 	] as const;
 	const INTERACTIONS = [
 		{ value: 'toggle', label: 'Toggle per choice' },
-		{ value: 'mode', label: 'Masking mode' }
+		{ value: 'masking', label: 'Masking mode' }
 	] as const;
 	const MODES = [
 		{ value: 'gather', label: 'Gather' },

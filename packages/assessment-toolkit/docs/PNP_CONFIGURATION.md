@@ -367,7 +367,7 @@ Tool parameters are feature parameters keyed by support id, from three layers: t
 | --- | --- | --- |
 | `calculator` | `type` | The flavor it opens: `basic`, `scientific` or `graphing` |
 | `answerEliminator` | `strategy` | `strikethrough`, `cross`, `mask` or `hatch` |
-| `answerEliminator` | `interaction` | `toggle`, a toggle beside each choice, or `mode`, a masking mode in which the whole choice is the toggle and no choice can be selected while the tool is on |
+| `answerEliminator` | `interaction` | `toggle`, a toggle beside each choice, or `masking`, a masking mode in which the whole choice is the toggle and no choice can be selected while the tool is on |
 | `itemTranslation` | `language` | The language the learner reads items in; a host passes it to delivery as `requestedLanguages` |
 | `signLanguage` | `signLang` | The requested sign language |
 | `textToSpeech` | `rate` | Multiplies every speed the control offers; 1 is normal |

@@ -405,8 +405,12 @@ const el = {
 			description: "Διαγράμμιση των επιλογών απάντησης",
 			buttonA11y: "Διαγράμμιση, αποκλεισμός των επιλογών απάντησης",
 			tooltip: "Διαγράμμιση",
+			maskingButtonA11y: "Κάλυψη απαντήσεων, κάλυψη των επιλογών απάντησης",
+			maskingTooltip: "Κάλυψη απαντήσεων",
 			toggleA11y: "Αποκλεισμός της επιλογής {choice}",
 			eliminatedA11y: "(αποκλεισμένη)",
+			maskToggleA11y: "Κάλυψη της επιλογής {choice}",
+			maskedA11y: "(καλυμμένη)",
 			unlabeledChoice: "Επιλογή χωρίς ετικέτα",
 		},
 		highlighter: {

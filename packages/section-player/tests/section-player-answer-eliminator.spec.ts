@@ -28,6 +28,9 @@ const toggles = (item: Locator) =>
 const toggle = (item: Locator, choice: string) =>
 	item.getByRole("button", { name: `Eliminate ${choice}`, exact: true });
 
+const mask = (item: Locator, choice: string) =>
+	item.getByRole("button", { name: `Mask ${choice}`, exact: true });
+
 const toggleNames = (item: Locator) =>
 	toggles(item).evaluateAll((buttons) =>
 		buttons.map((button) => button.getAttribute("aria-label")),
@@ -275,4 +278,43 @@ test("the controls start from the URL, so a state can be linked", async ({ page 
 	).toHaveCount(4);
 	await toggle(item, "Oxygen").click();
 	await expect(item.locator(`${ELIMINATED_ROW} svg.pie-answer-eliminator-cross`)).toHaveCount(1);
+});
+
+test("the masking mode covers each choice, blocks selecting, and names its button for masking", async ({
+	page,
+}) => {
+	test.setTimeout(120_000);
+	await page.goto("/answer-eliminator?strategy=hatch&interaction=masking", {
+		waitUntil: "networkidle",
+	});
+	const item = page.getByTestId("ae-legacy-mc");
+	const trigger = item
+		.locator("pie-item-toolbar")
+		.getByRole("button", { name: "Answer Masking, mask answer choices" });
+	await expect(trigger).toBeVisible({ timeout: 60_000 });
+	await trigger.click();
+	await expect(trigger).toHaveAttribute("aria-pressed", "true");
+
+	const covers = item.locator("button.pie-answer-eliminator-toggle--cover");
+	await expect(covers).toHaveCount(4, { timeout: 30_000 });
+	const choices = ["Carbon dioxide", "Oxygen", "Nitrogen", "Water vapour"];
+	for (const choice of choices) {
+		await expect(item.getByRole("radio", { name: new RegExp(choice) })).toBeDisabled();
+	}
+	// Each cover spans its choice, so a click anywhere on the choice lands on it.
+	const rows = item.locator("[data-pie-answer-eliminator-cover]");
+	const row = await rows.nth(1).boundingBox();
+	const cover = await covers.nth(1).boundingBox();
+	expect(cover).toEqual(row);
+
+	await rows.nth(1).click({ position: { x: 8, y: 8 } });
+	await expect(item.getByText("(masked)")).toHaveCount(1);
+	await expect(mask(item, "Oxygen")).toHaveAttribute("aria-pressed", "true");
+	await expect(item.locator(".pie-answer-eliminator-hatched")).toHaveCount(1);
+
+	// Off, the rest are selectable again and the masked one stays blocked.
+	await trigger.click();
+	await expect(item.getByRole("radio", { name: /Nitrogen/ })).toBeEnabled();
+	await expect(item.getByRole("radio", { name: /Oxygen/ })).toBeDisabled();
+	await expect(mask(item, "Oxygen")).toBeHidden();
 });

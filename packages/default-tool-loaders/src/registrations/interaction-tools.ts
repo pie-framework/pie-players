@@ -35,8 +35,8 @@ const normalizeEliminationStrategy = (value: unknown): EliminationStrategy =>
 		: "strikethrough";
 
 /** The policy parameters' `interaction`, defaulting to a toggle per choice. */
-const normalizeEliminationInteraction = (value: unknown): "toggle" | "mode" =>
-	value === "mode" ? "mode" : "toggle";
+const normalizeEliminationInteraction = (value: unknown): "toggle" | "masking" =>
+	value === "masking" ? "masking" : "toggle";
 
 /** The AfA PNP 3.0 support term an element declares to take the eliminator. */
 const ANSWER_MASKING = "answer-masking";
@@ -248,21 +248,33 @@ export const answerEliminatorToolRegistration: ToolRegistration = {
 			"strategy",
 			normalizeEliminationStrategy(parameters?.strategy),
 		);
-		overlay.setAttribute(
-			"interaction",
-			normalizeEliminationInteraction(parameters?.interaction),
-		);
+		const interaction = normalizeEliminationInteraction(parameters?.interaction);
+		overlay.setAttribute("interaction", interaction);
+		// The masking mode hides choices rather than striking them, and the
+		// button is the learner's only control over it.
+		const masking = interaction === "masking";
 
-		const icon =
-			typeof this.icon === "function" ? this.icon(context) : this.icon;
+		const icon = masking
+			? "eye-slash"
+			: typeof this.icon === "function"
+				? this.icon(context)
+				: this.icon;
 		const button: ToolToolbarButtonDefinition = {
 			toolId: this.toolId,
 			label: this.name,
 			icon,
 			faIconName: resolveToolbarFaGlyph(icon),
 			disabled: false,
-			ariaLabel: toolbarContext.i18n.t("tools.answerEliminator.buttonA11y"),
-			tooltip: toolbarContext.i18n.t("tools.answerEliminator.tooltip"),
+			ariaLabel: toolbarContext.i18n.t(
+				masking
+					? "tools.answerEliminator.maskingButtonA11y"
+					: "tools.answerEliminator.buttonA11y",
+			),
+			tooltip: toolbarContext.i18n.t(
+				masking
+					? "tools.answerEliminator.maskingTooltip"
+					: "tools.answerEliminator.tooltip",
+			),
 			onClick: () => toolbarContext.toggleTool(this.toolId),
 			active: visibility.isActive(),
 		};

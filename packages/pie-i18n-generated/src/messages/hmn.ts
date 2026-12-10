@@ -390,8 +390,12 @@ const hmn = {
 			description: "Ua kab hla cov xaiv lus teb",
 			buttonA11y: "Ua kab hla, tshem cov xaiv lus teb",
 			tooltip: "Ua Kab Hla",
+			maskingButtonA11y: "Npog lus teb, npog cov xaiv lus teb",
+			maskingTooltip: "Npog Lus Teb",
 			toggleA11y: "Tshem {choice}",
 			eliminatedA11y: "(tshem lawm)",
+			maskToggleA11y: "Npog {choice}",
+			maskedA11y: "(npog lawm)",
 			unlabeledChoice: "Xaiv uas tsis muaj npe",
 		},
 		highlighter: {

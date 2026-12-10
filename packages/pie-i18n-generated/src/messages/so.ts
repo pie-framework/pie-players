@@ -404,8 +404,12 @@ const so = {
 			description: "Khad ku dhaaf ikhtiyaarada jawaabaha",
 			buttonA11y: "Khad Ku Dhaaf, ka saar ikhtiyaarada jawaabaha",
 			tooltip: "Khad Ku Dhaaf",
+			maskingButtonA11y: "Qari Jawaabaha, qari ikhtiyaarada jawaabaha",
+			maskingTooltip: "Qari Jawaabaha",
 			toggleA11y: "Ka saar {choice}",
 			eliminatedA11y: "(la saaray)",
+			maskToggleA11y: "Qari {choice}",
+			maskedA11y: "(la qariyay)",
 			unlabeledChoice: "Ikhtiyaar aan magac lahayn",
 		},
 		highlighter: {

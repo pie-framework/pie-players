@@ -22,7 +22,7 @@
 Process-of-elimination tool for the item in its enclosing `<pie-item-scope>`: it
 adds a toggle to each choice an element supplies for `answer-masking` that
 strikes the choice through, crosses it out, masks it or hatches it, per `strategy`;
-with `interaction="mode"` the tool is a masking mode instead, in which the whole
+with `interaction="masking"` the tool is a masking mode instead, in which the whole
 choice is the toggle and no choice can be selected while the tool is on. The
 toggle renders as the NDS icon button when the runtime context sets `ndsIcons`. It renders nothing of
 its own and is active while `visible` or `always-on` is set; `elementIds` limits
@@ -82,7 +82,7 @@ persist in the runtime context's element tool state store, under the key
 	let {
 		visible = false,
 		strategy = 'strikethrough' as 'strikethrough' | 'cross' | 'mask' | 'hatch',
-		interaction = 'toggle' as 'toggle' | 'mode',
+		interaction = 'toggle' as 'toggle' | 'masking',
 		alwaysOn = false, // Set true for profile-based accommodation
 		elementStateKeys = {} as ElementStateKeys, // Store key per PIE element, by model id
 		elementIds = undefined as readonly string[] | undefined // Elements whose choices take a toggle; unset for all
@@ -124,6 +124,8 @@ persist in the runtime context's element tool state store, under the key
 
 	// Determine if tool should be active (either toggled on OR always-on mode)
 	let isActive = $derived(alwaysOn || visible);
+	// A masking mode that is never turned off would leave no choice selectable.
+	const effectiveInteraction = $derived(alwaysOn ? 'toggle' : interaction);
 
 	$effect(() => {
 		if (!contextHostElement) return;
@@ -198,7 +200,7 @@ persist in the runtime context's element tool state store, under the key
 	$effect(() => {
 		const next = untrack(() => {
 			const created = new AnswerEliminatorCore(strategy);
-			created.setInteraction(interaction);
+			created.setInteraction(effectiveInteraction);
 			created.setStoreIntegration(elementToolStateStore, elementStateKeys ?? {});
 			created.setElementIds(elementIds ? [...elementIds] : null);
 			created.setInterfaceI18n(interfaceI18n);
@@ -219,7 +221,7 @@ persist in the runtime context's element tool state store, under the key
 	});
 
 	$effect(() => {
-		core?.setInteraction(interaction);
+		core?.setInteraction(effectiveInteraction);
 	});
 
 	$effect(() => {

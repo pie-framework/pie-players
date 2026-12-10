@@ -381,8 +381,12 @@ const ja = {
 			description: "選択肢に取り消し線を引く",
 			buttonA11y: "取り消し線、選択肢を除外",
 			tooltip: "取り消し線",
+			maskingButtonA11y: "解答のマスク、選択肢をマスク",
+			maskingTooltip: "解答のマスク",
 			toggleA11y: "{choice} に取り消し線を引く",
 			eliminatedA11y: "（除外済み）",
+			maskToggleA11y: "{choice} をマスク",
+			maskedA11y: "（マスク済み）",
 			unlabeledChoice: "ラベルのない選択肢",
 		},
 		highlighter: {

@@ -398,8 +398,12 @@ const nlNL = {
 			description: "Antwoordopties doorstrepen",
 			buttonA11y: "Doorstrepen, antwoordopties wegstrepen",
 			tooltip: "Doorstrepen",
+			maskingButtonA11y: "Antwoorden afdekken, antwoordopties afdekken",
+			maskingTooltip: "Antwoorden afdekken",
 			toggleA11y: "{choice} wegstrepen",
 			eliminatedA11y: "(weggestreept)",
+			maskToggleA11y: "{choice} afdekken",
+			maskedA11y: "(afgedekt)",
 			unlabeledChoice: "Keuze zonder label",
 		},
 		highlighter: {

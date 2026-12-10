@@ -564,7 +564,7 @@ eliminator, and Host M's checkout holds only a build.
 The answer eliminator's opt-in masking mode was assessed on 2026-12-10 against
 every recorded checkout, Hosts P and S on their preloaded-player branches, and
 does not advance the verification date. It adds `hatch` to `strategy`, an
-`interaction` attribute (`toggle` by default, `mode` for masking), the same two
+`interaction` attribute (`toggle` by default, `masking` for the masking mode), the same two
 keys on `ToolParameterMap.answerEliminator`, and `components.css` rules that
 match only the new `pie-answer-eliminator-hatched` class, the
 `pie-answer-eliminator-toggle--cover` toggle and the

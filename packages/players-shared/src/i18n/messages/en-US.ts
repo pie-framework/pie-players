@@ -486,6 +486,9 @@ const enUS = {
 			description: "Strike through answer choices",
 			buttonA11y: "Strike Through, eliminate answer choices",
 			tooltip: "Strike Through",
+			/** The toolbar button's name and tooltip with `interaction: "masking"`. */
+			maskingButtonA11y: "Answer Masking, mask answer choices",
+			maskingTooltip: "Answer Masking",
 			/**
 			 * A choice's toggle button; `{choice}` is the choice's own accessible
 			 * name. The name is the action alone and reads the same in both states:
@@ -494,6 +497,9 @@ const enUS = {
 			toggleA11y: "Eliminate {choice}",
 			/** Appended to an eliminated choice's label for assistive technology. */
 			eliminatedA11y: "(eliminated)",
+			/** `toggleA11y` and `eliminatedA11y` with `interaction: "masking"`. */
+			maskToggleA11y: "Mask {choice}",
+			maskedA11y: "(masked)",
 			/** Stands in for `{choice}` when a choice has no text of its own. */
 			unlabeledChoice: "Unlabeled choice",
 		},

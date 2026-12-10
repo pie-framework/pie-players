@@ -372,8 +372,12 @@ const thTH = {
 			description: "ขีดฆ่าตัวเลือกคำตอบ",
 			buttonA11y: "ขีดฆ่า ตัดตัวเลือกคำตอบออก",
 			tooltip: "ขีดฆ่า",
+			maskingButtonA11y: "ปิดบังคำตอบ ปิดบังตัวเลือกคำตอบ",
+			maskingTooltip: "ปิดบังคำตอบ",
 			toggleA11y: "ขีดฆ่า {choice}",
 			eliminatedA11y: "(ขีดฆ่าแล้ว)",
+			maskToggleA11y: "ปิดบัง {choice}",
+			maskedA11y: "(ปิดบังแล้ว)",
 			unlabeledChoice: "ตัวเลือกที่ไม่มีป้ายกำกับ",
 		},
 		highlighter: {

@@ -398,8 +398,12 @@ const uk = {
 			description: "Закреслення варіантів відповідей",
 			buttonA11y: "Закреслення, відкидання варіантів відповідей",
 			tooltip: "Закреслити",
+			maskingButtonA11y: "Приховування відповідей, приховування варіантів відповідей",
+			maskingTooltip: "Приховати відповіді",
 			toggleA11y: "Закреслити відповідь: {choice}",
 			eliminatedA11y: "(закреслена)",
+			maskToggleA11y: "Приховати відповідь: {choice}",
+			maskedA11y: "(прихована)",
 			unlabeledChoice: "Відповідь без підпису",
 		},
 		highlighter: {

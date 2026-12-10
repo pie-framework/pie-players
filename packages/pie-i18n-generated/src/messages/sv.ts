@@ -390,8 +390,12 @@ const sv = {
 			description: "Stryk över svarsalternativ",
 			buttonA11y: "Genomstryk, uteslut svarsalternativ",
 			tooltip: "Genomstryk",
+			maskingButtonA11y: "Täck svar, täck svarsalternativ",
+			maskingTooltip: "Täck svar",
 			toggleA11y: "Genomstryk {choice}",
 			eliminatedA11y: "(uteslutet)",
+			maskToggleA11y: "Täck {choice}",
+			maskedA11y: "(täckt)",
 			unlabeledChoice: "Alternativ utan etikett",
 		},
 		highlighter: {

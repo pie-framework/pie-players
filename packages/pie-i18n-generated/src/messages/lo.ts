@@ -389,8 +389,12 @@ const lo = {
 			description: "ຂີດເສັ້ນຂ້າມທາງເລືອກຄຳຕອບ",
 			buttonA11y: "ຂີດເສັ້ນຂ້າມ, ຕັດທາງເລືອກຄຳຕອບອອກ",
 			tooltip: "ຂີດເສັ້ນຂ້າມ",
+			maskingButtonA11y: "ປິດບັງຄຳຕອບ, ປິດບັງທາງເລືອກຄຳຕອບ",
+			maskingTooltip: "ປິດບັງຄຳຕອບ",
 			toggleA11y: "ຕັດ {choice} ອອກ",
 			eliminatedA11y: "(ຕັດອອກແລ້ວ)",
+			maskToggleA11y: "ປິດບັງ {choice}",
+			maskedA11y: "(ປິດບັງແລ້ວ)",
 			unlabeledChoice: "ທາງເລືອກບໍ່ມີຊື່",
 		},
 		highlighter: {

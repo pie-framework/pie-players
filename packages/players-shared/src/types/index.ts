@@ -709,13 +709,13 @@ export interface AssessmentSettings {
 export interface ToolParameterMap {
 	calculator: { type?: "basic" | "scientific" | "graphing" };
 	/**
-	 * `strategy` paints an eliminated choice; `interaction: "mode"` makes the
+	 * `strategy` paints an eliminated choice; `interaction: "masking"` makes the
 	 * tool a masking mode, where the whole choice is the toggle and no choice
 	 * can be selected while it is on.
 	 */
 	answerEliminator: {
 		strategy?: "strikethrough" | "cross" | "mask" | "hatch";
-		interaction?: "toggle" | "mode";
+		interaction?: "toggle" | "masking";
 	};
 	signLanguage: { signLang?: string };
 	/**

@@ -1068,17 +1068,27 @@ mjx-c.mjx-c27 {
 /*
  * The hatch strategy: a hatched box over the whole choice, control and text
  * alike, with the text dimmed further than the shared dim, as a masking mode
- * shows a masked choice. Forced colours drop the hatch and keep the outline.
+ * shows a masked choice. Forced colours drop the hatch and dash the outline,
+ * which a hovered choice draws solid. The line colour is a relative colour:
+ * Firefox draws a repeating gradient whose stops use color-mix() for only its
+ * first few repeats.
  */
 :where([data-pie-content])
 	[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched {
 	background-image: repeating-linear-gradient(
 		135deg,
-		color-mix(in srgb, var(--pie-border, #c6c6c6) 40%, transparent) 0 1px,
+		rgb(from var(--pie-border, #c6c6c6) r g b / 0.4) 0 1px,
 		transparent 1px 10px
 	);
 	outline: 1px solid var(--pie-border, #c6c6c6);
 	outline-offset: -1px;
+}
+
+@media (forced-colors: active) {
+	:where([data-pie-content])
+		[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched {
+		outline-style: dashed;
+	}
 }
 
 :where([data-pie-content])
@@ -1092,7 +1102,7 @@ mjx-c.mjx-c27 {
  * which is positioned for it, so a click anywhere on the choice eliminates or
  * restores it. Hover outlines the choice; focus rings it.
  */
-:where([data-pie-content]) [data-pie-answer-eliminator-cover="true"] {
+:where([data-pie-content]) [data-pie-answer-eliminator-cover="block"] {
 	position: relative;
 }
 
@@ -1122,6 +1132,39 @@ mjx-c.mjx-c27 {
 
 :where([data-pie-content]) .pie-answer-eliminator-toggle--cover:disabled {
 	cursor: not-allowed;
+}
+
+/*
+ * An inline choice's box spans only its first line fragment to its last, so a
+ * cover would miss a choice that wraps. The choice takes the clicks itself
+ * while its toggle is live, the toggle stays in the tab order visually hidden,
+ * and the choice draws the hover and focus around each of its line fragments.
+ */
+:where([data-pie-content])
+	[data-pie-answer-eliminator-cover^="inline"]
+	> .pie-answer-eliminator-toggle--cover {
+	inset: auto;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+:where([data-pie-content]) [data-pie-answer-eliminator-cover="inline"] {
+	cursor: pointer;
+}
+
+:where([data-pie-content]) [data-pie-answer-eliminator-cover="inline"]:hover {
+	outline: 1px solid var(--pie-text, #333);
+}
+
+:where([data-pie-content])
+	[data-pie-answer-eliminator-cover^="inline"]:has(
+		> .pie-answer-eliminator-toggle--cover:focus-visible
+	) {
+	outline: 2px solid var(--pie-button-focus-outline, #0066cc);
+	outline-offset: 1px;
 }
 
 /*

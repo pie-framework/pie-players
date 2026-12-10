@@ -400,8 +400,12 @@ const ru = {
 			description: "Зачёркивание вариантов ответа",
 			buttonA11y: "Зачёркивание, исключение вариантов ответа",
 			tooltip: "Зачеркнуть",
+			maskingButtonA11y: "Скрытие ответов, скрытие вариантов ответа",
+			maskingTooltip: "Скрыть ответы",
 			toggleA11y: "Зачеркнуть вариант: {choice}",
 			eliminatedA11y: "(зачёркнут)",
+			maskToggleA11y: "Скрыть вариант: {choice}",
+			maskedA11y: "(скрыт)",
 			unlabeledChoice: "Вариант без подписи",
 		},
 		highlighter: {

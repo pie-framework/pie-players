@@ -420,8 +420,12 @@ const de = {
 			description: "Antwortmöglichkeiten durchstreichen",
 			buttonA11y: "Durchstreichen, Antwortmöglichkeiten ausschließen",
 			tooltip: "Durchstreichen",
+			maskingButtonA11y: "Antworten abdecken, Antwortmöglichkeiten abdecken",
+			maskingTooltip: "Antworten abdecken",
 			toggleA11y: "{choice} durchstreichen",
 			eliminatedA11y: "(durchgestrichen)",
+			maskToggleA11y: "{choice} abdecken",
+			maskedA11y: "(abgedeckt)",
 			unlabeledChoice: "Antwortmöglichkeit ohne Beschriftung",
 		},
 		highlighter: {

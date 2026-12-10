@@ -377,8 +377,12 @@ const ko = {
 			description: "답안 선택지에 취소선 표시",
 			buttonA11y: "취소선, 답안 선택지 제외",
 			tooltip: "취소선",
+			maskingButtonA11y: "답안 가리기, 답안 선택지 가리기",
+			maskingTooltip: "답안 가리기",
 			toggleA11y: "{choice}에 취소선 표시",
 			eliminatedA11y: "(제외됨)",
+			maskToggleA11y: "{choice} 가리기",
+			maskedA11y: "(가려짐)",
 			unlabeledChoice: "레이블 없는 선택지",
 		},
 		highlighter: {

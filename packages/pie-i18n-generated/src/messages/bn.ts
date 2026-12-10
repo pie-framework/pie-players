@@ -388,8 +388,12 @@ const bn = {
 			description: "উত্তরের বিকল্পগুলিতে আড়াআড়ি দাগ দিন",
 			buttonA11y: "আড়াআড়ি দাগ, উত্তরের বিকল্পগুলি বাদ দিন",
 			tooltip: "আড়াআড়ি দাগ",
+			maskingButtonA11y: "উত্তর আড়াল, উত্তরের বিকল্পগুলি আড়াল করুন",
+			maskingTooltip: "উত্তর আড়াল",
 			toggleA11y: "{choice} বাদ দিন",
 			eliminatedA11y: "(বাদ দেওয়া হয়েছে)",
+			maskToggleA11y: "{choice} আড়াল করুন",
+			maskedA11y: "(আড়াল করা হয়েছে)",
 			unlabeledChoice: "নামবিহীন বিকল্প",
 		},
 		highlighter: {

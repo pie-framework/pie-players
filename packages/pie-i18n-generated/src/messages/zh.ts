@@ -374,8 +374,12 @@ const zh = {
 			description: "划掉答案选项",
 			buttonA11y: "划掉，排除答案选项",
 			tooltip: "划掉",
+			maskingButtonA11y: "遮盖答案，遮盖答案选项",
+			maskingTooltip: "遮盖答案",
 			toggleA11y: "划除{choice}",
 			eliminatedA11y: "（已划除）",
+			maskToggleA11y: "遮盖{choice}",
+			maskedA11y: "（已遮盖）",
 			unlabeledChoice: "无标签选项",
 		},
 		highlighter: {

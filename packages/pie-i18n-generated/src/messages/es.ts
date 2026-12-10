@@ -389,8 +389,12 @@ const es = {
 			description: "Tachar opciones de respuesta",
 			buttonA11y: "Tachar, eliminar opciones de respuesta",
 			tooltip: "Tachar",
+			maskingButtonA11y: "Cubrir respuestas, cubrir opciones de respuesta",
+			maskingTooltip: "Cubrir respuestas",
 			toggleA11y: "Tachar {choice}",
 			eliminatedA11y: "(tachada)",
+			maskToggleA11y: "Cubrir {choice}",
+			maskedA11y: "(cubierta)",
 			unlabeledChoice: "Opción sin etiqueta",
 		},
 		highlighter: {

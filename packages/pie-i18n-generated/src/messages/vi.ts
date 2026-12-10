@@ -372,8 +372,12 @@ const vi = {
 			description: "Gạch ngang các phương án trả lời",
 			buttonA11y: "Gạch ngang, loại bỏ các phương án trả lời",
 			tooltip: "Gạch ngang",
+			maskingButtonA11y: "Che đáp án, che các phương án trả lời",
+			maskingTooltip: "Che đáp án",
 			toggleA11y: "Loại bỏ {choice}",
 			eliminatedA11y: "(đã loại bỏ)",
+			maskToggleA11y: "Che {choice}",
+			maskedA11y: "(đã che)",
 			unlabeledChoice: "Phương án không có nhãn",
 		},
 		highlighter: {

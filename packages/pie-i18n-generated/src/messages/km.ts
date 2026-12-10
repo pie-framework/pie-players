@@ -388,8 +388,12 @@ const km = {
 			description: "គូសបន្ទាត់ឆ្លងកាត់ជម្រើសចម្លើយ",
 			buttonA11y: "គូសបន្ទាត់ឆ្លងកាត់, ដកជម្រើសចម្លើយចេញ",
 			tooltip: "គូសបន្ទាត់ឆ្លងកាត់",
+			maskingButtonA11y: "បិទបាំងចម្លើយ, បិទបាំងជម្រើសចម្លើយ",
+			maskingTooltip: "បិទបាំងចម្លើយ",
 			toggleA11y: "ដក {choice} ចេញ",
 			eliminatedA11y: "(បានដកចេញ)",
+			maskToggleA11y: "បិទបាំង {choice}",
+			maskedA11y: "(បានបិទបាំង)",
 			unlabeledChoice: "ជម្រើសគ្មានឈ្មោះ",
 		},
 		highlighter: {

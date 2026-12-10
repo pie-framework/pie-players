@@ -375,8 +375,12 @@ const zhHant = {
 			description: "劃掉答案選項",
 			buttonA11y: "劃記，劃掉答案選項",
 			tooltip: "劃記",
+			maskingButtonA11y: "遮蓋答案，遮蓋答案選項",
+			maskingTooltip: "遮蓋答案",
 			toggleA11y: "劃掉{choice}",
 			eliminatedA11y: "（已劃掉）",
+			maskToggleA11y: "遮蓋{choice}",
+			maskedA11y: "（已遮蓋）",
 			unlabeledChoice: "未標示選項",
 		},
 		highlighter: {

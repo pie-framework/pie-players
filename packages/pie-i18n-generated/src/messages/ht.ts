@@ -405,8 +405,12 @@ const ht = {
 			description: "Bare chwa repons yo",
 			buttonA11y: "Bare, eliminen chwa repons yo",
 			tooltip: "Bare",
+			maskingButtonA11y: "Kouvri repons, kouvri chwa repons yo",
+			maskingTooltip: "Kouvri repons",
 			toggleA11y: "Bare {choice}",
 			eliminatedA11y: "(bare)",
+			maskToggleA11y: "Kouvri {choice}",
+			maskedA11y: "(kouvri)",
 			unlabeledChoice: "Chwa san etikèt",
 		},
 		highlighter: {

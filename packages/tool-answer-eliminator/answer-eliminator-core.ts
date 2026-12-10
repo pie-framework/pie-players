@@ -16,6 +16,7 @@ import {
 import {
 	clearEliminated,
 	type EliminationChrome,
+	labelWithoutAnnouncement,
 	markEliminated,
 	relabelEliminated,
 } from "./eliminated-state.js";
@@ -58,8 +59,15 @@ interface TrackedChoice {
 }
 
 const STATE_TOOL_ID = "answerEliminator";
-// On a container whose toggle covers it, which the theme positions.
+// On a container whose toggle covers it: `block` for a box the theme positions
+// the cover over; for an inline box, which spans only its first line fragment
+// to its last and so cannot be covered, `inline` while the container takes the
+// toggle's clicks and `inline-off` while the toggle is not live.
 const COVER_HOST_ATTR = "data-pie-answer-eliminator-cover";
+
+const isInlineBox = (element: HTMLElement): boolean =>
+	typeof getComputedStyle === "function" &&
+	getComputedStyle(element).display === "inline";
 
 /**
  * Core engine for answer eliminator tool
@@ -92,12 +100,14 @@ export class AnswerEliminatorCore {
 	// while struck choices keep their strikethrough and a visible button so the
 	// student can still undo them.
 	private active: boolean = true;
-	// `mode`: the tool is a masking mode, in which each choice is its own
+	// `masking`: the tool is a masking mode, in which each choice is its own
 	// toggle and none can be selected while the tool is on.
 	private interaction: EliminationInteraction = "toggle";
 	// Choices the masking mode blocks, apart from their elimination: restoring
 	// one leaves it blocked until the mode ends.
 	private modeBlocked = new Set<string>();
+	// The click listener each inline cover host takes in the masking mode.
+	private routedClicks = new Map<HTMLElement, (event: MouseEvent) => void>();
 
 	// Live selection tracking (see `attachSelectionListener`): `change` is the
 	// fast path, the observer catches controlled widgets' later commits.
@@ -170,20 +180,23 @@ export class AnswerEliminatorCore {
 	 * eliminations are repainted, since a covered container is positioned.
 	 */
 	setInteraction(interaction: EliminationInteraction): void {
-		const next: EliminationInteraction = interaction === "mode" ? "mode" : "toggle";
+		const next: EliminationInteraction = interaction === "masking" ? "masking" : "toggle";
 		if (next === this.interaction) return;
 		this.interaction = next;
 		this.rebuildToggles();
+		const chrome = this.chrome();
 		for (const key of this.eliminated) {
 			const tracked = this.choices.get(key);
-			if (tracked) this.paint(tracked);
+			if (!tracked) continue;
+			this.paint(tracked);
+			relabelEliminated(tracked.target, chrome);
 		}
 		this.syncModeBlocks();
 	}
 
 	/** Whether selection is blocked on every choice: the masking mode, on. */
 	private get masking(): boolean {
-		return this.interaction === "mode" && this.active;
+		return this.interaction === "masking" && this.active;
 	}
 
 	/** Replaces every toggle with one in the current style, keeping focus. */
@@ -208,14 +221,48 @@ export class AnswerEliminatorCore {
 	 */
 	private mountToggle(toggle: ChoiceToggle, tracked: TrackedChoice): void {
 		const { container } = tracked.target;
-		if (this.interaction === "mode") {
-			if (container.getAttribute(COVER_HOST_ATTR) !== "true") {
-				container.setAttribute(COVER_HOST_ATTR, "true");
+		if (this.interaction !== "masking") {
+			this.releaseCoverHost(container);
+		} else if (isInlineBox(container)) {
+			this.routeClicks(container, toggle);
+			if (!container.getAttribute(COVER_HOST_ATTR)?.startsWith("inline")) {
+				container.setAttribute(COVER_HOST_ATTR, "inline-off");
 			}
-		} else if (container.hasAttribute(COVER_HOST_ATTR)) {
-			container.removeAttribute(COVER_HOST_ATTR);
+		} else {
+			this.routeClicks(container, null);
+			if (container.getAttribute(COVER_HOST_ATTR) !== "block") {
+				container.setAttribute(COVER_HOST_ATTR, "block");
+			}
 		}
 		toggle.mount(container);
+		this.updateButtonVisibility(this.trackingKey(tracked.group, tracked.choiceId));
+	}
+
+	/**
+	 * Has an inline cover host pass a click anywhere on it to its toggle while
+	 * the toggle is live, so a choice that wraps is masked from any of its lines.
+	 */
+	private routeClicks(container: HTMLElement, toggle: ChoiceToggle | null): void {
+		const previous = this.routedClicks.get(container);
+		if (previous) container.removeEventListener("click", previous, true);
+		this.routedClicks.delete(container);
+		if (!toggle) return;
+		const route = (event: MouseEvent) => {
+			if (container.getAttribute(COVER_HOST_ATTR) !== "inline") return;
+			if (toggle.element.contains(event.target as Node)) return;
+			event.preventDefault();
+			event.stopPropagation();
+			toggle.element.click();
+		};
+		container.addEventListener("click", route, true);
+		this.routedClicks.set(container, route);
+	}
+
+	private releaseCoverHost(container: HTMLElement): void {
+		this.routeClicks(container, null);
+		if (container.hasAttribute(COVER_HOST_ATTR)) {
+			container.removeAttribute(COVER_HOST_ATTR);
+		}
 	}
 
 	/**
@@ -234,17 +281,26 @@ export class AnswerEliminatorCore {
 
 	private chrome(): EliminationChrome {
 		return {
-			eliminatedText: this.i18n.t("tools.answerEliminator.eliminatedA11y"),
+			eliminatedText: this.i18n.t(
+				this.interaction === "masking"
+					? "tools.answerEliminator.maskedA11y"
+					: "tools.answerEliminator.eliminatedA11y",
+			),
 			stamp: (element) => stampInterfaceLocale(element, this.i18n),
 		};
 	}
 
 	private labelToggle(toggle: ChoiceToggle, tracked: TrackedChoice): void {
 		const choice =
-			tracked.target.label ||
+			labelWithoutAnnouncement(tracked.target) ||
 			this.i18n.t("tools.answerEliminator.unlabeledChoice");
 		toggle.setLabel(
-			this.i18n.t("tools.answerEliminator.toggleA11y", { choice }),
+			this.i18n.t(
+				this.interaction === "masking"
+					? "tools.answerEliminator.maskToggleA11y"
+					: "tools.answerEliminator.toggleA11y",
+				{ choice },
+			),
 			(element) => stampInterfaceLocale(element, this.i18n),
 		);
 	}
@@ -254,12 +310,14 @@ export class AnswerEliminatorCore {
 	 * from the store; anything else keeps what this core held. A choice already
 	 * tracked, in the same markup, is left as it is, so turning the tool off and
 	 * on again asks no element to re-render. Choices an element renders later
-	 * are picked up as they appear.
+	 * are picked up as they appear. The observer is attached first: restoring an
+	 * elimination, or the masking mode blocking every choice, can make an
+	 * element re-render its choices at once, and the rescan has to see it.
 	 */
 	initializeForQuestion(questionRoot: HTMLElement): void {
 		this.active = true;
-		this.retrack(questionRoot, "store");
 		this.attachSelectionListener(questionRoot);
+		this.retrack(questionRoot, "store");
 	}
 
 	private trackingKey(group: string, choiceId: string): string {
@@ -323,7 +381,7 @@ export class AnswerEliminatorCore {
 	}
 
 	private createToggle(key: string, tracked: TrackedChoice): ChoiceToggle {
-		const style = this.interaction === "mode" ? "cover" : "inline";
+		const style = this.interaction === "masking" ? "cover" : "inline";
 		const toggle = createChoiceToggle(this.ndsIcons, tracked.choiceId, {
 			activate: () => this.toggleElimination(key),
 			focus: () => {
@@ -562,7 +620,7 @@ export class AnswerEliminatorCore {
 		tracked: TrackedChoice,
 	): "shown" | "reserved" | "removed" {
 		if (this.eliminated.has(key)) {
-			return this.interaction === "mode" && !this.active ? "removed" : "shown";
+			return this.interaction === "masking" && !this.active ? "removed" : "shown";
 		}
 		if (!this.active) return "removed";
 		if (tracked.target.isSelected()) return "reserved";
@@ -575,10 +633,16 @@ export class AnswerEliminatorCore {
 	private updateButtonVisibility(key: string): void {
 		const tracked = this.choices.get(key);
 		if (!tracked?.toggle) return;
-		tracked.toggle.setVisibility(this.toggleVisibility(key, tracked));
-		tracked.toggle.setEnabled(
-			!this.eliminated.has(key) || tracked.target.canEliminate(),
-		);
+		const visibility = this.toggleVisibility(key, tracked);
+		const enabled = !this.eliminated.has(key) || tracked.target.canEliminate();
+		tracked.toggle.setVisibility(visibility);
+		tracked.toggle.setEnabled(enabled);
+		const { container } = tracked.target;
+		const host = container.getAttribute(COVER_HOST_ATTR);
+		if (host?.startsWith("inline")) {
+			const live = visibility === "shown" && enabled ? "inline" : "inline-off";
+			if (host !== live) container.setAttribute(COVER_HOST_ATTR, live);
+		}
 	}
 
 	/**
@@ -642,7 +706,9 @@ export class AnswerEliminatorCore {
 			if (next.has(key)) continue;
 			const before = previous.get(key);
 			if (before && isSameChoice(before, found)) {
-				const relabel = before.target.label !== found.target.label;
+				const relabel =
+					labelWithoutAnnouncement(before.target) !==
+					labelWithoutAnnouncement(found.target);
 				// The latest target: an element's callbacks may close over a render.
 				before.target = found.target;
 				if (relabel && before.toggle) this.labelToggle(before.toggle, before);
@@ -672,6 +738,7 @@ export class AnswerEliminatorCore {
 		for (const [key, before] of previous) {
 			if (next.get(key) === before) continue;
 			before.toggle?.destroy();
+			this.releaseCoverHost(before.target.container);
 			// The masking mode's block carries over as an elimination does: an
 			// element that supplied the replacement still holds it; a new instance
 			// or a legacy choice is blocked again below, by `syncModeBlocks`.
@@ -826,7 +893,7 @@ export class AnswerEliminatorCore {
 
 		for (const { toggle, target } of this.choices.values()) {
 			toggle?.destroy();
-			target.container.removeAttribute(COVER_HOST_ATTR);
+			this.releaseCoverHost(target.container);
 		}
 		this.choices.clear();
 	}

@@ -397,8 +397,12 @@ const pl = {
 			description: "Przekreślanie opcji odpowiedzi",
 			buttonA11y: "Przekreślanie, odrzucanie opcji odpowiedzi",
 			tooltip: "Przekreśl",
+			maskingButtonA11y: "Zakrywanie odpowiedzi, zakrywanie opcji odpowiedzi",
+			maskingTooltip: "Zakryj odpowiedzi",
 			toggleA11y: "Przekreśl odpowiedź: {choice}",
 			eliminatedA11y: "(przekreślona)",
+			maskToggleA11y: "Zakryj odpowiedź: {choice}",
+			maskedA11y: "(zakryta)",
 			unlabeledChoice: "Odpowiedź bez etykiety",
 		},
 		highlighter: {

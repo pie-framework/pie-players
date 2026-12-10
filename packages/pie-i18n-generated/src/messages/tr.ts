@@ -389,8 +389,12 @@ const tr = {
 			description: "Cevap seçeneklerinin üstünü çizme",
 			buttonA11y: "Üstünü çiz, cevap seçeneklerini elemek için",
 			tooltip: "Üstünü çiz",
+			maskingButtonA11y: "Cevapları ört, cevap seçeneklerini örtmek için",
+			maskingTooltip: "Cevapları ört",
 			toggleA11y: "{choice} seçeneğini ele",
 			eliminatedA11y: "(elendi)",
+			maskToggleA11y: "{choice} seçeneğini ört",
+			maskedA11y: "(örtüldü)",
 			unlabeledChoice: "Etiketsiz seçenek",
 		},
 		highlighter: {

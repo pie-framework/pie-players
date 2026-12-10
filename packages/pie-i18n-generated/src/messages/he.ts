@@ -389,8 +389,12 @@ const he = {
 			description: "סימון אפשרויות תשובה בקו חוצה",
 			buttonA11y: "קו חוצה, השמטת אפשרויות תשובה",
 			tooltip: "קו חוצה",
+			maskingButtonA11y: "הסתרת תשובות, הסתרת אפשרויות תשובה",
+			maskingTooltip: "הסתרת תשובות",
 			toggleA11y: "להשמיט את {choice}",
 			eliminatedA11y: "(הושמטה)",
+			maskToggleA11y: "להסתיר את {choice}",
+			maskedA11y: "(מוסתרת)",
 			unlabeledChoice: "אפשרות ללא תווית",
 		},
 		highlighter: {

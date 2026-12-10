@@ -400,8 +400,12 @@ const ro = {
 			description: "Barează variantele de răspuns",
 			buttonA11y: "Barează, elimină variante de răspuns",
 			tooltip: "Barează",
+			maskingButtonA11y: "Acoperă răspunsurile, acoperă variante de răspuns",
+			maskingTooltip: "Acoperă răspunsurile",
 			toggleA11y: "Barează {choice}",
 			eliminatedA11y: "(eliminată)",
+			maskToggleA11y: "Acoperă {choice}",
+			maskedA11y: "(acoperită)",
 			unlabeledChoice: "Variantă fără etichetă",
 		},
 		highlighter: {

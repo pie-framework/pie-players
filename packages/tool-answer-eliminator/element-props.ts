@@ -16,12 +16,13 @@ export interface AnswerEliminatorProps {
 	strategy?: 'strikethrough' | 'cross' | 'mask' | 'hatch';
 	/**
 	 * How the learner eliminates: `toggle` gives each choice its own toggle
-	 * beside its control, and `mode` makes the tool a masking mode, where the
+	 * beside its control, and `masking` makes the tool a masking mode, where the
 	 * whole choice is the toggle and no choice can be selected until the tool
-	 * is turned off. In `mode`, an eliminated choice can be restored only with
-	 * the tool on.
+	 * is turned off. In `masking`, an eliminated choice can be restored only with
+	 * the tool on. With `alwaysOn` the tool takes `toggle`, since the mode could
+	 * never be turned off.
 	 */
-	interaction?: 'toggle' | 'mode';
+	interaction?: 'toggle' | 'masking';
 	alwaysOn?: boolean;
 	elementStateKeys?: ElementStateKeys;
 	/**

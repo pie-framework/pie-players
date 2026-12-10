@@ -401,8 +401,12 @@ const cy = {
 			description: "Taro'r opsiynau ateb drwodd",
 			buttonA11y: "Taro Trwodd, dileu opsiynau ateb",
 			tooltip: "Taro Trwodd",
+			maskingButtonA11y: "Cuddio Atebion, cuddio opsiynau ateb",
+			maskingTooltip: "Cuddio Atebion",
 			toggleA11y: "Taro {choice} drwodd",
 			eliminatedA11y: "(wedi'i daro trwodd)",
+			maskToggleA11y: "Cuddio {choice}",
+			maskedA11y: "(wedi'i guddio)",
 			unlabeledChoice: "Dewis heb label",
 		},
 		highlighter: {

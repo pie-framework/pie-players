@@ -429,9 +429,13 @@ const it = {
 			description: "Barrare le opzioni di risposta",
 			buttonA11y: "Barrare, escludere le opzioni di risposta",
 			tooltip: "Barrare",
+			maskingButtonA11y: "Coprire le risposte, coprire le opzioni di risposta",
+			maskingTooltip: "Coprire le risposte",
 			toggleA11y: "Escludere {choice}",
 			// Agrees with "opzione", the choice's own grammatical gender.
 			eliminatedA11y: "(barrata)",
+			maskToggleA11y: "Coprire {choice}",
+			maskedA11y: "(coperta)",
 			unlabeledChoice: "Opzione senza etichetta",
 		},
 		highlighter: {

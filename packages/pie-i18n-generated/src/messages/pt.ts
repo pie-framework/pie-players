@@ -399,8 +399,12 @@ const pt = {
 			description: "Riscar alternativas de resposta",
 			buttonA11y: "Riscar, eliminar alternativas de resposta",
 			tooltip: "Riscar",
+			maskingButtonA11y: "Cobrir respostas, cobrir alternativas de resposta",
+			maskingTooltip: "Cobrir respostas",
 			toggleA11y: "Riscar {choice}",
 			eliminatedA11y: "(riscada)",
+			maskToggleA11y: "Cobrir {choice}",
+			maskedA11y: "(coberta)",
 			unlabeledChoice: "Alternativa sem rótulo",
 		},
 		highlighter: {

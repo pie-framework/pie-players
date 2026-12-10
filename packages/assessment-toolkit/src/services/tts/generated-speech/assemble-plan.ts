@@ -181,23 +181,9 @@ export const assembleGeneratedSpeech = async (args: {
 				parts.forEach((part, partIndex) => {
 					const generated = spoken[partIndex];
 					if (!("mathml" in part) || !generated) {
+						// Parts are cut at a blank only where no word is said for it.
 						const previous = segments[segments.length - 1]?.segment;
 						if (previous) previous.pauseMsAfter = DRAWN_BLANK_BREAK_MS;
-						if (!args.answerBlankWord) return;
-						// The word stands for a part of the equation, which highlights whole.
-						segments.push({
-							sourceChunkIndex: index,
-							segment: {
-								kind: "math",
-								spokenText: args.answerBlankWord,
-								mathml: chunk.mathml,
-								fallbackText: chunk.fallbackText,
-								visibleSpan,
-								usedFallback: false,
-								pauseMsAfter: DRAWN_BLANK_BREAK_MS,
-							},
-						});
-						speechParts.push(args.answerBlankWord);
 						return;
 					}
 					segments.push({

@@ -353,15 +353,33 @@ text outside alternates read as written.
   answer line before or after a question pauses without the word, as braille
   transcription omits such a line ([BANA Braille Formats 2016
   §10.5](https://www.brailleauthority.org/formats/2016manual-web/section10.html)).
-  A line ends at a `<br>` and at a block. A table cell or a list item holds an
-  answer, so a gap alone in one is a blank.
+  A line ends at a `<br>` and at a block, and a block drawing the gap, such as
+  `<p aria-hidden="true">____</p>`, is a line of its own. A table cell or a list
+  item that shows only gaps holds an answer, so its gap is a blank, also inside
+  a block the cell wraps it in, as in `<td><p>___</p></td>`. A gap on a line of
+  its own in a cell that shows more, such as a write-on line under a question in
+  a list item, is not.
 - **What draws a gap.** In visible text, a gap is a run of three or more
   underscores or dashes, or two when one is an underscore (`_____`, `---`, `__`,
-  `_ _ _`, `＿＿＿`), or brackets around space or such a run (`( )`, `（　）`,
-  `f( )`), classed by Unicode category. Fewer marks are punctuation and are
-  read: a hyphen, `5 - -3`, `it was--`, Chinese `——`, the `(-)` key. So are
-  dashes that draw an arrow (`-->`, `<---`) or join two words or digits
-  (`word---word`), and braces around space, the empty set `{ }`. A run inside a
+  `＿＿＿`), classed by Unicode category. Space between single marks joins them,
+  as in `_ _ _`; space between longer runs parts them, so `________ _________`
+  is two blanks, as print sets one write-on line beside another ([BANA Braille
+  Formats 2016
+  §10.6.3](https://www.brailleauthority.org/formats/2016manual-web/section10.html)).
+  Fewer marks are punctuation and are read: a hyphen, `5 - -3`, `it was--`,
+  Chinese `——`, the `(-)` key. So are dashes that draw an arrow (`-->`,
+  `<---`) or join two words or digits (`word---word`), and a dash at the edge of
+  a line of underscores beside a letter, a digit or a math sign past it: the
+  minus in `12 - ____ = 7` and `12 -____ = 7` is read before the blank, and
+  `pre-____` keeps its hyphen. Dashes set between words with space, as in
+  "Fashion --- Foster", pause without the word, since a dash there is as often
+  punctuation as a gap. Brackets around such a run draw a gap, as in
+  `( ___ )`, and so do brackets around space: full-width ones such as `（　）`
+  wherever they stand, and ASCII `( )` and `[ ]` beside a number or a math
+  sign, as in `3 + ( ) = 5`. After a word or in prose, as in `turnLeft( );`,
+  `int[ ]` and "the parentheses ( )", ASCII brackets are code or a name and are
+  read. Braces around space are the empty set `{ }`, shown or hidden, and draw
+  no gap. A run inside a
   word is a gap too, so `__init__` reads "blank init blank". A gap is read
   across the markup within a line of text, so `__<b>_</b>` and
   `<u>_</u><u>_</u><u>_</u>` are one gap and pause once; an image, an equation
@@ -379,10 +397,12 @@ text outside alternates read as written.
   `<span aria-hidden="true">5 + ___ = 8</span>`, is content: an `sr-only`
   alternate beside it is read in its place, as for any other text. A line drawn
   under space within a line of text is a blank too: an underline under two or
-  more spaces, as in `<u>&nbsp;&nbsp;&nbsp;</u>`, that does not continue an
-  underlined word beside it, or the bottom border of a box holding only space.
-  An interaction's empty response slot reads as a blank when it carries
-  `data-tts-blank`; one that holds an answer reads the answer. A blank drawn any
+  more spaces, as in `<u>&nbsp;&nbsp;&nbsp;</u>` or `<u><b>&nbsp;&nbsp;</b></u>`,
+  that does not continue an underline around or beside it, or the bottom border
+  of a box holding only space. An interaction's empty response slot reads as a
+  blank when it carries `data-tts-blank`, also when it is hidden with
+  `aria-hidden` beside a label a screen reader reads; one that shows an answer
+  reads the answer. A blank drawn any
   other way pauses when it carries `data-tts-break-ms`. Content that shows only
   gaps has nothing to read aloud, so read-aloud is not offered for it.
 - **Blanks the rules do not see.** A blank drawn by a stylesheet around a
@@ -391,7 +411,9 @@ text outside alternates read as written.
   written only as an empty element's `aria-label`, shows nothing, so the
   sentence reads straight through it; `data-tts-blank` on that element makes it
   a blank. A single underscore for a missing letter (`_ed`) reads as written,
-  and numbered marks (`_1_`) read their label, whatever marks them.
+  and numbered marks (`_1_`) read their label, whatever marks them. Content read in parts that spoken
+  catalog cards voice, composed with its visible text, pauses at no drawn blank
+  in that text.
 - **A box in math is a blank.** Math draws a blank as a box: `\square`, `\Box`,
   `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around
   nothing, `?` or a phantom, as `\boxed{\phantom{00}}` draws. Unicode classes
@@ -399,9 +421,11 @@ text outside alternates read as written.
   drawn as in text, such as `\text{___}`, is a blank too, and so are a line
   under or over nothing, as `\underline{\qquad}` and `\overline{\qquad}` draw, a
   rule with width, as `\rule{2em}{0.4pt}` draws, and brackets around space, as
-  `(\quad)` and `\left(\ \ \right)` draw. MathML `intent` decides first: an
-  element whose intent is the core concept `blank` or carries the `:blank`
-  property is a blank whatever draws it, as `<mi intent="blank">?</mi>` writes,
+  `(\quad)` and `\left(\ \ \right)` draw; braces around space are the empty
+  set. MathML `intent` decides first: an
+  element whose intent is the core concept `blank`, or carries a `:blank`
+  property, which PIE reads though MathML defines none, is a blank whatever
+  draws it, as `<mi intent="blank">?</mi>` writes,
   and an element whose intent names any other concept is not, as
   `<mi intent="square">□</mi>` keeps a shape's name. TeX has no way to write
   `intent`, so TeX authors draw the blank with `\square` or

@@ -285,12 +285,14 @@ between two such elements joins the segment before it. A block holding only a
 mark, such as an answer choice `?`, keeps its own segment and the pause before
 it. A pause at the start or end of the text has nothing to separate and drops. A
 hidden or suppressed element adds no pause. A gap drawn in text, such as
-`_____`, `---` or `( )`, pauses for 600 ms the same way, its marks and any
+`_____`, `---` or `3 + ( ) = 5`, pauses for 600 ms the same way, its marks and any
 screen-reader label unspoken; inside a text node, the pause falls where the
 speech resumes after it. By default read-aloud then says "blank", in its own
 segment, which highlights nothing, and pauses again; the closing punctuation is
 said with the word, and a blank at the start or end of the text keeps its word.
-A gap alone on its line, such as a separator rule, pauses without it. In math
+A gap alone on its line, such as a separator rule, and dashes set between words
+pause without it, and a read of selected text says only the blanks inside the
+selection. In math
 the word takes the blank's place and the equation reads whole, in one request.
 The `answerBlanks: "pause"` setting of the `textToSpeech` tool config leaves the
 pause alone. The word comes from the content language's interface catalog, which

@@ -332,9 +332,22 @@ describe("answer blanks math draws as boxes", () => {
 		]);
 	});
 
-	test("leaves empty brackets, a rule of no width and spacing as drawn", () => {
+	test("reads a blank a sign follows as a box where the engine has no word for empty", async () => {
+		expect(
+			await chunksOf("<p>So <math><mi>□</mi><mo>+</mo><mn>3</mn><mo>=</mo><mn>5</mn></math> holds.</p>", {
+				empty: "",
+			}),
+		).toEqual([
+			["So", 0],
+			["□ + 3 = 5", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("leaves empty brackets, braces around space, a rule of no width and spacing as drawn", () => {
 		for (const body of [
 			"<mi>f</mi><mo>(</mo><mo>)</mo>",
+			'<mi>A</mi><mo>=</mo><mo>{</mo><mspace width="1em"></mspace><mo>}</mo>',
 			'<mspace width="0em" height="2ex" mathbackground="black"></mspace><mi>x</mi>',
 			'<mi>x</mi><mspace width="1em"></mspace><mi>y</mi>',
 		]) {

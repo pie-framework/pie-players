@@ -222,7 +222,7 @@ describe("screen-reader alternates in read-aloud", () => {
 		["of hyphens", "---"],
 		["of spaced underscores", "_ _ _ _"],
 		["of full-width marks", "＿＿＿"],
-		["as empty brackets", "( )"],
+		["as brackets around a line", "( ___ )"],
 		["as empty full-width brackets", "（　）"],
 		["in its own element", "<u>_____</u>"],
 		[
@@ -540,9 +540,42 @@ describe("answer blanks drawn in text", () => {
 	test.each([
 		["markup within it", "<p>I have a __<b>_</b> of shoes.</p>"],
 		["marks each in its own element", "<p>I have a <u>_</u><u>_</u><u>_</u> of shoes.</p>"],
-		["brackets around underlined space", "<p>I have a (<u>&nbsp;&nbsp;</u>) of shoes.</p>"],
 	])("pauses once at a gap split by %s, its marks unread", (_form, markup) => {
 		expect(segmentsOf(markup)).toEqual(["I have a", "of shoes."]);
+	});
+
+	test("pauses once at underlined space in brackets, which it reads", () => {
+		expect(segmentsOf("<p>I have a (<u>&nbsp;&nbsp;</u>) of shoes.</p>")).toEqual([
+			"I have a ()",
+			"of shoes.",
+		]);
+	});
+
+	test.each([
+		["code", "<p>Call turnLeft( ); then stop.</p>"],
+		["code, after a type", "<p>Declare int[ ] a.</p>"],
+		["prose naming them", "<p>Use parentheses ( ) here.</p>"],
+	])("reads brackets around space in %s as written", (_where, markup) => {
+		expect(segmentsOf(markup)).toEqual([textOf(render(markup))]);
+	});
+
+	test.each([
+		["after a math sign", "<p>3 + ( ) = 5</p>", ["3 +", "= 5"]],
+		["before a math sign", "<p>( ) + 3 = 5</p>", ["+ 3 = 5"]],
+		["full-width, in prose", "<p>我有（　）本书。</p>", ["我有", "本书。"]],
+	])("pauses at brackets around space %s", (_where, markup, segments) => {
+		expect(segmentsOf(markup)).toEqual(segments);
+	});
+
+	test.each([
+		["set apart", "<p>12 - ____ = 7</p>"],
+		["touching", "<p>12 -____ = 7</p>"],
+	])("reads a minus %s from a blank", (_how, markup) => {
+		expect(segmentsOf(markup)).toEqual(["12 -", "= 7"]);
+	});
+
+	test("reads a hyphen before a blank", () => {
+		expect(segmentsOf("<p>Add pre-____ to it.</p>")).toEqual(["Add pre-", "to it."]);
 	});
 
 	test("leaves two dashes split by markup as punctuation", () => {
@@ -578,6 +611,11 @@ describe("answer blanks drawn in text", () => {
 
 	test.each([
 		["an underline", "<p>I have a <u>&nbsp;&nbsp;&nbsp;&nbsp;</u> of shoes.</p>"],
+		["an underline around markup", "<p>I have a <u><b>&nbsp;&nbsp;</b></u> of shoes.</p>"],
+		[
+			"a styled underline around markup",
+			'<p>I have a <span style="text-decoration:underline"><span>&nbsp;&nbsp;&nbsp;</span></span> of shoes.</p>',
+		],
 		[
 			"a bottom border",
 			'<p>I have a <span style="display:inline-block;width:4em;border-bottom:1px solid"></span> of shoes.</p>',
@@ -612,7 +650,7 @@ describe("whether content that is only answer blanks has anything to read", () =
 	test.each([
 		["drawn gaps", "<p>____ ____.</p>"],
 		["a gap split by markup", "<p>__<b>_</b></p>"],
-		["brackets around space", "<p>( &nbsp; )</p>"],
+		["brackets around space", "<p>（　）</p>"],
 	])("finds nothing in %s alone", (_form, prompt) => {
 		expect(hasSpokenContent(itemPrompting(prompt))).toBe(false);
 	});
@@ -778,6 +816,8 @@ describe("naming answer blanks", () => {
 		["a separator rule", "<p>See the note.</p><p>__________</p><p>1. A note.</p>"],
 		["a write-on answer line", "<p>Explain why.</p><p>____________________</p>"],
 		["an underlined space on its own line", "<p>Explain why.</p><p><u>&nbsp;&nbsp;&nbsp;&nbsp;</u></p>"],
+		["a rule hidden from assistive technology", '<p>Explain why.</p><p aria-hidden="true">________</p>'],
+		["a write-on line in a list item", "<ul><li><p>Explain why.</p><p>__________</p></li></ul>"],
 	])("names no blank at %s, alone on its line", (_form, markup) => {
 		expect(planOf(markup).map(([text]) => text)).not.toContain("blank");
 	});
@@ -801,6 +841,8 @@ describe("naming answer blanks", () => {
 			"a table cell",
 			'<table><tbody><tr><td style="display:table-cell">y</td><td style="display:table-cell">______</td><td style="display:table-cell">8</td></tr></tbody></table>',
 		],
+		["a paragraph in a table cell", "<table><tbody><tr><td>x</td><td><p>___</p></td></tr></tbody></table>"],
+		["a block in a list item", "<ul><li>2</li><li><div>___</div></li></ul>"],
 	])("names a blank alone in %s, which holds an answer", (_where, markup) => {
 		expect(planOf(markup).map(([text]) => text)).toContain("blank");
 	});
@@ -830,8 +872,55 @@ describe("naming answer blanks", () => {
 		["an arrow drawn with dashes", "<p>grass ---&gt; rabbit &lt;--- fox</p>", "grass ---> rabbit <--- fox"],
 		["a dash typed between words", "<p>the dress---jus' a dress</p>", "the dress---jus' a dress"],
 		["braces around space", "<p>The empty set is { }.</p>", "The empty set is { }."],
+		[
+			"braces hidden from assistive technology",
+			'<p>The set <span aria-hidden="true">{ }</span> is empty.</p>',
+			"The set is empty.",
+		],
 	])("names no blank at %s", (_form, markup, read) => {
 		expect(planOf(markup)).toEqual([[read, 0]]);
+	});
+
+	test("pauses at dashes set between words, naming no blank", () => {
+		expect(planOf("<p>Fashion --- Foster</p>")).toEqual([
+			["Fashion", 600],
+			["Foster", 0],
+		]);
+		expect(planOf("<p>The answer is ---.</p>")).toEqual([
+			["The answer is", 600],
+			["blank.", 0],
+		]);
+	});
+
+	test("says blank for each of two lines set side by side", () => {
+		expect(
+			planOf("<p>the tadpoles ________ _________ out</p>").map(([text]) => text),
+		).toEqual(["the tadpoles", "blank", "blank", "out"]);
+	});
+
+	test("says blank at a response slot hidden from assistive technology", () => {
+		expect(
+			planOf(
+				'<p>Go <span aria-hidden="true" data-tts-blank>____</span><span class="sr-only">blank</span> now.</p>',
+			),
+		).toEqual([
+			["Go", 600],
+			["blank", 600],
+			["now.", 0],
+		]);
+	});
+
+	test("says no blank outside a selection", () => {
+		const service = naming();
+		const root = render("<p>Go ___ now. Then bed.</p>");
+		const text = textOf(root);
+		for (const from of [text.indexOf("now"), text.indexOf("Then")]) {
+			expect(
+				service
+					.createSpeechPlan(root, text.slice(from), from, "en-US")
+					.map((segment: TTSSpeechSegment) => segment.text),
+			).not.toContain("blank");
+		}
 	});
 
 	test("names a blank that shares its line with a label", () => {

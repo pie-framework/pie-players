@@ -1636,9 +1636,10 @@ export class TTSService {
 		if (textOffset === 0) {
 			return this.createSpeechPlanSegments(normalizedText, boundaries, word);
 		}
+		// A blank before the selection is no part of it.
 		const shifted = new Map<number, SpeechPlanBoundary>();
 		for (const [point, boundary] of boundaries) {
-			shifted.set(point - textOffset, boundary);
+			if (point > textOffset) shifted.set(point - textOffset, boundary);
 		}
 		return this.createSpeechPlanSegments(normalizedText, shifted, word);
 	}
@@ -1776,22 +1777,34 @@ export class TTSService {
 			if (textNode.nodeType === 3) {
 				const speakable = speakableTextOf(textNode as Text);
 				let alone: boolean | undefined;
-				for (const { end, endsHere } of drawnGapsIn(textNode as Text)) {
+				for (const { end, endsHere, named } of drawnGapsIn(textNode as Text)) {
 					// A gap markup splits pauses once, where it ends.
 					if (!endsHere) continue;
 					alone ??= fillsLineAlone(textNode as Text);
 					const resume = speakable.slice(end).search(/\S/);
 					if (resume === -1) {
 						gapsEndingNode++;
-						if (!alone) blanksEndingNode++;
+						if (!alone && named) blanksEndingNode++;
 						continue;
 					}
 					const gaps = inNode.get(textNode as Text) ?? [];
-					gaps.push({ offset: end + resume, units: gapUnits, named: !alone });
+					gaps.push({
+						offset: end + resume,
+						units: gapUnits,
+						named: !alone && named,
+					});
 					inNode.set(textNode as Text, gaps);
 				}
 			}
 			if (!contributes(textNode)) {
+				// Blanks before text outside what is read, such as before or past a
+				// selection, are no part of the read.
+				if (
+					textNode.nodeType !== 3 ||
+					speakableTextOf(textNode as Text).trim()
+				) {
+					pendingBlanks = 0;
+				}
 				if (gapsEndingNode > 0) {
 					pendingBreakMs = Math.max(pendingBreakMs, DRAWN_BLANK_BREAK_MS);
 					pendingBlanks += blanksEndingNode;

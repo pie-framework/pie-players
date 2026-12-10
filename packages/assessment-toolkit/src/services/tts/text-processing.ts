@@ -263,7 +263,7 @@ const shownTextOf = (element: Element): string => {
 export const BOXES = "□▭▢◻◽☐⬚⬜";
 
 /**
- * A gap drawn in text: a run of underscores or dashes, spaces between them
+ * A gap drawn in text: a run of underscores or dashes, spaced single marks
  * allowed (`_____`, `---`, `_ _ _`), or brackets holding only such a run or
  * space (`( )`, `（　）`, `( ___ )`); braces around space are the empty set.
  * Unicode classes, so every script's marks count: connector punctuation such as `＿`, dash punctuation such as `－`,
@@ -272,7 +272,7 @@ export const BOXES = "□▭▢◻◽☐⬚⬜";
  * `It was--` or Chinese `——`, and brackets around one, as in `(-)`, name a
  * key. Boxes are a gap in an equation written as text, beside a digit or a
  * math sign (`□ + 3 = 5`), as math draws one; beside words, as in "count the
- * □", a box is a shape.
+ * □", a box is a shape. {@link drawnGapRunsOf} narrows each candidate.
  */
 const DRAWN_GAP_CANDIDATE = new RegExp(
 	[
@@ -306,15 +306,108 @@ const dashesAreSign = (text: string, start: number, end: number): boolean => {
 	);
 };
 
+/** The first character of `text` from `index` on, going by `step`, that is not space, or "". */
+const shownBeyond = (text: string, index: number, step: 1 | -1): string => {
+	for (let at = index; at >= 0 && at < text.length; at += step) {
+		if (!/\s/u.test(text[at])) return text[at];
+	}
+	return "";
+};
+
+/** What a minus, a hyphen or a dash stands beside: a letter, a digit or a math sign. */
+const SIGNED = /[\p{L}\p{N}\p{Sm}]/u;
+
+/**
+ * The lines a run of marks from `start` to `end` of `text` draws: space between
+ * two marks of several, as in `____ ____`, parts two blanks, as print sets one
+ * write-on line beside another; spaced single marks, as in `_ _ _`, are one. A
+ * dash at the edge of a line of underscores, beside a letter, digit or math sign
+ * past it, is that sign: `12 -____ = 7` is a minus, `pre-____` a hyphen.
+ */
+const linesOfRun = (
+	text: string,
+	start: number,
+	end: number,
+): Array<[number, number]> => {
+	const lines: Array<[number, number]> = [];
+	let previous = 0;
+	for (const marks of text.slice(start, end).matchAll(/[\p{Pc}\p{Pd}]+/gu)) {
+		const length = marks[0].length;
+		const last = lines[lines.length - 1];
+		if (last && previous === 1 && length === 1) {
+			last[1] = start + marks.index + 1;
+		} else {
+			lines.push([start + marks.index, start + marks.index + length]);
+		}
+		previous = length;
+	}
+	return lines.map(([from, to]) => {
+		if (!/\p{Pc}/u.test(text.slice(from, to))) return [from, to];
+		while (
+			to - from > 1 &&
+			/\p{Pd}/u.test(text[from]) &&
+			SIGNED.test(shownBeyond(text, from - 1, -1))
+		) {
+			from++;
+			while (/\s/u.test(text[from])) from++;
+		}
+		while (
+			to - from > 1 &&
+			/\p{Pd}/u.test(text[to - 1]) &&
+			SIGNED.test(shownBeyond(text, to, 1))
+		) {
+			to--;
+			while (/\s/u.test(text[to - 1])) to--;
+		}
+		return [from, to];
+	});
+};
+
+/**
+ * Whether ASCII brackets from `start` to `end` of `text`, around space alone,
+ * draw a gap: beside a number or a math sign, as in `3 + ( ) = 5`. Code and
+ * prose write them too, as in `turnLeft( );`, `int[ ]` and "the parentheses
+ * ( )". Other brackets, such as the full-width `（　）`, and brackets around a
+ * line, as in `( ___ )`, draw one wherever they stand.
+ */
+const bracketsDrawGap = (text: string, start: number, end: number): boolean => {
+	if (!/^[([]$/.test(text[start]) || /[\p{Pc}\p{Pd}]/u.test(text.slice(start, end))) {
+		return true;
+	}
+	if (/[\p{L}\p{N}]/u.test(text[start - 1] ?? "")) return false;
+	return [shownBeyond(text, start - 1, -1), shownBeyond(text, end, 1)].some(
+		(beside) => /[\p{Nd}\p{Sm}\-]/u.test(beside),
+	);
+};
+
 /** The `[start, end)` of each drawn gap in visible `text`. */
 export const drawnGapRunsOf = (text: string): Array<[number, number]> =>
-	Array.from(text.matchAll(DRAWN_GAP_CANDIDATE))
-		.filter(
-			(match) =>
-				drawsGap(match[0]) &&
-				!dashesAreSign(text, match.index, match.index + match[0].length),
-		)
-		.map((match) => [match.index, match.index + match[0].length]);
+	Array.from(text.matchAll(DRAWN_GAP_CANDIDATE)).flatMap(
+		(match): Array<[number, number]> => {
+			const start = match.index;
+			const end = start + match[0].length;
+			if (/^\p{Ps}/u.test(match[0])) {
+				return drawsGap(match[0]) && bracketsDrawGap(text, start, end)
+					? [[start, end]]
+					: [];
+			}
+			if (!/^[\p{Pc}\p{Pd}]/u.test(match[0])) return [[start, end]];
+			return linesOfRun(text, start, end).filter(
+				([from, to]) =>
+					drawsGap(text.slice(from, to)) && !dashesAreSign(text, from, to),
+			);
+		},
+	);
+
+/**
+ * Whether the gap from `start` to `end` of `text` is dashes set between words
+ * with space, as a dash is: "Fashion --- Foster". Read-aloud pauses there and
+ * names no blank, since a dash between words is as often punctuation as a gap.
+ */
+const dashesBetweenWords = (text: string, start: number, end: number): boolean =>
+	/^[\p{Pd}\s]+$/u.test(text.slice(start, end)) &&
+	/[\p{L}\p{N}]/u.test(shownBeyond(text, start - 1, -1)) &&
+	/[\p{L}\p{N}]/u.test(shownBeyond(text, end, 1));
 
 /** `text` with each drawn gap as spaces, as read-aloud reads it. */
 export const withoutDrawnGaps = (text: string): string => {
@@ -327,7 +420,7 @@ export const withoutDrawnGaps = (text: string): string => {
 
 /**
  * Whether `shown`, in an element of its own, is only a drawn gap: two or more
- * underscores or dashes, or brackets around space, and the punctuation drawn
+ * underscores or dashes, or brackets other than braces around space, and the punctuation drawn
  * with them, as in `_____.` or `——`. Alone in an element, two marks are no
  * dash in a sentence; one alone, such as a hyphen-minus with an `sr-only`
  * "minus" beside it, is a sign.
@@ -335,7 +428,7 @@ export const withoutDrawnGaps = (text: string): string => {
 export const isDrawnGap = (shown: string): boolean =>
 	/^[\s\p{P}]+$/u.test(shown) &&
 	((shown.match(/[\p{Pc}\p{Pd}]/gu)?.length ?? 0) >= 2 ||
-		/\p{Ps}\s+\p{Pe}/u.test(shown));
+		/[^\P{Ps}{]\s+[^\P{Pe}}]/u.test(shown));
 
 const HOLDS_BOX = new RegExp(`[${BOXES}]`, "u");
 
@@ -347,9 +440,12 @@ const GAP_CHARACTER = new RegExp(`[\\s\\p{Pc}\\p{Pd}\\p{Ps}\\p{Pe}${BOXES}]`, "u
 /** Stands for what shows no text in a line, such as an image or an equation. */
 const OBJECT = "￼";
 
+/** Content that shows no text, such as an image or a control. */
+const SHOWS_NO_TEXT_OBJECTS =
+	"img, svg, canvas, video, audio, iframe, object, embed, input, select, textarea, button";
+
 /** Content in a line that shows no text, and ends any gap drawn beside it. */
-const SHOWS_NO_TEXT =
-	"img, svg, canvas, video, audio, iframe, object, embed, input, select, textarea, button, br";
+const SHOWS_NO_TEXT = `${SHOWS_NO_TEXT_OBJECTS}, br`;
 
 /** How `element` lays out; inline where nothing says, as an element is by default. */
 const displayOf = (element: Element): string =>
@@ -465,6 +561,20 @@ const isAnswerCell = (element: Element): boolean =>
 	!!element.matches?.("td, th, li") ||
 	["table-cell", "list-item"].includes(displayOf(element));
 
+/**
+ * Whether the table cell or list item closest around `node` shows nothing but
+ * drawn gaps, as `<td><p>___</p></td>` does.
+ */
+const isAnswerCellOfGapsAround = (node: Node): boolean => {
+	let cell = flatTreeParentElement(node);
+	while (cell && !isAnswerCell(cell)) cell = flatTreeParentElement(cell);
+	return (
+		!!cell &&
+		!flatQuerySelector(cell, `${SHOWS_NO_TEXT_OBJECTS}, ${MATH_ELEMENTS}`) &&
+		!withoutDrawnGaps(shownTextOf(cell)).trim()
+	);
+};
+
 type BlockLines = {
 	/** Each line's text, `OBJECT` for what in it shows no text. */
 	lines: string[];
@@ -535,17 +645,20 @@ const linesOfBlock = (block: Element): BlockLines => {
  * separator rule or a write-on answer line is: a line no sentence holds, so
  * read-aloud pauses there and names no blank, as braille transcription omits a
  * write-on line before or after a question (BANA Braille Formats 2016 §10.5). A line ends at a `<br>` and
- * where a block inside its own ends it. A table cell or a list item holds an
- * answer, so a gap alone in one is a blank.
+ * where a block inside its own ends it, and a block drawing the gap is a line
+ * of its own. A table cell or a list item that shows nothing but gaps, in
+ * whatever blocks it wraps them, holds an answer, so its gap is a blank.
  */
 export const fillsLineAlone = (node: Text | Element): boolean => {
+	if (isAnswerCellOfGapsAround(node)) return false;
+	if (node.nodeType === 1 && isBlockLevel(node as Element)) return true;
 	let block: Element | null = flatTreeParentElement(node);
 	while (block && !isBlockLevel(block)) {
 		const parent = flatTreeParentElement(block);
 		if (!parent) break;
 		block = parent;
 	}
-	if (!block || isAnswerCell(block)) return false;
+	if (!block) return false;
 	const { lines, lineOf, objects } = linesOfBlock(block);
 	const at = lineOf.get(node);
 	if (at === undefined) return false;
@@ -575,12 +688,13 @@ const mayReachPastEdge = (text: string): boolean => {
 
 /**
  * The part of each drawn gap in `textNode`, as `[start, end)` offsets into it,
- * and whether the gap ends there: a gap split across text nodes, as by markup
- * within a line, is one gap.
+ * whether the gap ends there, and whether it is a blank to name: a gap split
+ * across text nodes, as by markup within a line, is one gap, and dashes between
+ * words are named no blank.
  */
 export const drawnGapsIn = (
 	textNode: Text,
-): Array<{ start: number; end: number; endsHere: boolean }> => {
+): Array<{ start: number; end: number; endsHere: boolean; named: boolean }> => {
 	const raw = textNode.textContent || "";
 	if (!MAY_DRAW_GAP.test(raw)) return [];
 	const { before, after } = mayReachPastEdge(raw)
@@ -588,12 +702,14 @@ export const drawnGapsIn = (
 		: { before: "", after: "" };
 	const from = before.length;
 	const to = from + raw.length;
-	return drawnGapRunsOf(before + raw + after)
+	const shown = before + raw + after;
+	return drawnGapRunsOf(shown)
 		.filter(([start, end]) => end > from && start < to)
 		.map(([start, end]) => ({
 			start: Math.max(start, from) - from,
 			end: Math.min(end, to) - from,
 			endsHere: end <= to,
+			named: !dashesBetweenWords(shown, start, end),
 		}));
 };
 
@@ -666,12 +782,25 @@ const siblingBeside = (element: Element, after: boolean): Node | null => {
 	return sibling;
 };
 
+/** Whether markup around `element` in its line draws a line under it. */
+const isUnderlinedAround = (element: Element): boolean => {
+	for (
+		let around = element.parentElement;
+		around && !isOwnLine(around);
+		around = around.parentElement
+	) {
+		if (isUnderlined(around)) return true;
+	}
+	return false;
+};
+
 /**
- * Whether an underline under `element`'s space runs on an underline beside it,
- * as an editor leaves one past an underlined word: `<u>unable</u><u> </u>`.
+ * Whether an underline under `element`'s space runs on an underline around or
+ * beside it, as an editor leaves one past an underlined word:
+ * `<u>unable</u><u> </u>`.
  */
 const continuesUnderline = (element: Element): boolean =>
-	!!element.parentElement?.closest?.("u") ||
+	isUnderlinedAround(element) ||
 	[true, false].some((after) => {
 		const sibling = siblingBeside(element, after);
 		return (
@@ -684,16 +813,19 @@ const continuesUnderline = (element: Element): boolean =>
 /**
  * Whether `element` is an answer blank drawn as a line under space, within a
  * line of text: `<u>&nbsp;&nbsp;&nbsp;</u>`, two spaces or more, which no
- * underline beside it runs on to; or an inline box with a bottom border and
- * only space in it. One underlined space is what an editor leaves between
- * words.
+ * underline around or beside it runs on to; or an inline box with a bottom
+ * border and only space in it. Markup in the space lays out within the line,
+ * as in `<u><b>&nbsp;&nbsp;</b></u>`. One underlined space is what an editor
+ * leaves between words.
  */
 const isLineUnderSpace = (element: Element): boolean => {
 	if (typeof window === "undefined" || element.textContent?.trim()) return false;
 	if (
-		element.children.length > 0 ||
 		element.matches?.(SHOWS_NO_TEXT) ||
-		element.closest?.(MATH_ELEMENTS)
+		element.closest?.(MATH_ELEMENTS) ||
+		Array.from(element.querySelectorAll("*")).some(
+			(inside) => inside.matches(`${SHOWS_NO_TEXT}, ${MATH_ELEMENTS}`) || isOwnLine(inside),
+		)
 	) {
 		return false;
 	}
@@ -1073,6 +1205,14 @@ export const silentBreakOf = (
 ): { ms: number; blanks: number } | null => {
 	const explicit = explicitBreakMsOf(element);
 	const marked = element.hasAttribute?.("data-tts-blank") ?? false;
+	// A response slot hidden from assistive technology, beside the label a
+	// screen reader reads, is read aloud as a blank while it shows no answer.
+	if (marked && element.getAttribute("aria-hidden") === "true") {
+		return isHiddenFromReadAloudAbove(element, root) ||
+			withoutDrawnGaps(shownTextOf(element)).trim()
+			? null
+			: { ms: explicit ?? DRAWN_BLANK_BREAK_MS, blanks: 1 };
+	}
 	if (explicit !== null || marked) {
 		return isNodeExcludedFromSpeech(element, root) ||
 			holdsSpokenText(element, root)
@@ -1086,15 +1226,7 @@ export const silentBreakOf = (
 			blanks: fillsLineAlone(element) ? 0 : 1,
 		};
 	}
-	if (!isHiddenDrawnGap(element)) return null;
-	// The gap is hidden from assistive technology on purpose; what hides it from
-	// read-aloud is above it.
-	const parent = flatTreeParentElement(element);
-	if (
-		!parent ||
-		isNodeExcludedFromSpeech(parent, root) ||
-		isNodeSuppressedForTTS(element, root)
-	) {
+	if (!isHiddenDrawnGap(element) || isHiddenFromReadAloudAbove(element, root)) {
 		return null;
 	}
 	// One hidden element may draw several blanks, as `___, ___` does.
@@ -1104,6 +1236,20 @@ export const silentBreakOf = (
 			? 0
 			: Math.max(1, drawnGapRunsOf(shownTextOf(element)).length),
 	};
+};
+
+/**
+ * Whether what hides `element`, hidden from assistive technology on purpose, from
+ * read-aloud is above it, or it is hidden from sight or suppressed.
+ */
+const isHiddenFromReadAloudAbove = (element: Element, root: Element): boolean => {
+	const parent = flatTreeParentElement(element);
+	return (
+		!parent ||
+		sightVisibilityOf(element) !== "shown" ||
+		isNodeExcludedFromSpeech(parent, root) ||
+		isNodeSuppressedForTTS(element, root)
+	);
 };
 
 /** The pause {@link silentBreakOf} finds, in milliseconds, or null. */

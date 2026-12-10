@@ -93,11 +93,14 @@ const isSilent = (element: Element): boolean =>
 	) &&
 	Array.from(element.children).every(isSilent);
 
-/** Whether `element` is a fence of one bracket, opening or closing. */
+/**
+ * Whether `element` is a fence of one bracket, opening or closing, other than a
+ * brace: braces around space are the empty set.
+ */
 const isFence = (element: Element | undefined, opening: boolean): boolean =>
 	!!element &&
 	nameOf(element) === "mo" &&
-	(opening ? /^\p{Ps}$/u : /^\p{Pe}$/u).test(
+	(opening ? /^[^\P{Ps}{]$/u : /^[^\P{Pe}}]$/u).test(
 		(element.textContent ?? "").trim(),
 	);
 
@@ -285,16 +288,21 @@ export const speakableMathPartsOf = (
 		terms: Element[],
 		swap?: () => Element,
 	): string | null => {
-		const swapped = swap
-			? placeholders
-					.filter((placeholder) => terms.some((term) => term.contains(placeholder)))
-					.map((placeholder) => {
-						const replacement = swap();
-						placeholder.replaceWith(replacement);
-						return [placeholder, replacement] as const;
-					})
-			: [];
-		const body = terms.map((term) => serializer.serializeToString(term));
+		const swapped = new Map(
+			swap
+				? placeholders
+						.filter((placeholder) => terms.some((term) => term.contains(placeholder)))
+						.map((placeholder) => {
+							const replacement = swap();
+							placeholder.replaceWith(replacement);
+							return [placeholder as Element, replacement] as const;
+						})
+				: [],
+		);
+		// A placeholder that is a term itself is out of the tree, its replacement in.
+		const body = terms.map((term) =>
+			serializer.serializeToString(swapped.get(term) ?? term),
+		);
 		for (const [placeholder, replacement] of swapped) {
 			replacement.replaceWith(placeholder);
 		}

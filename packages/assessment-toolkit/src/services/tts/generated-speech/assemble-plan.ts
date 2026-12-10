@@ -148,7 +148,14 @@ export const assembleGeneratedSpeech = async (args: {
 			const spoken = await Promise.all(
 				parts.map((part) => ("mathml" in part ? speak(part.mathml) : null)),
 			);
-			if (spoken.every((generated) => generated === null || generated.speechText)) {
+			// A part read from its visible fallback would say the whole equation.
+			if (
+				spoken.every(
+					(generated) =>
+						generated === null ||
+						(generated.speechText && !generated.usedFallback),
+				)
+			) {
 				parts.forEach((part, partIndex) => {
 					const generated = spoken[partIndex];
 					if (!("mathml" in part) || !generated) {

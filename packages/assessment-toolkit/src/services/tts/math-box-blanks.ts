@@ -11,15 +11,26 @@ const BOX_BLANK = new RegExp(`^[${BOXES}]$`, "u");
 
 const TOKEN_ELEMENTS = new Set(["mi", "mn", "mo", "mtext"]);
 
+const nameOf = (element: Element): string => element.localName.toLowerCase();
+
 /**
  * Whether `element` draws an answer blank: a token holding one box or a gap
- * drawn as in text, such as `\text{___}`, or a `menclose` box around nothing,
- * a box or `?`.
+ * drawn as in text, such as `\text{___}`; a `menclose` box around nothing, a
+ * box or `?`; or a line under nothing, as `\underline{\qquad}` draws.
  */
 const isBoxBlank = (element: Element): boolean => {
-	const name = element.localName.toLowerCase();
+	const name = nameOf(element);
 	const text = (element.textContent ?? "").trim();
 	if (TOKEN_ELEMENTS.has(name)) return BOX_BLANK.test(text) || isDrawnGap(text);
+	if (name === "munder") {
+		const [base, line] = Array.from(element.children);
+		const mark = (line?.textContent ?? "").trim();
+		return (
+			!!base &&
+			!base.textContent?.trim() &&
+			(/^[\p{Pc}\p{Pd}]$/u.test(mark) || isDrawnGap(mark))
+		);
+	}
 	if (name !== "menclose") return false;
 	const notation = (element.getAttribute("notation") ?? "longdiv").split(/\s+/);
 	return (
@@ -28,40 +39,49 @@ const isBoxBlank = (element: Element): boolean => {
 	);
 };
 
-/** Elements that hold an equation whole, adding style or spacing to it. */
+/** Elements that group terms, adding style or spacing to them, and say nothing. */
 const WRAPPERS = new Set(["mrow", "mstyle", "mpadded"]);
 
+/** Whether `element` is a blank, or groups one among its terms. */
+const holdsTermBlank = (element: Element): boolean =>
+	isBoxBlank(element) ||
+	(WRAPPERS.has(nameOf(element)) &&
+		Array.from(element.children).some(holdsTermBlank));
+
 /**
- * The row an equation's terms sit in: its root, inside wrappers holding all of
- * it and the presentation an annotated `semantics` gives first.
+ * The terms `parent` is read in, cut at its blanks: its children, with every
+ * wrapper opened that holds all of them or a blank among its terms, as TeX's
+ * `{\square}`, `\color{red}{\square}` and `\left(\square+2\right)` do, and the
+ * presentation an annotated `semantics` gives first.
  */
-const topRowOf = (math: Element): Element => {
-	let row = math;
-	for (;;) {
-		const only = row.children.length === 1 ? row.children[0] : null;
-		const name = only?.localName.toLowerCase();
-		if (only && name && WRAPPERS.has(name)) row = only;
-		else if (name === "semantics" && only?.firstElementChild) {
-			row = only.firstElementChild;
-		} else return row;
-	}
+const termsOf = (parent: Element): Element[] => {
+	const children = Array.from(parent.children);
+	const termsIn = (child: Element, only: boolean): Element[] => {
+		if (nameOf(child) === "semantics") {
+			const shown = child.firstElementChild;
+			return shown ? termsIn(shown, true) : [];
+		}
+		return WRAPPERS.has(nameOf(child)) && (only || holdsTermBlank(child))
+			? termsOf(child)
+			: [child];
+	};
+	return children.flatMap((child) => termsIn(child, children.length === 1));
 };
 
 /** One part of an equation split at its answer blanks. */
 export type MathBlankPart = { mathml: string } | { blank: true };
 
 const MAY_NEED_PREPARING = new RegExp(
-	`[${BOXES}]|menclose|<mtext[^>]*>\\s*</mtext>|>[^<]*[\\p{Pc}\\p{Pd}][^<]*[\\p{Pc}\\p{Pd}]|\\p{Ps}\\s+\\p{Pe}`,
+	`[${BOXES}]|menclose|munder|<mtext[^>]*>\\s*</mtext>|>[^<]*[\\p{Pc}\\p{Pd}][^<]*[\\p{Pc}\\p{Pd}]|\\p{Ps}\\s+\\p{Pe}`,
 	"u",
 );
 
 /**
- * `mathml` as read-aloud speaks it, cut at each box it draws an answer blank
- * with in its top row, so read-aloud pauses there as at a blank drawn in text;
- * null when it needs no change. A blank deeper in, such as a fraction's
- * numerator, cannot be cut at and goes unspoken, without a pause. So does text
- * that is only space, such as TeX's `\ `, which a speech engine reads as
- * "empty".
+ * `mathml` as read-aloud speaks it, cut at each blank among its terms, so
+ * read-aloud pauses there as at a blank drawn in text; null when it needs no
+ * change. A blank deeper in, such as a fraction's numerator, cannot be cut at
+ * and goes unspoken, without a pause. So does text that is only space, such as
+ * TeX's `\ `, which a speech engine reads as "empty".
  */
 export const speakableMathPartsOf = (
 	mathml: string,
@@ -76,14 +96,12 @@ export const speakableMathPartsOf = (
 	const parsed = new DOMParser().parseFromString(mathml, "application/xml");
 	if (parsed.getElementsByTagName("parsererror").length > 0) return null;
 	const math = parsed.documentElement;
-	const row = topRowOf(math);
+	const blanks = termsOf(math).filter(isBoxBlank);
 	const unspoken = Array.from(math.getElementsByTagName("*")).filter(
 		(element) =>
-			(isBoxBlank(element) && element.parentElement !== row) ||
-			(element.localName.toLowerCase() === "mtext" &&
-				!element.textContent?.trim()),
+			(isBoxBlank(element) && !blanks.includes(element)) ||
+			(nameOf(element) === "mtext" && !element.textContent?.trim()),
 	);
-	const blanks = Array.from(row.children).filter(isBoxBlank);
 	if (unspoken.length === 0 && blanks.length === 0) return null;
 	for (const element of unspoken) {
 		if (element.isConnected) {
@@ -107,7 +125,7 @@ export const speakableMathPartsOf = (
 		if (piece) parts.push({ mathml: piece });
 		terms = [];
 	};
-	for (const term of Array.from(row.children)) {
+	for (const term of termsOf(math)) {
 		if (isBoxBlank(term)) {
 			flush();
 			parts.push({ blank: true });

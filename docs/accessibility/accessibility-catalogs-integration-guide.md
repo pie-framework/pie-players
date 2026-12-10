@@ -347,11 +347,14 @@ text outside alternates read as written.
 - **A box in math pauses.** Math draws a blank as a box: `\square`, `\Box`,
   `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around nothing
   or `?`. Unicode classes boxes as symbols like any other, so these are listed.
-  A token holding a gap drawn as in text, such as `\text{___}`, is a blank too.
-  A blank among an equation's terms cuts it, inside any `mrow`, `mstyle` or
-  `mpadded` holding the whole equation and in the presentation of `semantics`:
+  A token holding a gap drawn as in text, such as `\text{___}`, is a blank too,
+  and so is a line under nothing, as `\underline{\qquad}` draws. A blank among
+  an equation's terms cuts it, also inside an `mrow`, `mstyle` or `mpadded`
+  grouping them, as TeX's `{\square}`, `\color{red}{\square}` and
+  `\left(\square+2\right)` write, and in the presentation of `semantics`:
   read-aloud speaks the math before it, pauses 600 ms and speaks the rest, and
-  the equation highlights whole. A blank deeper in, such as a fraction's
+  the equation highlights whole. When the speech engine cannot read a part, the
+  equation is read whole. A blank deeper in, such as a fraction's
   numerator, goes unspoken without a pause.
   Neither says the box's name ("white medium square"). Text in math that is
   only space, such as TeX's `\ `, goes unspoken; a speech engine reads it as

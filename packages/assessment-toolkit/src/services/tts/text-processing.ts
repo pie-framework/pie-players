@@ -161,9 +161,13 @@ const showsContent = (element: Element): boolean => {
  * control's label names it, and speaks for its icon. Beside a screen-reader
  * alternate, the alternate is read instead. An `aria-hidden` inside such
  * content is read with it, as `aria-hidden` within `aria-hidden` changes
- * nothing for a screen reader.
+ * nothing for a screen reader. Read from markup `beforeTypesetting`, math
+ * authored as TeX counts as math.
  */
-export const isShownInPlaceOfLabel = (element: Element): boolean => {
+export const isShownInPlaceOfLabel = (
+	element: Element,
+	{ beforeTypesetting = false }: { beforeTypesetting?: boolean } = {},
+): boolean => {
 	let outermost = element;
 	for (
 		let ancestor = element.parentElement;
@@ -172,7 +176,9 @@ export const isShownInPlaceOfLabel = (element: Element): boolean => {
 	) {
 		if (ancestor.getAttribute("aria-hidden") === "true") outermost = ancestor;
 	}
-	if (outermost !== element) return isShownInPlaceOfLabel(outermost);
+	if (outermost !== element) {
+		return isShownInPlaceOfLabel(outermost, { beforeTypesetting });
+	}
 	if (element.closest?.("math, mjx-container")) return false;
 	const labelsText = (labelled: Element | null): labelled is Element => {
 		if (!labelled?.getAttribute?.("aria-label")?.trim()) return false;
@@ -197,9 +203,15 @@ export const isShownInPlaceOfLabel = (element: Element): boolean => {
 				isScreenReaderAlternate(sibling),
 		) &&
 		(!!flatQuerySelector(element, "math, mjx-container") ||
+			(beforeTypesetting && holdsTeX(element)) ||
 			drawnGapRunsOf(shownTextOf(element)).length > 0)
 	);
 };
+
+/** Whether `element` holds math authored as TeX, which typesetting renders. */
+const holdsTeX = (element: Element): boolean =>
+	!!flatQuerySelector(element, "[data-latex]") ||
+	/\\\(|\\\[|\$\$/.test(element.textContent ?? "");
 
 /** The text in `element` that assistive technology is not hidden from. */
 const textOutsideAriaHiddenOf = (element: Element): string => {
@@ -301,11 +313,14 @@ export const DRAWN_BLANK_BREAK_MS = 600;
 const isHiddenDrawnGap = (element: Element): boolean =>
 	element.getAttribute?.("aria-hidden") === "true" &&
 	!element.closest?.("math, mjx-container") &&
+	!flatQuerySelector(element, "math, mjx-container") &&
 	sightVisibilityOf(element) === "shown" &&
 	isDrawnGap(shownTextOf(element));
 
 /** The counterpart of `element` when it is a screen-reader alternate. */
 const screenReaderAlternateCounterpart = (element: Element): Element | null => {
+	// Inside `aria-hidden`, no screen reader says it.
+	if (element.parentElement?.closest?.('[aria-hidden="true"]')) return null;
 	if (ttsVisibilityOf(element) !== "visually-hidden") return null;
 	return hiddenTextCounterpartOf(element);
 };

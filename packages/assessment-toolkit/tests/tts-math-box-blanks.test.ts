@@ -120,6 +120,47 @@ describe("answer blanks math draws as boxes", () => {
 		]);
 	});
 
+	test.each([
+		["in braces", "<mrow><mi>□</mi></mrow>"],
+		["in colour", '<mstyle mathcolor="red"><mrow><mi>□</mi></mrow></mstyle>'],
+		["drawn as a line under space", '<munder><mspace width="2em"></mspace><mo>―</mo></munder>'],
+	])("pauses at a blank %s", async (_form, blank) => {
+		expect(
+			await chunksOf(
+				`<p>So <math><mn>3</mn><mo>+</mo>${blank}<mo>=</mo><mn>5</mn></math> holds.</p>`,
+			),
+		).toEqual([
+			["So", 0],
+			["3 +", 600],
+			["= 5", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("pauses at a blank among a group's terms", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mrow><mo>(</mo><mi>□</mi><mo>+</mo><mn>2</mn><mo>)</mo></mrow><mo>=</mo><mn>5</mn></math> holds.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["(", 600],
+			["+ 2 ) = 5", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("pauses at annotated math that is only a box", async () => {
+		expect(
+			await chunksOf(
+				'<p>Write <math><semantics><mi>□</mi><annotation encoding="application/x-tex">\\square</annotation></semantics></math> here.</p>',
+			),
+		).toEqual([
+			["Write", 600],
+			["here.", 0],
+		]);
+	});
+
 	test("pauses at a gap math draws as text does", async () => {
 		expect(
 			await chunksOf(
@@ -139,6 +180,33 @@ describe("answer blanks math draws as boxes", () => {
 				'<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><menclose notation="longdiv"><mn>4</mn></menclose></math>',
 			),
 		).toBeNull();
+	});
+});
+
+describe("math the speech engine cannot read", () => {
+	test("reads an equation with a box once, from what it shows", async () => {
+		const root = document.createElement("div");
+		root.innerHTML =
+			"<p>So <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math> holds.</p>";
+		document.body.append(root);
+		roots.push(root);
+		const service = new TTSService() as any;
+		service.generatedMathSpeechResolver = async (chunk: {
+			fallbackText: string;
+		}) => ({
+			speechText: chunk.fallbackText,
+			usedMathSpeech: false,
+			usedFallback: true,
+		});
+		const resolved = await service.resolveGeneratedSpeechContent(
+			root,
+			"",
+			"en-US",
+		);
+		const spoken = resolved.speechChunks.map((chunk: any) => chunk.speechText);
+		expect(spoken).toHaveLength(3);
+		expect(spoken[0]).toBe("So");
+		expect(spoken[2]).toBe("holds.");
 	});
 });
 

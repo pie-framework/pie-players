@@ -205,7 +205,7 @@ const isUnspokenMarkup = (element: Element): boolean => {
 	}
 	if (
 		element.getAttribute("aria-hidden") === "true" &&
-		!isShownInPlaceOfLabel(element)
+		!isShownInPlaceOfLabel(element, { beforeTypesetting: true })
 	) {
 		return true;
 	}

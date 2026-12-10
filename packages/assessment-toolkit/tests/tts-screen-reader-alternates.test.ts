@@ -336,6 +336,20 @@ describe("screen-reader alternates in read-aloud", () => {
 		expect(textOf(root)).toBe("So 14 − 7 = now.");
 	});
 
+	test("reads a sign as shown, not its alternate, inside what a label speaks for", () => {
+		const root = render(
+			'<p>So <span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true">14 <span aria-hidden="true">−</span><span class="sr-only">minus</span> 7 = ___</span> now.</p>',
+		);
+		expect(textOf(root)).toBe("So 14 − 7 = now.");
+	});
+
+	test("reads math that renders no text beside a drawn gap a label speaks for", () => {
+		const root = render(
+			'<p>So <span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true"><mjx-container><mjx-math aria-hidden="true"></mjx-math><mjx-assistive-mml><math><mn>14</mn><mo>−</mo><mn>7</mn><mo>=</mo></math></mjx-assistive-mml></mjx-container> ___</span> now.</p>',
+		);
+		expect(collectMathAwareTextAndMap(root).visibleText).toBe("So 14 − 7 = now.");
+	});
+
 	test("reads a screen-reader alternate in place of what a label speaks for", () => {
 		const root = render(
 			'<p>Solve <span aria-label="12 minus 4"></span><span aria-hidden="true">12 − 4 = ___</span><span class="sr-only">twelve minus four equals blank</span>.</p>',
@@ -443,6 +457,16 @@ describe("whether an item has anything to read aloud", () => {
 			hasSpokenContent(
 				itemWith([
 					'<span aria-label="12 minus 4 equals blank"></span><span aria-hidden="true">12 − 4 = ___</span>',
+				]),
+			),
+		).toBe(true);
+	});
+
+	test("reads an equation a label speaks for before it is typeset", () => {
+		expect(
+			hasSpokenContent(
+				itemWith([
+					'<span aria-label="7 plus 3"></span><span aria-hidden="true">\\(7+3\\)</span>',
 				]),
 			),
 		).toBe(true);

@@ -25,7 +25,10 @@ import type {
 	TTSPlaybackStart,
 	TTSSpeechSegment,
 } from "@pie-players/pie-tts";
-import { getDefaultI18n } from "@pie-players/pie-players-shared/i18n/provider";
+import {
+	DEFAULT_LOCALE,
+	getDefaultI18n,
+} from "@pie-players/pie-players-shared/i18n/provider";
 import type {
 	I18nProvider,
 	MessageKey,
@@ -221,6 +224,12 @@ const hostLocalesOf = (
 
 /** The catalog key of the word read-aloud says at an answer blank. */
 const ANSWER_BLANK_MESSAGE: MessageKey = "tools.textToSpeech.spoken.answerBlank";
+
+/**
+ * The longest a read waits for its content language's catalog to load: past
+ * it, the read says the built-in words.
+ */
+const SPOKEN_WORDS_LOAD_WAIT_MS = 1500;
 
 /** A language tag's primary subtag, lower-cased: `es` for `es-MX`. */
 const primaryLanguageOf = (tag: string): string =>
@@ -455,6 +464,8 @@ export class TTSService {
 	private readinessGate: (() => Promise<void>) | null = null;
 	private mathSpeechSource: (() => unknown) | null = null;
 	private spokenWordCatalogs: I18nProvider = getDefaultI18n();
+	/** Each content language's catalog load, kept once made, failed ones too. */
+	private readonly spokenWordLoads = new Map<string, Promise<void>>();
 	private currentText: string | null = null;
 	private currentContentElement: Element | null = null;
 	// Offsets in the normalized visible text of the element being read, mapped
@@ -838,6 +849,7 @@ export class TTSService {
 	 */
 	setSpokenWordCatalogs(provider: I18nProvider | null): void {
 		this.spokenWordCatalogs = provider ?? getDefaultI18n();
+		this.spokenWordLoads.clear();
 	}
 
 	/**
@@ -853,9 +865,11 @@ export class TTSService {
 	}
 
 	/**
-	 * Loads the catalog for `language` when the provider declares one and it is
-	 * not resident; null when there is nothing to wait for. A failed load leaves
-	 * the built-in words.
+	 * What a read waits for the catalog of `language` to load, when the provider
+	 * declares one and it is not resident; null when there is nothing to wait
+	 * for. One load is made per language: a read while it is in flight waits on
+	 * it, and after it fails, a read waits for nothing and says the built-in
+	 * words. No read waits longer than {@link SPOKEN_WORDS_LOAD_WAIT_MS}.
 	 */
 	private loadSpokenWords(language: string): Promise<void> | null {
 		if (this.ttsConfig.answerBlanks === "pause") return null;
@@ -868,7 +882,20 @@ export class TTSService {
 			(tag) => primaryLanguageOf(tag) === primary,
 		);
 		if (!declared) return null;
-		return Promise.resolve(view.setLocale(language)).catch(() => undefined);
+		let load = this.spokenWordLoads.get(language);
+		if (!load) {
+			load = Promise.resolve()
+				.then(() => view.setLocale(language))
+				.catch(() => undefined);
+			this.spokenWordLoads.set(language, load);
+		}
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		return Promise.race([
+			load,
+			new Promise<void>((resolve) => {
+				timer = setTimeout(resolve, SPOKEN_WORDS_LOAD_WAIT_MS);
+			}),
+		]).finally(() => clearTimeout(timer));
 	}
 
 	/** The start a speak must wait for, or null when it can speak now without yielding. */
@@ -1623,9 +1650,15 @@ export class TTSService {
 	private answerBlankWordFor(language: string): string | null {
 		if (this.ttsConfig.answerBlanks === "pause") return null;
 		const word = this.spokenWordsIn(language)?.t(ANSWER_BLANK_MESSAGE).trim();
-		return word && word !== ANSWER_BLANK_MESSAGE
-			? word
-			: answerBlankWordOf(language);
+		if (!word || word === ANSWER_BLANK_MESSAGE) return answerBlankWordOf(language);
+		// A catalog without the key answers in its fallback locale, English.
+		const english = primaryLanguageOf(language) === "en";
+		const fallback = english
+			? null
+			: (this.spokenWordCatalogs.withLocale?.(DEFAULT_LOCALE) ??
+					null
+				)?.t(ANSWER_BLANK_MESSAGE).trim();
+		return fallback && word === fallback ? answerBlankWordOf(language) : word;
 	}
 
 	private collectSpeechPlanBoundaries(
@@ -1718,12 +1751,13 @@ export class TTSService {
 		let pendingBreakMs = 0;
 		let pendingBlanks = 0;
 		const oneBlockBoxes = new Map<Element, boolean>();
+		const entries = flatTreeTextNodesWithBreaks(contentElement, atoms);
 		for (const {
 			node: textNode,
 			afterLineBreak,
 			breakMsBefore,
 			blanksBefore,
-		} of flatTreeTextNodesWithBreaks(contentElement, atoms)) {
+		} of entries) {
 			pendingLineBreak ||= afterLineBreak;
 			pendingBreakMs = Math.max(pendingBreakMs, breakMsBefore);
 			pendingBlanks += blanksBefore;
@@ -1790,7 +1824,12 @@ export class TTSService {
 			pendingBreakMs = gapsEndingNode > 0 ? DRAWN_BLANK_BREAK_MS : 0;
 			pendingBlanks = blanksEndingNode;
 		}
-		return { atNode: breaks, inNode, trailingBlanks: pendingBlanks };
+		// Blanks an element draws after the last text, as one ending a sentence does.
+		return {
+			atNode: breaks,
+			inNode,
+			trailingBlanks: pendingBlanks + entries.blanksAfter,
+		};
 	}
 
 	/**
@@ -2487,12 +2526,6 @@ export class TTSService {
 			isRange(target) ? target.startContainer : target,
 			options.language,
 		);
-		const spokenWordsLoad = this.loadSpokenWords(language.locale);
-		if (spokenWordsLoad) {
-			await spokenWordsLoad;
-			this.assertNotDisposed();
-			if (waitingRunId !== null && waitingRunId !== this.speakRunId) return;
-		}
 		const content = isRange(target)
 			? this.resolveRangeTarget(target, options, language)
 			: this.resolveElementTarget(target, options, language);
@@ -2501,6 +2534,14 @@ export class TTSService {
 			return;
 		}
 		const runId = waitingRunId ?? this.beginRun(owner);
+		// The words read-aloud says itself, in the content's language, load
+		// within the run, so a pause, stop or newer read applies meanwhile.
+		const spokenWordsLoad = this.loadSpokenWords(language.locale);
+		if (spokenWordsLoad) {
+			await spokenWordsLoad;
+			this.assertNotDisposed();
+			if (runId !== this.speakRunId) return;
+		}
 		if (
 			options.rate !== undefined ||
 			options.pitch !== undefined ||

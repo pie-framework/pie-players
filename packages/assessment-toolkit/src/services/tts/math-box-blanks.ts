@@ -196,17 +196,28 @@ const MAY_NEED_PREPARING = new RegExp(
 	"u",
 );
 
+/** Whether `element` is a sign a speech engine reads as one when it starts an equation. */
+const isSignOperator = (element: Element | undefined): boolean =>
+	!!element &&
+	nameOf(element) === "mo" &&
+	/^[+\-−﹣－]$/u.test((element.textContent ?? "").trim());
+
 /**
- * `mathml` as read-aloud speaks it, cut at each blank among its terms, so
- * read-aloud pauses there as at a blank drawn in text; null when it needs no
- * change. A blank deeper in, such as a fraction's numerator, cannot be cut at:
- * it reads as the speech engine's "empty", unnamed, or as a box where the
- * engine has no word for empty, and in a script, such as an exponent, as a box,
- * named. Text that is only space, such as TeX's `\ `, which a speech engine
- * also reads as "empty", goes unspoken.
+ * `mathml` as read-aloud speaks it; null when it needs no change. Where
+ * read-aloud says a word for an answer blank, `word`, the equation is read
+ * whole with the word in each blank's place, wherever it is: "3 plus blank
+ * equals 5", "10 raised to the blank power". Otherwise it is cut at each blank
+ * among its terms, so read-aloud pauses there as at a blank drawn in text,
+ * unless a sign follows the blank, which an engine would read as one starting
+ * the part after the cut ("negative 7"). A blank it is not cut at, such as a
+ * fraction's numerator, reads as the speech engine's "empty", unnamed, or as a
+ * box where the engine has no word for empty, and in a script, such as an
+ * exponent, as a box, named. Text that is only space, such as TeX's `\ `,
+ * which a speech engine also reads as "empty", goes unspoken.
  */
 export const speakableMathPartsOf = (
 	mathml: string,
+	word: string | null = null,
 ): MathBlankPart[] | null => {
 	if (
 		typeof DOMParser === "undefined" ||
@@ -218,7 +229,17 @@ export const speakableMathPartsOf = (
 	const parsed = new DOMParser().parseFromString(mathml, "application/xml");
 	if (parsed.getElementsByTagName("parsererror").length > 0) return null;
 	const math = parsed.documentElement;
-	const blanks = blankRunsOf(termsOf(math));
+	const create = (name: string, text?: string) => {
+		const element = parsed.createElementNS(math.namespaceURI, name);
+		if (text) element.textContent = text;
+		return element;
+	};
+	const serializer = new XMLSerializer();
+	if (word) return withWordAtBlanks(math, word, create, serializer);
+	const allTerms = termsOf(math);
+	const blanks = blankRunsOf(allTerms).filter(
+		(run) => !isSignOperator(allTerms[allTerms.indexOf(run[run.length - 1]) + 1]),
+	);
 	const inBlank = (element: Element) =>
 		blanks.some((run) => run.some((blank) => blank.contains(element)));
 	// Blanks deeper in, among the children of whatever holds them.
@@ -238,11 +259,6 @@ export const speakableMathPartsOf = (
 	if (nested.length === 0 && spaces.length === 0 && blanks.length === 0) {
 		return null;
 	}
-	const create = (name: string, text?: string) => {
-		const element = parsed.createElementNS(math.namespaceURI, name);
-		if (text) element.textContent = text;
-		return element;
-	};
 	for (const space of spaces) space.replaceWith(create("mrow"));
 	// A blank deeper in reads as the speech engine's own "empty", in its
 	// language; nothing in its place reads "denominator equals 1". A speech
@@ -261,7 +277,6 @@ export const speakableMathPartsOf = (
 		first.replaceWith(placeholder);
 		placeholders.push(placeholder);
 	}
-	const serializer = new XMLSerializer();
 	const open = serializer
 		.serializeToString(math.cloneNode(false))
 		.replace(/\/>$|><\/[^>]+>$/, ">");
@@ -324,4 +339,35 @@ export const speakableMathPartsOf = (
 	}
 	flush();
 	return parts;
+};
+
+/**
+ * `math` read whole with `word` in each answer blank's place, and text that is
+ * only space unspoken; null when it holds neither.
+ */
+const withWordAtBlanks = (
+	math: Element,
+	word: string,
+	create: (name: string, text?: string) => Element,
+	serializer: XMLSerializer,
+): MathBlankPart[] | null => {
+	// Outermost first: a blank inside another, such as a box in `menclose`, goes
+	// with it.
+	const runs = [math, ...Array.from(math.getElementsByTagName("*"))].flatMap(
+		(parent) => blankRunsOf(Array.from(parent.children)),
+	);
+	const spaces = Array.from(math.getElementsByTagName("mtext")).filter(
+		(element) => !element.textContent?.trim(),
+	);
+	if (runs.length === 0 && spaces.length === 0) return null;
+	for (const [first, ...rest] of runs) {
+		if (!first.isConnected) continue;
+		for (const element of rest) element.remove();
+		first.replaceWith(create("mtext", word));
+	}
+	for (const space of spaces) {
+		if (space.isConnected) space.replaceWith(create("mrow"));
+	}
+	const mathml = canonicalizeMathML(serializer.serializeToString(math));
+	return mathml ? [{ mathml }] : null;
 };

@@ -240,13 +240,27 @@ describe("answer blanks math draws as boxes", () => {
 	test("pauses at a blank among a group's terms", async () => {
 		expect(
 			await chunksOf(
-				"<p>So <math><mrow><mo>(</mo><mi>□</mi><mo>+</mo><mn>2</mn><mo>)</mo></mrow><mo>=</mo><mn>5</mn></math> holds.</p>",
+				"<p>So <math><mrow><mo>(</mo><mn>2</mn><mo>+</mo><mi>□</mi><mo>)</mo></mrow><mo>=</mo><mn>5</mn></math> holds.</p>",
 			),
 		).toEqual([
 			["So", 0],
-			["(", 600],
-			["+ 2 ) = 5", 0],
+			["( 2 +", 600],
+			[") = 5", 0],
 			["holds.", 0],
+		]);
+	});
+
+	test("reads a blank a sign follows in place, which a cut would read as the sign of what follows", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mi>□</mi><mo>-</mo><mn>7</mn><mo>=</mo><mn>3</mn></math> and <math><mo>(</mo><mi>□</mi><mo>+</mo><mn>2</mn><mo>)</mo></math> hold.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["empty - 7 = 3", 0],
+			["and", 0],
+			["( empty + 2 )", 0],
+			["hold.", 0],
 		]);
 	});
 
@@ -344,7 +358,7 @@ describe("answer blanks math draws as boxes", () => {
 describe("naming answer blanks math draws", () => {
 	const say = { answerBlanks: "say" as const };
 
-	test("says blank between two pauses where the equation is cut", async () => {
+	test("reads the equation whole with the word in the blank's place", async () => {
 		expect(
 			await chunksOf(
 				"<p>So <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math> holds.</p>",
@@ -352,22 +366,20 @@ describe("naming answer blanks math draws", () => {
 			),
 		).toEqual([
 			["So", 0],
-			["3 +", 600],
-			["blank", 600],
-			["= 5", 0],
+			["3 + blank = 5", 0],
 			["holds.", 0],
 		]);
 	});
 
-	test("says a blank that ends the text", async () => {
-		expect(
-			await chunksOf(
-				"<p><math><mn>15</mn><mo>-</mo><mn>7</mn><mo>=</mo><mi>⬜</mi></math></p>",
-				say,
-			),
-		).toEqual([
-			["15 - 7 =", 600],
-			["blank", 0],
+	test.each([
+		["a sign follows it", "<mi>□</mi><mo>-</mo><mn>7</mn><mo>=</mo><mn>3</mn>", "blank - 7 = 3"],
+		["it ends the equation", "<mn>15</mn><mo>-</mo><mn>7</mn><mo>=</mo><mi>⬜</mi>", "15 - 7 = blank"],
+		["it is an exponent", "<msup><mn>10</mn><mi>□</mi></msup><mo>=</mo><mn>1000</mn>", "10 blank = 1000"],
+		["it is a numerator", "<mfrac><mi>□</mi><mn>4</mn></mfrac><mo>=</mo><mn>1</mn>", "blank 4 = 1"],
+		["a box encloses it", '<menclose notation="box"><mtext>?</mtext></menclose><mo>+</mo><mn>2</mn>', "blank + 2"],
+	])("says the word where %s", async (_where, math, spoken) => {
+		expect(await chunksOf(`<p><math>${math}</math></p>`, say)).toEqual([
+			[spoken, 0],
 		]);
 	});
 
@@ -377,24 +389,24 @@ describe("naming answer blanks math draws", () => {
 				'<p lang="es">Así <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math>.</p>',
 				{ ...say, language: "es-ES" },
 			),
-		).toContainEqual(["espacio en blanco", 600]);
+		).toContainEqual(["3 + espacio en blanco = 5", 0]);
 	});
 
-	test("highlights the equation while the word plays", async () => {
+	test("highlights the equation while it reads the word", async () => {
 		const root = document.createElement("div");
 		root.innerHTML =
 			"<p>So <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math> holds.</p>";
 		document.body.append(root);
 		roots.push(root);
 		const service = new TTSService() as any;
-		service.generatedMathSpeechResolver = async () => ({
-			speechText: "3 plus",
+		service.generatedMathSpeechResolver = async (chunk: { mathml: string }) => ({
+			speechText: chunk.mathml.includes("blank") ? "3 plus blank equals 5" : "",
 			usedMathSpeech: true,
 			usedFallback: false,
 		});
 		const resolved = await service.resolveGeneratedSpeechContent(root, "", "en-US");
 		const word = resolved.speechChunks.find(
-			(chunk: any) => chunk.speechText === "blank",
+			(chunk: any) => chunk.speechText === "3 plus blank equals 5",
 		);
 		expect(word?.regionElement).toBe(root.querySelector("math"));
 	});

@@ -265,8 +265,8 @@ export const BOXES = "□▭▢◻◽☐⬚⬜";
 /**
  * A gap drawn in text: a run of underscores or dashes, spaces between them
  * allowed (`_____`, `---`, `_ _ _`), or brackets holding only such a run or
- * space (`( )`, `（　）`, `( ___ )`). Unicode classes, so every script's marks
- * count: connector punctuation such as `＿`, dash punctuation such as `－`,
+ * space (`( )`, `（　）`, `( ___ )`); braces around space are the empty set.
+ * Unicode classes, so every script's marks count: connector punctuation such as `＿`, dash punctuation such as `－`,
  * opening and closing punctuation. In a sentence a run takes three marks, or
  * two when one is a connector: two dashes are punctuation, as in `5 - -3`,
  * `It was--` or Chinese `——`, and brackets around one, as in `(-)`, name a
@@ -277,7 +277,7 @@ export const BOXES = "□▭▢◻◽☐⬚⬜";
 const DRAWN_GAP_CANDIDATE = new RegExp(
 	[
 		"[\\p{Pc}\\p{Pd}](?:\\s*[\\p{Pc}\\p{Pd}])+",
-		"\\p{Ps}[\\s\\p{Pc}\\p{Pd}]+\\p{Pe}",
+		"[^\\P{Ps}{][\\s\\p{Pc}\\p{Pd}]+[^\\P{Pe}}]",
 		`(?<=[\\p{Sm}\\p{Nd}\\-][\\s\\p{Ps}]*)[${BOXES}](?:\\s*[${BOXES}])*`,
 		`[${BOXES}](?:\\s*[${BOXES}])*(?=[\\s\\p{Pe}]*[\\p{Sm}\\p{Nd}\\-])`,
 	].join("|"),
@@ -289,10 +289,31 @@ const drawsGap = (run: string): boolean => {
 	return marks === 0 || marks >= 3 || (marks === 2 && /\p{Pc}/u.test(run));
 };
 
+/**
+ * Whether dashes from `start` to `end` of `text` are a sign rather than a gap:
+ * the shaft of an arrow, as in `--->`, or a dash typed between two words with no
+ * space, as in `dress---jus'`.
+ */
+const dashesAreSign = (text: string, start: number, end: number): boolean => {
+	const run = text.slice(start, end);
+	if (!/^\p{Pd}+$/u.test(run)) return false;
+	const before = text[start - 1] ?? "";
+	const after = text[end] ?? "";
+	return (
+		before === "<" ||
+		after === ">" ||
+		(/[\p{L}\p{N}]/u.test(before) && /[\p{L}\p{N}]/u.test(after))
+	);
+};
+
 /** The `[start, end)` of each drawn gap in visible `text`. */
 export const drawnGapRunsOf = (text: string): Array<[number, number]> =>
 	Array.from(text.matchAll(DRAWN_GAP_CANDIDATE))
-		.filter((match) => drawsGap(match[0]))
+		.filter(
+			(match) =>
+				drawsGap(match[0]) &&
+				!dashesAreSign(text, match.index, match.index + match[0].length),
+		)
 		.map((match) => [match.index, match.index + match[0].length]);
 
 /** `text` with each drawn gap as spaces, as read-aloud reads it. */
@@ -430,28 +451,109 @@ const shownTextAround = (textNode: Text): { before: string; after: string } => {
 	return { before, after };
 };
 
+/** Whether `element` lays out as a block, on lines of its own. */
+const isBlockLevel = (element: Element): boolean => {
+	if (typeof window === "undefined") return true;
+	const display = displayOf(element);
+	return (
+		display !== "inline" && display !== "contents" && !display.startsWith("inline-")
+	);
+};
+
+/** A block that holds one answer, as a table cell or a list item does. */
+const isAnswerCell = (element: Element): boolean =>
+	!!element.matches?.("td, th, li") ||
+	["table-cell", "list-item"].includes(displayOf(element));
+
+type BlockLines = {
+	/** Each line's text, `OBJECT` for what in it shows no text. */
+	lines: string[];
+	lineOf: Map<Node, number>;
+	objects: Set<Element>;
+};
+
+let blockLinesThisTask: Map<Element, BlockLines> | null = null;
+
 /**
- * Whether `node` sits on a line that shows nothing but drawn gaps, as a
- * separator rule or a write-on answer line does: a line no sentence holds,
- * which braille transcription leaves out (BANA Braille Formats §10.5.1), so
- * read-aloud pauses there and names no blank. An element on a line of its own
- * counts itself out of what that line shows.
+ * The lines `block` shows, split where a `<br>` or a block inside it ends one,
+ * and the line each of its text nodes and objects is on.
+ */
+const linesOfBlock = (block: Element): BlockLines => {
+	if (!blockLinesThisTask) {
+		blockLinesThisTask = new Map();
+		queueMicrotask(() => {
+			blockLinesThisTask = null;
+		});
+	}
+	const known = blockLinesThisTask.get(block);
+	if (known) return known;
+	const lines: string[] = [""];
+	const lineOf = new Map<Node, number>();
+	const objects = new Set<Element>();
+	const endLine = () => {
+		if (lines[lines.length - 1] !== "") lines.push("");
+	};
+	walkFlatTree(block, (node) => {
+		if (node.nodeType === 3) {
+			lineOf.set(node, lines.length - 1);
+			lines[lines.length - 1] += (node as Text).data;
+			return undefined;
+		}
+		if (node.nodeType !== 1) return undefined;
+		const element = node as Element;
+		if (sightVisibilityOf(element) !== "shown") return "skip";
+		if (element.localName === "br") {
+			endLine();
+			return "skip";
+		}
+		// A block inside ends the line before it, and its own lines are its own.
+		if (isBlockLevel(element)) {
+			endLine();
+			return "skip";
+		}
+		if (
+			element.matches?.(SHOWS_NO_TEXT) ||
+			element.matches?.(MATH_ELEMENTS) ||
+			explicitBreakMsOf(element) !== null ||
+			isOwnLine(element)
+		) {
+			lineOf.set(element, lines.length - 1);
+			objects.add(element);
+			lines[lines.length - 1] += OBJECT;
+			return "skip";
+		}
+		lineOf.set(element, lines.length - 1);
+		return undefined;
+	});
+	const walked = { lines, lineOf, objects };
+	blockLinesThisTask.set(block, walked);
+	return walked;
+};
+
+/**
+ * Whether `node` is on a line that shows nothing but drawn gaps, as a
+ * separator rule or a write-on answer line is: a line no sentence holds, so
+ * read-aloud pauses there and names no blank, as braille transcription omits a
+ * write-on line before or after a question (BANA Braille Formats 2016 §10.5). A line ends at a `<br>` and
+ * where a block inside its own ends it. A table cell or a list item holds an
+ * answer, so a gap alone in one is a blank.
  */
 export const fillsLineAlone = (node: Text | Element): boolean => {
-	const ownLine = node.nodeType === 1 && isOwnLine(node as Element);
-	let line: Element | null = flatTreeParentElement(node);
-	while (line && !isOwnLine(line)) {
-		const parent = flatTreeParentElement(line);
+	let block: Element | null = flatTreeParentElement(node);
+	while (block && !isBlockLevel(block)) {
+		const parent = flatTreeParentElement(block);
 		if (!parent) break;
-		line = parent;
+		block = parent;
 	}
-	if (!line) return false;
-	const shown = piecesOfLine(line)
-		.pieces.map((piece) => (typeof piece === "string" ? piece : piece.data))
-		.join("");
-	const objects = shown.split(OBJECT).length - 1;
+	if (!block || isAnswerCell(block)) return false;
+	const { lines, lineOf, objects } = linesOfBlock(block);
+	const at = lineOf.get(node);
+	if (at === undefined) return false;
+	const shown = lines[at];
+	// An element drawing the gap itself stands in its line as one object.
+	const own = objects.has(node as Element) ? 1 : 0;
 	return (
-		objects <= (ownLine ? 1 : 0) &&
+		shown.split(OBJECT).length - 1 <= own &&
 		!withoutDrawnGaps(shown).replaceAll(OBJECT, "").trim()
 	);
 };
@@ -519,9 +621,9 @@ export const DRAWN_BLANK_BREAK_MS = 600;
 
 /**
  * The word read-aloud says for an answer blank when no interface catalog serves
- * the content's language: the one consortium read-aloud guidelines use, "blank"
- * (Smarter Balanced, New Meridian, Pennsylvania), and the one Spanish content's
- * screen-reader labels use, since the Spanish catalog is an optional tier. The
+ * the content's language: "blank", as the New Meridian and Pennsylvania
+ * read-aloud guidelines read one, and the word Spanish content's screen-reader
+ * labels use, since the Spanish catalog is an optional tier. The
  * catalogs' `tools.textToSpeech.spoken.answerBlank` wins over this table. A
  * language neither lists pauses without a word.
  */
@@ -547,10 +649,44 @@ const isHiddenDrawnGap = (element: Element): boolean =>
 	sightVisibilityOf(element) === "shown" &&
 	isDrawnGap(shownTextOf(element));
 
+/** Whether `element` draws a line under its text. */
+const isUnderlined = (element: Element): boolean => {
+	if (element.localName === "u") return true;
+	if (typeof window === "undefined") return false;
+	const style = window.getComputedStyle(element);
+	return /underline/.test(style.textDecorationLine || style.textDecoration || "");
+};
+
+/** The sibling beside `element`, past empty text, or null. */
+const siblingBeside = (element: Element, after: boolean): Node | null => {
+	let sibling = after ? element.nextSibling : element.previousSibling;
+	while (sibling && sibling.nodeType !== 1 && !sibling.textContent) {
+		sibling = after ? sibling.nextSibling : sibling.previousSibling;
+	}
+	return sibling;
+};
+
+/**
+ * Whether an underline under `element`'s space runs on an underline beside it,
+ * as an editor leaves one past an underlined word: `<u>unable</u><u> </u>`.
+ */
+const continuesUnderline = (element: Element): boolean =>
+	!!element.parentElement?.closest?.("u") ||
+	[true, false].some((after) => {
+		const sibling = siblingBeside(element, after);
+		return (
+			sibling?.nodeType === 1 &&
+			!!sibling.textContent?.trim() &&
+			isUnderlined(sibling as Element)
+		);
+	});
+
 /**
  * Whether `element` is an answer blank drawn as a line under space, within a
- * line of text: `<u>&nbsp;&nbsp;&nbsp;</u>`, or an inline box with a bottom
- * border and only space in it.
+ * line of text: `<u>&nbsp;&nbsp;&nbsp;</u>`, two spaces or more, which no
+ * underline beside it runs on to; or an inline box with a bottom border and
+ * only space in it. One underlined space is what an editor leaves between
+ * words.
  */
 const isLineUnderSpace = (element: Element): boolean => {
 	if (typeof window === "undefined" || element.textContent?.trim()) return false;
@@ -564,15 +700,13 @@ const isLineUnderSpace = (element: Element): boolean => {
 	const style = window.getComputedStyle(element);
 	const display = displayOf(element);
 	if (!display.startsWith("inline")) return false;
-	const underlined =
-		element.localName === "u" ||
-		/underline/.test(style.textDecorationLine || style.textDecoration || "");
 	const bordered =
 		!["", "none", "hidden"].includes(style.borderBottomStyle) &&
 		Number.parseFloat(style.borderBottomWidth || "0") > 0;
-	// An underline draws under text only, so it needs space to draw under.
-	return (bordered && (display !== "inline" || !!element.textContent)) ||
-		(underlined && !!element.textContent);
+	// A box has a width of its own; an inline line draws under the space in it.
+	if (bordered && display !== "inline") return true;
+	if (!bordered && !isUnderlined(element)) return false;
+	return (element.textContent?.length ?? 0) >= 2 && !continuesUnderline(element);
 };
 
 /** The counterpart of `element` when it is a screen-reader alternate. */
@@ -926,8 +1060,8 @@ export const explicitBreakMsOf = (element: Element): number | null => {
 };
 
 /**
- * The pause `element` stands for when it holds no spoken text, and whether it
- * is an answer blank: its `data-tts-break-ms`, an authored pause, which
+ * The pause `element` stands for when it holds no spoken text, and how many
+ * answer blanks it draws: its `data-tts-break-ms`, an authored pause, which
  * `data-tts-blank` marks an answer blank, as an interaction's empty response
  * slot is; or the pause of an answer blank drawn as a line under space or
  * hidden from assistive technology. Null when it is no such pause, or is
@@ -936,29 +1070,40 @@ export const explicitBreakMsOf = (element: Element): number | null => {
 export const silentBreakOf = (
 	element: Element,
 	root: Element,
-): { ms: number; blank: boolean } | null => {
+): { ms: number; blanks: number } | null => {
 	const explicit = explicitBreakMsOf(element);
 	const marked = element.hasAttribute?.("data-tts-blank") ?? false;
 	if (explicit !== null || marked) {
 		return isNodeExcludedFromSpeech(element, root) ||
 			holdsSpokenText(element, root)
 			? null
-			: { ms: explicit ?? DRAWN_BLANK_BREAK_MS, blank: marked };
+			: { ms: explicit ?? DRAWN_BLANK_BREAK_MS, blanks: marked ? 1 : 0 };
 	}
-	const blank = { ms: DRAWN_BLANK_BREAK_MS, blank: true };
 	if (isLineUnderSpace(element)) {
 		if (isNodeExcludedFromSpeech(element, root)) return null;
-		return fillsLineAlone(element) ? { ...blank, blank: false } : blank;
+		return {
+			ms: DRAWN_BLANK_BREAK_MS,
+			blanks: fillsLineAlone(element) ? 0 : 1,
+		};
 	}
 	if (!isHiddenDrawnGap(element)) return null;
 	// The gap is hidden from assistive technology on purpose; what hides it from
 	// read-aloud is above it.
 	const parent = flatTreeParentElement(element);
-	return parent &&
-		!isNodeExcludedFromSpeech(parent, root) &&
-		!isNodeSuppressedForTTS(element, root)
-		? blank
-		: null;
+	if (
+		!parent ||
+		isNodeExcludedFromSpeech(parent, root) ||
+		isNodeSuppressedForTTS(element, root)
+	) {
+		return null;
+	}
+	// One hidden element may draw several blanks, as `___, ___` does.
+	return {
+		ms: DRAWN_BLANK_BREAK_MS,
+		blanks: fillsLineAlone(element)
+			? 0
+			: Math.max(1, drawnGapRunsOf(shownTextOf(element)).length),
+	};
 };
 
 /** The pause {@link silentBreakOf} finds, in milliseconds, or null. */
@@ -1000,6 +1145,11 @@ export type FlatTreeBreakEntry<TNode extends Node> = {
 	blanksBefore: number;
 };
 
+/** The entries, and the answer blanks drawn after the last of them. */
+export type FlatTreeBreakEntries<TNode extends Node> = Array<
+	FlatTreeBreakEntry<TNode>
+> & { blanksAfter: number };
+
 /**
  * `root`'s text nodes in rendering order, each with what stands between it and
  * the text node before it: whether a spoken `<br>` (one neither hidden nor
@@ -1019,15 +1169,15 @@ export type FlatTreeBreakEntry<TNode extends Node> = {
  */
 export function flatTreeTextNodesWithBreaks(
 	root: Element,
-): Array<FlatTreeBreakEntry<Text>>;
+): FlatTreeBreakEntries<Text>;
 export function flatTreeTextNodesWithBreaks(
 	root: Element,
 	atoms: ReadonlySet<Element>,
-): Array<FlatTreeBreakEntry<Text | Element>>;
+): FlatTreeBreakEntries<Text | Element>;
 export function flatTreeTextNodesWithBreaks(
 	root: Element,
 	atoms?: ReadonlySet<Element>,
-): Array<FlatTreeBreakEntry<Text | Element>> {
+): FlatTreeBreakEntries<Text | Element> {
 	const entries: Array<FlatTreeBreakEntry<Text | Element>> = [];
 	let afterLineBreak = false;
 	let breakMsBefore = 0;
@@ -1053,12 +1203,12 @@ export function flatTreeTextNodesWithBreaks(
 		const silent = silentBreakOf(node as Element, root);
 		if (silent !== null) {
 			breakMsBefore = Math.max(breakMsBefore, silent.ms);
-			if (silent.blank) blanksBefore++;
+			blanksBefore += silent.blanks;
 			return "skip";
 		}
 		return undefined;
 	});
-	return entries;
+	return Object.assign(entries, { blanksAfter: blanksBefore });
 }
 
 export const collectVisibleTextAndMap = (

@@ -724,6 +724,29 @@ describe("naming answer blanks", () => {
 		).toEqual(["Ich habe ein", "Lücke", "Schuhe."]);
 	});
 
+	test("says no English word for a language whose catalog lacks the key", () => {
+		const service = naming();
+		service.setSpokenWordCatalogs(
+			createPieI18n({
+				customMessages: {
+					fr: { tools: { textToSpeech: { pauseA11y: "Mettre en pause" } } },
+					es: { tools: { textToSpeech: { pauseA11y: "Pausar" } } },
+				},
+			}),
+		);
+		const wordsOf = (markup: string, language: string) =>
+			speechPlanOf(render(markup), service, language).map((segment) => segment.text);
+		expect(wordsOf("<p>J'ai une ___ de chaussures.</p>", "fr-FR")).toEqual([
+			"J'ai une",
+			"de chaussures.",
+		]);
+		expect(wordsOf("<p>Tengo un ___ de zapatos.</p>", "es-ES")).toEqual([
+			"Tengo un",
+			"espacio en blanco",
+			"de zapatos.",
+		]);
+	});
+
 	test("reads the word in the content's language whatever the interface locale", () => {
 		const service = naming();
 		service.setSpokenWordCatalogs(
@@ -757,6 +780,58 @@ describe("naming answer blanks", () => {
 		["an underlined space on its own line", "<p>Explain why.</p><p><u>&nbsp;&nbsp;&nbsp;&nbsp;</u></p>"],
 	])("names no blank at %s, alone on its line", (_form, markup) => {
 		expect(planOf(markup).map(([text]) => text)).not.toContain("blank");
+	});
+
+	test("names no blank at separator rules between lines of a block, as footnotes are set off", () => {
+		// The shape of production item ce31ca39: rules between `<br>`s, each beside
+		// an empty label, in a passage whose text runs on in a table.
+		const plan = planOf(
+			'<div><table><tbody><tr><td>30</td><td>Will come when it will come.</td></tr></tbody></table><span><span role="text" aria-label=" blank"></span>______________________</span><br aria-hidden="true"><small><strong>1. stood on ceremonies:</strong> paid attention to</small><br aria-hidden="true"><span><span role="text" aria-label=" blank"></span>______________________</span><br aria-hidden="true"><small>from <em>The Tragedy of Julius Caesar</em></small></div>',
+		).map(([text]) => text);
+		expect(plan).not.toContain("blank");
+		expect(plan.join(" ")).toContain("1. stood on ceremonies: paid attention to");
+		expect(
+			planOf("<p>Explain why.<br>____________<br>____________</p>").map(([text]) => text),
+		).toEqual(["Explain why."]);
+	});
+
+	test.each([
+		["a list item", "<ul><li>2</li><li>____</li><li>6</li></ul>"],
+		[
+			"a table cell",
+			'<table><tbody><tr><td style="display:table-cell">y</td><td style="display:table-cell">______</td><td style="display:table-cell">8</td></tr></tbody></table>',
+		],
+	])("names a blank alone in %s, which holds an answer", (_where, markup) => {
+		expect(planOf(markup).map(([text]) => text)).toContain("blank");
+	});
+
+	test.each([
+		["an underline", "<p>The answer is <u>&nbsp;&nbsp;&nbsp;</u></p>"],
+		["hidden marks", '<p>The answer is <span aria-hidden="true">____</span></p>'],
+		["a response slot", '<p>The answer is <span data-tts-blank data-tts-break-ms="600"></span></p>'],
+	])("says a blank drawn by %s that ends the text", (_form, markup) => {
+		expect(planOf(markup)).toEqual([
+			["The answer is", 600],
+			["blank", 0],
+		]);
+	});
+
+	test("says blank for each gap one hidden element draws", () => {
+		expect(
+			planOf(
+				'<p>51, <span aria-hidden="true">___, ___</span><span class="sr-only">(blank, blank)</span>, 63</p>',
+			).map(([text]) => text),
+		).toEqual(["51,", "blank", "blank,", "63"]);
+	});
+
+	test.each([
+		["one underlined space beside an underlined word", "<p>the word <u>unable</u><u> </u>means</p>", "the word unable means"],
+		["one underlined space between words", "<p>Which <u>WAS</u><u>&nbsp;</u>NOT a cause?</p>", "Which WAS NOT a cause?"],
+		["an arrow drawn with dashes", "<p>grass ---&gt; rabbit &lt;--- fox</p>", "grass ---> rabbit <--- fox"],
+		["a dash typed between words", "<p>the dress---jus' a dress</p>", "the dress---jus' a dress"],
+		["braces around space", "<p>The empty set is { }.</p>", "The empty set is { }."],
+	])("names no blank at %s", (_form, markup, read) => {
+		expect(planOf(markup)).toEqual([[read, 0]]);
 	});
 
 	test("names a blank that shares its line with a label", () => {

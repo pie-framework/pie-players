@@ -145,10 +145,10 @@ export const assembleGeneratedSpeech = async (args: {
 					loadSre,
 				},
 			);
-		// An answer blank math draws pauses, as one drawn in text does: the
-		// equation is read in parts around it. When any part goes unread, the
-		// equation is read whole.
-		const parts = speakableMathPartsOf(chunk.mathml);
+		// An answer blank math draws is read with the blank word in its place.
+		// With no word, it pauses, as one drawn in text does: the equation is
+		// read in parts around it, and whole when any part goes unread.
+		const parts = speakableMathPartsOf(chunk.mathml, args.answerBlankWord ?? null);
 		if (parts) {
 			// A blank read as space reads as the engine's "empty"; where the
 			// engine says nothing for it, the part reads it as a box, named.

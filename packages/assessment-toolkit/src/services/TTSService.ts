@@ -25,6 +25,11 @@ import type {
 	TTSPlaybackStart,
 	TTSSpeechSegment,
 } from "@pie-players/pie-tts";
+import { getDefaultI18n } from "@pie-players/pie-players-shared/i18n/provider";
+import type {
+	I18nProvider,
+	MessageKey,
+} from "@pie-players/pie-players-shared/i18n/types";
 import {
 	applyMediaFragment,
 	enforceMediaFragment,
@@ -213,6 +218,13 @@ const hostLocalesOf = (
 				: previous.segmenter,
 	};
 };
+
+/** The catalog key of the word read-aloud says at an answer blank. */
+const ANSWER_BLANK_MESSAGE: MessageKey = "tools.textToSpeech.spoken.answerBlank";
+
+/** A language tag's primary subtag, lower-cased: `es` for `es-MX`. */
+const primaryLanguageOf = (tag: string): string =>
+	tag.trim().toLowerCase().split(/[-_]/)[0] ?? "";
 
 const isRange = (target: Range | Element): target is Range =>
 	"commonAncestorContainer" in target;
@@ -442,6 +454,7 @@ export class TTSService {
 	private disposed = false;
 	private readinessGate: (() => Promise<void>) | null = null;
 	private mathSpeechSource: (() => unknown) | null = null;
+	private spokenWordCatalogs: I18nProvider = getDefaultI18n();
 	private currentText: string | null = null;
 	private currentContentElement: Element | null = null;
 	// Offsets in the normalized visible text of the element being read, mapped
@@ -815,6 +828,47 @@ export class TTSService {
 	 */
 	setMathSpeechSource(source: (() => unknown) | null): void {
 		this.mathSpeechSource = source;
+	}
+
+	/**
+	 * The interface-i18n provider whose catalogs hold the words read-aloud says
+	 * itself, such as "blank". They are looked up in the language of the content
+	 * being read, so a Spanish item in an English interface hears Spanish. Null
+	 * restores the English-only default.
+	 */
+	setSpokenWordCatalogs(provider: I18nProvider | null): void {
+		this.spokenWordCatalogs = provider ?? getDefaultI18n();
+	}
+
+	/**
+	 * The catalog view serving `language`, or null when no catalog the provider
+	 * holds is in that language.
+	 */
+	private spokenWordsIn(language: string): I18nProvider | null {
+		const catalogs = this.spokenWordCatalogs;
+		const view = catalogs.withLocale?.(language) ?? catalogs;
+		return primaryLanguageOf(view.getLocale()) === primaryLanguageOf(language)
+			? view
+			: null;
+	}
+
+	/**
+	 * Loads the catalog for `language` when the provider declares one and it is
+	 * not resident; null when there is nothing to wait for. A failed load leaves
+	 * the built-in words.
+	 */
+	private loadSpokenWords(language: string): Promise<void> | null {
+		if (this.ttsConfig.answerBlanks === "pause") return null;
+		const catalogs = this.spokenWordCatalogs;
+		const view = catalogs.withLocale?.(language);
+		if (!view || view === catalogs || view.isLocaleLoaded?.(language) !== false)
+			return null;
+		const primary = primaryLanguageOf(language);
+		const declared = (catalogs.getAvailableLocales?.() ?? []).some(
+			(tag) => primaryLanguageOf(tag) === primary,
+		);
+		if (!declared) return null;
+		return Promise.resolve(view.setLocale(language)).catch(() => undefined);
 	}
 
 	/** The start a speak must wait for, or null when it can speak now without yielding. */
@@ -1567,8 +1621,10 @@ export class TTSService {
 	 * it pauses alone: the host chose pauses, or the language has no word.
 	 */
 	private answerBlankWordFor(language: string): string | null {
-		return this.ttsConfig.answerBlanks === "pause"
-			? null
+		if (this.ttsConfig.answerBlanks === "pause") return null;
+		const word = this.spokenWordsIn(language)?.t(ANSWER_BLANK_MESSAGE).trim();
+		return word && word !== ANSWER_BLANK_MESSAGE
+			? word
 			: answerBlankWordOf(language);
 	}
 
@@ -2431,6 +2487,12 @@ export class TTSService {
 			isRange(target) ? target.startContainer : target,
 			options.language,
 		);
+		const spokenWordsLoad = this.loadSpokenWords(language.locale);
+		if (spokenWordsLoad) {
+			await spokenWordsLoad;
+			this.assertNotDisposed();
+			if (waitingRunId !== null && waitingRunId !== this.speakRunId) return;
+		}
 		const content = isRange(target)
 			? this.resolveRangeTarget(target, options, language)
 			: this.resolveElementTarget(target, options, language);

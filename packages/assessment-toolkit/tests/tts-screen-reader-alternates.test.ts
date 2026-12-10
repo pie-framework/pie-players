@@ -7,6 +7,7 @@ import {
 	expect,
 	test,
 } from "bun:test";
+import { createPieI18n } from "@pie-players/pie-players-shared/i18n";
 import type { TTSSpeechSegment } from "@pie-players/pie-tts";
 import { TTSService } from "../src/services/TTSService";
 import {
@@ -689,6 +690,50 @@ describe("naming answer blanks", () => {
 			["J'ai une", 600],
 			["de chaussures.", 0],
 		]);
+	});
+
+	const blankWordIn = (word: string) => ({
+		tools: { textToSpeech: { spoken: { answerBlank: word } } },
+	});
+
+	test("takes the word from the catalog for the content's language", () => {
+		const service = naming();
+		service.setSpokenWordCatalogs(
+			createPieI18n({ customMessages: { fr: blankWordIn("espace vide") } }),
+		);
+		expect(
+			speechPlanOf(render("<p>J'ai une ___ de chaussures.</p>"), service, "fr-FR").map(
+				(segment) => segment.text,
+			),
+		).toEqual(["J'ai une", "espace vide", "de chaussures."]);
+	});
+
+	test("loads the content language's catalog before reading", async () => {
+		const service = naming();
+		service.setSpokenWordCatalogs(
+			createPieI18n({
+				availableLocales: ["en-US", "de"],
+				loadCatalog: async () => blankWordIn("Lücke"),
+			}),
+		);
+		await service.loadSpokenWords("de-DE");
+		expect(
+			speechPlanOf(render("<p>Ich habe ein ___ Schuhe.</p>"), service, "de-DE").map(
+				(segment) => segment.text,
+			),
+		).toEqual(["Ich habe ein", "Lücke", "Schuhe."]);
+	});
+
+	test("reads the word in the content's language whatever the interface locale", () => {
+		const service = naming();
+		service.setSpokenWordCatalogs(
+			createPieI18n({ locale: "es", customMessages: { es: blankWordIn("hueco") } }),
+		);
+		expect(
+			speechPlanOf(render("<p>I have a ___ of shoes.</p>"), service).map(
+				(segment) => segment.text,
+			),
+		).toEqual(["I have a", "blank", "of shoes."]);
 	});
 
 	test("says blank at an empty response slot marked as an answer blank", () => {

@@ -474,6 +474,9 @@ const tr = {
 				pauseA11y: "Okumayı duraklat",
 				resumeA11y: "Okumayı sürdür",
 			},
+			spoken: {
+				answerBlank: "boşluk",
+			},
 		},
 		signLanguage: {
 			name: "İşaret dili",
@@ -611,6 +614,9 @@ const tr = {
 			inlineSpeedButtons: "Satır içi hız düğmeleri",
 			resetToDefaults: "Varsayılanlara sıfırla",
 			mathHighlighting: "Matematik vurgulama",
+			answerBlanks: "Cevap boşlukları",
+			answerBlanksSay: "“Boşluk” de",
+			answerBlanksPause: "Yalnızca duraklat",
 			checkingAvailability: "Kullanılabilirlik denetleniyor…",
 			recheck: "Yeniden denetle",
 			voice: "Ses",

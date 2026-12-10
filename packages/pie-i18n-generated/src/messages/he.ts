@@ -475,6 +475,9 @@ const he = {
 				pauseA11y: "השהיית הקריאה",
 				resumeA11y: "חידוש הקריאה",
 			},
+			spoken: {
+				answerBlank: "מקום ריק",
+			},
 		},
 		signLanguage: {
 			name: "שפת סימנים",
@@ -606,6 +609,9 @@ const he = {
 			inlineSpeedButtons: "לחצני מהירות משולבים",
 			resetToDefaults: "איפוס לברירות המחדל",
 			mathHighlighting: "הדגשת מתמטיקה",
+			answerBlanks: "מקומות ריקים לתשובה",
+			answerBlanksSay: "לומר „מקום ריק”",
+			answerBlanksPause: "השהיה בלבד",
 			checkingAvailability: "בודק זמינות…",
 			recheck: "בדיקה מחדש",
 			voice: "קול",

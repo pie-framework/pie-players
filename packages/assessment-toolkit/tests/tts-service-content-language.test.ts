@@ -6,6 +6,7 @@ import type {
 	TTSConfig,
 	TTSProviderCapabilities,
 } from "@pie-players/pie-tts";
+import { createPieI18n } from "@pie-players/pie-players-shared/i18n";
 import { TTSService } from "../src/services/TTSService";
 import { contentWith } from "./fixtures/read-aloud-content";
 
@@ -82,6 +83,25 @@ const rangeOver = (element: Element): Range => {
 };
 
 describe("TTSService content language", () => {
+	test("a read loads the catalog for its content language before it speaks", async () => {
+		const { service } = await startService();
+		const loaded: string[] = [];
+		service.setSpokenWordCatalogs(
+			createPieI18n({
+				availableLocales: ["en-US", "de"],
+				loadCatalog: async (locale) => {
+					loaded.push(locale);
+					return {};
+				},
+			}),
+		);
+
+		await service.speak(contentWith("hallo"), { language: "de-DE" });
+		await service.speak(contentWith("hello"), { language: "en-US" });
+
+		expect(loaded).toEqual(["de"]);
+	});
+
 	test("a named language reaches the provider as its content language", async () => {
 		const { service, settings, locales } = await startService();
 

@@ -518,10 +518,12 @@ export const speakableTextOf = (textNode: Text): string => {
 export const DRAWN_BLANK_BREAK_MS = 600;
 
 /**
- * The word read-aloud says for an answer blank, by primary language: the one
- * consortium read-aloud guidelines use, "blank" (Smarter Balanced, New
- * Meridian, Pennsylvania), and the one Spanish content's screen-reader labels
- * use. A language not listed pauses without a word.
+ * The word read-aloud says for an answer blank when no interface catalog serves
+ * the content's language: the one consortium read-aloud guidelines use, "blank"
+ * (Smarter Balanced, New Meridian, Pennsylvania), and the one Spanish content's
+ * screen-reader labels use, since the Spanish catalog is an optional tier. The
+ * catalogs' `tools.textToSpeech.spoken.answerBlank` wins over this table. A
+ * language neither lists pauses without a word.
  */
 const ANSWER_BLANK_WORDS: Readonly<Record<string, string>> = {
 	en: "blank",

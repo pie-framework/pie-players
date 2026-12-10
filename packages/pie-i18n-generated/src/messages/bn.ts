@@ -473,6 +473,9 @@ const bn = {
 				pauseA11y: "পড়া বিরতি দিন",
 				resumeA11y: "পড়া চালিয়ে দিন",
 			},
+			spoken: {
+				answerBlank: "শূন্যস্থান",
+			},
 		},
 		signLanguage: {
 			name: "সংকেত ভাষা",
@@ -606,6 +609,9 @@ const bn = {
 			inlineSpeedButtons: "ইনলাইন গতি বোতাম",
 			resetToDefaults: "ডিফল্টে ফিরিয়ে আনুন",
 			mathHighlighting: "গণিত হাইলাইটিং",
+			answerBlanks: "উত্তরের শূন্যস্থান",
+			answerBlanksSay: "“শূন্যস্থান” বলুন",
+			answerBlanksPause: "শুধু বিরতি",
 			checkingAvailability: "উপলব্ধতা পরীক্ষা করা হচ্ছে…",
 			recheck: "আবার পরীক্ষা করুন",
 			voice: "কণ্ঠ",

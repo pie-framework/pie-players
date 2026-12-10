@@ -490,6 +490,9 @@ const cy = {
 				pauseA11y: "Oedi darllen",
 				resumeA11y: "Ailddechrau darllen",
 			},
+			spoken: {
+				answerBlank: "bwlch",
+			},
 		},
 		signLanguage: {
 			name: "Iaith Arwyddion",
@@ -625,6 +628,9 @@ const cy = {
 			inlineSpeedButtons: "Botymau cyflymder mewn-llinell",
 			resetToDefaults: "Ailosod i'r rhagosodiadau",
 			mathHighlighting: "Amlygu mathemateg",
+			answerBlanks: "Bylchau ateb",
+			answerBlanksSay: "Dweud “bwlch”",
+			answerBlanksPause: "Saib yn unig",
 			checkingAvailability: "Yn gwirio argaeledd…",
 			recheck: "Ail-wirio",
 			voice: "Llais",

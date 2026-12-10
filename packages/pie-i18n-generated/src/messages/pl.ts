@@ -484,6 +484,9 @@ const pl = {
 				pauseA11y: "Wstrzymaj czytanie",
 				resumeA11y: "Wznów czytanie",
 			},
+			spoken: {
+				answerBlank: "luka",
+			},
 		},
 		signLanguage: {
 			name: "Język migowy",
@@ -620,6 +623,9 @@ const pl = {
 			inlineSpeedButtons: "Przyciski tempa w linii",
 			resetToDefaults: "Przywróć ustawienia domyślne",
 			mathHighlighting: "Wyróżnianie wzorów",
+			answerBlanks: "Luki na odpowiedź",
+			answerBlanksSay: "Mów „luka”",
+			answerBlanksPause: "Tylko pauza",
 			checkingAvailability: "Sprawdzanie dostępności…",
 			recheck: "Sprawdź ponownie",
 			voice: "Głos",

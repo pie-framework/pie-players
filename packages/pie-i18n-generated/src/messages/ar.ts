@@ -486,6 +486,9 @@ const ar = {
 				pauseA11y: "إيقاف القراءة مؤقتًا",
 				resumeA11y: "استئناف القراءة",
 			},
+			spoken: {
+				answerBlank: "فراغ",
+			},
 		},
 		signLanguage: {
 			name: "لغة الإشارة",
@@ -618,6 +621,9 @@ const ar = {
 			inlineSpeedButtons: "أزرار السرعة مضمّنة",
 			resetToDefaults: "إعادة التعيين إلى الافتراضي",
 			mathHighlighting: "تظليل الرياضيات",
+			answerBlanks: "فراغات الإجابة",
+			answerBlanksSay: "قول «فراغ»",
+			answerBlanksPause: "توقف فقط",
 			checkingAvailability: "جارٍ التحقق من التوفر…",
 			recheck: "إعادة التحقق",
 			voice: "الصوت",

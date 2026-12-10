@@ -334,9 +334,14 @@ text outside alternates read as written.
   two 600 ms pauses, as the Smarter Balanced, New Meridian and Pennsylvania
   read-aloud guidelines read one, and says neither its marks nor the label a
   screen reader says instead, whether that is an `sr-only` sibling, an
-  `aria-label` or none. The word is the content language's: "blank" in
-  English, "espacio en blanco" in Spanish. In a language read-aloud has no
-  word for, and when the `textToSpeech` tool config sets
+  `aria-label` or none. The word is the content language's, from the
+  interface catalogs' `tools.textToSpeech.spoken.answerBlank` looked up in
+  that language whatever the interface locale: "blank" in English, and each
+  generated catalog's word once the host composes that tier. Without the
+  Spanish catalog, Spanish says "espacio en blanco", the word its content's
+  screen-reader labels use. A host supplies or overrides a language's word
+  through the provider's `customMessages`. In a language no catalog serves,
+  and when the `textToSpeech` tool config or the TTS settings panel sets
   `answerBlanks: "pause"`, as Smarter Balanced reads to a listener who sees the
   item, read-aloud pauses alone, as at an empty answer blank. Punctuation
   closing a blank is said with its word ("She went blank."), and a blank that

@@ -456,6 +456,9 @@ const vi = {
 				pauseA11y: "Tạm dừng bài đọc",
 				resumeA11y: "Tiếp tục bài đọc",
 			},
+			spoken: {
+				answerBlank: "chỗ trống",
+			},
 		},
 		signLanguage: {
 			name: "Ngôn ngữ ký hiệu",
@@ -588,6 +591,9 @@ const vi = {
 			inlineSpeedButtons: "Nút tốc độ nội tuyến",
 			resetToDefaults: "Đặt lại về mặc định",
 			mathHighlighting: "Tô sáng công thức",
+			answerBlanks: "Chỗ trống trả lời",
+			answerBlanksSay: "Đọc “chỗ trống”",
+			answerBlanksPause: "Chỉ ngắt nghỉ",
 			checkingAvailability: "Đang kiểm tra khả dụng…",
 			recheck: "Kiểm tra lại",
 			voice: "Giọng đọc",

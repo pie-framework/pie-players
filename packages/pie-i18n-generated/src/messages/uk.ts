@@ -485,6 +485,9 @@ const uk = {
 				pauseA11y: "Призупинити читання",
 				resumeA11y: "Відновити читання",
 			},
+			spoken: {
+				answerBlank: "пропуск",
+			},
 		},
 		signLanguage: {
 			name: "Жестова мова",
@@ -621,6 +624,9 @@ const uk = {
 			inlineSpeedButtons: "Вбудовані кнопки швидкості",
 			resetToDefaults: "Скинути до типових значень",
 			mathHighlighting: "Виділення формул",
+			answerBlanks: "Пропуски для відповіді",
+			answerBlanksSay: "Казати «пропуск»",
+			answerBlanksPause: "Лише пауза",
 			checkingAvailability: "Перевірка доступності…",
 			recheck: "Перевірити ще раз",
 			voice: "Голос",

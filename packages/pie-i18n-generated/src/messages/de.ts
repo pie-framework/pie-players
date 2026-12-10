@@ -512,6 +512,9 @@ const de = {
 				pauseA11y: "Vorlesen pausieren",
 				resumeA11y: "Vorlesen fortsetzen",
 			},
+			spoken: {
+				answerBlank: "Lücke",
+			},
 		},
 		signLanguage: {
 			name: "Gebärdensprache",
@@ -657,6 +660,9 @@ const de = {
 			inlineSpeedButtons: "Geschwindigkeitsschaltflächen inline",
 			resetToDefaults: "Auf Standardwerte zurücksetzen",
 			mathHighlighting: "Formelhervorhebung",
+			answerBlanks: "Antwortlücken",
+			answerBlanksSay: "„Lücke“ sagen",
+			answerBlanksPause: "Nur Pause",
 			checkingAvailability: "Verfügbarkeit wird geprüft…",
 			recheck: "Erneut prüfen",
 			voice: "Stimme",

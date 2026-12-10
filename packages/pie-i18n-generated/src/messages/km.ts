@@ -473,6 +473,9 @@ const km = {
 				pauseA11y: "ផ្អាកការអាន",
 				resumeA11y: "បន្តការអាន",
 			},
+			spoken: {
+				answerBlank: "កន្លែងទំនេរ",
+			},
 		},
 		signLanguage: {
 			name: "ភាសាសញ្ញា",
@@ -609,6 +612,9 @@ const km = {
 			inlineSpeedButtons: "គ្រាប់ចុចល្បឿននៅក្នុងជួរ",
 			resetToDefaults: "កំណត់ដូចដើមវិញ",
 			mathHighlighting: "ការបន្លិចរូបមន្ត",
+			answerBlanks: "កន្លែងទំនេរសម្រាប់ចម្លើយ",
+			answerBlanksSay: "និយាយ “កន្លែងទំនេរ”",
+			answerBlanksPause: "ផ្អាកតែប៉ុណ្ណោះ",
 			checkingAvailability: "កំពុងពិនិត្យភាពអាចប្រើបាន…",
 			recheck: "ពិនិត្យម្តងទៀត",
 			voice: "សំឡេង",

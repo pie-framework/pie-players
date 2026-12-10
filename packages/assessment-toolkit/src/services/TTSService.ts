@@ -26,6 +26,14 @@ import type {
 	TTSSpeechSegment,
 } from "@pie-players/pie-tts";
 import {
+	DEFAULT_LOCALE,
+	getDefaultI18n,
+} from "@pie-players/pie-players-shared/i18n/provider";
+import type {
+	I18nProvider,
+	MessageKey,
+} from "@pie-players/pie-players-shared/i18n/types";
+import {
 	applyMediaFragment,
 	enforceMediaFragment,
 } from "@pie-players/pie-players-shared/media";
@@ -71,6 +79,10 @@ import {
 	collectRangeTextForSpeech,
 	collectVisibleTextAndMap,
 	CLOSING_PUNCTUATION_RUN,
+	DRAWN_BLANK_BREAK_MS,
+	answerBlankWordOf,
+	fillsLineAlone,
+	drawnGapsIn,
 	explicitBreakMsOf,
 	flatTreeTextNodesWithBreaks,
 	isElementHiddenForTTS,
@@ -83,6 +95,7 @@ import {
 	rangeHoldsSpeakableElement,
 	rangeShowingScreenReaderAlternates,
 	readsScreenReaderAlternate,
+	speakableTextOf,
 	type TextSource,
 	textInRange,
 } from "./tts/text-processing.js";
@@ -209,11 +222,86 @@ const hostLocalesOf = (
 	};
 };
 
+/** The catalog key of the word read-aloud says at an answer blank. */
+const ANSWER_BLANK_MESSAGE: MessageKey = "tools.textToSpeech.spoken.answerBlank";
+
+/**
+ * The longest a read waits for its content language's catalog to load: past
+ * it, the read says the built-in words.
+ */
+const SPOKEN_WORDS_LOAD_WAIT_MS = 1500;
+
+/** A language tag's primary subtag, lower-cased: `es` for `es-MX`. */
+const primaryLanguageOf = (tag: string): string =>
+	tag.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+
 const isRange = (target: Range | Element): target is Range =>
 	"commonAncestorContainer" in target;
 
-/** A structural pause, and whether it is only an authored pause. */
-type SpeechPlanBoundary = { units: number; pauseOnly: boolean };
+/**
+ * A structural pause, whether it is only an authored pause, and how many answer
+ * blanks the content draws it stands for, which read-aloud may name.
+ */
+type SpeechPlanBoundary = { units: number; pauseOnly: boolean; blanks?: number };
+
+/**
+ * A segment of the speech plan; an announced one says a word the content does
+ * not show, such as "blank" for an answer blank, and highlights nothing.
+ */
+type PlanSegment = TTSSpeechSegment & { announced?: boolean };
+
+type StructuralBreaks = {
+	/** The pause before each text node, or atom, that adds to the spoken text. */
+	atNode: Map<Text | Element, SpeechPlanBoundary>;
+	/** The answer blanks after the last of them, which end the text. */
+	trailingBlanks: number;
+	/**
+	 * The pauses at gaps drawn in a text node, each at the node offset where
+	 * the speech resumes after the gap, in order, and whether it is a blank
+	 * read-aloud may name: one not alone on its line, as a separator rule is.
+	 */
+	inNode: Map<Text, Array<DrawnGapPause>>;
+};
+
+type DrawnGapPause = { offset: number; units: number; named: boolean };
+
+/** A copy of `inNode`'s gaps, to take each from once the speech reaches it. */
+const drawnGapsLeftOf = (
+	inNode: StructuralBreaks["inNode"],
+): StructuralBreaks["inNode"] =>
+	new Map(Array.from(inNode, ([node, gaps]) => [node, [...gaps]]));
+
+/** The gaps of `left` the speech has passed at `mapping`, taken from it. */
+const takeDrawnGapsReached = (
+	left: StructuralBreaks["inNode"],
+	mapping: { node: Text; offset: number },
+): DrawnGapPause[] => {
+	const gaps = left.get(mapping.node);
+	const reached: DrawnGapPause[] = [];
+	while (gaps?.length && mapping.offset >= gaps[0].offset) {
+		const gap = gaps.shift();
+		if (gap) reached.push(gap);
+	}
+	return reached;
+};
+
+/** Where in `map`'s text the speech resumes after each gap of `inNode`. */
+const drawnGapResumeIndexes = (
+	map: NormalizedTextMap,
+	inNode: StructuralBreaks["inNode"],
+): Array<{ index: number; units: number; named: boolean }> => {
+	if (inNode.size === 0) return [];
+	const found: Array<{ index: number; units: number; named: boolean }> = [];
+	const left = drawnGapsLeftOf(inNode);
+	for (const index of [...map.keys()].sort((a, b) => a - b)) {
+		const mapping = map.get(index);
+		if (!mapping) continue;
+		for (const { units, named } of takeDrawnGapsReached(left, mapping)) {
+			found.push({ index, units, named });
+		}
+	}
+	return found;
+};
 
 interface SpeechCompositionChunk {
 	speechText: string;
@@ -375,6 +463,9 @@ export class TTSService {
 	private disposed = false;
 	private readinessGate: (() => Promise<void>) | null = null;
 	private mathSpeechSource: (() => unknown) | null = null;
+	private spokenWordCatalogs: I18nProvider = getDefaultI18n();
+	/** Each content language's catalog load, kept once made, failed ones too. */
+	private readonly spokenWordLoads = new Map<string, Promise<void>>();
 	private currentText: string | null = null;
 	private currentContentElement: Element | null = null;
 	// Offsets in the normalized visible text of the element being read, mapped
@@ -395,7 +486,7 @@ export class TTSService {
 	// spoken text starts in the element's visible text, nonzero for a selection.
 	private currentBoundaryOffset = 0;
 	private activeWordBoundaryOffset = 0;
-	private seekSegments: TTSSpeechSegment[] = [];
+	private seekSegments: PlanSegment[] = [];
 	private playbackChunks: SpeechCompositionChunk[] = [];
 	// The recording currently playing, if any. `cancel` settles the pending play
 	// promise as well as stopping the element, so stop/seek cannot wedge the
@@ -748,6 +839,63 @@ export class TTSService {
 	 */
 	setMathSpeechSource(source: (() => unknown) | null): void {
 		this.mathSpeechSource = source;
+	}
+
+	/**
+	 * The interface-i18n provider whose catalogs hold the words read-aloud says
+	 * itself, such as "blank". They are looked up in the language of the content
+	 * being read, so a Spanish item in an English interface hears Spanish. Null
+	 * restores the English-only default.
+	 */
+	setSpokenWordCatalogs(provider: I18nProvider | null): void {
+		this.spokenWordCatalogs = provider ?? getDefaultI18n();
+		this.spokenWordLoads.clear();
+	}
+
+	/**
+	 * The catalog view serving `language`, or null when no catalog the provider
+	 * holds is in that language.
+	 */
+	private spokenWordsIn(language: string): I18nProvider | null {
+		const catalogs = this.spokenWordCatalogs;
+		const view = catalogs.withLocale?.(language) ?? catalogs;
+		return primaryLanguageOf(view.getLocale()) === primaryLanguageOf(language)
+			? view
+			: null;
+	}
+
+	/**
+	 * What a read waits for the catalog of `language` to load, when the provider
+	 * declares one and it is not resident; null when there is nothing to wait
+	 * for. One load is made per language: a read while it is in flight waits on
+	 * it, and after it fails, a read waits for nothing and says the built-in
+	 * words. No read waits longer than {@link SPOKEN_WORDS_LOAD_WAIT_MS}.
+	 */
+	private loadSpokenWords(language: string): Promise<void> | null {
+		if (this.ttsConfig.answerBlanks === "pause") return null;
+		const catalogs = this.spokenWordCatalogs;
+		const view = catalogs.withLocale?.(language);
+		if (!view || view === catalogs || view.isLocaleLoaded?.(language) !== false)
+			return null;
+		const primary = primaryLanguageOf(language);
+		const declared = (catalogs.getAvailableLocales?.() ?? []).some(
+			(tag) => primaryLanguageOf(tag) === primary,
+		);
+		if (!declared) return null;
+		let load = this.spokenWordLoads.get(language);
+		if (!load) {
+			load = Promise.resolve()
+				.then(() => view.setLocale(language))
+				.catch(() => undefined);
+			this.spokenWordLoads.set(language, load);
+		}
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		return Promise.race([
+			load,
+			new Promise<void>((resolve) => {
+				timer = setTimeout(resolve, SPOKEN_WORDS_LOAD_WAIT_MS);
+			}),
+		]).finally(() => clearTimeout(timer));
 	}
 
 	/** The start a speak must wait for, or null when it can speak now without yielding. */
@@ -1103,32 +1251,41 @@ export class TTSService {
 
 	/**
 	 * `segments` with the words they spell out in screen-reader alternates written
-	 * as initials, each segment's offset moved past the initials before it, and
-	 * the boundary and plan range in the read's text that a boundary or plan range
-	 * in them reads.
+	 * as initials, each segment's offset moved past the initials and announced
+	 * words before it, and the boundary and plan range in the read's text that a
+	 * boundary or plan range in them reads. A boundary in an announced word reads
+	 * nothing: the word is not in the text.
 	 */
-	private spellOutSegments(segments: TTSSpeechSegment[]): {
+	private spellOutSegments(segments: PlanSegment[]): {
 		segments: TTSSpeechSegment[];
 		boundary: (
 			word: string,
 			position: number,
 			length?: number,
-		) => [string, number, number | undefined];
+		) => [string, number, number | undefined] | null;
 		planRange?: (range: PlanRange) => PlanRange;
 	} {
 		let shift = 0;
 		const entries = segments.map((segment) => {
-			const spelled = this.spellOut(
-				segment.text,
-				this.readTextSource(segment.startOffset),
-			);
+			const spelled = segment.announced
+				? null
+				: this.spellOut(
+						segment.text,
+						this.readTextSource(segment.startOffset),
+					);
 			const startOffset = segment.startOffset + shift;
 			if (spelled) shift += spelled.text.length - segment.text.length;
+			if (segment.announced) shift += segment.text.length;
 			return { segment, spelled, startOffset };
 		});
-		if (!entries.some((entry) => entry.spelled)) {
+		const asProvided = ({ text, startOffset, pauseMsAfter }: TTSSpeechSegment) => ({
+			text,
+			startOffset,
+			pauseMsAfter,
+		});
+		if (!entries.some((entry) => entry.spelled || entry.segment.announced)) {
 			return {
-				segments,
+				segments: segments.map(asProvided),
 				boundary: (word, position, length) => [word, position, length],
 			};
 		}
@@ -1142,20 +1299,23 @@ export class TTSService {
 		};
 		const sourceOffset = (position: number): number => {
 			const owner = ownerOf(position);
-			const local = position - owner.startOffset;
+			const local = owner.segment.announced ? 0 : position - owner.startOffset;
 			return (
 				owner.segment.startOffset +
 				(owner.spelled ? owner.spelled.sourceIndexOf(local) : local)
 			);
 		};
 		return {
-			segments: entries.map(({ segment, spelled, startOffset }) => ({
-				...segment,
-				text: spelled?.text ?? segment.text,
-				startOffset,
-			})),
+			segments: entries.map(({ segment, spelled, startOffset }) =>
+				asProvided({
+					...segment,
+					text: spelled?.text ?? segment.text,
+					startOffset,
+				}),
+			),
 			boundary: (word, position, length) => {
 				const owner = ownerOf(position);
+				if (owner.segment.announced) return null;
 				const local = position - owner.startOffset;
 				if (!owner.spelled) {
 					return [word, owner.segment.startOffset + local, length];
@@ -1379,7 +1539,10 @@ export class TTSService {
 	private holdsOneSpokenBlock(box: Element, root: Element): boolean {
 		let only: Element | null = null;
 		for (const textNode of flatTreeTextNodes(box)) {
-			if (!textNode.data.trim() || isNodeExcludedFromSpeech(textNode, root)) {
+			if (
+				!speakableTextOf(textNode).trim() ||
+				isNodeExcludedFromSpeech(textNode, root)
+			) {
 				continue;
 			}
 			let block: Element = box;
@@ -1463,24 +1626,46 @@ export class TTSService {
 		normalizedText: string,
 		textOffset: number,
 		language: string,
-	): TTSSpeechSegment[] {
+	): PlanSegment[] {
+		const word = this.answerBlankWordFor(language);
 		const boundaries = this.collectSpeechPlanBoundaries(
 			contentElement,
 			language,
+			word,
 		);
 		if (textOffset === 0) {
-			return this.createSpeechPlanSegments(normalizedText, boundaries);
+			return this.createSpeechPlanSegments(normalizedText, boundaries, word);
 		}
+		// A blank before the selection is no part of it.
 		const shifted = new Map<number, SpeechPlanBoundary>();
 		for (const [point, boundary] of boundaries) {
-			shifted.set(point - textOffset, boundary);
+			if (point > textOffset) shifted.set(point - textOffset, boundary);
 		}
-		return this.createSpeechPlanSegments(normalizedText, shifted);
+		return this.createSpeechPlanSegments(normalizedText, shifted, word);
+	}
+
+	/**
+	 * The word read-aloud says for an answer blank in `language`, or null when
+	 * it pauses alone: the host chose pauses, or the language has no word.
+	 */
+	private answerBlankWordFor(language: string): string | null {
+		if (this.ttsConfig.answerBlanks === "pause") return null;
+		const word = this.spokenWordsIn(language)?.t(ANSWER_BLANK_MESSAGE).trim();
+		if (!word || word === ANSWER_BLANK_MESSAGE) return answerBlankWordOf(language);
+		// A catalog without the key answers in its fallback locale, English.
+		const english = primaryLanguageOf(language) === "en";
+		const fallback = english
+			? null
+			: (this.spokenWordCatalogs.withLocale?.(DEFAULT_LOCALE) ??
+					null
+				)?.t(ANSWER_BLANK_MESSAGE).trim();
+		return fallback && word === fallback ? answerBlankWordOf(language) : word;
 	}
 
 	private collectSpeechPlanBoundaries(
 		contentElement: Element,
 		language: string,
+		word: string | null,
 	): Map<number, SpeechPlanBoundary> {
 		const boundaries = new Map<number, SpeechPlanBoundary>();
 		// The same locale the position map used, so the boundary offsets index the
@@ -1490,21 +1675,45 @@ export class TTSService {
 			this.getTextProcessingOptions(language),
 		);
 		const nodeStartOffsets = this.createNodeStartOffsets(map);
-		for (const [node, { units, pauseOnly }] of this.collectStructuralBreaks(
-			contentElement,
-			(node) => nodeStartOffsets.has(node as Text),
-		)) {
-			const nodeStart = nodeStartOffsets.get(node as Text) ?? 0;
-			const boundaryPoint = pauseOnly
-				? nodeStart + closingPunctuationLength(text.slice(nodeStart))
-				: nodeStart;
-			if (boundaryPoint > 0) {
+		// A blank read-aloud names keeps the punctuation closing it for the word;
+		// one that only pauses falls after that punctuation.
+		const add = (
+			point: number,
+			units: number,
+			pauseOnly: boolean,
+			blanks = 0,
+		) => {
+			const named = blanks > 0 && !!word;
+			const boundaryPoint =
+				pauseOnly && !named
+					? point + closingPunctuationLength(text.slice(point))
+					: point;
+			if (boundaryPoint > 0 || named) {
 				const existing = boundaries.get(boundaryPoint);
 				boundaries.set(boundaryPoint, {
 					units: Math.max(existing?.units ?? 0, units),
 					pauseOnly: (existing?.pauseOnly ?? true) && pauseOnly,
+					blanks: (existing?.blanks ?? 0) + (named ? blanks : 0),
 				});
 			}
+		};
+		const { atNode, inNode, trailingBlanks } = this.collectStructuralBreaks(
+			contentElement,
+			(node) => nodeStartOffsets.has(node as Text),
+		);
+		for (const [node, { units, pauseOnly, blanks }] of atNode) {
+			add(nodeStartOffsets.get(node as Text) ?? 0, units, pauseOnly, blanks);
+		}
+		for (const { index, units, named } of drawnGapResumeIndexes(map, inNode)) {
+			add(index, units, true, named ? 1 : 0);
+		}
+		if (trailingBlanks > 0) {
+			add(
+				text.length,
+				DRAWN_BLANK_BREAK_MS / this.getStructuralPauseProfile().baseMs,
+				true,
+				trailingBlanks,
+			);
 		}
 		return boundaries;
 	}
@@ -1524,34 +1733,91 @@ export class TTSService {
 	 * the first word after it. An element with `data-tts-break-ms` and no spoken
 	 * text, such as an empty answer blank, pauses at the first word after it for
 	 * its authored time, scaled by the rate and clamped like every structural
-	 * pause. An element in `atoms` takes a text node's place, as one unit.
+	 * pause. An element in `atoms` takes a text node's place, as one unit. A
+	 * gap drawn in a text node pauses as an empty answer blank does, where the
+	 * speech resumes after it: within the node, or before the next one.
 	 */
 	private collectStructuralBreaks(
 		contentElement: Element,
 		contributes: (node: Text | Element) => boolean,
 		atoms: ReadonlySet<Element> = new Set(),
-	): Map<Text | Element, SpeechPlanBoundary> {
+	): StructuralBreaks {
 		const breaks = new Map<Text | Element, SpeechPlanBoundary>();
+		const inNode: StructuralBreaks["inNode"] = new Map();
 		const profile = this.getStructuralPauseProfile();
+		const gapUnits = DRAWN_BLANK_BREAK_MS / profile.baseMs;
 		const lineBreakUnits = profile.units.minor;
 		let previousBoundaryAnchor: Element | null = null;
 		let pendingLineBreak = false;
 		let pendingBreakMs = 0;
+		let pendingBlanks = 0;
+		// Whether the last text spoken lies outside what is read, as text before
+		// or past a selection does: no blank from there to the next text read is
+		// part of the read.
+		let pastUnread = false;
 		const oneBlockBoxes = new Map<Element, boolean>();
+		const entries = flatTreeTextNodesWithBreaks(contentElement, atoms);
 		for (const {
 			node: textNode,
 			afterLineBreak,
 			breakMsBefore,
-		} of flatTreeTextNodesWithBreaks(contentElement, atoms)) {
+			blanksBefore,
+		} of entries) {
 			pendingLineBreak ||= afterLineBreak;
 			pendingBreakMs = Math.max(pendingBreakMs, breakMsBefore);
+			pendingBlanks += blanksBefore;
 			if (
 				!flatTreeParentElement(textNode) ||
-				isNodeExcludedFromSpeech(textNode, contentElement) ||
-				!contributes(textNode)
+				isNodeExcludedFromSpeech(textNode, contentElement)
 			) {
 				continue;
 			}
+			// A gap drawn in the text pauses where the speech resumes after it, in
+			// this node or, when nothing follows it here, before the next one.
+			// A gap alone on its line, as a separator rule is, pauses and is no
+			// blank to name.
+			let gapsEndingNode = 0;
+			let blanksEndingNode = 0;
+			if (textNode.nodeType === 3) {
+				const speakable = speakableTextOf(textNode as Text);
+				let alone: boolean | undefined;
+				for (const { end, endsHere, named } of drawnGapsIn(textNode as Text)) {
+					// A gap markup splits pauses once, where it ends.
+					if (!endsHere) continue;
+					alone ??= fillsLineAlone(textNode as Text);
+					const resume = speakable.slice(end).search(/\S/);
+					if (resume === -1) {
+						gapsEndingNode++;
+						if (!alone && named) blanksEndingNode++;
+						continue;
+					}
+					const gaps = inNode.get(textNode as Text) ?? [];
+					gaps.push({
+						offset: end + resume,
+						units: gapUnits,
+						named: !alone && named,
+					});
+					inNode.set(textNode as Text, gaps);
+				}
+			}
+			if (!contributes(textNode)) {
+				// Text that speaks and is not read lies outside what is read; a gap
+				// alone in its node speaks nothing, and is read with the text around.
+				if (
+					textNode.nodeType !== 3 ||
+					speakableTextOf(textNode as Text).trim()
+				) {
+					pastUnread = true;
+				}
+				if (pastUnread) pendingBlanks = 0;
+				if (gapsEndingNode > 0) {
+					pendingBreakMs = Math.max(pendingBreakMs, DRAWN_BLANK_BREAK_MS);
+					if (!pastUnread) pendingBlanks += blanksEndingNode;
+				}
+				continue;
+			}
+			if (pastUnread) pendingBlanks = 0;
+			pastUnread = false;
 			const boundary = this.getBoundaryAnchor(
 				textNode,
 				contentElement,
@@ -1570,13 +1836,20 @@ export class TTSService {
 					),
 					pauseOnly:
 						blockUnits === null && !pendingLineBreak && pendingBreakMs > 0,
+					blanks: pendingBlanks,
 				});
 			}
 			if (boundary) previousBoundaryAnchor = boundary.anchor;
 			pendingLineBreak = false;
-			pendingBreakMs = 0;
+			pendingBreakMs = gapsEndingNode > 0 ? DRAWN_BLANK_BREAK_MS : 0;
+			pendingBlanks = blanksEndingNode;
 		}
-		return breaks;
+		// Blanks an element draws after the last text, as one ending a sentence does.
+		return {
+			atNode: breaks,
+			inNode,
+			trailingBlanks: pastUnread ? 0 : pendingBlanks + entries.blanksAfter,
+		};
 	}
 
 	/**
@@ -1588,6 +1861,7 @@ export class TTSService {
 	private addStructuralPausesToChunks(
 		chunks: SpeechCompositionChunk[],
 		contentElement: Element,
+		word: string | null = null,
 	): SpeechCompositionChunk[] {
 		// An equation is one unit: its pause falls before it, also when its
 		// MathJax output holds no spoken text node.
@@ -1608,12 +1882,40 @@ export class TTSService {
 			return flatTreeTextNodes(chunk.sourceElement);
 		});
 		const contributing = new Set(chunkTextNodes.flat());
-		const breaks = this.collectStructuralBreaks(
+		const {
+			atNode: breaks,
+			inNode,
+			trailingBlanks,
+		} = this.collectStructuralBreaks(
 			contentElement,
 			(node) => contributing.has(node),
 			atoms,
 		);
-		if (breaks.size === 0) return chunks;
+		// A pause the plan put after a chunk, such as at an answer blank math
+		// draws, scales with the rate as every structural pause does.
+		const baseMs = this.getStructuralPauseProfile().baseMs;
+		const plannedUnits = (chunk: SpeechCompositionChunk) =>
+			chunk.pauseMsAfter ? chunk.pauseMsAfter / baseMs : undefined;
+		const withPlannedPause = (
+			chunk: SpeechCompositionChunk,
+		): SpeechCompositionChunk => {
+			const units = plannedUnits(chunk);
+			return units === undefined
+				? { ...chunk }
+				: { ...chunk, pauseMsAfter: this.resolvePauseMsFromUnits(units) };
+		};
+		if (
+			breaks.size === 0 &&
+			inNode.size === 0 &&
+			!(word && trailingBlanks > 0)
+		) {
+			const planned = chunks.map(withPlannedPause);
+			const last = planned[planned.length - 1];
+			if (last) last.pauseMsAfter = 0;
+			return planned;
+		}
+		// Each gap drawn in a text node, by where the speech resumes after it.
+		const gapsLeft = drawnGapsLeftOf(inNode);
 		const out: SpeechCompositionChunk[] = [];
 		const pauseAfterLast = (units: number) => {
 			const previous = out[out.length - 1];
@@ -1622,6 +1924,26 @@ export class TTSService {
 				previous.pauseMsAfter ?? 0,
 				this.resolvePauseMsFromUnits(units),
 			);
+		};
+		// "(pause) blank (pause)": the word, with the punctuation closing the
+		// blank, is a chunk of its own, which shows nothing to highlight.
+		const announceBlank = (units: number, closing = "") => {
+			if (!word) return;
+			const pauseMsAfter = this.resolvePauseMsFromUnits(units);
+			out.push({
+				...buildProseChunk(`${word}${closing.trim()}`, {
+					sourceElement: null,
+					regionElement: null,
+					visibleMap: new Map(),
+				}),
+				pauseMsAfter,
+			});
+		};
+		const pauseAtBlank = (cut: SpeechPlanBoundary) => {
+			pauseAfterLast(cut.units);
+			for (let blank = 0; blank < (cut.blanks ?? 0); blank++) {
+				announceBlank(cut.units);
+			}
 		};
 		const started = new Set<Text | Element>();
 		chunks.forEach((chunk, chunkIndex) => {
@@ -1634,56 +1956,111 @@ export class TTSService {
 			if (!splittable) {
 				const first = chunkTextNodes[chunkIndex].find((node) => breaks.has(node));
 				const leading = first && !started.has(first) ? breaks.get(first) : null;
-				if (leading) pauseAfterLast(leading.units);
+				if (leading) pauseAtBlank(leading);
 				for (const node of chunkTextNodes[chunkIndex]) started.add(node);
-				out.push({ ...chunk });
+				out.push(withPlannedPause(chunk));
 				return;
 			}
 			const text = chunk.visibleText;
 			const cuts = new Map<number, SpeechPlanBoundary>();
-			for (let index = 0; index < text.length; index++) {
-				const node = map.get(index)?.node;
-				if (!node || started.has(node)) continue;
-				started.add(node);
-				const nodeBreak = breaks.get(node);
-				if (!nodeBreak) continue;
-				const point = nodeBreak.pauseOnly
-					? index + closingPunctuationLength(text.slice(index))
-					: index;
+			// A blank read-aloud names keeps the punctuation closing it for the
+			// word, so it cuts before that punctuation.
+			const cutAt = (index: number, cut: SpeechPlanBoundary) => {
+				const named = !!word && (cut.blanks ?? 0) > 0;
+				const point =
+					cut.pauseOnly && !named
+						? index + closingPunctuationLength(text.slice(index))
+						: index;
 				if (point === 0) {
-					pauseAfterLast(nodeBreak.units);
-				} else {
-					// A pause after the chunk's last word falls after the chunk.
-					const at = Math.min(point, text.length);
-					const existing = cuts.get(at);
-					cuts.set(at, {
-						units: Math.max(existing?.units ?? 0, nodeBreak.units),
-						pauseOnly: (existing?.pauseOnly ?? true) && nodeBreak.pauseOnly,
+					if (!named) {
+						pauseAfterLast(cut.units);
+						return;
+					}
+					// The words follow what was read before this chunk.
+					pauseAfterLast(cut.units);
+					const closing = closingPunctuationLength(text);
+					for (let blank = 1; blank <= (cut.blanks ?? 0); blank++) {
+						announceBlank(
+							cut.units,
+							blank === cut.blanks ? text.slice(0, closing) : "",
+						);
+					}
+					skipTo = Math.max(skipTo, closing);
+					return;
+				}
+				// A pause after the chunk's last word falls after the chunk.
+				const at = Math.min(point, text.length);
+				const existing = cuts.get(at);
+				cuts.set(at, {
+					units: Math.max(existing?.units ?? 0, cut.units),
+					pauseOnly: (existing?.pauseOnly ?? true) && cut.pauseOnly,
+					blanks: (existing?.blanks ?? 0) + (named ? (cut.blanks ?? 0) : 0),
+				});
+			};
+			let skipTo = 0;
+			for (let index = 0; index < text.length; index++) {
+				const mapping = map.get(index);
+				if (!mapping) continue;
+				// Gaps before a node's first character read, as before a selection
+				// starting in it, are no part of the read.
+				if (!started.has(mapping.node)) {
+					const gaps = gapsLeft.get(mapping.node);
+					while (gaps?.length && gaps[0].offset < mapping.offset) gaps.shift();
+				}
+				for (const gap of takeDrawnGapsReached(gapsLeft, mapping)) {
+					cutAt(index, {
+						units: gap.units,
+						pauseOnly: true,
+						blanks: gap.named ? 1 : 0,
 					});
 				}
+				if (started.has(mapping.node)) continue;
+				started.add(mapping.node);
+				const nodeBreak = breaks.get(mapping.node);
+				if (nodeBreak) cutAt(index, nodeBreak);
 			}
 			if (cuts.size === 0) {
-				out.push({ ...chunk });
+				out.push(withPlannedPause(chunk));
 				return;
 			}
 			// Pieces between the cuts; punctuation alone after an authored pause
 			// joins the piece before it, as on the plan path.
-			const pieces: Array<{ start: number; end: number; units?: number }> = [];
-			let start = 0;
+			// Each piece with the blanks named after it, each by the punctuation
+			// closing it, which is said with its word.
+			const pieces: Array<{
+				start: number;
+				end: number;
+				units?: number;
+				blanks: string[];
+			}> = [];
+			let start = skipTo;
 			const points = [...cuts.keys()]
-				.filter((point) => point < text.length)
+				.filter((point) => point < text.length && point > skipTo)
 				.sort((a, b) => a - b);
 			const maxUnits = (a?: number, b?: number) =>
 				a === undefined ? b : b === undefined ? a : Math.max(a, b);
 			for (const end of [...points, text.length]) {
 				const span = trimSpan(text, start, end);
-				const units = cuts.get(end)?.units;
+				const cut = cuts.get(end);
+				const units = cut?.units;
 				const afterPauseOnly = cuts.get(start)?.pauseOnly ?? false;
 				start = end;
+				const blanks: string[] = [];
+				if (cut?.blanks) {
+					const closing = closingPunctuationLength(text.slice(end));
+					for (let blank = 1; blank < cut.blanks; blank++) blanks.push("");
+					blanks.push(text.slice(end, end + closing));
+					start = end + closing;
+				}
 				const previous = pieces[pieces.length - 1];
 				if (span.end <= span.start) {
-					if (previous) previous.units = maxUnits(previous.units, units);
-					else if (units !== undefined) pauseAfterLast(units);
+					if (previous) {
+						previous.units = maxUnits(previous.units, units);
+						previous.blanks.push(...blanks);
+					} else if (units !== undefined) {
+						pauseAfterLast(units);
+						for (const closing of blanks) announceBlank(units, closing);
+					}
 					continue;
 				}
 				if (
@@ -1693,9 +2070,14 @@ export class TTSService {
 				) {
 					previous.end = span.end;
 					previous.units = maxUnits(previous.units, units);
+					previous.blanks.push(...blanks);
 					continue;
 				}
-				pieces.push({ ...span, units });
+				pieces.push({ ...span, units, blanks });
+			}
+			const lastPiece = pieces[pieces.length - 1];
+			if (lastPiece) {
+				lastPiece.units = maxUnits(lastPiece.units, plannedUnits(chunk));
 			}
 			for (const piece of pieces) {
 				const pieceMap: NormalizedTextMap = new Map();
@@ -1714,7 +2096,16 @@ export class TTSService {
 							? 0
 							: this.resolvePauseMsFromUnits(piece.units),
 				});
+				for (const closing of piece.blanks) {
+					announceBlank(piece.units ?? 0, closing);
+				}
 			}
+		});
+		// Blanks that end the text follow everything read.
+		pauseAtBlank({
+			units: DRAWN_BLANK_BREAK_MS / this.getStructuralPauseProfile().baseMs,
+			pauseOnly: true,
+			blanks: word ? trailingBlanks : 0,
 		});
 		// A pause at the end of the text has nothing to separate.
 		const last = out[out.length - 1];
@@ -1737,11 +2128,17 @@ export class TTSService {
 	private createSpeechPlanSegments(
 		normalizedText: string,
 		boundaries: Map<number, SpeechPlanBoundary>,
-	): TTSSpeechSegment[] {
+		word: string | null = null,
+	): PlanSegment[] {
+		// A blank named at either end of the text still says its word.
 		const points = Array.from(boundaries.keys())
-			.filter((point) => point > 0 && point < normalizedText.length)
+			.filter((point) =>
+				boundaries.get(point)?.blanks
+					? point <= normalizedText.length
+					: point > 0 && point < normalizedText.length,
+			)
 			.sort((a, b) => a - b);
-		const segments: Array<TTSSpeechSegment & { afterPauseOnly: boolean }> = [];
+		const segments: Array<PlanSegment & { afterPauseOnly: boolean }> = [];
 		let start = 0;
 		for (const point of points) {
 			const { start: segmentStart, end: segmentEnd } = trimSpan(
@@ -1768,6 +2165,26 @@ export class TTSService {
 				}
 			}
 			start = point;
+			const blanks = word ? (boundaries.get(point)?.blanks ?? 0) : 0;
+			if (blanks > 0) {
+				// "(pause) blank (pause)" for each, the punctuation closing the last
+				// said with its word.
+				const closing = closingPunctuationLength(normalizedText.slice(point));
+				for (let blank = 1; blank <= blanks; blank++) {
+					const tail =
+						blank === blanks
+							? normalizedText.slice(point, point + closing).trim()
+							: "";
+					segments.push({
+						text: `${word}${tail}`,
+						startOffset: point,
+						pauseMsAfter,
+						announced: true,
+						afterPauseOnly: false,
+					});
+				}
+				start = point + closing;
+			}
 		}
 		const tail = normalizedText.substring(start);
 		const tailLeading = tail.match(/^\s*/)?.[0].length || 0;
@@ -1784,10 +2201,15 @@ export class TTSService {
 		// two empty blanks in `[blank], [blank], and`, joins the segment before
 		// it: a voice can say a lone mark as "comma". A block holding only a
 		// mark, such as an answer choice `?`, keeps its own segment.
-		const joined: TTSSpeechSegment[] = [];
+		const joined: PlanSegment[] = [];
 		for (const { afterPauseOnly, ...segment } of segments) {
 			const previous = joined[joined.length - 1];
-			if (previous && afterPauseOnly && /^[\p{P}\s]+$/u.test(segment.text)) {
+			if (
+				previous &&
+				!previous.announced &&
+				afterPauseOnly &&
+				/^[\p{P}\s]+$/u.test(segment.text)
+			) {
 				previous.text = normalizedText.substring(
 					previous.startOffset,
 					segment.startOffset + segment.text.length,
@@ -1800,6 +2222,9 @@ export class TTSService {
 			}
 			joined.push(segment);
 		}
+		// A blank that ends the text has nothing after it to pause before.
+		const last = joined[joined.length - 1];
+		if (last?.announced) last.pauseMsAfter = 0;
 		return joined;
 	}
 
@@ -1920,7 +2345,7 @@ export class TTSService {
 	}
 
 	private async speakWithPlan(
-		segments: TTSSpeechSegment[],
+		segments: PlanSegment[],
 		runId: number,
 		options?: { highlightMode?: HighlightMode },
 	): Promise<void> {
@@ -1946,11 +2371,10 @@ export class TTSService {
 				spokenPosition: number,
 				spokenLength?: number,
 			) => {
-				const [word, position, length] = spoken.boundary(
-					spokenWord,
-					spokenPosition,
-					spokenLength,
-				);
+				const read = spoken.boundary(spokenWord, spokenPosition, spokenLength);
+				// An announced word, such as "blank", has nothing to highlight.
+				if (!read) return;
+				const [word, position, length] = read;
 				// Positions index the whole plan, so the highlight handler adds no
 				// part offset; between boundaries the offset is the spoken position,
 				// which a seek starts from.
@@ -1986,27 +2410,51 @@ export class TTSService {
 			await this.waitWhilePaused(runId);
 			if (runId !== this.speakRunId) return;
 			this.currentBoundaryOffset = segment.startOffset;
-			const highlightSegment = () => {
-				this.highlightSentenceSegment(segment.startOffset, segment.text);
-			};
-			if (shouldTrackSentenceProgress) {
-				this.runWhenPlaybackStarts(runId, highlightSegment);
-			}
-			this.wordlessPartHighlight = highlightSegment;
-			try {
-				await this.speakWithinLimit(
-					segment.text,
-					runId,
-					this.readTextSource(segment.startOffset),
-				);
-			} finally {
-				if (this.wordlessPartHighlight === highlightSegment) {
-					this.wordlessPartHighlight = null;
+			if (segment.announced) {
+				// A word the content does not show, such as "blank", highlights
+				// nothing.
+				const provider = this.provider;
+				const onWordBoundary = provider.onWordBoundary;
+				provider.onWordBoundary = undefined;
+				try {
+					await this.speakWithinLimit(segment.text, runId, undefined);
+				} finally {
+					if (provider.onWordBoundary === undefined) {
+						provider.onWordBoundary = onWordBoundary;
+					}
 				}
+			} else {
+				await this.speakPlanSegment(segment, runId, shouldTrackSentenceProgress);
 			}
 			const pauseMs = segment.pauseMsAfter ?? 0;
 			if (pauseMs > 0 && runId === this.speakRunId) {
 				await this.waitStructuralPause(pauseMs);
+			}
+		}
+	}
+
+	/** Speak one segment of the plan's text, highlighting it as it plays. */
+	private async speakPlanSegment(
+		segment: TTSSpeechSegment,
+		runId: number,
+		shouldTrackSentenceProgress: boolean,
+	): Promise<void> {
+		const highlightSegment = () => {
+			this.highlightSentenceSegment(segment.startOffset, segment.text);
+		};
+		if (shouldTrackSentenceProgress) {
+			this.runWhenPlaybackStarts(runId, highlightSegment);
+		}
+		this.wordlessPartHighlight = highlightSegment;
+		try {
+			await this.speakWithinLimit(
+				segment.text,
+				runId,
+				this.readTextSource(segment.startOffset),
+			);
+		} finally {
+			if (this.wordlessPartHighlight === highlightSegment) {
+				this.wordlessPartHighlight = null;
 			}
 		}
 	}
@@ -2112,6 +2560,14 @@ export class TTSService {
 			return;
 		}
 		const runId = waitingRunId ?? this.beginRun(owner);
+		// The words read-aloud says itself, in the content's language, load
+		// within the run, so a pause, stop or newer read applies meanwhile.
+		const spokenWordsLoad = this.loadSpokenWords(language.locale);
+		if (spokenWordsLoad) {
+			await spokenWordsLoad;
+			this.assertNotDisposed();
+			if (runId !== this.speakRunId) return;
+		}
 		if (
 			options.rate !== undefined ||
 			options.pitch !== undefined ||
@@ -2646,7 +3102,7 @@ export class TTSService {
 					textParts.push({
 						node: textNode,
 						start: 0,
-						text: textNode.textContent || "",
+						text: speakableTextOf(textNode),
 					});
 				} else if (rangeIntersectsComposedNode(range, node)) {
 					textParts.push({
@@ -2803,6 +3259,7 @@ export class TTSService {
 			textProcessingOptions: this.getTextProcessingOptions(language),
 			produceSsml: playbackFormat === "ssml",
 			resolveMathSpeech: this.generatedMathSpeechResolver,
+			answerBlankWord: this.answerBlankWordFor(language),
 		});
 		if (!containsMathMarkup) {
 			// The input text is the selection's text in the root's visible-text map,
@@ -2824,6 +3281,7 @@ export class TTSService {
 		const speechChunks = this.addStructuralPausesToChunks(
 			planToCompositionChunkInputs(plan, { format: playbackFormat }),
 			contentElement,
+			this.answerBlankWordFor(language),
 		);
 		const speechText = plan.plainSpeechText;
 		return {

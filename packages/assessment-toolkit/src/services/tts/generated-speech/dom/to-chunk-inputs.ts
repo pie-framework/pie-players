@@ -95,9 +95,13 @@ export const planToCompositionChunkInputs = (
 	options: PlanToChunksOptions = {},
 ): GeneratedSpeechChunk[] =>
 	plan.items.map(({ segment, anchor }) => {
-		if (segment.kind === "prose") return buildProseChunk(segment.spokenText, anchor);
-		if (options.format === "ssml" && segment.ssml) {
-			return buildSsmlMathChunk(segment, anchor, segment.ssml);
-		}
-		return buildPlainMathChunk(segment, anchor);
+		const chunk =
+			segment.kind === "prose"
+				? buildProseChunk(segment.spokenText, anchor)
+				: options.format === "ssml" && segment.ssml
+					? buildSsmlMathChunk(segment, anchor, segment.ssml)
+					: buildPlainMathChunk(segment, anchor);
+		return segment.pauseMsAfter
+			? { ...chunk, pauseMsAfter: segment.pauseMsAfter }
+			: chunk;
 	});

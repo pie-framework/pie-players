@@ -470,6 +470,9 @@ const ur = {
 				pauseA11y: "بلند خوانی عارضی طور پر روکیں",
 				resumeA11y: "بلند خوانی دوبارہ جاری کریں",
 			},
+			spoken: {
+				answerBlank: "خالی جگہ",
+			},
 		},
 		signLanguage: {
 			name: "اشاروں کی زبان",
@@ -601,6 +604,9 @@ const ur = {
 			inlineSpeedButtons: "ان لائن رفتار بٹن",
 			resetToDefaults: "ڈیفالٹ پر دوبارہ ترتیب دیں",
 			mathHighlighting: "ریاضی کی نمایاں کاری",
+			answerBlanks: "جواب کی خالی جگہیں",
+			answerBlanksSay: "“خالی جگہ” کہیں",
+			answerBlanksPause: "صرف وقفہ",
 			checkingAvailability: "دستیابی کی جانچ ہو رہی ہے…",
 			recheck: "دوبارہ جانچیں",
 			voice: "آواز",

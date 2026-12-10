@@ -475,6 +475,9 @@ const sv = {
 				pauseA11y: "Pausa uppläsningen",
 				resumeA11y: "Återuppta uppläsningen",
 			},
+			spoken: {
+				answerBlank: "lucka",
+			},
 		},
 		signLanguage: {
 			name: "Teckenspråk",
@@ -610,6 +613,9 @@ const sv = {
 			inlineSpeedButtons: "Infällda hastighetsknappar",
 			resetToDefaults: "Återställ till standardvärden",
 			mathHighlighting: "Matematikmarkering",
+			answerBlanks: "Svarsluckor",
+			answerBlanksSay: "Säg ”lucka”",
+			answerBlanksPause: "Bara paus",
 			checkingAvailability: "Kontrollerar tillgänglighet…",
 			recheck: "Kontrollera igen",
 			voice: "Röst",

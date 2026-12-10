@@ -46,6 +46,7 @@ const ALLOWED_ATTRIBUTES = new Set([
 	"accent",
 	"accentunder",
 	"align",
+	"arg",
 	"bevelled",
 	"class",
 	"close",
@@ -62,6 +63,7 @@ const ALLOWED_ATTRIBUTES = new Set([
 	"height",
 	"href",
 	"id",
+	"intent",
 	"largeop",
 	"length",
 	"linethickness",
@@ -95,6 +97,9 @@ const ALLOWED_ATTRIBUTES = new Set([
 	"xmlns",
 	"xml:lang",
 ]);
+
+/** Elements whose text a speech engine reads, as "empty" where it is only space. */
+const TOKEN_ELEMENTS = new Set(["mi", "mn", "mo", "mtext"]);
 
 const isUnsafeAttribute = (name: string, value: string): boolean => {
 	const lowerName = name.toLowerCase();
@@ -130,6 +135,13 @@ const serializeMathNode = (node: Node): string | null => {
 	const element = node as Element;
 	if (!isAllowedMathElement(element)) return null;
 	const tagName = element.localName.toLowerCase();
+	if (
+		TOKEN_ELEMENTS.has(tagName) &&
+		!element.hasAttribute("intent") &&
+		!element.textContent?.trim()
+	) {
+		return "<mrow></mrow>";
+	}
 	const attrs: string[] = [];
 	for (const attr of Array.from(element.attributes)) {
 		const name = attr.name.toLowerCase();
@@ -158,8 +170,10 @@ const parseMathML = (input: string): Document | null => {
 };
 
 /**
- * MathML re-serialized from an allow-list, with a MathML xmlns on the root.
- * Null for empty or unparseable input, no DOMParser, a non-<math> root, a
+ * MathML re-serialized from an allow-list, with a MathML xmlns on the root, and
+ * each token that shows only space and has no `intent`, such as MathJax's
+ * `<mtext>&nbsp;</mtext>` for TeX's `\ `, an empty `mrow`, which a speech
+ * engine reads as nothing. Null for empty or unparseable input, no DOMParser, a non-<math> root, a
  * disallowed element or a node other than element/text/comment, or an xmlns
  * other than MathML's. Comments, attributes off the allow-list and values
  * containing javascript: or data:text/html are dropped.
@@ -170,7 +184,18 @@ export const canonicalizeMathML = (input: string): string | null => {
 	const parsed = parseMathML(trimmed);
 	if (!parsed) return null;
 	if (parsed.getElementsByTagName("parsererror").length > 0) return null;
-	const root = parsed.documentElement;
-	if (!root || root.localName.toLowerCase() !== "math") return null;
-	return serializeMathNode(root);
+	return canonicalizeMathMLElement(parsed.documentElement);
 };
+
+/**
+ * `math`, a `<math>` element, as `canonicalizeMathML` re-serializes MathML.
+ * Read from the element itself, so math on an HTML page keeps characters its
+ * markup would write as HTML references XML does not define: MathJax's MathML
+ * for TeX's `\ ` is `<mtext>&nbsp;</mtext>`.
+ */
+export const canonicalizeMathMLElement = (
+	math: Element | null,
+): string | null =>
+	math && math.localName.toLowerCase() === "math"
+		? serializeMathNode(math)
+		: null;

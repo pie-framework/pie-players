@@ -487,6 +487,9 @@ const ne = {
 				pauseA11y: "वाचन विराममा राख्नुहोस्",
 				resumeA11y: "वाचन पुनः सुरु गर्नुहोस्",
 			},
+			spoken: {
+				answerBlank: "खाली ठाउँ",
+			},
 		},
 		signLanguage: {
 			name: "सांकेतिक भाषा",
@@ -624,6 +627,9 @@ const ne = {
 			inlineSpeedButtons: "इनलाइन गति बटनहरू",
 			resetToDefaults: "पूर्वनिर्धारितमा पुनःसेट गर्नुहोस्",
 			mathHighlighting: "गणित हाइलाइटिङ",
+			answerBlanks: "उत्तरका खाली ठाउँ",
+			answerBlanksSay: "“खाली ठाउँ” भन्नुहोस्",
+			answerBlanksPause: "विराम मात्र",
 			checkingAvailability: "उपलब्धता जाँच्दै…",
 			recheck: "पुनः जाँच्नुहोस्",
 			voice: "आवाज",

@@ -492,6 +492,9 @@ const el = {
 				pauseA11y: "Παύση της εκφώνησης",
 				resumeA11y: "Συνέχιση της εκφώνησης",
 			},
+			spoken: {
+				answerBlank: "κενό",
+			},
 		},
 		signLanguage: {
 			name: "Νοηματική γλώσσα",
@@ -630,6 +633,9 @@ const el = {
 			inlineSpeedButtons: "Ενσωματωμένα κουμπιά ταχύτητας",
 			resetToDefaults: "Επαναφορά προεπιλογών",
 			mathHighlighting: "Επισήμανση μαθηματικών τύπων",
+			answerBlanks: "Κενά απάντησης",
+			answerBlanksSay: "Εκφώνηση «κενό»",
+			answerBlanksPause: "Μόνο παύση",
 			checkingAvailability: "Έλεγχος διαθεσιμότητας…",
 			recheck: "Νέος έλεγχος",
 			voice: "Φωνή",

@@ -277,12 +277,30 @@ an empty blank beside a token gap, pause once, for the longer time.
 `data-tts-break-ms="600"` on an element that holds spoken text pauses where that
 text begins, as a block does. On an element with no spoken text, such as an
 empty answer blank whose only text is its screen-reader label, it pauses at the
-first word after it. Closing punctuation right after it is spoken before the
-pause, and punctuation alone between two such elements joins the segment
-before it. A block holding only a mark, such as an answer choice `?`, keeps its
-own segment and the pause before it. A pause at
-the start or end of the text has nothing to separate and drops. A hidden or
-suppressed element adds no pause.
+first word after it. `data-tts-blank` on such an element, as on an
+interaction's empty response slot, makes it an answer blank, read as a drawn gap
+is, below; it pauses 600 ms when it sets no `data-tts-break-ms`. Closing
+punctuation right after it is spoken before the pause, and punctuation alone
+between two such elements joins the segment before it. A block holding only a
+mark, such as an answer choice `?`, keeps its own segment and the pause before
+it. A pause at the start or end of the text has nothing to separate and drops. A
+hidden or suppressed element adds no pause. A gap drawn in text, such as
+`_____`, `---` or `3 + ( ) = 5`, pauses for 600 ms the same way, its marks and any
+screen-reader label unspoken; inside a text node, the pause falls where the
+speech resumes after it. By default read-aloud then says "blank", in its own
+segment, which highlights nothing, and pauses again; the closing punctuation is
+said with the word, and a blank at the start or end of the text keeps its word.
+A gap alone on its line, such as a separator rule, and three dashes set between
+words pause without it, and a read of selected text says only the blanks inside
+the selection, with or without math in it. In math the word takes the blank's
+place as a string literal, `<ms>`, which the speech engine reads as a term,
+keeping the operator before it ("4 times blank"), and the equation reads whole,
+in one request.
+The `answerBlanks: "pause"` setting of the `textToSpeech` tool config leaves the
+pause alone. The word comes from the content language's interface catalog, which
+`speak` loads before the read; [Internationalization](../architecture/internationalization.md#tts-language)
+covers the lookup, and the [catalogs integration guide](./accessibility-catalogs-integration-guide.md)
+defines a drawn gap and the word in each language.
 
 ## Authored Content-Provided TTS
 
@@ -411,7 +429,9 @@ Every speak reads a live DOM target, so this path applies to every caller.
    and Math.
 7. Math can be detected from native `<math>`, a `data-mathml` attribute,
    MathJax containers, or MathJax assistive MathML.
-8. MathML is canonicalized and sanitized before speech generation.
+8. MathML is canonicalized and sanitized before speech generation. A token that
+   shows only space, such as MathJax's `<mtext>&nbsp;</mtext>` for TeX's `\ `,
+   becomes an empty `mrow`, since the speech engine reads space as "empty".
 9. `assembleGeneratedSpeech(...)` calls the memoized Math speech resolver.
 10. `math-speech.ts` lazily imports Speech Rule Engine and converts each Math
     chunk into plain speech. If the active provider can handle SSML, it can also

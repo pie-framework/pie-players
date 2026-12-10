@@ -318,7 +318,7 @@ text outside alternates read as written.
 - **An alternate** is an element hidden from sight only, by `sr-only`,
   `pie-sr-only` or `visually-hidden`, or by the clipped one-pixel box those
   classes draw. It sits right beside its counterpart: an element with
-  `aria-hidden="true"` that holds text.
+  `aria-hidden="true"` that shows math, or text other than a drawn gap.
 - **Other text hidden from sight stays unread.** An element's instructions for
   screen-reader users, or a legend, stand in for nothing shown. Neither does an
   icon's label, since an icon holds no text.
@@ -329,6 +329,153 @@ text outside alternates read as written.
   highlight its counterpart, since its own text is clipped.
 - **Suppression still wins.** `data-tts-suppress` on an alternate or its
   ancestors keeps it unread.
+- **A drawn gap reads as a blank.** Read-aloud goes by what is shown. Text that
+  draws a gap is an answer blank, and read-aloud says neither its marks nor the
+  label a screen reader says instead, whether that is an `sr-only` sibling, an
+  `aria-label` or none. By default it says "blank" there between two 600 ms
+  pauses, as the New Meridian and Pennsylvania read-aloud guidelines read a
+  blank to every listener. `answerBlanks: "pause"` in the `textToSpeech` tool
+  config pauses alone, as the Smarter Balanced audio guidelines read one to a
+  listener who sees the item. Punctuation closing a blank is said with its word
+  ("She went blank."), and a blank that starts or ends the text is said too.
+  With `"pause"`, such a blank has nothing to pause between and goes unmarked,
+  and blanks with only punctuation between them pause once. The word is the
+  content language's, from the interface catalogs'
+  `tools.textToSpeech.spoken.answerBlank` looked up in that language whatever
+  the interface locale: "blank" in English, and each generated catalog's word
+  once the host composes that tier. Without the Spanish catalog, Spanish says
+  "espacio en blanco", the word its content's screen-reader labels use. A host
+  supplies or overrides a language's word through the provider's
+  `customMessages`. Any other language pauses alone, as at an empty answer
+  blank, when no catalog serves it or its catalog lacks the key: the English
+  word is never said in another language's content.
+- **A gap alone on its line is not a blank.** A separator rule or a write-on
+  answer line before or after a question pauses without the word, as braille
+  transcription omits such a line ([BANA Braille Formats 2016
+  §10.5](https://www.brailleauthority.org/formats/2016manual-web/section10.html)).
+  A line ends at a `<br>` and at a block, and a block drawing the gap, such as
+  `<p aria-hidden="true">____</p>`, is a line of its own. A table cell or a list
+  item that shows only gaps holds an answer, so its gap is a blank, also inside
+  a block the cell wraps it in, as in `<td><p>___</p></td>`. A gap on a line of
+  its own in a cell that shows more, such as a write-on line under a question in
+  a list item, is not.
+- **What draws a gap.** In visible text, a gap is a run of three or more
+  underscores or dashes, or two when one is an underscore (`_____`, `---`, `__`,
+  `＿＿＿`), classed by Unicode category. Space between single marks joins them,
+  as in `_ _ _`, and a single underscore beside a line is part of it, as in
+  `________ _`; space between longer runs parts them, so `________ _________`
+  is two blanks, as print sets one write-on line beside another ([BANA Braille
+  Formats 2016
+  §10.6.3](https://www.brailleauthority.org/formats/2016manual-web/section10.html)).
+  A single dash between two lines of underscores parts them too and is read, so
+  `________-________=________` is three blanks and a minus.
+  Fewer marks are punctuation and are read: a hyphen, `5 - -3`, `it was--`,
+  Chinese `——`, the `(-)` key. So are dashes that draw an arrow (`-->`,
+  `<---`) or join two words or digits (`word---word`), and a dash at the edge of
+  a line of underscores that a letter, a digit or a math sign touches, or that a
+  digit or a math sign stands past with space between: the minus in
+  `12 - ____ = 7` and `12 -____ = 7` is read before the blank, and `pre-____`
+  keeps its hyphen. A dash with a word past space, as in `________- a push`, is
+  drawn with the line. Three dashes set between words with space, as in
+  "Fashion --- Foster", pause without the word, since a typed em dash is as
+  often punctuation as a gap; four or more are a blank. A line, a number of one
+  or two digits, bare or in brackets, and a line, with no space between, as in
+  `__1__` and `__(1)__`, are one numbered blank, read "blank 1". Brackets around such a run draw a gap, as in
+  `( ___ )`, and so do brackets around space: full-width ones such as `（　）`
+  wherever they stand, and ASCII `( )` and `[ ]` beside a number or a math
+  sign, as in `3 + ( ) = 5`. After a word or in prose, as in `turnLeft( );`,
+  `int[ ]` and "the parentheses ( )", ASCII brackets are code or a name and are
+  read. Braces around space are the empty set `{ }`, shown or hidden, and draw
+  no gap. A run inside a
+  word is a gap too, so `__init__` reads "blank init blank". A gap is read
+  across the markup within a line of text, so `__<b>_</b>` and
+  `<u>_</u><u>_</u><u>_</u>` are one gap and pause once; an image, an equation
+  or a block ends it. A box (`□`, `☐` and the others math draws a blank with) is
+  a gap in an equation written as text, beside a digit or a math sign, as in
+  `3 + □ = 5`; beside words, as in "count each □" or a checklist's `☐ Apples`,
+  it is a shape and is read. An element hidden with `aria-hidden` that shows
+  only underscores or dashes and punctuation draws a gap for each run of two or
+  more marks, as in `<span aria-hidden="true">——</span>` beside
+  `<span class="sr-only">(blank)</span>`, so
+  `<span aria-hidden="true">__, __, __</span>` beside one label for the group
+  reads "blank" three times. One mark there is a sign, read by its alternate, so
+  `8,<span aria-hidden="true">_</span>` beside `(Blank)` reads the label. Hidden
+  text that shows more than a gap, such as
+  `<span aria-hidden="true">5 + ___ = 8</span>`, is content: an `sr-only`
+  alternate beside it is read in its place, as for any other text. A line drawn
+  under space within a line of text is a blank too: an underline under two or
+  more spaces, as in `<u>&nbsp;&nbsp;&nbsp;</u>` or `<u><b>&nbsp;&nbsp;</b></u>`,
+  that does not continue an underline around or beside it, or the bottom border
+  of a box holding only space. An interaction's empty response slot reads as a
+  blank when it carries `data-tts-blank`, also when it is hidden with
+  `aria-hidden` beside a label a screen reader reads. Once it shows an answer, a
+  visible slot reads the answer, and a hidden one is read as hidden text is, by
+  the alternate beside it, and not at all without one. A blank drawn any
+  other way pauses when it carries `data-tts-break-ms`. Content that shows only
+  gaps has nothing to read aloud, so read-aloud is not offered for it.
+- **Blanks the rules do not see.** A blank drawn by a stylesheet around a
+  screen-reader label alone, such as
+  `<span class="quiz-blank"><span class="sr-only">(blank)</span></span>`, or
+  written only as an empty element's `aria-label`, shows nothing, so the
+  sentence reads straight through it; `data-tts-blank` on that element makes it
+  a blank. A single underscore for a missing letter (`_ed`) reads as written,
+  and numbered marks (`_1_`) read their label, whatever marks them. A numbered
+  blank whose number is an element of its own, as in `__<b>1</b>__`, reads
+  "blank 1 blank". Content read in parts that spoken
+  catalog cards voice, composed with its visible text, pauses at no drawn blank
+  in that text.
+- **A box in math is a blank.** Math draws a blank as a box: `\square`, `\Box`,
+  `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around
+  nothing, `?` or a phantom, as `\boxed{\phantom{00}}` draws. Unicode classes
+  boxes as symbols like any other, so these are listed. A token holding only a
+  gap drawn as in text, such as `\text{___}`, is a blank too, and so are
+  underscores drawn one to a token, as `<mi>_</mi><mi>_</mi><mi>_</mi>` writes,
+  a line under or over nothing, as `\underline{\qquad}` and `\overline{\qquad}` draw, a
+  rule with width, as `\rule{2em}{0.4pt}` draws, and brackets around space, as
+  `(\quad)` and `\left(\ \ \right)` draw; braces around space are the empty
+  set, and a token holding more than a gap, such as `<mo>) ___</mo>`, is read
+  as written. MathML `intent` decides first: an
+  element whose intent is the core concept `blank`, or carries a `:blank`
+  property, which PIE reads though MathML defines none, is a blank whatever
+  draws it, as `<mi intent="blank">?</mi>` writes,
+  and an element whose intent names any other concept is not, as
+  `<mi intent="square">□</mi>` keeps a shape's name. TeX has no way to write
+  `intent`, so TeX authors draw the blank with `\square` or
+  `\boxed{\phantom{0}}`.
+- **Math says the word in the blank's place.** By default read-aloud puts the
+  content language's word where math draws each blank and reads the equation
+  whole, without pauses, as New Meridian's math audio guidelines script it
+  (Smarter Balanced's say "box"): "3 plus blank equals 5", "blank over 4 equals
+  1", "10 raised to the blank power". The equation highlights whole. With
+  `answerBlanks: "pause"`, a blank among an equation's terms cuts it, also
+  inside an `mrow`, `mstyle` or `mpadded` grouping them, as TeX's `{\square}`,
+  `\color{red}{\square}` and `\left(\square+2\right)` write, and in the
+  presentation of `semantics`: read-aloud speaks the math before it, pauses, and
+  speaks the rest, the pause being the gap between the two requests. A blank a
+  sign follows is not cut at, since the rest would read as a signed number
+  ("negative 7"), nor is one beside a division sign, which a speech engine
+  reads at a part's edge as the noun ("42 division"). That blank, and one deeper in, such as a fraction's numerator,
+  reads as the speech engine's own "empty", in its language, or, where the
+  engine has no word for empty and would say nothing, as Spanish does, as a box,
+  named ("cuadrado"). A blank in a script, such as the exponent of `10^\square`,
+  reads as a box and is named, since a speech engine says nothing for an empty
+  script and `10^\square = 1000` would read "10 equals 1000". When the speech
+  engine cannot read a part, the equation is read whole. A token in math that
+  shows only space, such as TeX's `\ ` or a no-break space in an `mo`, goes
+  unspoken; a speech engine reads it as "empty".
+- **What an `aria-label` speaks for is read as shown.** Content hidden with
+  `aria-hidden` is read when a label on text stands in for it: the
+  `aria-label` of an empty element beside it, or of the element holding it and
+  nothing else a screen reader reads. Item banks write equations this way,
+  `<span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true">\(14-7=\) _____</span>`.
+  Read-aloud reads the math as math and reads the gap as a blank, and does not
+  say the label, which ARIA gives no meaning on text. Only content holding math
+  or a drawn gap is read this way: over plain text the label may keep a word
+  from being said, as an alternate does, so that text stays unread. A label on text
+  is one on a role-less `span`, `div` or `p`, or with `role="text"`; a control's
+  label names the control, and its hidden icon stays unread. A screen-reader
+  alternate beside the content is read in its place, and an `aria-hidden`
+  nested in the content is read with it.
 
 An alternate also decides whether read-aloud is offered. The toolbar shows the
 read-aloud button when the content holds text it would speak, an alternate

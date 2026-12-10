@@ -1297,6 +1297,11 @@ const DEFAULT_ENV = {
 			interfaceI18nVersion += 1;
 		});
 	});
+	// Read-aloud says some words itself ("blank"), from these same catalogs but
+	// in the content's language.
+	$effect(() => {
+		effectiveCoordinator?.ttsService.setSpokenWordCatalogs(interfaceI18n);
+	});
 	$effect(() => {
 		const requested = typeof locale === "string" ? locale.trim() : "";
 		const provider = interfaceI18n;

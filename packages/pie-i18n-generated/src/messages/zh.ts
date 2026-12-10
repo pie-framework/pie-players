@@ -458,6 +458,9 @@ const zh = {
 				pauseA11y: "暂停朗读",
 				resumeA11y: "继续朗读",
 			},
+			spoken: {
+				answerBlank: "空格",
+			},
 		},
 		signLanguage: {
 			name: "手语",
@@ -588,6 +591,9 @@ const zh = {
 			inlineSpeedButtons: "内联速度按钮",
 			resetToDefaults: "恢复默认设置",
 			mathHighlighting: "公式高亮",
+			answerBlanks: "答题空格",
+			answerBlanksSay: "读出“空格”",
+			answerBlanksPause: "仅停顿",
 			checkingAvailability: "正在检查可用性…",
 			recheck: "重新检查",
 			voice: "音色",

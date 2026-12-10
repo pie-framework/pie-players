@@ -584,6 +584,14 @@ const enUS = {
 				pauseA11y: "Pause reading",
 				resumeA11y: "Resume reading",
 			},
+			/**
+			 * Words read-aloud speaks itself. Looked up in the language of the
+			 * content being read, which may differ from the interface locale.
+			 */
+			spoken: {
+				/** Said at an answer blank, between two pauses. */
+				answerBlank: "blank",
+			},
 		},
 		signLanguage: {
 			name: "Sign Language",
@@ -744,6 +752,9 @@ const enUS = {
 			inlineSpeedButtons: "Inline speed buttons",
 			resetToDefaults: "Reset to defaults",
 			mathHighlighting: "Math highlighting",
+			answerBlanks: "Answer blanks",
+			answerBlanksSay: "Say “blank”",
+			answerBlanksPause: "Pause only",
 			checkingAvailability: "Checking availability…",
 			recheck: "Recheck",
 			voice: "Voice",

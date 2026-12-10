@@ -461,6 +461,9 @@ const ko = {
 				pauseA11y: "읽기 일시 중지",
 				resumeA11y: "읽기 재개",
 			},
+			spoken: {
+				answerBlank: "빈칸",
+			},
 		},
 		signLanguage: {
 			name: "수화",
@@ -593,6 +596,9 @@ const ko = {
 			inlineSpeedButtons: "인라인 속도 버튼",
 			resetToDefaults: "기본값으로 초기화",
 			mathHighlighting: "수식 강조",
+			answerBlanks: "답 빈칸",
+			answerBlanksSay: "“빈칸”이라고 읽기",
+			answerBlanksPause: "쉬기만 하기",
 			checkingAvailability: "가용성 확인 중…",
 			recheck: "다시 확인",
 			voice: "음성",

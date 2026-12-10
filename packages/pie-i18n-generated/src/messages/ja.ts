@@ -465,6 +465,9 @@ const ja = {
 				pauseA11y: "読み上げを一時停止",
 				resumeA11y: "読み上げを再開",
 			},
+			spoken: {
+				answerBlank: "空欄",
+			},
 		},
 		signLanguage: {
 			name: "手話",
@@ -599,6 +602,9 @@ const ja = {
 			inlineSpeedButtons: "インライン速度ボタン",
 			resetToDefaults: "既定値に戻す",
 			mathHighlighting: "数式の強調",
+			answerBlanks: "解答欄",
+			answerBlanksSay: "「空欄」と読む",
+			answerBlanksPause: "間を置くだけ",
 			checkingAvailability: "利用可能か確認しています…",
 			recheck: "再確認",
 			voice: "音声",

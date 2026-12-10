@@ -463,6 +463,9 @@ const enGB = {
 				pauseA11y: "Pause reading",
 				resumeA11y: "Resume reading",
 			},
+			spoken: {
+				answerBlank: "blank",
+			},
 		},
 		signLanguage: {
 			name: "Sign Language",
@@ -595,6 +598,9 @@ const enGB = {
 			inlineSpeedButtons: "Inline speed buttons",
 			resetToDefaults: "Reset to defaults",
 			mathHighlighting: "Maths highlighting",
+			answerBlanks: "Answer blanks",
+			answerBlanksSay: "Say “blank”",
+			answerBlanksPause: "Pause only",
 			checkingAvailability: "Checking availability…",
 			recheck: "Recheck",
 			voice: "Voice",

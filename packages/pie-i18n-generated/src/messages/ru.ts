@@ -490,6 +490,9 @@ const ru = {
 				pauseA11y: "Приостановить чтение",
 				resumeA11y: "Возобновить чтение",
 			},
+			spoken: {
+				answerBlank: "пропуск",
+			},
 		},
 		signLanguage: {
 			name: "Жестовый язык",
@@ -633,6 +636,9 @@ const ru = {
 			inlineSpeedButtons: "Встроенные кнопки скорости",
 			resetToDefaults: "Сбросить к значениям по умолчанию",
 			mathHighlighting: "Выделение формул",
+			answerBlanks: "Пропуски для ответа",
+			answerBlanksSay: "Говорить «пропуск»",
+			answerBlanksPause: "Только пауза",
 			checkingAvailability: "Проверка доступности…",
 			recheck: "Проверить снова",
 			voice: "Голос",

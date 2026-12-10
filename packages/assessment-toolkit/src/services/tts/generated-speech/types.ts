@@ -49,7 +49,10 @@ export interface MathSegment {
 	ssml?: string;
 }
 
-export type SpeechSegment = ProseSegment | MathSegment;
+export type SpeechSegment = (ProseSegment | MathSegment) & {
+	/** A pause after the segment, such as at an answer blank math draws. */
+	pauseMsAfter?: number;
+};
 
 /** One assembled (still anchor-free) segment plus its source chunk index. */
 export interface AssembledSegment {

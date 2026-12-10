@@ -1,5 +1,27 @@
 # @pie-players/pie-tool-annotation-toolbar
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 8fe3c83: Remove this annotation now takes off the highlight under the selection when the highlight was made in the first two seconds after the annotation toolbar mounted. Restoring saved annotations at that point gave each annotation a new id, and Remove kept the old one and did nothing.
+- Updated dependencies [268468c]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [44b7249]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [801fb61]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [2c47ede]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

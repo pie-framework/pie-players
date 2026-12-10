@@ -194,8 +194,9 @@ const VISUALLY_HIDDEN_CLASSES = ["sr-only", "pie-sr-only", "visually-hidden"];
 /**
  * Markup read-aloud leaves out, as far as the markup alone tells: hidden from
  * sight, or from assistive technology without a label speaking for it, or
- * hidden from sight only without being a screen-reader alternate. What only a stylesheet hides is known once the
- * content renders, which is when read-aloud reads it.
+ * hidden from sight only without being a screen-reader alternate. What only a
+ * stylesheet hides is known once the content renders, which is when read-aloud
+ * reads it.
  */
 const isUnspokenMarkup = (element: Element): boolean => {
 	if (UNSPOKEN_TAGS.has(element.localName)) return true;

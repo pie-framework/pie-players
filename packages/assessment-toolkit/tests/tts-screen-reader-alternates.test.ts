@@ -245,6 +245,38 @@ describe("screen-reader alternates in read-aloud", () => {
 		expect(speechPlanOf(root)).toHaveLength(1);
 	});
 
+	test("reads two dashes in a sentence, or brackets around one, as punctuation", () => {
+		const text = "Find 5 - -3, which was--I think--8, with the (-) key. 他说——走吧。";
+		const root = render(`<p>${text}</p>`);
+		expect(textOf(root)).toBe(text);
+		expect(speechPlanOf(root)).toHaveLength(1);
+	});
+
+	test("pauses at two underscores, which draw a gap", () => {
+		const root = render("<p>I have a __ of shoes.</p>");
+		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
+			"I have a",
+			"of shoes.",
+		]);
+	});
+
+	test("reads the alternate of a hidden hyphen or dash, which is a sign", () => {
+		const root = render(
+			'<p>Pages 10<span aria-hidden="true">–</span><span class="sr-only"> to </span>20; 6 <span aria-hidden="true">-</span><span class="sr-only">minus</span> 2</p>',
+		);
+		expect(textOf(root)).toBe("Pages 10 to 20; 6 minus 2");
+		expect(speechPlanOf(root)).toHaveLength(1);
+	});
+
+	test("takes no pause at a drawn blank hidden from sight itself", () => {
+		const root = render(
+			'<p>Pick <span aria-hidden="true" style="display:none">____</span> one <span aria-hidden="true" hidden>___</span> now.</p>',
+		);
+		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
+			"Pick one now.",
+		]);
+	});
+
 	test("pauses at a drawn gap between chunks of content with math", async () => {
 		const service = new TTSService() as any;
 		service.generatedMathSpeechResolver = async () => ({
@@ -295,6 +327,27 @@ describe("screen-reader alternates in read-aloud", () => {
 			"now.",
 		]);
 		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("reads an equation as shown with the marks it hides once more inside", () => {
+		const root = render(
+			'<p>So <span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true">14 <span aria-hidden="true">−</span> 7 = ___</span> now.</p>',
+		);
+		expect(textOf(root)).toBe("So 14 − 7 = now.");
+	});
+
+	test("reads a screen-reader alternate in place of what a label speaks for", () => {
+		const root = render(
+			'<p>Solve <span aria-label="12 minus 4"></span><span aria-hidden="true">12 − 4 = ___</span><span class="sr-only">twelve minus four equals blank</span>.</p>',
+		);
+		expect(textOf(root)).toBe("Solve twelve minus four equals blank.");
+	});
+
+	test("leaves out plain text a label speaks for, which may be kept from being said", () => {
+		const root = render(
+			'<p>Which word is <span aria-label="f e d"><span aria-hidden="true">fed</span></span>?</p>',
+		);
+		expect(textOf(root)).toBe("Which word is ?");
 	});
 
 	test("reads math labelled for screen readers as math", () => {

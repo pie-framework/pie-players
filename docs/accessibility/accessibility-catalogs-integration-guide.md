@@ -318,7 +318,7 @@ text outside alternates read as written.
 - **An alternate** is an element hidden from sight only, by `sr-only`,
   `pie-sr-only` or `visually-hidden`, or by the clipped one-pixel box those
   classes draw. It sits right beside its counterpart: an element with
-  `aria-hidden="true"` that holds text or math.
+  `aria-hidden="true"` that shows math, or text other than a drawn gap.
 - **Other text hidden from sight stays unread.** An element's instructions for
   screen-reader users, or a legend, stand in for nothing shown. Neither does an
   icon's label, since an icon holds no text.
@@ -333,20 +333,26 @@ text outside alternates read as written.
   gap is an answer blank: read-aloud pauses 600 ms there, as at an empty
   answer blank, and says neither its marks nor the label a screen reader says
   instead, whether that is an `sr-only` sibling, an `aria-label` or none, so a
-  pause stands for a blank in every language. A gap is a run of two or more
-  underscores or dashes (`_____`, `---`, `_ _ _`, `＿＿＿`) or brackets around
-  space (`( )`, `（　）`), classed by Unicode category. Hidden with
-  `aria-hidden`, marks and punctuation alone draw one when an underscore or
-  dash is among them, as in `<span aria-hidden="true">_____</span>` beside
-  `<span class="sr-only">(blank)</span>`. One hyphen or dash in visible text is
-  a word and is read. A blank drawn otherwise, such as by a border, pauses when
-  it carries `data-tts-break-ms`.
+  pause stands for a blank in every language. In a sentence, a gap is a run of
+  three or more underscores or dashes, or two when one is an underscore
+  (`_____`, `---`, `__`, `_ _ _`, `＿＿＿`), or brackets around space or such a
+  run (`( )`, `（　）`), classed by Unicode category. Fewer marks are
+  punctuation and are read: a hyphen, `5 - -3`, `it was--`, Chinese `——`, the
+  `(-)` key. An element hidden with `aria-hidden` that shows only two or more
+  underscores or dashes and punctuation draws a gap, as in
+  `<span aria-hidden="true">——</span>` beside
+  `<span class="sr-only">(blank)</span>`; one mark there is a sign, read by its
+  alternate. A blank drawn otherwise, such as by a border, pauses when it
+  carries `data-tts-break-ms`.
 - **A box in math pauses.** Math draws a blank as a box: `\square`, `\Box`,
   `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around nothing
   or `?`. Unicode classes boxes as symbols like any other, so these are listed.
-  A box among an equation's terms cuts it: read-aloud speaks the math before
-  it, pauses 600 ms and speaks the rest, and the equation highlights whole. A
-  box deeper in, such as a fraction's numerator, goes unspoken without a pause.
+  A token holding a gap drawn as in text, such as `\text{___}`, is a blank too.
+  A blank among an equation's terms cuts it, inside any `mrow`, `mstyle` or
+  `mpadded` holding the whole equation and in the presentation of `semantics`:
+  read-aloud speaks the math before it, pauses 600 ms and speaks the rest, and
+  the equation highlights whole. A blank deeper in, such as a fraction's
+  numerator, goes unspoken without a pause.
   Neither says the box's name ("white medium square"). Text in math that is
   only space, such as TeX's `\ `, goes unspoken; a speech engine reads it as
   "empty".
@@ -356,9 +362,13 @@ text outside alternates read as written.
   nothing else a screen reader reads. Item banks write equations this way,
   `<span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true">\(14-7=\) _____</span>`.
   Read-aloud reads the math as math and pauses at the gap, and does not say the
-  label, which ARIA gives no meaning on text. A label on text is one on a
-  role-less `span`, `div` or `p`, or with `role="text"`; a control's label names
-  the control, and its hidden icon stays unread.
+  label, which ARIA gives no meaning on text. Only content holding math or a
+  drawn gap is read this way: over plain text the label may keep a word from
+  being said, as an alternate does, so that text stays unread. A label on text
+  is one on a role-less `span`, `div` or `p`, or with `role="text"`; a control's
+  label names the control, and its hidden icon stays unread. A screen-reader
+  alternate beside the content is read in its place, and an `aria-hidden`
+  nested in the content is read with it.
 
 An alternate also decides whether read-aloud is offered. The toolbar shows the
 read-aloud button when the content holds text it would speak, an alternate

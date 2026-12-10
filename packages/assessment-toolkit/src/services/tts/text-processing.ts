@@ -132,7 +132,8 @@ export const isNodeHiddenForTTS = (
 export const hiddenTextCounterpartOf = (element: Element): Element | null =>
 	[element.previousElementSibling, element.nextElementSibling].find(
 		(sibling): sibling is Element =>
-			sibling?.getAttribute?.("aria-hidden") === "true" && showsContent(sibling),
+			sibling?.getAttribute?.("aria-hidden") === "true" &&
+			showsContent(sibling),
 	) ?? null;
 
 /** Whether `element` shows text other than a drawn gap, or math. */
@@ -152,10 +153,26 @@ const showsContent = (element: Element): boolean => {
  * `<span aria-label="14 minus 7 equals blank"></span><span aria-hidden="true">\(14-7=\) ___</span>`.
  * ARIA gives a label on such text no meaning, so screen readers differ on
  * saying it, and read-aloud reads what is shown: the math as math, a drawn gap
- * as a pause. Only a label on text counts, a role-less `span`, `div` or `p` or
- * `role="text"`: a control's label names it, and speaks for its icon.
+ * as a pause.
+ *
+ * Only content holding math or a drawn gap is read: over plain text a label may
+ * keep a word from being said, as a screen-reader alternate does. A label
+ * counts only on text, a role-less `span`, `div` or `p` or `role="text"`: a
+ * control's label names it, and speaks for its icon. Beside a screen-reader
+ * alternate, the alternate is read instead. An `aria-hidden` inside such
+ * content is read with it, as `aria-hidden` within `aria-hidden` changes
+ * nothing for a screen reader.
  */
 export const isShownInPlaceOfLabel = (element: Element): boolean => {
+	let outermost = element;
+	for (
+		let ancestor = element.parentElement;
+		ancestor;
+		ancestor = ancestor.parentElement
+	) {
+		if (ancestor.getAttribute("aria-hidden") === "true") outermost = ancestor;
+	}
+	if (outermost !== element) return isShownInPlaceOfLabel(outermost);
 	if (element.closest?.("math, mjx-container")) return false;
 	const labelsText = (labelled: Element | null): labelled is Element => {
 		if (!labelled?.getAttribute?.("aria-label")?.trim()) return false;
@@ -164,13 +181,24 @@ export const isShownInPlaceOfLabel = (element: Element): boolean => {
 			? role === "text"
 			: ["span", "div", "p"].includes(labelled.localName);
 	};
+	const siblings = [element.previousElementSibling, element.nextElementSibling];
 	const parent = element.parentElement;
 	const labelled =
-		[element.previousElementSibling, element.nextElementSibling].some(
+		siblings.some(
 			(sibling) => labelsText(sibling) && !sibling.textContent?.trim(),
 		) ||
 		(labelsText(parent) && !textOutsideAriaHiddenOf(parent).trim());
-	return labelled && showsContent(element);
+	return (
+		labelled &&
+		!siblings.some(
+			(sibling) =>
+				sibling &&
+				sibling.getAttribute("aria-hidden") !== "true" &&
+				isScreenReaderAlternate(sibling),
+		) &&
+		(!!flatQuerySelector(element, "math, mjx-container") ||
+			drawnGapRunsOf(shownTextOf(element)).length > 0)
+	);
 };
 
 /** The text in `element` that assistive technology is not hidden from. */
@@ -210,31 +238,40 @@ const shownTextOf = (element: Element): string => {
 };
 
 /**
- * A gap drawn in text: a run of two or more underscores or dashes, spaces
- * between them allowed (`_____`, `---`, `_ _ _`), or brackets holding only
- * such marks or space (`( )`, `（　）`). Unicode classes, so every script's
- * marks count: connector punctuation such as `＿`, dash punctuation such as
- * `－`, opening and closing punctuation. One mark alone is a word in visible
- * text, a hyphen or a minus, so a run takes two.
+ * A gap drawn in text: a run of underscores or dashes, spaces between them
+ * allowed (`_____`, `---`, `_ _ _`), or brackets holding only such a run or
+ * space (`( )`, `（　）`, `( ___ )`). Unicode classes, so every script's marks
+ * count: connector punctuation such as `＿`, dash punctuation such as `－`,
+ * opening and closing punctuation. In a sentence a run takes three marks, or
+ * two when one is a connector: two dashes are punctuation, as in `5 - -3`,
+ * `It was--` or Chinese `——`, and brackets around one, as in `(-)`, name a
+ * key.
  */
-const DRAWN_GAP_RUN =
+const DRAWN_GAP_CANDIDATE =
 	/[\p{Pc}\p{Pd}](?:\s*[\p{Pc}\p{Pd}])+|\p{Ps}[\s\p{Pc}\p{Pd}]+\p{Pe}/gu;
 
-/**
- * Whether text an element hides from assistive technology shows only a drawn
- * gap: marks and space alone, one of them an underscore or dash, or brackets
- * around space. Hidden, one mark draws a gap too, and punctuation drawn with
- * it, as in `_____.`, goes unspoken as a screen reader leaves it.
- */
-const isDrawnGap = (shown: string): boolean =>
-	/^[\s\p{P}]+$/u.test(shown) && /[\p{Pc}\p{Pd}]|\p{Ps}\s+\p{Pe}/u.test(shown);
+const drawsGap = (run: string): boolean => {
+	const marks = run.match(/[\p{Pc}\p{Pd}]/gu)?.length ?? 0;
+	return marks === 0 || marks >= 3 || (marks === 2 && /\p{Pc}/u.test(run));
+};
 
 /** The `[start, end)` of each drawn gap in visible `text`. */
 export const drawnGapRunsOf = (text: string): Array<[number, number]> =>
-	Array.from(text.matchAll(DRAWN_GAP_RUN), (match) => [
-		match.index,
-		match.index + match[0].length,
-	]);
+	Array.from(text.matchAll(DRAWN_GAP_CANDIDATE))
+		.filter((match) => drawsGap(match[0]))
+		.map((match) => [match.index, match.index + match[0].length]);
+
+/**
+ * Whether `shown`, in an element of its own, is only a drawn gap: two or more
+ * underscores or dashes, or brackets around space, and the punctuation drawn
+ * with them, as in `_____.` or `——`. Alone in an element, two marks are no
+ * dash in a sentence; one alone, such as a hyphen-minus with an `sr-only`
+ * "minus" beside it, is a sign.
+ */
+export const isDrawnGap = (shown: string): boolean =>
+	/^[\s\p{P}]+$/u.test(shown) &&
+	((shown.match(/[\p{Pc}\p{Pd}]/gu)?.length ?? 0) >= 2 ||
+		/\p{Ps}\s+\p{Pe}/u.test(shown));
 
 /**
  * `textNode`'s text as read-aloud reads it: each drawn gap's marks as spaces,
@@ -244,7 +281,9 @@ export const drawnGapRunsOf = (text: string): Array<[number, number]> =>
 export const speakableTextOf = (textNode: Text): string => {
 	const raw = textNode.textContent || "";
 	if (!/[\p{Pc}\p{Pd}\p{Ps}]/u.test(raw)) return raw;
-	return raw.replace(DRAWN_GAP_RUN, (run) => " ".repeat(run.length));
+	return raw.replace(DRAWN_GAP_CANDIDATE, (run) =>
+		drawsGap(run) ? " ".repeat(run.length) : run,
+	);
 };
 
 /**
@@ -262,13 +301,13 @@ export const DRAWN_BLANK_BREAK_MS = 600;
 const isHiddenDrawnGap = (element: Element): boolean =>
 	element.getAttribute?.("aria-hidden") === "true" &&
 	!element.closest?.("math, mjx-container") &&
+	sightVisibilityOf(element) === "shown" &&
 	isDrawnGap(shownTextOf(element));
 
 /** The counterpart of `element` when it is a screen-reader alternate. */
 const screenReaderAlternateCounterpart = (element: Element): Element | null => {
-	const counterpart = hiddenTextCounterpartOf(element);
-	if (!counterpart) return null;
-	return ttsVisibilityOf(element) === "visually-hidden" ? counterpart : null;
+	if (ttsVisibilityOf(element) !== "visually-hidden") return null;
+	return hiddenTextCounterpartOf(element);
 };
 
 /**

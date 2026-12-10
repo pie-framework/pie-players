@@ -228,6 +228,26 @@ type StructuralBreaks = {
 	inNode: Map<Text, Array<{ offset: number; units: number }>>;
 };
 
+/** A copy of `inNode`'s gaps, to take each from once the speech reaches it. */
+const drawnGapsLeftOf = (
+	inNode: StructuralBreaks["inNode"],
+): StructuralBreaks["inNode"] =>
+	new Map(Array.from(inNode, ([node, gaps]) => [node, [...gaps]]));
+
+/** The gaps of `left` the speech has passed at `mapping`, taken from it. */
+const takeDrawnGapsReached = (
+	left: StructuralBreaks["inNode"],
+	mapping: { node: Text; offset: number },
+): Array<{ offset: number; units: number }> => {
+	const gaps = left.get(mapping.node);
+	const reached: Array<{ offset: number; units: number }> = [];
+	while (gaps?.length && mapping.offset >= gaps[0].offset) {
+		const gap = gaps.shift();
+		if (gap) reached.push(gap);
+	}
+	return reached;
+};
+
 /** Where in `map`'s text the speech resumes after each gap of `inNode`. */
 const drawnGapResumeIndexes = (
 	map: NormalizedTextMap,
@@ -235,15 +255,12 @@ const drawnGapResumeIndexes = (
 ): Array<{ index: number; units: number }> => {
 	if (inNode.size === 0) return [];
 	const found: Array<{ index: number; units: number }> = [];
-	const left = new Map<Text, Array<{ offset: number; units: number }>>(
-		Array.from(inNode, ([node, gaps]) => [node, [...gaps]]),
-	);
+	const left = drawnGapsLeftOf(inNode);
 	for (const index of [...map.keys()].sort((a, b) => a - b)) {
 		const mapping = map.get(index);
-		const gaps = mapping && left.get(mapping.node);
-		while (mapping && gaps?.length && mapping.offset >= gaps[0].offset) {
-			const gap = gaps.shift();
-			if (gap) found.push({ index, units: gap.units });
+		if (!mapping) continue;
+		for (const { units } of takeDrawnGapsReached(left, mapping)) {
+			found.push({ index, units });
 		}
 	}
 	return found;
@@ -1703,9 +1720,7 @@ export class TTSService {
 			return planned;
 		}
 		// Each gap drawn in a text node, by where the speech resumes after it.
-		const gapsLeft = new Map<Text, Array<{ offset: number; units: number }>>(
-			Array.from(inNode, ([node, gaps]) => [node, [...gaps]]),
-		);
+		const gapsLeft = drawnGapsLeftOf(inNode);
 		const out: SpeechCompositionChunk[] = [];
 		const pauseAfterLast = (units: number) => {
 			const previous = out[out.length - 1];
@@ -1752,10 +1767,8 @@ export class TTSService {
 			for (let index = 0; index < text.length; index++) {
 				const mapping = map.get(index);
 				if (!mapping) continue;
-				const gaps = gapsLeft.get(mapping.node);
-				while (gaps?.length && mapping.offset >= gaps[0].offset) {
-					const gap = gaps.shift();
-					if (gap) cutAt(index, { units: gap.units, pauseOnly: true });
+				for (const gap of takeDrawnGapsReached(gapsLeft, mapping)) {
+					cutAt(index, { units: gap.units, pauseOnly: true });
 				}
 				if (started.has(mapping.node)) continue;
 				started.add(mapping.node);

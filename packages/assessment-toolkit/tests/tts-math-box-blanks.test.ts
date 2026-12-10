@@ -100,6 +100,39 @@ describe("answer blanks math draws as boxes", () => {
 		).toEqual([["15 - 7 =", 0]]);
 	});
 
+	test.each([
+		["displaystyle", "<mstyle displaystyle=\"true\">", "</mstyle>"],
+		[
+			"annotated",
+			"<semantics><mrow>",
+			'</mrow><annotation encoding="application/x-tex">3+\\square=5</annotation></semantics>',
+		],
+	])("pauses at a box in %s math", async (_form, open, close) => {
+		expect(
+			await chunksOf(
+				`<p>So <math>${open}<mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn>${close}</math> holds.</p>`,
+			),
+		).toEqual([
+			["So", 0],
+			["3 +", 600],
+			["= 5", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("pauses at a gap math draws as text does", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mn>3</mn><mo>+</mo><mtext>___</mtext><mo>=</mo><mn>5</mn></math> holds.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["3 +", 600],
+			["= 5", 0],
+			["holds.", 0],
+		]);
+	});
+
 	test("leaves math without boxes whole", () => {
 		expect(
 			speakableMathPartsOf(

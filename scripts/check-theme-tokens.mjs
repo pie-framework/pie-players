@@ -68,6 +68,7 @@ const PACKAGE_PRIVATE_SOURCE_TOKENS = new Set([
 	"--pie-content-image-backing",
 	"--pie-font-family",
 	"--pie-header-text",
+	"--pie-item-popup-space",
 	"--pie-loading-accent",
 	"--pie-scheme-ink",
 	"--pie-scheme-page",
@@ -484,7 +485,7 @@ function checkSourceUsage(root, registry, failures) {
  * rather than listed, so a rename or a new mount cannot drop the guard.
  */
 const NDS_BRIDGE_DECLARATIONS = [
-	"--color-new-gray: var(--pie-background-dark, #f3f5f7);",
+	"--color-new-gray: var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7));",
 	"--color-primary-white: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)));",
 	"--color-primary-black: var(--pie-text, #000000);",
 	"--color-focus-blue: var(--pie-button-focus-outline, #2b87ff);",

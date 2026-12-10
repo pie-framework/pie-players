@@ -1,4 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+	forceBrowserTtsRuntime,
+	installFakeSpeech,
+	speechCalls,
+	spokenTexts,
+	spokenUtterances,
+} from "../../../test-support/browser-speech";
 import { expectDemoChromeReady } from "../../../test-support/demo-menu";
 
 /**
@@ -42,23 +49,6 @@ async function waitForCoordinator(page: Page): Promise<void> {
 	);
 }
 
-async function forceBrowserTtsRuntime(page: Page): Promise<void> {
-	await waitForCoordinator(page);
-	await page.evaluate(async () => {
-		const coordinator = (
-			window as unknown as { __pieDemoToolkitCoordinator?: any }
-		).__pieDemoToolkitCoordinator;
-		if (!coordinator?.updateToolConfig) return;
-		coordinator.updateToolConfig("textToSpeech", {
-			enabled: true,
-			backend: "browser",
-			transportMode: "pie",
-			defaultVoice: undefined,
-		});
-		await coordinator?.ensureTTSReady?.();
-	});
-}
-
 async function mockPollyVoices(page: Page): Promise<void> {
 	await page.route("**/polly/voices**", async (route) => {
 		await route.fulfill({
@@ -78,100 +68,14 @@ async function mockPollyVoices(page: Page): Promise<void> {
 	});
 }
 
-type BrowserSpeechCall =
-	| { type: "speak"; text: string; rate: number }
-	| { type: "cancel" };
-
-async function installHoldingBrowserSpeech(page: Page): Promise<void> {
-	await page.addInitScript(() => {
-		const calls: BrowserSpeechCall[] = [];
-		const voices = [
-			{
-				name: "Test Voice",
-				lang: "en-US",
-				default: true,
-				localService: true,
-				voiceURI: "test-voice",
-			},
-		] as SpeechSynthesisVoice[];
-
-		class MockSpeechSynthesisUtterance {
-			text: string;
-			rate = 1;
-			pitch = 1;
-			voice: SpeechSynthesisVoice | null = null;
-			onstart: ((event: SpeechSynthesisEvent) => void) | null = null;
-			onboundary: ((event: SpeechSynthesisEvent) => void) | null = null;
-			onend: ((event: SpeechSynthesisEvent) => void) | null = null;
-			onerror: ((event: SpeechSynthesisErrorEvent) => void) | null = null;
-			constructor(text = "") {
-				this.text = text;
-			}
-		}
-
-		let activeUtterance: MockSpeechSynthesisUtterance | null = null;
-		Object.defineProperty(window, "SpeechSynthesisUtterance", {
-			configurable: true,
-			value: MockSpeechSynthesisUtterance,
-		});
-		Object.defineProperty(window, "speechSynthesis", {
-			configurable: true,
-			value: {
-				getVoices: () => voices,
-				speak: (utterance: MockSpeechSynthesisUtterance) => {
-					activeUtterance = utterance;
-					calls.push({
-						type: "speak",
-						text: utterance.text,
-						rate: Number(utterance.rate || 1),
-					});
-					window.setTimeout(() => {
-						utterance.onstart?.({} as SpeechSynthesisEvent);
-					}, 0);
-				},
-				cancel: () => {
-					calls.push({ type: "cancel" });
-					const utterance = activeUtterance;
-					activeUtterance = null;
-					utterance?.onerror?.({
-						error: "canceled",
-					} as SpeechSynthesisErrorEvent);
-				},
-				pause: () => {},
-				resume: () => {},
-				get speaking() {
-					return activeUtterance !== null;
-				},
-				get paused() {
-					return false;
-				},
-				get pending() {
-					return false;
-				},
-			} satisfies Partial<SpeechSynthesis>,
-		});
-		Object.defineProperty(window, "__pieBrowserSpeechCalls", {
-			configurable: true,
-			value: calls,
-		});
-	});
-}
-
-const browserSpeechCalls = (page: Page): Promise<BrowserSpeechCall[]> =>
-	page.evaluate(
-		() =>
-			(window as unknown as { __pieBrowserSpeechCalls?: BrowserSpeechCall[] })
-				.__pieBrowserSpeechCalls || [],
-	);
-
-const browserSpeakCalls = async (page: Page) =>
-	(await browserSpeechCalls(page)).filter(
-		(call): call is Extract<BrowserSpeechCall, { type: "speak" }> =>
-			call.type === "speak",
-	);
-
-const hasBrowserCancel = async (page: Page) =>
-	(await browserSpeechCalls(page)).some((call) => call.type === "cancel");
+/** One default voice, so the browser provider's voice choice is the same on every machine. */
+const TEST_VOICE = {
+	name: "Test Voice",
+	lang: "en-US",
+	default: true,
+	localService: true,
+	voiceURI: "test-voice",
+};
 
 /**
  * Replace the audio element so each synthesized chunk "plays" silently and
@@ -226,58 +130,6 @@ async function installSilentAudio(page: Page): Promise<void> {
 			configurable: true,
 			writable: true,
 			value: FakeAudio,
-		});
-	});
-}
-
-/**
- * Capture the text passed to the browser speech synthesizer (silently) so we
- * can assert what the browser provider was actually asked to voice.
- */
-async function captureBrowserUtterances(page: Page): Promise<void> {
-	await page.addInitScript(() => {
-		(window as unknown as { __ttsUtterances: string[] }).__ttsUtterances = [];
-		const fakeSynth: SpeechSynthesis = {
-			...window.speechSynthesis,
-			getVoices: () =>
-				[
-					{
-						name: "Test Voice",
-						lang: "en-US",
-						default: true,
-						localService: true,
-						voiceURI: "test-voice",
-					},
-				] as unknown as SpeechSynthesisVoice[],
-			speak: (utterance: SpeechSynthesisUtterance) => {
-				try {
-					(
-						window as unknown as { __ttsUtterances: string[] }
-					).__ttsUtterances.push(String(utterance.text || ""));
-				} catch {
-					/* ignore */
-				}
-				utterance.onstart?.(new Event("start") as SpeechSynthesisEvent);
-				window.setTimeout(() => {
-					utterance.onend?.(new Event("end") as SpeechSynthesisEvent);
-				}, 30);
-			},
-			cancel: () => {},
-			pause: () => {},
-			resume: () => {},
-			get speaking() {
-				return false;
-			},
-			get paused() {
-				return false;
-			},
-			get pending() {
-				return false;
-			},
-		};
-		Object.defineProperty(window, "speechSynthesis", {
-			configurable: true,
-			value: fakeSynth,
 		});
 	});
 }
@@ -669,7 +521,11 @@ test.describe("section player demo tts-generated-ssml", () => {
 		page,
 	}) => {
 		test.setTimeout(120_000);
-		await installHoldingBrowserSpeech(page);
+		// Each utterance plays until a seek or stop cancels it.
+		await installFakeSpeech(page, {
+			utteranceMs: "held",
+			voices: [TEST_VOICE],
+		});
 
 		await gotoDemo(page);
 		await forceBrowserTtsRuntime(page);
@@ -688,27 +544,29 @@ test.describe("section player demo tts-generated-ssml", () => {
 		);
 		await expect(passagePanel).toBeVisible();
 		await expect
-			.poll(() => browserSpeakCalls(page).then((calls) => calls.length), {
+			.poll(() => spokenUtterances(page).then((calls) => calls.length), {
 				timeout: 45_000,
 				message: "expected initial browser speech utterance",
 			})
 			.toBeGreaterThan(0);
 
-		const initialSpeak = (await browserSpeakCalls(page))[0];
+		const initialSpeak = (await spokenUtterances(page))[0];
 		expect(initialSpeak.rate).toBe(1);
 
 		await passagePanel.getByRole("button", { name: "Fast-forward" }).click();
 		await expect
-			.poll(() => browserSpeakCalls(page).then((calls) => calls.length), {
+			.poll(() => spokenUtterances(page).then((calls) => calls.length), {
 				timeout: 10_000,
 				message: "expected seek to trigger a fresh browser utterance",
 			})
 			.toBeGreaterThan(1);
-		expect(await hasBrowserCancel(page)).toBe(true);
+		expect(
+			(await speechCalls(page)).some((call) => call.type === "cancel"),
+		).toBe(true);
 		await expect
 			.poll(
 				() =>
-					browserSpeakCalls(page).then((calls) =>
+					spokenUtterances(page).then((calls) =>
 						calls.slice(1).some((call) => call.text !== initialSpeak.text),
 					),
 				{
@@ -722,7 +580,7 @@ test.describe("section player demo tts-generated-ssml", () => {
 		await expect
 			.poll(
 				() =>
-					browserSpeakCalls(page).then((calls) =>
+					spokenUtterances(page).then((calls) =>
 						calls.some((call) => call.rate === 1.25),
 					),
 				{
@@ -817,7 +675,7 @@ test.describe("section player demo tts-generated-ssml", () => {
 		page,
 	}) => {
 		test.setTimeout(120_000);
-		await captureBrowserUtterances(page);
+		await installFakeSpeech(page, { utteranceMs: 30, voices: [TEST_VOICE] });
 		await gotoDemo(page);
 		await forceBrowserTtsRuntime(page);
 
@@ -838,27 +696,13 @@ test.describe("section player demo tts-generated-ssml", () => {
 		// The browser provider is not SSML-capable: the generated path must voice
 		// math as plain spoken words rather than handing it `<speak>` markup.
 		await expect
-			.poll(
-				async () =>
-					page.evaluate(
-						() =>
-							(
-								window as unknown as { __ttsUtterances?: string[] }
-							).__ttsUtterances?.join("\n") || "",
-					),
-				{
-					timeout: 45_000,
-					message: "expected a spoken math word in a browser utterance",
-				},
-			)
+			.poll(async () => (await spokenTexts(page)).join("\n"), {
+				timeout: 45_000,
+				message: "expected a spoken math word in a browser utterance",
+			})
 			.toMatch(/squared|equals/i);
 
-		const spoken = await page.evaluate(
-			() =>
-				(
-					window as unknown as { __ttsUtterances?: string[] }
-				).__ttsUtterances?.join("\n") || "",
-		);
+		const spoken = (await spokenTexts(page)).join("\n");
 		expect(spoken).not.toContain("<speak");
 		expect(spoken).not.toContain("<math");
 

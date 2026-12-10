@@ -345,6 +345,10 @@ capability's registration supplies `enabled` and `selectionActions`.
 				highlightCoordinator.importAnnotations(recorded, getEffectiveRoot());
 			}
 			annotationCount = highlightCoordinator.getAnnotations().length;
+			// The import gives every annotation a new id, so an open strip's overlap is stale.
+			overlappingAnnotationId = toolbarState.selectedRange
+				? findOverlappingAnnotation(toolbarState.selectedRange)
+				: null;
 		} catch (error) {
 			reportToolFailure(runtimeContext?.toolkitCoordinator, 'annotationToolbar', 'tool-state-load', error);
 		}
@@ -578,19 +582,18 @@ capability's registration supplies `enabled` and `selectionActions`.
 
 	/** Remove the annotation the current selection overlaps. */
 	function handleRemoveAnnotation() {
-		if (!overlappingAnnotationId || !highlightCoordinator) {
+		// Resolved at the click: a restore since the selection was read re-ids every annotation.
+		const id = toolbarState.selectedRange
+			? findOverlappingAnnotation(toolbarState.selectedRange)
+			: null;
+		const annotation = id ? highlightCoordinator?.getAnnotation(id) : undefined;
+		if (!id || !annotation || !highlightCoordinator) {
 			console.warn('[AnnotationToolbar] No overlapping annotation to remove');
 			return;
 		}
 
-		const annotation = highlightCoordinator.getAnnotation(overlappingAnnotationId);
-		if (!annotation) {
-			console.warn('[AnnotationToolbar] Annotation not found:', overlappingAnnotationId);
-			return;
-		}
-
 		const text = annotation.range.toString();
-		highlightCoordinator.removeAnnotation(overlappingAnnotationId);
+		highlightCoordinator.removeAnnotation(id);
 		annotationCount = highlightCoordinator.getAnnotations().length;
 		saveAnnotations();
 

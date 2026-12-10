@@ -371,6 +371,23 @@ alone sets `nds-icons`, links no Roboto or Font Awesome stylesheet and serves fr
 a Renaissance origin, so its buttons keep the Roboto and Font Awesome Free they
 load today. Row verification dates are unchanged.
 
+On 2026-12-08 `ServerTTSProvider` gained `speakSegments`, so a word-mode read
+reaches the server in as few requests as its transport allows. On the custom
+transport a read's segments share a request of up to 3000 characters, the first
+up to 500 spoken ones, with each structural pause a `<break time="…ms"/>` and
+`&` and `<` escaped; the pie transport still requests each segment, fetching the
+next while one plays, because its servers apply rate and pitch to plain text
+only. `TTSPlaybackStart` gained an optional `planRange`, the plan offsets a
+playback voices, which the toolkit highlights when that playback has no speech
+marks. Checked against the checkouts of Hosts A, C, P, R and V and Host S's story
+branch, each scan reaching `@pie-players` imports; Host M's checkout holds no
+source on its current branch. No host implements a TTS provider or reads a
+playback start. Hosts A, R and S set the custom transport, so their requests now
+carry break tags and escaped text: Host R's endpoint hands the text to
+`tts-server-sc`, whose 3000-character limit the requests stay within, and Host
+A's and Host S's hand it through their own backend to the same service. Row
+verification dates are unchanged.
+
 The 2026-09-17 session-commit change was checked against the
 recorded rows rather than re-derived from the checkouts. It renames and removes
 nothing: `pie-item-player` gains one opt-in property, `session-snapshot`, one
@@ -998,6 +1015,20 @@ same day as a targeted lookup, so it does not advance the verification date: no
 host reads the wrapper's attributes, and Host A's strip of `pie-image-scroll`
 spans still matches a span carrying a style attribute.
 
+On 2026-12-08 the live item player began treating its item and passage
+containers the same way: `.pie-item-container` and `.pie-passage-container`
+carry `tabindex="0"`, `role="group"` and an `aria-label`, and scroll sideways,
+only while in-flow content overflows them. While one scrolls and an element has
+a popup open inside it, an inline `--pie-item-popup-space` sizes a `::after`
+that keeps the popup inside the container. A host that renders the item player
+outside the section player now sees an overwide item scroll inside the container
+instead of widening the page. A targeted lookup of the host checkouts the same
+day, Host P's two preloaded branches included, found no host source naming
+either class outside vendored player bundles except Host P's read recorded under
+`pie-item-player`, which the change leaves intact because it adds attributes
+only. Host M's checkout holds only a build. Row verification dates are
+unchanged.
+
 On 2026-10-16 `loaderOptions.esmCdnUrl` started covering every load the players
 make from a CDN: the print player's element modules, the Font Awesome sheet the
 toolbars and inline read-aloud install when the page links none, and the speech
@@ -1336,6 +1367,18 @@ so it can assign these properties before `pie-item-player` is defined. Svelte
 adopts a pre-upgrade value only for a name in the element's declared `props`
 map, so every property Host P sets has to stay declared there; one that leaves
 the map drops its pre-upgrade value without an error.
+
+In a testing mode Host P also reaches into the player's DOM once the item is
+ready: it takes the first `.pie-item-container` in the document, reads its first
+child node's tag name, and sets `audioComplete` on the first element with that
+tag, so a tester need not wait for prompt audio. Its main line, on the
+predecessor player, does the same. That relies on the class name, on the
+container staying in the document's light DOM (`pie-item-player` renders without
+a shadow root), and on the container holding the item markup directly, its first
+authored node first. An element inserted ahead of the markup sends
+`audioComplete` to the wrong element, so the wait is not skipped and nothing
+errors; a text or comment node ahead of it has no tag name, and the host's
+handler throws.
 
 Host M creates the element itself and sets four properties: `strategy` to
 `"preloaded"`, `config`, `session` and `env`. `env` is `{ mode, role: "student" }`,
@@ -2194,6 +2237,39 @@ measures it against that page. Host R's inspector lists the entry under
 list. `updateTTSHighlightStyle` now holds the same floors, and no checkout calls
 it.
 
+On 2026-12-07 `--pie-highlight` became a `canonical-semantic`, `required`
+registry entry for the fill behind marked text that keeps the page's own ink.
+Both base themes and every built-in scheme set it to
+`var(--pie-annotation-yellow-highlight)`, so it resolves to the yellow
+annotation fill, a host palette's own and the fill a palette takes from its
+polarity included. It changes no existing value. No checkout sets or reads it,
+and none sets the yellow fill it follows. Host R's inspector lists it under
+`surface` with no edit on its side, and its `tokens.css` import gains the
+declaration. Host M's adapter supplies neither name, so it takes the yellow fill
+the polarity of its shell palette picks. Its first reader is pie-elements-ng's
+select-text tokenizer in authoring, which falls back to the fill it painted
+before.
+
+On 2026-12-08 the surfaces that mean "page" moved from `--pie-white` to
+`--pie-background`: the section split-divider grip, the spinner and content
+loading scrims, the legacy `.kds-verdana2t`/`.Verdana2t` cell borders and the
+calculator backing. The section scroll-hint fade now ends in
+`--pie-background-dark`, the pane it sits over, and its non-NDS button takes the
+`--pie-button-*` pair. The graph tool's toolbar moved onto `--pie-surface` with its
+labels in `--pie-text`, the pressed tool `--pie-white` on `--pie-primary`. Ink on a
+primary fill keeps `--pie-white`. The DaisyUI mapping takes `--pie-black` from
+`base-content` in place of `neutral-content`. No checkout sets or reads
+`--pie-white` or `--pie-black`. Under every built-in scheme and the DaisyUI adapter
+`--pie-white` already equalled `--pie-background`, so those surfaces render as
+before. A host that sets `--pie-background` but not `--pie-white` now gets its page
+colour on them in place of white: Host A on the splitpane, whose grip follows it,
+Host M through its adapter, and any host-registered dark scheme. Host S's
+transparent `--pie-background-dark` on the shell makes its fade transparent too,
+over a pane that is already transparent; Host C hides the hint. Hosts C and R run
+the DaisyUI adapter, so the three shadows mixed from `--pie-black` (the tool shell,
+the toolbar hover, the overlay placement controls) now darken on a light DaisyUI
+page where they rendered light.
+
 Host M sets thirteen, all `canonical-semantic`, through its provider adapter, so
 they land as values on its `<pie-theme>` element rather than through a
 stylesheet. Eleven are read from the shell's palette properties —
@@ -2610,6 +2686,9 @@ shipping.**
   `pie-resource-*` events Host P listens for, stopping one bubbling out of
   `pie-item-player`, or emitting `player-error` or `pie-resource-load-error` for
   a condition the player recovers from
+- Renaming `pie-item-container`, moving it into a shadow root, or putting any
+  node ahead of the item markup inside it: Host P's testing mode reads its first
+  child's tag name
 - Gating the resource monitor's DOM events on `trackPageActions` or on provider
   readiness, rounding their `detail.duration`, or reporting a relative
   `detail.url`

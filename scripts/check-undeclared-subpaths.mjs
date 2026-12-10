@@ -65,6 +65,7 @@ const ALIAS_DECLARATIONS = new Map([
 const ALIASED_SOURCE_SUBPATHS = new Set([
 	"@pie-players/pie-players-shared/components",
 	"@pie-players/pie-players-shared/components/overlay-placement",
+	"@pie-players/pie-players-shared/components/split-divider",
 	"@pie-players/pie-players-shared/ui/interface-i18n",
 	"@pie-players/pie-players-shared/ui/use-promise",
 	"@pie-players/pie-tool-calculator-shared/components",
@@ -130,7 +131,7 @@ function collectViteAliases() {
 		for (const subpath of ALIASED_SOURCE_SUBPATHS) {
 			// `"<subpath>": resolve(__dirname, "<target>")`
 			const pattern = new RegExp(
-				`["']${subpath.replace(/[/\-]/g, "\\$&")}["']\\s*:\\s*resolve\\(\\s*__dirname\\s*,\\s*["']([^"']+)["']`,
+				`["']${subpath.replace(/[\\/\-]/g, "\\$&")}["']\\s*:\\s*resolve\\(\\s*__dirname\\s*,\\s*["']([^"']+)["']`,
 			);
 			const match = pattern.exec(source);
 			if (match) {

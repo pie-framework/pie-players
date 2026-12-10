@@ -22,6 +22,7 @@
 import { observePieThemeChanges } from "@pie-players/pie-theme/theme-observer";
 import type { HighlightCoordinatorApi } from "./interfaces.js";
 import { RangeSerializer, type SerializedRange } from "./RangeSerializer.js";
+import { anonymousBoxOwner } from "./anonymous-box.js";
 import {
 	composedContains,
 	composedParentElement,
@@ -142,6 +143,66 @@ const HIGHLIGHT_STYLES = `
         color: var(--pie-annotation-highlight-color, inherit);
       }
 
+      /* An annotation over all the text of an element whose text sits in an
+         anonymous box marks the element as well, since Safari 26 and older
+         paint no highlight on that text (see anonymous-box.ts). The fills are
+         opaque, so where the range paints too, the two coincide. */
+      [data-pie-annotation-element="yellow"] {
+        background-color: var(--pie-annotation-yellow-highlight, #fef4ca);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      [data-pie-annotation-element="green"] {
+        background-color: var(--pie-annotation-green-highlight, #d3f0e2);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      [data-pie-annotation-element="blue"] {
+        background-color: var(--pie-annotation-blue-highlight, #d3f0fb);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      [data-pie-annotation-element="pink"] {
+        background-color: var(--pie-annotation-pink-highlight, #ffcfd7);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      [data-pie-annotation-element="orange"] {
+        background-color: var(--pie-annotation-orange-highlight, #ffd280);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      /* An image inside an annotation takes 35% of the fill, not all of it.
+         Chromium and WebKit paint a highlight's background over a replaced
+         element in its range (img in both, iframe, object and embed in
+         Chromium, canvas and video in WebKit), so the opaque fills above hid
+         it behind a block of the colour; Firefox paints half of an opaque fill
+         there, which washed it out. 35% still shows the highlight and keeps
+         black on white inside the image at 7:1 or more, and at one half or
+         less all three engines paint the same tint. Inline SVG is not painted
+         over. Print sets the fills aside below, so this is for the screen. */
+      @media not print {
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-yellow) {
+          background-color: color-mix(in srgb, var(--pie-annotation-yellow-highlight, #fef4ca) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-green) {
+          background-color: color-mix(in srgb, var(--pie-annotation-green-highlight, #d3f0e2) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-blue) {
+          background-color: color-mix(in srgb, var(--pie-annotation-blue-highlight, #d3f0fb) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-pink) {
+          background-color: color-mix(in srgb, var(--pie-annotation-pink-highlight, #ffcfd7) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-orange) {
+          background-color: color-mix(in srgb, var(--pie-annotation-orange-highlight, #ffd280) 35%, transparent);
+        }
+      }
+
       /* The base light/dark pair is fixed: #4221d5 on light, #9c89ec on dark.
          One value cannot serve both -- #4221d5 is 2.41:1 on black and #9c89ec is
          2.85:1 on white -- so neither of those two consults the theme accent,
@@ -150,7 +211,8 @@ const HIGHLIGHT_STYLES = `
          Each state has its own token so overriding one never silently moves the
          other, and so either can beat a host-set pie-primary: a var() fallback
          can never override a value the host actually set. */
-      ::highlight(pie-annotation-underline) {
+      ::highlight(pie-annotation-underline),
+      [data-pie-annotation-element="underline"] {
         background-color: transparent;
         text-decoration: underline 2px solid var(--pie-annotation-underline, #4221d5);
         text-underline-offset: 2px;
@@ -171,7 +233,8 @@ const HIGHLIGHT_STYLES = `
          check. Spell property names in full, or omit the dashes. */
 
       @media (prefers-color-scheme: dark) {
-        ::highlight(pie-annotation-underline) {
+        ::highlight(pie-annotation-underline),
+        [data-pie-annotation-element="underline"] {
           text-decoration-color: var(--pie-annotation-underline-dark, #9c89ec);
         }
       }
@@ -187,17 +250,20 @@ const HIGHLIGHT_STYLES = `
          All carry attribute selectors, which outrank the bare ::highlight() rules
          above -- including the one inside the media query, since a media query
          adds no specificity -- whatever the source order. */
-      [data-theme="light"] ::highlight(pie-annotation-underline) {
+      [data-theme="light"] ::highlight(pie-annotation-underline),
+      [data-theme="light"] [data-pie-annotation-element="underline"] {
         text-decoration-color: var(--pie-annotation-underline, #4221d5);
       }
 
-      [data-theme="dark"] ::highlight(pie-annotation-underline) {
+      [data-theme="dark"] ::highlight(pie-annotation-underline),
+      [data-theme="dark"] [data-pie-annotation-element="underline"] {
         text-decoration-color: var(--pie-annotation-underline-dark, #9c89ec);
       }
 
       /* A host or DaisyUI palette: follow its accent so the mark belongs to that
          theme, falling back to the light default when it declares none. */
-      [data-theme]:not([data-theme="light"]):not([data-theme="dark"]) ::highlight(pie-annotation-underline) {
+      [data-theme]:not([data-theme="light"]):not([data-theme="dark"]) ::highlight(pie-annotation-underline),
+      [data-theme]:not([data-theme="light"]):not([data-theme="dark"]) [data-pie-annotation-element="underline"] {
         text-decoration-color: var(--pie-annotation-underline, var(--pie-primary, #4221d5));
       }
 
@@ -213,7 +279,8 @@ const HIGHLIGHT_STYLES = `
          browser even had the file been loaded. Verified with matchMedia under
          emulation: "high" stays false where "more" flips true. */
       @media (prefers-contrast: more) {
-        ::highlight(pie-annotation-underline) {
+        ::highlight(pie-annotation-underline),
+        [data-pie-annotation-element="underline"] {
           text-decoration-thickness: 3px;
         }
       }
@@ -238,17 +305,24 @@ const HIGHLIGHT_STYLES = `
         ::highlight(pie-annotation-green),
         ::highlight(pie-annotation-blue),
         ::highlight(pie-annotation-pink),
-        ::highlight(pie-annotation-orange) {
+        ::highlight(pie-annotation-orange),
+        [data-pie-annotation-element]:not([data-pie-annotation-element="underline"]) {
           color: inherit;
           background-color: transparent;
           border-bottom: 2px solid currentColor;
         }
-        ::highlight(pie-annotation-yellow) { border-bottom-color: #ffeb3b; }
-        ::highlight(pie-annotation-green) { border-bottom-color: #a6e1c5; }
-        ::highlight(pie-annotation-blue) { border-bottom-color: #a7e0f6; }
-        ::highlight(pie-annotation-pink) { border-bottom-color: #ff9fae; }
-        ::highlight(pie-annotation-orange) { border-bottom-color: #ffa500; }
-        ::highlight(pie-annotation-underline) {
+        ::highlight(pie-annotation-yellow),
+        [data-pie-annotation-element="yellow"] { border-bottom-color: #ffeb3b; }
+        ::highlight(pie-annotation-green),
+        [data-pie-annotation-element="green"] { border-bottom-color: #a6e1c5; }
+        ::highlight(pie-annotation-blue),
+        [data-pie-annotation-element="blue"] { border-bottom-color: #a7e0f6; }
+        ::highlight(pie-annotation-pink),
+        [data-pie-annotation-element="pink"] { border-bottom-color: #ff9fae; }
+        ::highlight(pie-annotation-orange),
+        [data-pie-annotation-element="orange"] { border-bottom-color: #ffa500; }
+        ::highlight(pie-annotation-underline),
+        [data-pie-annotation-element="underline"] {
           text-decoration-color: #000;
           border-bottom: none;
         }
@@ -408,6 +482,9 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 	private ttsWordElementHighlights = new Set<Element>();
 	private ttsSentenceElementHighlights = new Set<Element>();
 	private annotations = new Map<string, Annotation>();
+	// The element each annotation marks, for one over all the text of an
+	// element whose text sits in an anonymous box.
+	private annotationElements = new Map<string, Element>();
 	// The element this coordinator last adapted the TTS colors to.
 	private ttsStyleSource: Element | null = null;
 	private nextAnnotationId = 1;
@@ -751,7 +828,9 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 	 * Highlight the word being read (temporary), replacing the previous one.
 	 * Every range paints, so a word split across inline elements highlights
 	 * whole. A range that covers elements also marks the replaced elements in it
-	 * (svg, img, canvas), which a CSS range cannot paint.
+	 * (svg, img, canvas), which a CSS range cannot paint. A range over all the
+	 * text of an element whose text sits in an anonymous box marks the element
+	 * instead, as Safari 26 and older paint no range there (see anonymous-box.ts).
 	 *
 	 * @param ranges The word's ranges: one per tree it spans
 	 */
@@ -763,6 +842,13 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 
 		const highlight = sharedHighlight(TTS_WORD_HIGHLIGHT);
 		for (const range of ranges) {
+			const owner = anonymousBoxOwner(range);
+			if (owner) {
+				adoptHighlightStylesFor(owner);
+				owner.setAttribute("data-pie-tts-word-element", "true");
+				this.ttsWordElementHighlights.add(owner);
+				continue;
+			}
 			adoptHighlightStylesFor(range.startContainer);
 			highlight.add(range);
 			this.ttsWordRanges.add(range);
@@ -806,6 +892,8 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 	/**
 	 * Highlight the coarse TTS read-along band (temporary).
 	 * Usually one Range per visual line; CSS layer `tts-sentence` for compatibility.
+	 * A range over all the text of an element whose text sits in an anonymous
+	 * box marks the element instead, as the word does.
 	 *
 	 * @param ranges Line (or sentence) ranges to paint with `--pie-tts-line-highlight`
 	 */
@@ -817,6 +905,13 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 
 		const highlight = sharedHighlight(TTS_SENTENCE_HIGHLIGHT);
 		for (const range of ranges) {
+			const owner = anonymousBoxOwner(range);
+			if (owner) {
+				adoptHighlightStylesFor(owner);
+				owner.setAttribute("data-pie-tts-sentence-element", "true");
+				this.ttsSentenceElementHighlights.add(owner);
+				continue;
+			}
 			adoptHighlightStylesFor(range.startContainer);
 			highlight.add(range);
 			this.ttsSentenceRanges.add(range);
@@ -991,6 +1086,11 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		// The same range object, so it can later be deleted by reference.
 		if (this.supported) {
 			sharedHighlight(annotationHighlightName(color)).add(clonedRange);
+			const owner = anonymousBoxOwner(clonedRange);
+			if (owner) {
+				this.annotationElements.set(id, owner);
+				this.syncAnnotationElement(owner);
+			}
 		}
 
 		return id;
@@ -1015,6 +1115,27 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		}
 
 		this.annotations.delete(id);
+		const owner = this.annotationElements.get(id);
+		this.annotationElements.delete(id);
+		if (owner) this.syncAnnotationElement(owner);
+	}
+
+	/**
+	 * Mark `element` with the color of the latest annotation that marks it, or
+	 * unmark it when none does.
+	 */
+	private syncAnnotationElement(element: Element): void {
+		let color: HighlightColor | null = null;
+		for (const [id, owner] of this.annotationElements) {
+			if (owner !== element) continue;
+			color = this.annotations.get(id)?.color ?? color;
+		}
+		if (color) {
+			adoptHighlightStylesFor(element);
+			element.setAttribute("data-pie-annotation-element", color);
+		} else {
+			element.removeAttribute("data-pie-annotation-element");
+		}
 	}
 
 	/**
@@ -1029,6 +1150,9 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 			}
 		}
 		this.annotations.clear();
+		const owners = new Set(this.annotationElements.values());
+		this.annotationElements.clear();
+		for (const owner of owners) this.syncAnnotationElement(owner);
 	}
 
 	/**
@@ -1063,6 +1187,8 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 			removeRanges(annotationHighlightName(oldColor), [annotation.range]);
 			sharedHighlight(annotationHighlightName(newColor)).add(annotation.range);
 		}
+		const owner = this.annotationElements.get(id);
+		if (owner) this.syncAnnotationElement(owner);
 	}
 
 	/**

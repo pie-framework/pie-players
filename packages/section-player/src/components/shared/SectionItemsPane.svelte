@@ -856,7 +856,8 @@ Items pane of a section player: renders the item cards of the current compositio
 		bottom: 0;
 		height: 56px;
 		margin-top: calc(-56px - 1rem);
-		background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, var(--pie-white, #fff) 100%);
+		/* Fades into the pane backdrop the items sit on, not the page colour. */
+		background: linear-gradient(to bottom, transparent 0%, var(--pie-background-dark, #ecedf1) 100%);
 		display: flex;
 		align-items: flex-start;
 		justify-content: center;
@@ -881,7 +882,7 @@ Items pane of a section player: renders the item cards of the current compositio
 		   glyph on a #f3f5f7 pill under every theme while the fallback button
 		   beside it followed the tokens. */
 		--color-interactive-blue: var(--pie-button-color, var(--pie-text, #222));
-		--color-new-gray: var(--pie-background-dark, #f3f5f7);
+		--color-new-gray: var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7));
 		--color-primary-white: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)));
 		--color-primary-black: var(--pie-text, #000000);
 		--color-focus-blue: var(--pie-button-focus-outline, #2b87ff);
@@ -898,8 +899,10 @@ Items pane of a section player: renders the item cards of the current compositio
 		padding: 0;
 		border: 1px solid var(--pie-border, #c6c6c6);
 		border-radius: 50%;
-		background: var(--pie-white, #fff);
-		color: var(--pie-text, #222);
+		/* The button pair, as the NDS bridge above takes it: only --pie-button-color is
+		   certified against --pie-button-bg. */
+		background: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #fff)));
+		color: var(--pie-button-color, var(--pie-text, #222));
 		cursor: pointer;
 	}
 

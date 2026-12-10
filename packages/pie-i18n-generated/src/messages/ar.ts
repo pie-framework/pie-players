@@ -95,6 +95,7 @@ const ar = {
 		itemsRegionA11y: "الأسئلة",
 		sectionToolsA11y: "أدوات القسم",
 		scrollDownA11y: "التمرير لأسفل",
+		scrollableContentA11y: "محتوى قابل للتمرير",
 		resizePanels: "تغيير حجم اللوحات",
 		resizePassagesAndItemsA11y: "تغيير حجم لوحتي النصوص والأسئلة",
 		resizeMediaRegion: "تغيير حجم منطقة الوسائط",
@@ -485,6 +486,9 @@ const ar = {
 				pauseA11y: "إيقاف القراءة مؤقتًا",
 				resumeA11y: "استئناف القراءة",
 			},
+			spoken: {
+				answerBlank: "فراغ",
+			},
 		},
 		signLanguage: {
 			name: "لغة الإشارة",
@@ -617,6 +621,9 @@ const ar = {
 			inlineSpeedButtons: "أزرار السرعة مضمّنة",
 			resetToDefaults: "إعادة التعيين إلى الافتراضي",
 			mathHighlighting: "تظليل الرياضيات",
+			answerBlanks: "فراغات الإجابة",
+			answerBlanksSay: "قول «فراغ»",
+			answerBlanksPause: "توقف فقط",
 			checkingAvailability: "جارٍ التحقق من التوفر…",
 			recheck: "إعادة التحقق",
 			voice: "الصوت",

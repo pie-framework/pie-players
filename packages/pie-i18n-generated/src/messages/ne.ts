@@ -85,6 +85,7 @@ const ne = {
 		itemsRegionA11y: "प्रश्नहरू",
 		sectionToolsA11y: "खण्ड उपकरणहरू",
 		scrollDownA11y: "तल स्क्रोल गर्नुहोस्",
+		scrollableContentA11y: "स्क्रोल गर्न मिल्ने सामग्री",
 		resizePanels: "प्यानलहरूको आकार परिवर्तन गर्नुहोस्",
 		resizePassagesAndItemsA11y:
 			"गद्यांश र प्रश्न प्यानलहरूको आकार परिवर्तन गर्नुहोस्",
@@ -486,6 +487,9 @@ const ne = {
 				pauseA11y: "वाचन विराममा राख्नुहोस्",
 				resumeA11y: "वाचन पुनः सुरु गर्नुहोस्",
 			},
+			spoken: {
+				answerBlank: "खाली ठाउँ",
+			},
 		},
 		signLanguage: {
 			name: "सांकेतिक भाषा",
@@ -623,6 +627,9 @@ const ne = {
 			inlineSpeedButtons: "इनलाइन गति बटनहरू",
 			resetToDefaults: "पूर्वनिर्धारितमा पुनःसेट गर्नुहोस्",
 			mathHighlighting: "गणित हाइलाइटिङ",
+			answerBlanks: "उत्तरका खाली ठाउँ",
+			answerBlanksSay: "“खाली ठाउँ” भन्नुहोस्",
+			answerBlanksPause: "विराम मात्र",
 			checkingAvailability: "उपलब्धता जाँच्दै…",
 			recheck: "पुनः जाँच्नुहोस्",
 			voice: "आवाज",

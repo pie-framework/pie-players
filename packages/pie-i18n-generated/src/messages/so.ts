@@ -84,6 +84,7 @@ const so = {
 		itemsRegionA11y: "Su'aalo",
 		sectionToolsA11y: "Qalabka qaybta",
 		scrollDownA11y: "Hoos u dhaqaaq",
+		scrollableContentA11y: "Nuxur la dhaqaajin karo",
 		resizePanels: "Beddel cabbirka xaashiyada",
 		resizePassagesAndItemsA11y:
 			"Beddel cabbirka xaashiyada qoraallada iyo su'aalaha",
@@ -494,6 +495,9 @@ const so = {
 				pauseA11y: "Nasasho ku meel gaar",
 				resumeA11y: "Sii wad akhriska",
 			},
+			spoken: {
+				answerBlank: "meel bannaan",
+			},
 		},
 		signLanguage: {
 			name: "Luqadda Calaamadaha",
@@ -630,6 +634,9 @@ const so = {
 			inlineSpeedButtons: "Badanka dhakhsaha la dhex geliyay",
 			resetToDefaults: "Dib u deji sidii hore",
 			mathHighlighting: "Calaamadeenta xisaabta",
+			answerBlanks: "Meelaha bannaan ee jawaabta",
+			answerBlanksSay: "Dheh “meel bannaan”",
+			answerBlanksPause: "Hakad keliya",
 			checkingAvailability: "La hubinayo helitaanka…",
 			recheck: "Markale hubi",
 			voice: "Cod",

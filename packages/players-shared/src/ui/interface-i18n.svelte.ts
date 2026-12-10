@@ -1,9 +1,10 @@
 /**
- * A custom element's interface locale, resolved as `<pie-item-player>` resolves its own. The `i18n`
- * property's provider wins; without one, a provider is built here on first use. `locale` drives
- * whichever provider is in play, and with no `locale` a supplied provider keeps the locale its
- * owner set. An element that hands its provider to the elements it renders, as `<pie-item-list>`
- * does to its rows and each row to its player, builds one for all of them.
+ * A custom element's interface locale, for `<pie-item-player>`, its session debugger and
+ * `<pie-item-list>`. The `i18n` property's provider wins; without one, a provider is built here on
+ * first use. `locale` drives whichever provider is in play, and with no `locale` a supplied
+ * provider keeps the locale its owner set. An element that hands its provider to the elements it
+ * renders, as `<pie-item-list>` does to its rows and each row to its player, builds one for all of
+ * them.
  *
  * Source-only: a sibling resolves it through `svelte-source-aliases.ts`.
  */
@@ -25,8 +26,13 @@ export interface InterfaceI18n {
 	readonly messages: ReturnType<typeof resolveInterfaceI18n>;
 }
 
+/**
+ * @param host The element a failed catalog load is reported on, as a `framework-error` event: the
+ *   element itself, or a getter for one that is bound after the component starts.
+ * @param source The `source` of that event's detail, the reporting element's tag.
+ */
 export function useInterfaceI18n(
-	host: HTMLElement,
+	host: Element | (() => Element | null | undefined),
 	source: string,
 	props: () => { i18n?: I18nProvider | null; locale?: string },
 ): InterfaceI18n {
@@ -49,7 +55,7 @@ export function useInterfaceI18n(
 		untrack(() => {
 			// Every key still resolves through the English fallback chain, so a failed load is reported, not fatal.
 			void Promise.resolve(target.setLocale(requested || DEFAULT_LOCALE)).catch((error) => {
-				reportInterfaceLocaleLoadError(host, source, error);
+				reportInterfaceLocaleLoadError(typeof host === "function" ? host() : host, source, error);
 			});
 		});
 	});

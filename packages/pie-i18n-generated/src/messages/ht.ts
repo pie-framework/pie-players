@@ -83,6 +83,7 @@ const ht = {
 		itemsRegionA11y: "Kesyon yo",
 		sectionToolsA11y: "Zouti seksyon an",
 		scrollDownA11y: "Defile anba",
+		scrollableContentA11y: "Kontni ki ka defile",
 		resizePanels: "Chanje gwosè panèl yo",
 		resizePassagesAndItemsA11y:
 			"Chanje gwosè panèl tèks yo ak panèl kesyon yo",
@@ -493,6 +494,9 @@ const ht = {
 				pauseA11y: "Kanpe lekti a",
 				resumeA11y: "Repri lekti a",
 			},
+			spoken: {
+				answerBlank: "espas vid",
+			},
 		},
 		signLanguage: {
 			name: "Lang Siny",
@@ -635,6 +639,9 @@ const ht = {
 			inlineSpeedButtons: "Bouton vitès enliy",
 			resetToDefaults: "Remèt valè pa defo yo",
 			mathHighlighting: "Maraj matematik",
+			answerBlanks: "Espas vid pou repons",
+			answerBlanksSay: "Di “espas vid”",
+			answerBlanksPause: "Poz sèlman",
 			checkingAvailability: "Ap tcheke disponiblite…",
 			recheck: "Tcheke ankò",
 			voice: "Vwa",

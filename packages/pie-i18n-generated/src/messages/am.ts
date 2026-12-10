@@ -85,6 +85,7 @@ const am = {
 		itemsRegionA11y: "ጥያቄዎች",
 		sectionToolsA11y: "የክፍል መሣሪያዎች",
 		scrollDownA11y: "ወደ ታች ሸራተፍ",
+		scrollableContentA11y: "ሊሸበለል የሚችል ይዘት",
 		resizePanels: "የሰሌዳዎችን መጠን ቀይር",
 		resizePassagesAndItemsA11y: "የጽሑፎችና ጥያቄዎች ሰሌዳዎች መጠን ቀይር",
 		resizeMediaRegion: "የሚዲያ አካባቢ መጠን ቀይር",
@@ -480,6 +481,9 @@ const am = {
 				pauseA11y: "ለጊዜው አቁም",
 				resumeA11y: "ማንበብን ቀጥል",
 			},
+			spoken: {
+				answerBlank: "ባዶ ቦታ",
+			},
 		},
 		signLanguage: {
 			name: "የእጅ ምልክት ቋንቋ",
@@ -617,6 +621,9 @@ const am = {
 			inlineSpeedButtons: "በቀጥታ የተቀመጡ የፍጥነት አዝራሮች",
 			resetToDefaults: "ወደ ነባሮች መልስ",
 			mathHighlighting: "የሒሳብ ማስደመቅ",
+			answerBlanks: "የመልስ ባዶ ቦታዎች",
+			answerBlanksSay: "“ባዶ ቦታ” በል",
+			answerBlanksPause: "ቆም ማለት ብቻ",
 			checkingAvailability: "መገኘትን በመመርመር ላይ…",
 			recheck: "እንደገና ምርመራ",
 			voice: "ድምፅ",

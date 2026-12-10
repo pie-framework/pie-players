@@ -92,6 +92,7 @@ const ja = {
 		itemsRegionA11y: "問題",
 		sectionToolsA11y: "セクションツール",
 		scrollDownA11y: "下へスクロール",
+		scrollableContentA11y: "スクロール可能なコンテンツ",
 		resizePanels: "パネルのサイズ変更",
 		resizePassagesAndItemsA11y: "文章パネルと問題パネルのサイズ変更",
 		resizeMediaRegion: "メディア領域のサイズ変更",
@@ -464,6 +465,9 @@ const ja = {
 				pauseA11y: "読み上げを一時停止",
 				resumeA11y: "読み上げを再開",
 			},
+			spoken: {
+				answerBlank: "空欄",
+			},
 		},
 		signLanguage: {
 			name: "手話",
@@ -598,6 +602,9 @@ const ja = {
 			inlineSpeedButtons: "インライン速度ボタン",
 			resetToDefaults: "既定値に戻す",
 			mathHighlighting: "数式の強調",
+			answerBlanks: "解答欄",
+			answerBlanksSay: "「空欄」と読む",
+			answerBlanksPause: "間を置くだけ",
 			checkingAvailability: "利用可能か確認しています…",
 			recheck: "再確認",
 			voice: "音声",

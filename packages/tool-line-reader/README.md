@@ -21,6 +21,8 @@ Tag: `pie-tool-line-reader`
 
 - Clear window pane inside an obscuring frame, at a host-configured opacity
 - Drag anywhere on the frame to reposition
+- Clicks, taps and text selection inside the window pane reach the content beneath it,
+  so a student can choose an answer or select text to highlight without moving the tool
 - Three controls on the frame:
   - **Close** (top right) hides the tool through `ToolCoordinator.hideTool`, which also
     deactivates its toolbar button

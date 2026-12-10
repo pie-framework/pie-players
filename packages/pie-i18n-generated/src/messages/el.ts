@@ -79,6 +79,7 @@ const el = {
 		itemsRegionA11y: "Ερωτήσεις",
 		sectionToolsA11y: "Εργαλεία της ενότητας",
 		scrollDownA11y: "Κύλιση προς τα κάτω",
+		scrollableContentA11y: "Περιεχόμενο με κύλιση",
 		resizePanels: "Αλλαγή μεγέθους των πάνελ",
 		resizePassagesAndItemsA11y:
 			"Αλλαγή μεγέθους των πάνελ κειμένων και ερωτήσεων",
@@ -491,6 +492,9 @@ const el = {
 				pauseA11y: "Παύση της εκφώνησης",
 				resumeA11y: "Συνέχιση της εκφώνησης",
 			},
+			spoken: {
+				answerBlank: "κενό",
+			},
 		},
 		signLanguage: {
 			name: "Νοηματική γλώσσα",
@@ -629,6 +633,9 @@ const el = {
 			inlineSpeedButtons: "Ενσωματωμένα κουμπιά ταχύτητας",
 			resetToDefaults: "Επαναφορά προεπιλογών",
 			mathHighlighting: "Επισήμανση μαθηματικών τύπων",
+			answerBlanks: "Κενά απάντησης",
+			answerBlanksSay: "Εκφώνηση «κενό»",
+			answerBlanksPause: "Μόνο παύση",
 			checkingAvailability: "Έλεγχος διαθεσιμότητας…",
 			recheck: "Νέος έλεγχος",
 			voice: "Φωνή",

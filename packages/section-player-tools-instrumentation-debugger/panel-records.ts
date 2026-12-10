@@ -1,3 +1,10 @@
+import {
+	clampRecordCap,
+	haveSameRecordOrder,
+	pruneRecordsNewestFirst,
+	type RecordCapBounds,
+	recordCapForGroup,
+} from "@pie-players/pie-section-player-tools-shared/record-caps";
 import type { InstrumentationDebugRecord } from "./debug-record.js";
 
 export type RecordKind = InstrumentationDebugRecord["kind"];
@@ -21,9 +28,14 @@ export type RecordLimits = {
  */
 export type PanelRecord = InstrumentationDebugRecord & { panelKey: number };
 
-const MIN_CAP = 20;
-const MAX_CAP = 2000;
 export const DEFAULT_MAX_RECORDS = 250;
+
+/** Records kept per kind, as the README documents. */
+const RECORD_CAPS: RecordCapBounds = {
+	min: 20,
+	max: 2000,
+	defaultCap: DEFAULT_MAX_RECORDS,
+};
 
 /**
  * Stamps ingested records with a monotonic per-panel key. Each panel instance
@@ -40,18 +52,14 @@ export function createPanelRecordIngest(): (
 }
 
 export function resolveCap(rawCap: unknown, fallback: number): number {
-	const parsed = Number(rawCap);
-	if (!Number.isFinite(parsed))
-		return Math.max(MIN_CAP, Math.min(MAX_CAP, fallback));
-	return Math.max(MIN_CAP, Math.min(MAX_CAP, parsed));
+	return clampRecordCap(rawCap, fallback, RECORD_CAPS);
 }
 
 export function getCapForKind(kind: RecordKind, limits: RecordLimits): number {
-	const globalCap = resolveCap(
-		limits.maxRecords || DEFAULT_MAX_RECORDS,
-		DEFAULT_MAX_RECORDS,
+	return recordCapForGroup(
+		{ panelCap: limits.maxRecords, groupCap: limits.maxRecordsByKind?.[kind] },
+		RECORD_CAPS,
 	);
-	return resolveCap(limits.maxRecordsByKind?.[kind], globalCap);
 }
 
 function toTimestampValue(timestamp: string): number {
@@ -68,33 +76,17 @@ export function pruneAndSortRecords(
 	nextRecords: PanelRecord[],
 	limits: RecordLimits,
 ): PanelRecord[] {
-	const sorted = [...nextRecords].sort((left, right) => {
-		const leftTs = toTimestampValue(left.timestamp);
-		const rightTs = toTimestampValue(right.timestamp);
-		if (leftTs === rightTs) {
-			return right.panelKey - left.panelKey;
-		}
-		return rightTs - leftTs;
+	return pruneRecordsNewestFirst(nextRecords, {
+		timestampOf: (record) => toTimestampValue(record.timestamp),
+		arrivalOf: (record) => record.panelKey,
+		groupOf: (record) => record.kind,
+		capOf: (kind) => getCapForKind(kind, limits),
 	});
-	const countByKind = new Map<string, number>();
-	const pruned: PanelRecord[] = [];
-	for (const record of sorted) {
-		const kindCap = getCapForKind(record.kind, limits);
-		const kindCount = countByKind.get(record.kind) ?? 0;
-		if (kindCount >= kindCap) continue;
-		pruned.push(record);
-		countByKind.set(record.kind, kindCount + 1);
-	}
-	return pruned;
 }
 
 export function haveSamePanelKeys(
 	left: PanelRecord[],
 	right: PanelRecord[],
 ): boolean {
-	if (left.length !== right.length) return false;
-	for (let index = 0; index < left.length; index += 1) {
-		if (left[index]?.panelKey !== right[index]?.panelKey) return false;
-	}
-	return true;
+	return haveSameRecordOrder(left, right, (record) => record.panelKey);
 }

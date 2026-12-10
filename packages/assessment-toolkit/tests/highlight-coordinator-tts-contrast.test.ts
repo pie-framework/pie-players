@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { listPieColorSchemes, resolvePieTheme } from "@pie-players/pie-theme";
+import { contrastRatio } from "../../../test-support/contrast";
 import { HighlightCoordinator } from "../src/services/HighlightCoordinator";
 
 /**
@@ -125,17 +126,16 @@ function paintOver(fill: { color: Rgb; alpha: number }, below: Rgb): Rgb {
 	) as Rgb;
 }
 
-function luminance([r, g, b]: Rgb): number {
-	const linear = (channel: number) => {
-		const c = channel / 255;
-		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-	};
-	return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+const opaque = ([r, g, b]: Rgb) => ({ r, g, b, a: 1 });
+const BLACK = opaque([0, 0, 0]);
+
+/** Ranks `color` by luminance: its contrast against black rises with it. */
+function luminance(color: Rgb): number {
+	return contrastRatio(opaque(color), BLACK);
 }
 
 function exactContrast(a: Rgb, b: Rgb): number {
-	const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-	return (lighter + 0.05) / (darker + 0.05);
+	return contrastRatio(opaque(a), opaque(b));
 }
 
 /**

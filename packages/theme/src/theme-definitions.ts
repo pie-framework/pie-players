@@ -1,4 +1,5 @@
-import { parseOpaqueColor, type Rgb } from "./css-color.js";
+import { contrastRatio } from "./contrast.js";
+import { parseOpaqueColor } from "./css-color.js";
 import { PIE_THEME_SCHEME_PARTICIPATION } from "./scheme-participation.js";
 import type { PieThemeSchemeParticipation } from "./token-registry-types.js";
 import type {
@@ -78,6 +79,7 @@ const LIGHT_BASE_THEME: ThemeVariables = {
 	"--pie-disabled": "grey",
 	"--pie-disabled-secondary": "#ababab",
 	"--pie-disabled-text": "#666666",
+	"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 	"--pie-correct": "#208537",
 	"--pie-correct-secondary": "#e8f5e9",
 	"--pie-correct-tertiary": "#087d38",
@@ -159,6 +161,7 @@ const DARK_BASE_THEME: ThemeVariables = {
 	"--pie-disabled": "#999999",
 	"--pie-disabled-secondary": "#777777",
 	"--pie-disabled-text": "#808080",
+	"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 	"--pie-correct": "#00ff00",
 	"--pie-correct-secondary": "#003300",
 	"--pie-correct-tertiary": "#00cc00",
@@ -364,6 +367,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#4221d5",
 				"--pie-annotation-underline-dark": "#4221d5",
 				"--pie-annotation-yellow-highlight": "#fef4ca",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#d3f0e2",
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
@@ -434,6 +438,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#9c89ec",
 				"--pie-annotation-underline-dark": "#9c89ec",
 				"--pie-annotation-yellow-highlight": "#534600",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#1b3726",
 				"--pie-annotation-blue-highlight": "#003d66",
 				"--pie-annotation-pink-highlight": "#531f2c",
@@ -454,7 +459,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 		},
 		{
 			id: "rose-on-green",
-			name: "Rose on Green",
+			name: "Dark Rose on Green",
 			description: "Color blind friendly (protanopia/deuteranopia)",
 			variables: {
 				"--pie-text": "#3d0022",
@@ -504,6 +509,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#4221d5",
 				"--pie-annotation-underline-dark": "#4221d5",
 				"--pie-annotation-yellow-highlight": "#fef4ca",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#d3f0e2",
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
@@ -574,6 +580,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#9c89ec",
 				"--pie-annotation-underline-dark": "#9c89ec",
 				"--pie-annotation-yellow-highlight": "#534600",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#1b3726",
 				"--pie-annotation-blue-highlight": "#003d66",
 				"--pie-annotation-pink-highlight": "#531f2c",
@@ -645,6 +652,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#4221d5",
 				"--pie-annotation-underline-dark": "#4221d5",
 				"--pie-annotation-yellow-highlight": "#fef4ca",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#d3f0e2",
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
@@ -716,6 +724,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#9c89ec",
 				"--pie-annotation-underline-dark": "#9c89ec",
 				"--pie-annotation-yellow-highlight": "#534600",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#1b3726",
 				"--pie-annotation-blue-highlight": "#003d66",
 				"--pie-annotation-pink-highlight": "#531f2c",
@@ -786,6 +795,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#4221d5",
 				"--pie-annotation-underline-dark": "#4221d5",
 				"--pie-annotation-yellow-highlight": "#fef4ca",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#d3f0e2",
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
@@ -857,6 +867,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#4221d5",
 				"--pie-annotation-underline-dark": "#4221d5",
 				"--pie-annotation-yellow-highlight": "#fef4ca",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#d3f0e2",
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
@@ -928,6 +939,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "#4221d5",
 				"--pie-annotation-underline-dark": "#4221d5",
 				"--pie-annotation-yellow-highlight": "#fef4ca",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#d3f0e2",
 				"--pie-annotation-blue-highlight": "#d3f0fb",
 				"--pie-annotation-pink-highlight": "#ffcfd7",
@@ -999,6 +1011,7 @@ const BUILT_IN_COLOR_SCHEMES: readonly BuiltInColorSchemeDefinition[] =
 				"--pie-annotation-underline": "var(--pie-primary)",
 				"--pie-annotation-underline-dark": "var(--pie-primary)",
 				"--pie-annotation-yellow-highlight": "#534600",
+				"--pie-highlight": "var(--pie-annotation-yellow-highlight)",
 				"--pie-annotation-green-highlight": "#1b3726",
 				"--pie-annotation-blue-highlight": "#003d66",
 				"--pie-annotation-pink-highlight": "#531f2c",
@@ -1308,6 +1321,13 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			role: "yellow annotation highlight text",
 		},
 		{
+			// Marked text keeps the page's own ink, so the fill carries the contrast.
+			foreground: "--pie-text",
+			background: "--pie-highlight",
+			minimum: 4.5,
+			role: "highlighted text",
+		},
+		{
 			foreground: "--pie-text",
 			background: "--pie-annotation-green-highlight",
 			minimum: 4.5,
@@ -1338,25 +1358,6 @@ export const PIE_THEME_CONTRAST_RELATIONSHIPS: readonly ThemeContrastRelationshi
 			role: "annotation toolbar boundary",
 		},
 	]);
-
-function channelLuminance(channel: number): number {
-	const value = channel / 255;
-	return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-}
-
-function luminance(color: Rgb): number {
-	return (
-		0.2126 * channelLuminance(color.r) +
-		0.7152 * channelLuminance(color.g) +
-		0.0722 * channelLuminance(color.b)
-	);
-}
-
-function contrastRatio(foreground: Rgb, background: Rgb): number {
-	const a = luminance(foreground);
-	const b = luminance(background);
-	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
 
 const TOKEN_REFERENCE = /^var\(\s*(--pie-[a-z0-9-]+)\s*\)$/i;
 

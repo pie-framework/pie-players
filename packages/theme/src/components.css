@@ -3,11 +3,12 @@
    ui/content-styles.ts).
 
    A rule applies inside a `[data-pie-content]` element only, which each player
-   sets on the root it renders content into. Several selectors are bare
-   (`h1`-`h6`, `table`, `th`, `.table`, `.center`), and unscoped they restyled
-   the host page around the player. `:where()` keeps each selector's
-   specificity, and a host that renders authored markup itself marks its
-   container with the attribute.
+   sets on the root it renders content into. Generic selectors (`h1`-`h6`,
+   `table`, `th`, `.table`, `.center`) are written as
+   `:where([data-pie-content]) <selector>`, because unscoped they restyled the
+   host page around the player. `:where()` keeps each selector's specificity,
+   and a host that renders authored markup itself marks its container with the
+   attribute.
 
    The exception is a rule whose selector requires a name only authored
    content carries: a KDS class (`kds-*`, `Kds*`), MathJax output (`mjx-*`,
@@ -17,7 +18,7 @@
    their KDS fractions, stacked fractions and MathJax glyph fixes there. The
    other legacy content classes (`.abs`, `.variable`, `.whole`, `.noprint`,
    `.passage-title` and the rest) are common words a host page can carry, so
-   they are confined like the bare element selectors. A rule that requires an
+   they are confined like the generic element selectors. A rule that requires an
    authored-colour marker stays document-wide for the same reason. The `:root`
    sentinel below and the `[data-color-scheme]` rule that captures a scheme's
    ink and page stay unscoped too.
@@ -28,7 +29,7 @@
    a white loading scrim are invisible or illegible the moment the surface is
    not white, and a host that only swaps the theme cannot reach them. Ink takes
    --pie-text (DaisyUI base-content, the one family guaranteed against the
-   surface), page-coloured fills take --pie-white, and one-step-off-the-page
+   surface), page-coloured fills take --pie-background, and one-step-off-the-page
    fills take --pie-background-dark. */
 :where([data-pie-content]) .pie-loading {
 	/* The Figma indigo is --pie-primary at 90%, so the ring follows the theme's
@@ -41,7 +42,7 @@
 	position: absolute;
 	height: 100%;
 	width: 100%;
-	background-color: var(--pie-white, #fff);
+	background-color: var(--pie-background, #fff);
 	bottom: 0;
 	left: 0;
 	right: 0;
@@ -612,7 +613,7 @@ b.frac {
 }
 
 .kds-verdana2t {
-	border: 1px solid var(--pie-white, white);
+	border: 1px solid var(--pie-background, white);
 	text-align: left;
 	text-decoration: none;
 	vertical-align: top;
@@ -622,7 +623,7 @@ b.frac {
 	vertical-align: top;
 	text-align: left;
 	text-decoration: none;
-	border: 1px solid var(--pie-white, white);
+	border: 1px solid var(--pie-background, white);
 }
 
 .kds-whole-number {
@@ -904,8 +905,11 @@ mjx-c.mjx-c27 {
 	border: 1px solid var(--pie-button-border, var(--pie-border, #c6c6c6));
 	border-radius: 50%;
 	background-color: var(
-		--pie-button-background-color,
-		var(--pie-button-bg, var(--pie-white, #fff))
+		--pie-tool-trigger-background,
+		var(
+			--pie-button-background-color,
+			var(--pie-button-bg, var(--pie-white, #fff))
+		)
 	);
 	color: var(--pie-button-color, var(--pie-text, #333));
 	font: inherit;

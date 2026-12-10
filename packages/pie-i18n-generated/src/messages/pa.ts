@@ -81,6 +81,7 @@ const pa = {
 		itemsRegionA11y: "ਸਵਾਲ",
 		sectionToolsA11y: "ਭਾਗ ਦੇ ਸਾਧਨ",
 		scrollDownA11y: "ਹੇਠਾਂ ਸਕ੍ਰੌਲ ਕਰੋ",
+		scrollableContentA11y: "ਸਕ੍ਰੌਲ ਹੋਣ ਵਾਲੀ ਸਮੱਗਰੀ",
 		resizePanels: "ਪੈਨਲਾਂ ਦਾ ਆਕਾਰ ਬਦਲੋ",
 		resizePassagesAndItemsA11y: "ਪਾਠ ਅਤੇ ਸਵਾਲਾਂ ਦੇ ਪੈਨਲਾਂ ਦਾ ਆਕਾਰ ਬਦਲੋ",
 		resizeMediaRegion: "ਮੀਡੀਆ ਖੇਤਰ ਦਾ ਆਕਾਰ ਬਦਲੋ",
@@ -474,6 +475,9 @@ const pa = {
 				pauseA11y: "ਪੜ੍ਹਾਈ ਠਹਿਰਾਓ",
 				resumeA11y: "ਪੜ੍ਹਾਈ ਜਾਰੀ ਰੱਖੋ",
 			},
+			spoken: {
+				answerBlank: "ਖ਼ਾਲੀ ਥਾਂ",
+			},
 		},
 		signLanguage: {
 			name: "ਇਸ਼ਾਰਾ ਭਾਸ਼ਾ",
@@ -607,6 +611,9 @@ const pa = {
 			inlineSpeedButtons: "ਇਨਲਾਈਨ ਗਤੀ ਬਟਨ",
 			resetToDefaults: "ਡਿਫ਼ੌਲਟ 'ਤੇ ਮੁੜ ਸੈੱਟ ਕਰੋ",
 			mathHighlighting: "ਗਣਿਤ ਹਾਈਲਾਈਟਿੰਗ",
+			answerBlanks: "ਉੱਤਰ ਲਈ ਖ਼ਾਲੀ ਥਾਂਵਾਂ",
+			answerBlanksSay: "“ਖ਼ਾਲੀ ਥਾਂ” ਕਹੋ",
+			answerBlanksPause: "ਸਿਰਫ਼ ਰੁਕੋ",
 			checkingAvailability: "ਉਪਲਬਧਤਾ ਦੀ ਜਾਂਚ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…",
 			recheck: "ਦੁਬਾਰਾ ਜਾਂਚ ਕਰੋ",
 			voice: "ਆਵਾਜ਼",

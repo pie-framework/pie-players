@@ -95,6 +95,7 @@ const fr = {
 		itemsRegionA11y: "Questions",
 		sectionToolsA11y: "Outils de la partie",
 		scrollDownA11y: "Défiler vers le bas",
+		scrollableContentA11y: "Contenu défilable",
 		resizePanels: "Redimensionner les panneaux",
 		resizePassagesAndItemsA11y:
 			"Redimensionner les panneaux des textes et des questions",
@@ -493,6 +494,9 @@ const fr = {
 				pauseA11y: "Mettre la lecture en pause",
 				resumeA11y: "Reprendre la lecture",
 			},
+			spoken: {
+				answerBlank: "espace vide",
+			},
 		},
 		signLanguage: {
 			name: "Langue des signes",
@@ -635,6 +639,9 @@ const fr = {
 			inlineSpeedButtons: "Boutons de vitesse en ligne",
 			resetToDefaults: "Rétablir les valeurs par défaut",
 			mathHighlighting: "Surlignage des formules",
+			answerBlanks: "Espaces de réponse",
+			answerBlanksSay: "Dire « espace vide »",
+			answerBlanksPause: "Pause seulement",
 			checkingAvailability: "Vérification de la disponibilité…",
 			recheck: "Revérifier",
 			voice: "Voix",

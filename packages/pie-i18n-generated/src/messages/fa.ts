@@ -82,6 +82,7 @@ const fa = {
 		itemsRegionA11y: "پرسش‌ها",
 		sectionToolsA11y: "ابزارهای بخش",
 		scrollDownA11y: "پیمایش به پایین",
+		scrollableContentA11y: "محتوای قابل پیمایش",
 		resizePanels: "تغییر اندازه پنل‌ها",
 		resizePassagesAndItemsA11y: "تغییر اندازه پنل‌های متن‌ها و پرسش‌ها",
 		resizeMediaRegion: "تغییر اندازه ناحیه رسانه",
@@ -472,6 +473,9 @@ const fa = {
 				pauseA11y: "توقف موقت خواندن",
 				resumeA11y: "ادامهٔ خواندن",
 			},
+			spoken: {
+				answerBlank: "جای خالی",
+			},
 		},
 		signLanguage: {
 			name: "زبان اشاره",
@@ -603,6 +607,9 @@ const fa = {
 			inlineSpeedButtons: "دکمه‌های سرعت درون‌خطی",
 			resetToDefaults: "بازنشانی به پیش‌فرض‌ها",
 			mathHighlighting: "برجسته‌سازی ریاضی",
+			answerBlanks: "جاهای خالی پاسخ",
+			answerBlanksSay: "گفتن «جای خالی»",
+			answerBlanksPause: "فقط مکث",
 			checkingAvailability: "در حال بررسی دسترس‌پذیری…",
 			recheck: "بررسی دوباره",
 			voice: "صدا",

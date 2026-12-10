@@ -93,6 +93,7 @@ const zh = {
 		itemsRegionA11y: "题目",
 		sectionToolsA11y: "部分工具",
 		scrollDownA11y: "向下滚动",
+		scrollableContentA11y: "可滚动内容",
 		resizePanels: "调整面板大小",
 		resizePassagesAndItemsA11y: "调整文章和题目面板的大小",
 		resizeMediaRegion: "调整媒体区域大小",
@@ -457,6 +458,9 @@ const zh = {
 				pauseA11y: "暂停朗读",
 				resumeA11y: "继续朗读",
 			},
+			spoken: {
+				answerBlank: "空格",
+			},
 		},
 		signLanguage: {
 			name: "手语",
@@ -587,6 +591,9 @@ const zh = {
 			inlineSpeedButtons: "内联速度按钮",
 			resetToDefaults: "恢复默认设置",
 			mathHighlighting: "公式高亮",
+			answerBlanks: "答题空格",
+			answerBlanksSay: "读出“空格”",
+			answerBlanksPause: "仅停顿",
 			checkingAvailability: "正在检查可用性…",
 			recheck: "重新检查",
 			voice: "音色",

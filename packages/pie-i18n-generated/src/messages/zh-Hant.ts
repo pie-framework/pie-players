@@ -80,6 +80,7 @@ const zhHant = {
 		itemsRegionA11y: "題目",
 		sectionToolsA11y: "題組工具",
 		scrollDownA11y: "向下捲動",
+		scrollableContentA11y: "可捲動內容",
 		resizePanels: "調整面板大小",
 		resizePassagesAndItemsA11y: "調整閱讀測驗與題目面板的大小",
 		resizeMediaRegion: "調整媒體區域大小",
@@ -457,6 +458,9 @@ const zhHant = {
 				pauseA11y: "暫停朗讀",
 				resumeA11y: "繼續朗讀",
 			},
+			spoken: {
+				answerBlank: "空格",
+			},
 		},
 		signLanguage: {
 			name: "手語",
@@ -586,6 +590,9 @@ const zhHant = {
 			inlineSpeedButtons: "內嵌速度按鈕",
 			resetToDefaults: "回復預設值",
 			mathHighlighting: "公式醒目提示",
+			answerBlanks: "答題空格",
+			answerBlanksSay: "讀出「空格」",
+			answerBlanksPause: "僅停頓",
 			checkingAvailability: "正在檢查可用性…",
 			recheck: "重新檢查",
 			voice: "語音",

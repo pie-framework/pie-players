@@ -837,6 +837,21 @@
 		"fallbackPolicy": "Canonical font scaling token used by PIE theme font-size utilities."
 	},
 	{
+		"name": "--pie-highlight",
+		"owner": "@pie-players/pie-theme",
+		"scope": "canonical-semantic",
+		"category": "surface",
+		"status": "active",
+		"schemeParticipation": "required",
+		"definedIn": [
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/theme/README.md"
+		],
+		"fallbackPolicy": "Canonical fill behind marked text that keeps the page's own ink, such as select-text's predefined tokens in authoring. Base Themes and color schemes set it to var(--pie-annotation-yellow-highlight), so it follows the yellow annotation fill, including a host palette's own and the fill a palette takes from its polarity. Hosts overriding it must keep it opaque and keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
+	},
+	{
 		"name": "--pie-incorrect",
 		"owner": "@pie-players/pie-theme",
 		"scope": "canonical-semantic",
@@ -1604,6 +1619,30 @@
 			"packages/tool-line-reader/README.md"
 		],
 		"fallbackPolicy": "Masking strength of the line reader's obscuring frame. A programme-level decision rather than a student one -- it sets how much surrounding context a test taker can still see -- so it is configured per deployment and the tool exposes no in-session control for it. Read as var() with a 0.8 default and never written inline by the component, so a host declaration wins without !important. Does not fall through any canonical token: this is unitless masking strength, not a palette value. Lowering it weakens the masking the tool exists to provide and invalidates the contrast figures recorded for --pie-tool-line-reader-frame-color, which were measured at the 0.8 default."
+	},
+	{
+		"name": "--pie-tool-trigger-background",
+		"owner": "@pie-players/pie-tool-tts-inline",
+		"scope": "component-public",
+		"category": "tool-trigger",
+		"status": "active",
+		"schemeParticipation": "optional",
+		"definedIn": [
+			"packages/tool-answer-eliminator/choice-toggle.ts",
+			"packages/assessment-toolkit/src/components/ItemToolBar.svelte",
+			"packages/section-player/src/components/shared/SectionItemsPane.svelte",
+			"packages/tool-calculator-shared/CalculatorInlineTool.svelte",
+			"packages/tool-tts-inline/tool-tts-inline.svelte",
+			"packages/theme/src/components.css"
+		],
+		"documentedIn": [
+			"packages/assessment-toolkit/README.md",
+			"packages/tool-tts-inline/README.md",
+			"packages/tool-calculator-inline-desmos/README.md",
+			"packages/tool-calculator-shared/README.md",
+			"packages/tool-answer-eliminator/README.md"
+		],
+		"fallbackPolicy": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 	},
 	{
 		"name": "--pie-tool-trigger-active-background",

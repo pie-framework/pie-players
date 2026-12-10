@@ -256,7 +256,9 @@ export const DAISYUI_PIE_TOKEN_MAP: readonly DaisyMappingEntry[] = [
 	basePair("--pie-tool-annotation-toolbar-border", LEGIBLE_NON_TEXT_MINIMUM),
 	direct("--pie-blue-grey-600", "base300"),
 	direct("--pie-blue-grey-900", "baseContent"),
-	direct("--pie-black", "neutralContent"),
+	// The ink, as every theme and scheme sets it. `neutral-content` is light on a light
+	// DaisyUI page, so shadows mixed from --pie-black rendered light there.
+	direct("--pie-black", "baseContent"),
 	direct("--pie-white", "base100"),
 	direct("--pie-button-bg", "base100"),
 	boundary("--pie-button-border", "base300"),

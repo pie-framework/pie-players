@@ -77,6 +77,7 @@ const vi = {
 		itemsRegionA11y: "Các câu hỏi",
 		sectionToolsA11y: "Công cụ của phần",
 		scrollDownA11y: "Cuộn xuống",
+		scrollableContentA11y: "Nội dung có thể cuộn",
 		resizePanels: "Điều chỉnh kích thước bảng",
 		resizePassagesAndItemsA11y: "Điều chỉnh kích thước bảng bài đọc và bảng câu hỏi",
 		resizeMediaRegion: "Điều chỉnh kích thước vùng đa phương tiện",
@@ -455,6 +456,9 @@ const vi = {
 				pauseA11y: "Tạm dừng bài đọc",
 				resumeA11y: "Tiếp tục bài đọc",
 			},
+			spoken: {
+				answerBlank: "chỗ trống",
+			},
 		},
 		signLanguage: {
 			name: "Ngôn ngữ ký hiệu",
@@ -587,6 +591,9 @@ const vi = {
 			inlineSpeedButtons: "Nút tốc độ nội tuyến",
 			resetToDefaults: "Đặt lại về mặc định",
 			mathHighlighting: "Tô sáng công thức",
+			answerBlanks: "Chỗ trống trả lời",
+			answerBlanksSay: "Đọc “chỗ trống”",
+			answerBlanksPause: "Chỉ ngắt nghỉ",
 			checkingAvailability: "Đang kiểm tra khả dụng…",
 			recheck: "Kiểm tra lại",
 			voice: "Giọng đọc",

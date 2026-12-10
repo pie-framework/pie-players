@@ -1,5 +1,47 @@
 # @pie-players/pie-default-tool-loaders
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- ced9cff: `ToolbarContext.ui.position` gives a tool the side its toolbar sits on. In a `right` item or passage toolbar the packaged text-to-speech registration opens its panel as `left-aligned`, beside the trigger, where the row and floating modes had covered the tools below it. The `left-aligned` panel opens toward the inline start: of the toolbar's direction when other tools share the trigger's row, and of its overlay boundary's direction (the card's) otherwise. A top bar under a right-to-left interface, and the rail of a right-to-left card, now open it to the trigger's right, where it had covered tools or dropped below the trigger. When a layout change moves the panel to the trigger's other side, focus inside the tool returns to the trigger.
+- Updated dependencies [268468c]
+- Updated dependencies [8fe3c83]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [44b7249]
+- Updated dependencies [fcefc87]
+- Updated dependencies [82df3be]
+- Updated dependencies [df00a99]
+- Updated dependencies [43397dd]
+- Updated dependencies [801fb61]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [2c47ede]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+  - @pie-players/pie-tool-annotation-toolbar@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/pie-tool-line-reader@1.0.0-beta.14
+  - @pie-players/pie-tool-ruler@1.0.0-beta.14
+  - @pie-players/pie-tool-protractor@1.0.0-beta.14
+  - @pie-players/pie-tool-magnifier@1.0.0-beta.14
+  - @pie-players/pie-tool-calculator-shared@1.0.0-beta.14
+  - @pie-players/pie-tool-graph@1.0.0-beta.14
+  - @pie-players/tts-client-server@1.0.0-beta.14
+  - @pie-players/pie-tool-answer-eliminator@1.0.0-beta.14
+  - @pie-players/pie-tool-tts-inline@1.0.0-beta.14
+  - @pie-players/pie-tool-dictionary@1.0.0-beta.14
+  - @pie-players/pie-tool-periodic-table@1.0.0-beta.14
+  - @pie-players/pie-tool-picture-dictionary@1.0.0-beta.14
+  - @pie-players/pie-tool-theme@1.0.0-beta.14
+  - @pie-players/pie-calculator-desmos@1.0.0-beta.14
+  - @pie-players/pie-calculator-geogebra@1.0.0-beta.14
+  - @pie-players/pie-calculator@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

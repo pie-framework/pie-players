@@ -1,5 +1,17 @@
 # @pie-players/tts-server-sc
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/tts-server-core@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

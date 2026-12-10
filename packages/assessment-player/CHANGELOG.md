@@ -1,5 +1,34 @@
 # @pie-players/pie-assessment-player
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 2c47ede: `<pie-assessment-player-default>` no longer overflows the stack when a host assigns a `session` that refers to itself: the player resumes from it, and an echo of it is a no-op, as with any other session. The echo check also compares a `Date` or a `Map` in a session by identity, where it used to count any two as equal. `cloneDeep` in `@pie-players/pie-players-shared/object` now copies a value that contains itself with the same cycle; a value reached by two paths that are not a cycle is still copied once for each path.
+
+  `@pie-players/pie-players-shared` adds the helpers the packages had each copied: `structurallyEqual` (cycle-safe equality for plain data, with an option to tell a key holding `undefined` from an absent one) and `cloneSnapshot` (a copy that never throws) on `/object`, and `escapeMarkupText` and `escapeMarkupAttribute` on `/security` and the root. The assessment toolkit, the item list, the item player, the section player, the magnifier and the event and session debuggers use them in place of their own copies, without a change in behaviour.
+- Updated dependencies [268468c]
+- Updated dependencies [7a7479c]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [44b7249]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [801fb61]
+- Updated dependencies [1b772be]
+- Updated dependencies [43c71db]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4b4386d]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+  - @pie-players/pie-section-player@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

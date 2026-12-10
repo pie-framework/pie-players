@@ -1,5 +1,23 @@
 # @pie-players/demo-ui
 
+## 0.1.3-beta.14
+
+### Patch Changes
+
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [3e13cfc]
+- Updated dependencies [43397dd]
+- Updated dependencies [8f89743]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4b4386d]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/pie-item-player@1.0.0-beta.14
+  - @pie-players/tts-server-core@1.0.0-beta.14
+  - @pie-players/tts-server-google@1.0.0-beta.14
+  - @pie-players/tts-server-polly@1.0.0-beta.14
+
 ## 0.1.3-beta.13
 
 ### Patch Changes

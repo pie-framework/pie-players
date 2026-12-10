@@ -17,7 +17,8 @@ afterEach(() => {
 	for (const element of roots.splice(0)) element.remove();
 });
 
-// Speaks an equation's tokens as written, so a test reads which parts were spoken.
+// Speaks an equation's tokens as written, and space as a speech engine does,
+// "empty", so a test reads which parts were spoken.
 const chunksOf = async (markup: string) => {
 	const root = document.createElement("div");
 	root.innerHTML = markup;
@@ -28,7 +29,9 @@ const chunksOf = async (markup: string) => {
 		const math = new DOMParser().parseFromString(chunk.mathml, "application/xml");
 		const tokens = Array.from(math.getElementsByTagName("*"))
 			.filter((element) => element.children.length === 0)
-			.map((element) => element.textContent?.trim())
+			.map((element) =>
+				element.localName === "mspace" ? "empty" : element.textContent?.trim(),
+			)
 			.filter(Boolean);
 		return {
 			speechText: tokens.length ? tokens.join(" ") : "empty",
@@ -82,15 +85,27 @@ describe("answer blanks math draws as boxes", () => {
 		]);
 	});
 
-	test("leaves a box inside a term unread, without a pause", async () => {
+	test("reads a box inside a term as empty, unnamed and without a pause", async () => {
 		expect(
 			await chunksOf(
 				"<p>So <math><mfrac><mi>□</mi><mn>4</mn></mfrac><mo>+</mo><mn>1</mn></math> holds.</p>",
 			),
 		).toEqual([
 			["So", 0],
-			["4 + 1", 0],
+			["empty 4 + 1", 0],
 			["holds.", 0],
+		]);
+	});
+
+	test("reads math holding only boxes inside a term", async () => {
+		expect(
+			await chunksOf(
+				"<p>Write <math><mfrac><mi>□</mi><mi>□</mi></mfrac></math> in lowest terms.</p>",
+			),
+		).toEqual([
+			["Write", 0],
+			["empty empty", 0],
+			["in lowest terms.", 0],
 		]);
 	});
 

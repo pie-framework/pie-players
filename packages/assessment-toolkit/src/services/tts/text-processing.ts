@@ -168,6 +168,8 @@ export const isShownInPlaceOfLabel = (
 	element: Element,
 	{ beforeTypesetting = false }: { beforeTypesetting?: boolean } = {},
 ): boolean => {
+	// MathJax hides its own drawing inside the math it renders.
+	if (element.parentElement?.closest?.(MATH_ELEMENTS)) return false;
 	let outermost = element;
 	for (
 		let ancestor = element.parentElement;
@@ -179,7 +181,6 @@ export const isShownInPlaceOfLabel = (
 	if (outermost !== element) {
 		return isShownInPlaceOfLabel(outermost, { beforeTypesetting });
 	}
-	if (element.closest?.("math, mjx-container")) return false;
 	const labelsText = (labelled: Element | null): labelled is Element => {
 		if (!labelled?.getAttribute?.("aria-label")?.trim()) return false;
 		const role = labelled.getAttribute("role");
@@ -202,11 +203,15 @@ export const isShownInPlaceOfLabel = (
 				sibling.getAttribute("aria-hidden") !== "true" &&
 				isScreenReaderAlternate(sibling),
 		) &&
-		(!!flatQuerySelector(element, "math, mjx-container") ||
+		(!!element.matches?.(MATH_ELEMENTS) ||
+			!!flatQuerySelector(element, MATH_ELEMENTS) ||
 			(beforeTypesetting && holdsTeX(element)) ||
 			drawnGapRunsOf(shownTextOf(element)).length > 0)
 	);
 };
+
+/** Math as a page renders it, natively or typeset by MathJax. */
+const MATH_ELEMENTS = "math, [data-mathml], .MathJax, mjx-container";
 
 /** Whether `element` holds math authored as TeX, which typesetting renders. */
 const holdsTeX = (element: Element): boolean =>

@@ -342,8 +342,11 @@ text outside alternates read as written.
   underscores or dashes and punctuation draws a gap, as in
   `<span aria-hidden="true">——</span>` beside
   `<span class="sr-only">(blank)</span>`; one mark there is a sign, read by its
-  alternate. A blank drawn otherwise, such as by a border, pauses when it
-  carries `data-tts-break-ms`.
+  alternate. Hidden text that shows more than a gap, such as
+  `<span aria-hidden="true">5 + ___ = 8</span>`, is content: an `sr-only`
+  alternate beside it is read in its place, as for any other text. A blank
+  drawn otherwise, such as by a border, pauses when it carries
+  `data-tts-break-ms`.
 - **A box in math pauses.** Math draws a blank as a box: `\square`, `\Box`,
   `□`, `▭`, `⬜`, `☐`, `▢`, `◽`, `⬚`, or `menclose notation="box"` around nothing
   or `?`. Unicode classes boxes as symbols like any other, so these are listed.
@@ -355,7 +358,8 @@ text outside alternates read as written.
   read-aloud speaks the math before it, pauses 600 ms and speaks the rest, and
   the equation highlights whole. When the speech engine cannot read a part, the
   equation is read whole. A blank deeper in, such as a fraction's
-  numerator, goes unspoken without a pause.
+  numerator, cannot be cut at: it reads as the speech engine's own "empty",
+  in its language, and is never named.
   Neither says the box's name ("white medium square"). Text in math that is
   only space, such as TeX's `\ `, goes unspoken; a speech engine reads it as
   "empty".

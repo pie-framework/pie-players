@@ -79,9 +79,10 @@ const MAY_NEED_PREPARING = new RegExp(
 /**
  * `mathml` as read-aloud speaks it, cut at each blank among its terms, so
  * read-aloud pauses there as at a blank drawn in text; null when it needs no
- * change. A blank deeper in, such as a fraction's numerator, cannot be cut at
- * and goes unspoken, without a pause. So does text that is only space, such as
- * TeX's `\ `, which a speech engine reads as "empty".
+ * change. A blank deeper in, such as a fraction's numerator, cannot be cut at:
+ * it reads as the speech engine's "empty", unnamed. Text that is only space,
+ * such as TeX's `\ `, which a speech engine also reads as "empty", goes
+ * unspoken.
  */
 export const speakableMathPartsOf = (
 	mathml: string,
@@ -103,10 +104,19 @@ export const speakableMathPartsOf = (
 			(nameOf(element) === "mtext" && !element.textContent?.trim()),
 	);
 	if (unspoken.length === 0 && blanks.length === 0) return null;
+	// A blank deeper in reads as the speech engine's own "empty", in its
+	// language; nothing in its place reads "denominator equals 1".
+	const placeholders: Element[] = [];
 	for (const element of unspoken) {
-		if (element.isConnected) {
+		if (!element.isConnected) continue;
+		if (nameOf(element) === "mtext" && !element.textContent?.trim()) {
 			element.replaceWith(parsed.createElementNS(math.namespaceURI, "mrow"));
+			continue;
 		}
+		const placeholder = parsed.createElementNS(math.namespaceURI, "mspace");
+		placeholder.setAttribute("width", "1em");
+		element.replaceWith(placeholder);
+		placeholders.push(placeholder);
 	}
 	const serializer = new XMLSerializer();
 	const open = serializer
@@ -116,7 +126,10 @@ export const speakableMathPartsOf = (
 	let terms: Element[] = [];
 	// Terms that show no text, such as spacing, have nothing to say.
 	const flush = () => {
-		if (!terms.some((term) => term.textContent?.trim())) {
+		const speaks = (term: Element) =>
+			!!term.textContent?.trim() ||
+			placeholders.some((placeholder) => term.contains(placeholder));
+		if (!terms.some(speaks)) {
 			terms = [];
 			return;
 		}

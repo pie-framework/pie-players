@@ -364,6 +364,22 @@ describe("screen-reader alternates in read-aloud", () => {
 		expect(textOf(root)).toBe("Which word is ?");
 	});
 
+	test.each([
+		[
+			"beside a label",
+			'<span aria-label="blank equals 20 minus 12"></span><math aria-hidden="true"><mi>n</mi><mo>=</mo><mn>20</mn><mo>-</mo><mn>12</mn></math>',
+		],
+		[
+			"inside a label",
+			'<span role="text" aria-label="blank equals 20 minus 12"><math aria-hidden="true"><mi>n</mi><mo>=</mo><mn>20</mn><mo>-</mo><mn>12</mn></math></span>',
+		],
+	])("reads math hidden itself %s as math", (_form, equation) => {
+		const root = render(`<p>Solve ${equation}.</p>`);
+		expect(collectMathAwareTextAndMap(root).visibleText).toBe(
+			"Solve n=20-12.",
+		);
+	});
+
 	test("reads math labelled for screen readers as math", () => {
 		const root = render(
 			'<p>Solve <span aria-label="blank equals 20 minus 12"></span><span aria-hidden="true"><math><mi>n</mi><mo>=</mo><mn>20</mn><mo>-</mo><mn>12</mn></math></span>.</p>',

@@ -151,7 +151,13 @@ owns the scheme:
 2. **Host chrome aliased to PIE.** The alias block from
    [Token namespaces](#token-namespaces), gated on `[data-color-scheme]`, points
    the chrome's own tokens at `--pie-*`. Its selector outranks the rules that set
-   those tokens, or matches their specificity and loads after them.
+   those tokens, or matches their specificity and loads after them. The page
+   background is chrome too, and it goes on the root:
+   `html[data-color-scheme] { background: var(--pie-background); }`. A root
+   background covers the whole scrollable page, while a container's stops at its
+   own box, so content that grows past a viewport-high container shows the
+   host's own page color below it. A root background that already reads an
+   aliased token, as DaisyUI's `:root` rule does, needs no rule of its own.
 3. **The host's own switcher.** The host's control sets `scheme` on that element,
    from the options `listPieColorSchemes()` lists:
 

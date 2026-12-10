@@ -65,6 +65,18 @@ against. The sync script patches two sites: the tag passed to the
 `.nds-icon-button__icon`, modifiers) stay upstream's, and so do the export path
 and file names.
 
+## Colour hooks
+
+The button reads its colours from NDS hooks: `--color-interactive-blue`,
+`--color-primary-white`, `--color-primary-black`, `--color-new-gray` and
+`--color-focus-blue`. The sync script puts each hook's fallback through the
+`--pie-*` chain consumers bridge it to, ahead of upstream's literal:
+`--pie-button-color` then `--pie-text`, `--pie-button-bg` then `--pie-white`,
+`--pie-text`, `--pie-background-dark` and `--pie-button-focus-outline`. A
+consumer that bridges none of them still gets a themed button, and a consumer's
+own bridge still wins. The danger variant's `--color-website-red` keeps
+upstream's red: no consumer uses that variant.
+
 Upstream's `defineElement` skips a tag that is already defined (with a console
 warning), so registration is idempotent without a patch. It still contains the
 literal `customElements.define(` token, so this file is allow-listed in
@@ -116,8 +128,9 @@ bun run sync:nds-icon-button -- --source <path to the checkout> [--ref vX.Y.Z]
 that tag through `git archive`, so the checkout's working tree is untouched, and
 it neither installs nor runs anything from it: the component's TypeScript is
 compiled with this repository's Vite and the `lit` that `players-shared` pins.
-It then applies the patches above, failing if either target is missing or
-duplicated, and rewrites the provenance rows. After a sync:
+It then applies the patches above, failing if a target is missing or duplicated
+or a colour hook is read a different number of times, and rewrites the
+provenance rows. After a sync:
 
 1. Update `nds-icon-button.d.ts` for any property upstream added or removed.
 2. Rebuild the consumers (`assessment-toolkit`, `tool-tts-inline`,

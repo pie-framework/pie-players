@@ -58,6 +58,9 @@ export const browserFallbackConfig = (
 	if (config.mathTokenHighlighting !== undefined) {
 		fallback.mathTokenHighlighting = config.mathTokenHighlighting;
 	}
+	if (config.answerBlanks !== undefined) {
+		fallback.answerBlanks = config.answerBlanks;
+	}
 	const options = config.providerOptions;
 	if (options && typeof options === "object") {
 		const portable: Record<string, unknown> = {};

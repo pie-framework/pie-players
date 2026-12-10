@@ -82,6 +82,11 @@ export const assembleGeneratedSpeech = async (args: {
 	/** Request SRE SSML per math equation (used by the SSML playback format). */
 	produceSsml?: boolean;
 	resolveMathSpeech?: MathSpeechResolver;
+	/**
+	 * The word said for an answer blank, between two pauses; null or omitted
+	 * pauses alone.
+	 */
+	answerBlankWord?: string | null;
 }): Promise<AssembledSpeech> => {
 	const resolveMathSpeech = args.resolveMathSpeech ?? defaultMathSpeechResolver;
 	const loadSre = createReadSreLoad(args.mathSpeech);
@@ -178,6 +183,21 @@ export const assembleGeneratedSpeech = async (args: {
 					if (!("mathml" in part) || !generated) {
 						const previous = segments[segments.length - 1]?.segment;
 						if (previous) previous.pauseMsAfter = DRAWN_BLANK_BREAK_MS;
+						if (!args.answerBlankWord) return;
+						// The word stands for a part of the equation, which highlights whole.
+						segments.push({
+							sourceChunkIndex: index,
+							segment: {
+								kind: "math",
+								spokenText: args.answerBlankWord,
+								mathml: chunk.mathml,
+								fallbackText: chunk.fallbackText,
+								visibleSpan,
+								usedFallback: false,
+								pauseMsAfter: DRAWN_BLANK_BREAK_MS,
+							},
+						});
+						speechParts.push(args.answerBlankWord);
 						return;
 					}
 					segments.push({

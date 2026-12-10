@@ -484,11 +484,28 @@ export const speakableTextOf = (textNode: Text): string => {
 };
 
 /**
- * The pause read-aloud takes at an answer blank it sees drawn: as long as an
- * empty answer blank's `data-tts-break-ms`. A screen reader says the blank's
- * label, such as `(blank)`; read-aloud says neither the label nor the marks.
+ * The pause read-aloud takes at an answer blank it sees drawn, before and
+ * after the word it says for it: as long as an empty answer blank's
+ * `data-tts-break-ms`. A screen reader says the blank's label, such as
+ * `(blank)`; read-aloud says neither the label nor the marks.
  */
 export const DRAWN_BLANK_BREAK_MS = 600;
+
+/**
+ * The word read-aloud says for an answer blank, by primary language: the one
+ * consortium read-aloud guidelines use, "blank" (Smarter Balanced, New
+ * Meridian, Pennsylvania), and the one Spanish content's screen-reader labels
+ * use. A language not listed pauses without a word.
+ */
+const ANSWER_BLANK_WORDS: Readonly<Record<string, string>> = {
+	en: "blank",
+	es: "espacio en blanco",
+};
+
+/** The word read-aloud says for an answer blank in `locale`, or null for none. */
+export const answerBlankWordOf = (locale: string): string | null =>
+	ANSWER_BLANK_WORDS[locale.trim().toLowerCase().split(/[-_]/)[0] ?? ""] ??
+	null;
 
 /**
  * Whether `element` is a drawn gap hidden from assistive technology:
@@ -881,24 +898,28 @@ export const explicitBreakMsOf = (element: Element): number | null => {
 };
 
 /**
- * The pause `element` stands for when it holds no spoken text: its
- * `data-tts-break-ms`, such as an empty answer blank's, or the pause of an
- * answer blank drawn hidden from assistive technology. Null when it is no such
- * pause, or is hidden or suppressed.
+ * The pause `element` stands for when it holds no spoken text, and whether it
+ * is an answer blank: its `data-tts-break-ms`, an authored pause, which
+ * `data-tts-blank` marks an answer blank, as an interaction's empty response
+ * slot is; or the pause of an answer blank drawn as a line under space or
+ * hidden from assistive technology. Null when it is no such pause, or is
+ * hidden or suppressed.
  */
-export const silentBreakMsOf = (
+export const silentBreakOf = (
 	element: Element,
 	root: Element,
-): number | null => {
+): { ms: number; blank: boolean } | null => {
 	const explicit = explicitBreakMsOf(element);
-	if (explicit !== null) {
+	const marked = element.hasAttribute?.("data-tts-blank") ?? false;
+	if (explicit !== null || marked) {
 		return isNodeExcludedFromSpeech(element, root) ||
 			holdsSpokenText(element, root)
 			? null
-			: explicit;
+			: { ms: explicit ?? DRAWN_BLANK_BREAK_MS, blank: marked };
 	}
+	const blank = { ms: DRAWN_BLANK_BREAK_MS, blank: true };
 	if (isLineUnderSpace(element)) {
-		return isNodeExcludedFromSpeech(element, root) ? null : DRAWN_BLANK_BREAK_MS;
+		return isNodeExcludedFromSpeech(element, root) ? null : blank;
 	}
 	if (!isHiddenDrawnGap(element)) return null;
 	// The gap is hidden from assistive technology on purpose; what hides it from
@@ -907,9 +928,13 @@ export const silentBreakMsOf = (
 	return parent &&
 		!isNodeExcludedFromSpeech(parent, root) &&
 		!isNodeSuppressedForTTS(element, root)
-		? DRAWN_BLANK_BREAK_MS
+		? blank
 		: null;
 };
+
+/** The pause {@link silentBreakOf} finds, in milliseconds, or null. */
+export const silentBreakMsOf = (element: Element, root: Element): number | null =>
+	silentBreakOf(element, root)?.ms ?? null;
 
 /** Whether `element` holds text read-aloud speaks. */
 export const holdsSpokenText = (element: Element, root: Element): boolean => {
@@ -942,6 +967,8 @@ export type FlatTreeBreakEntry<TNode extends Node> = {
 	node: TNode;
 	afterLineBreak: boolean;
 	breakMsBefore: number;
+	/** How many answer blanks the content draws stand before the node. */
+	blanksBefore: number;
 };
 
 /**
@@ -975,15 +1002,18 @@ export function flatTreeTextNodesWithBreaks(
 	const entries: Array<FlatTreeBreakEntry<Text | Element>> = [];
 	let afterLineBreak = false;
 	let breakMsBefore = 0;
+	let blanksBefore = 0;
 	walkFlatTree(root, (node) => {
 		if (node.nodeType === 3 || atoms?.has(node as Element)) {
 			entries.push({
 				node: node as Text | Element,
 				afterLineBreak,
 				breakMsBefore,
+				blanksBefore,
 			});
 			afterLineBreak = false;
 			breakMsBefore = 0;
+			blanksBefore = 0;
 			return node.nodeType === 3 ? undefined : "skip";
 		}
 		if (node.nodeType !== 1) return undefined;
@@ -991,9 +1021,10 @@ export function flatTreeTextNodesWithBreaks(
 			if (!isNodeExcludedFromSpeech(node, root)) afterLineBreak = true;
 			return undefined;
 		}
-		const breakMs = silentBreakMsOf(node as Element, root);
-		if (breakMs !== null) {
-			breakMsBefore = Math.max(breakMsBefore, breakMs);
+		const silent = silentBreakOf(node as Element, root);
+		if (silent !== null) {
+			breakMsBefore = Math.max(breakMsBefore, silent.ms);
+			if (silent.blank) blanksBefore++;
 			return "skip";
 		}
 		return undefined;

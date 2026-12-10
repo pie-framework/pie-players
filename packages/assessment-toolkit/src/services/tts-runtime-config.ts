@@ -124,6 +124,16 @@ export interface TTSRuntimeSettings {
 	 */
 	mathTokenHighlighting?: boolean;
 	/**
+	 * How read-aloud reads an answer blank the content draws, such as `___` or a
+	 * box in an equation: `"say"` says "blank" between two pauses, as
+	 * consortium read-aloud guidelines do, in a language read-aloud has the word
+	 * for, and pauses alone in any other; `"pause"` pauses alone, as the
+	 * Smarter Balanced guidelines do for a listener who sees the item.
+	 *
+	 * @default "say"
+	 */
+	answerBlanks?: "say" | "pause";
+	/**
 	 * Speech Rule Engine options for generated MathML speech. Hosts can use these
 	 * to tune SRE itself (for example ClearSpeak ImpliedTimes/Paren preferences)
 	 * instead of relying on toolkit-specific speech rewrites.
@@ -397,7 +407,12 @@ export const resolveTTSBackend = (
  */
 export type RuntimeTTSConfig = Pick<
 	ToolkitTTSConfig,
-	"voice" | "rate" | "pitch" | "providerOptions" | "mathTokenHighlighting"
+	| "voice"
+	| "rate"
+	| "pitch"
+	| "providerOptions"
+	| "mathTokenHighlighting"
+	| "answerBlanks"
 > &
 	Pick<
 		TTSRuntimeSettings,
@@ -474,9 +489,13 @@ export const buildRuntimeTTSConfig = (
 		...(typeof config.mathTokenHighlighting === "boolean"
 			? { mathTokenHighlighting: config.mathTokenHighlighting }
 			: {}),
+		// Read by the speech plan, like `mathTokenHighlighting`.
+		...(config.answerBlanks === "say" || config.answerBlanks === "pause"
+			? { answerBlanks: config.answerBlanks }
+			: {}),
 	};
-	// The server adapter owns these fields, `mathTokenHighlighting` aside, which
-	// is the toolkit's. Picking them from its config type fails the build when a
+	// The server adapter owns these fields, `mathTokenHighlighting` and
+	// `answerBlanks` aside, which are the toolkit's. Picking them from its config type fails the build when a
 	// forwarded field is renamed there or typed differently. The adapter is only
 	// a dev dependency here, so it is named only in this body, which declaration
 	// emit leaves out (ADR 0002).
@@ -485,7 +504,7 @@ export const buildRuntimeTTSConfig = (
 	return runtimeConfig satisfies Partial<
 		Pick<
 			ServerTTSProviderConfig,
-			Exclude<keyof RuntimeTTSConfig, "mathTokenHighlighting">
+			Exclude<keyof RuntimeTTSConfig, "mathTokenHighlighting" | "answerBlanks">
 		>
 	>;
 };

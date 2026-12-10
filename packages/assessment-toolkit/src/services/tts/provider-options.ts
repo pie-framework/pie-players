@@ -51,4 +51,14 @@ export interface ToolkitTTSConfig extends TTSConfig {
 	 * @default true
 	 */
 	mathTokenHighlighting?: boolean;
+	/**
+	 * How read-aloud reads an answer blank the content draws, such as `___` or a
+	 * box in an equation: `"say"` says "blank" between two pauses, as
+	 * consortium read-aloud guidelines do, in a language read-aloud has the word
+	 * for, and pauses alone in any other; `"pause"` pauses alone, as the
+	 * Smarter Balanced guidelines do for a listener who sees the item.
+	 *
+	 * @default "say"
+	 */
+	answerBlanks?: "say" | "pause";
 }

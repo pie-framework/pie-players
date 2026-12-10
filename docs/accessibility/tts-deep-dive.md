@@ -277,7 +277,9 @@ an empty blank beside a token gap, pause once, for the longer time.
 `data-tts-break-ms="600"` on an element that holds spoken text pauses where that
 text begins, as a block does. On an element with no spoken text, such as an
 empty answer blank whose only text is its screen-reader label, it pauses at the
-first word after it. Closing punctuation right after it is spoken before the
+first word after it. `data-tts-blank` on such an element, as on an interaction's
+empty response slot, makes it an answer blank, read as a drawn gap is, below;
+it pauses 600 ms when it sets no `data-tts-break-ms`. Closing punctuation right after it is spoken before the
 pause, and punctuation alone between two such elements joins the segment
 before it. A block holding only a mark, such as an answer choice `?`, keeps its
 own segment and the pause before it. A pause at
@@ -285,8 +287,12 @@ the start or end of the text has nothing to separate and drops. A hidden or
 suppressed element adds no pause. A gap drawn in text, such as `_____`, `---`
 or `( )`, pauses for 600 ms the same way, its marks and any screen-reader label
 unspoken; inside a text node, the pause falls where the speech resumes after
-it. The [catalogs integration guide](./accessibility-catalogs-integration-guide.md)
-defines a drawn gap.
+it. By default read-aloud then says "blank", in its own segment, which
+highlights nothing, and pauses again; the closing punctuation is said with the
+word, and a blank at the start or end of the text keeps its word. The
+`answerBlanks: "pause"` setting of the `textToSpeech` tool config leaves the
+pause alone. The [catalogs integration guide](./accessibility-catalogs-integration-guide.md)
+defines a drawn gap and the word in each language.
 
 ## Authored Content-Provided TTS
 

@@ -20,15 +20,22 @@ afterEach(() => {
 // Speaks an equation's tokens as written, and space as a speech engine does,
 // "empty" or, in a language with no word for it, nothing, so a test reads
 // which parts were spoken.
+// Pauses at a blank, as these suites place it; naming it, the default, adds a
+// word after the pause, which "naming answer blanks" reads.
 const chunksOf = async (
 	markup: string,
-	{ empty = "empty" }: { empty?: string } = {},
+	{
+		empty = "empty",
+		answerBlanks = "pause",
+		language = "en-US",
+	}: { empty?: string; answerBlanks?: "say" | "pause"; language?: string } = {},
 ) => {
 	const root = document.createElement("div");
 	root.innerHTML = markup;
 	document.body.append(root);
 	roots.push(root);
 	const service = new TTSService() as any;
+	service.ttsConfig = { answerBlanks };
 	service.generatedMathSpeechResolver = async (chunk: { mathml: string }) => {
 		const math = new DOMParser().parseFromString(chunk.mathml, "application/xml");
 		const tokens = Array.from(math.getElementsByTagName("*"))
@@ -43,7 +50,7 @@ const chunksOf = async (
 			usedFallback: false,
 		};
 	};
-	const resolved = await service.resolveGeneratedSpeechContent(root, "", "en-US");
+	const resolved = await service.resolveGeneratedSpeechContent(root, "", language);
 	return resolved.speechChunks.map((chunk: any) => [
 		chunk.speechText,
 		chunk.pauseMsAfter ?? 0,
@@ -331,6 +338,65 @@ describe("answer blanks math draws as boxes", () => {
 				'<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><menclose notation="longdiv"><mn>4</mn></menclose></math>',
 			),
 		).toBeNull();
+	});
+});
+
+describe("naming answer blanks math draws", () => {
+	const say = { answerBlanks: "say" as const };
+
+	test("says blank between two pauses where the equation is cut", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math> holds.</p>",
+				say,
+			),
+		).toEqual([
+			["So", 0],
+			["3 +", 600],
+			["blank", 600],
+			["= 5", 0],
+			["holds.", 0],
+		]);
+	});
+
+	test("says a blank that ends the text", async () => {
+		expect(
+			await chunksOf(
+				"<p><math><mn>15</mn><mo>-</mo><mn>7</mn><mo>=</mo><mi>⬜</mi></math></p>",
+				say,
+			),
+		).toEqual([
+			["15 - 7 =", 600],
+			["blank", 0],
+		]);
+	});
+
+	test("says the word in the content's language", async () => {
+		expect(
+			await chunksOf(
+				'<p lang="es">Así <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math>.</p>',
+				{ ...say, language: "es-ES" },
+			),
+		).toContainEqual(["espacio en blanco", 600]);
+	});
+
+	test("highlights the equation while the word plays", async () => {
+		const root = document.createElement("div");
+		root.innerHTML =
+			"<p>So <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math> holds.</p>";
+		document.body.append(root);
+		roots.push(root);
+		const service = new TTSService() as any;
+		service.generatedMathSpeechResolver = async () => ({
+			speechText: "3 plus",
+			usedMathSpeech: true,
+			usedFallback: false,
+		});
+		const resolved = await service.resolveGeneratedSpeechContent(root, "", "en-US");
+		const word = resolved.speechChunks.find(
+			(chunk: any) => chunk.speechText === "blank",
+		);
+		expect(word?.regionElement).toBe(root.querySelector("math"));
 	});
 });
 

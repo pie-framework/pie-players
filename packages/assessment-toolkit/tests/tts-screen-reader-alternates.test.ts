@@ -66,10 +66,21 @@ const textOf = (root: Element): string => {
 	).text;
 };
 
-const speechPlanOf = (root: Element): TTSSpeechSegment[] => {
-	const service = new TTSService();
+// These suites place the pause an answer blank takes; naming the blank, the
+// default, adds a word after it, which "naming answer blanks" reads.
+const pausingAtBlanks = (): any => {
+	const service = new TTSService() as any;
+	service.ttsConfig = { answerBlanks: "pause" };
+	return service;
+};
+
+const speechPlanOf = (
+	root: Element,
+	service: any = pausingAtBlanks(),
+	language = "en-US",
+): TTSSpeechSegment[] => {
 	const text = textOf(root);
-	return (service as any).createSpeechPlan(root, text, 0, "en-US");
+	return service.createSpeechPlan(root, text, 0, language);
 };
 
 describe("screen-reader alternates in read-aloud", () => {
@@ -278,7 +289,7 @@ describe("screen-reader alternates in read-aloud", () => {
 	});
 
 	test("pauses at a drawn gap between chunks of content with math", async () => {
-		const service = new TTSService() as any;
+		const service = pausingAtBlanks();
 		service.generatedMathSpeechResolver = async () => ({
 			speechText: "x",
 			usedMathSpeech: true,
@@ -607,5 +618,153 @@ describe("whether content that is only answer blanks has anything to read", () =
 
 	test("reads words beside a gap", () => {
 		expect(hasSpokenContent(itemPrompting("<p>I have a ____.</p>"))).toBe(true);
+	});
+});
+
+describe("naming answer blanks", () => {
+	const naming = (): any => new TTSService() as any;
+	const planOf = (markup: string, language = "en-US") =>
+		speechPlanOf(render(markup), naming(), language).map((segment) => [
+			segment.text,
+			segment.pauseMsAfter ?? 0,
+		]);
+
+	test("says blank between two pauses, as read-aloud guidelines read one", () => {
+		expect(planOf("<p>I have a ___ of shoes.</p>")).toEqual([
+			["I have a", 600],
+			["blank", 600],
+			["of shoes.", 0],
+		]);
+	});
+
+	test.each([
+		["hidden beside its label", `<p>I have a <span aria-hidden="true">____</span><span class="sr-only">(Blank)</span> of shoes.</p>`],
+		["as a line under space", "<p>I have a <u>&nbsp;&nbsp;&nbsp;</u> of shoes.</p>"],
+		["split by markup", "<p>I have a __<b>_</b> of shoes.</p>"],
+		["ending a text node", "<p>I have a <i>red ___</i> of shoes.</p>"],
+	])("says blank once for a blank drawn %s", (_form, markup) => {
+		expect(
+			planOf(markup)
+				.map(([text]) => text)
+				.filter((text) => text === "blank"),
+		).toEqual(["blank"]);
+	});
+
+	test("says the punctuation closing a blank with its word", () => {
+		expect(planOf("<p>She went ___. Then home.</p>")).toEqual([
+			["She went", 600],
+			["blank.", 600],
+			["Then home.", 0],
+		]);
+	});
+
+	test("says a blank that starts or ends the text", () => {
+		expect(planOf("<p>___ is red.</p>")).toEqual([
+			["blank", 600],
+			["is red.", 0],
+		]);
+		expect(planOf("<p>The answer is ___</p>")).toEqual([
+			["The answer is", 600],
+			["blank", 0],
+		]);
+	});
+
+	test("says each of several blanks", () => {
+		expect(planOf("<p>A ___, ___ and ___.</p>").map(([text]) => text)).toEqual([
+			"A",
+			"blank,",
+			"blank",
+			"and",
+			"blank.",
+		]);
+	});
+
+	test("says the word in the content's language, and pauses alone in one it has none for", () => {
+		expect(planOf("<p>Tengo un ___ de zapatos.</p>", "es-ES")).toEqual([
+			["Tengo un", 600],
+			["espacio en blanco", 600],
+			["de zapatos.", 0],
+		]);
+		expect(planOf("<p>J'ai une ___ de chaussures.</p>", "fr-FR")).toEqual([
+			["J'ai une", 600],
+			["de chaussures.", 0],
+		]);
+	});
+
+	test("says blank at an empty response slot marked as an answer blank", () => {
+		expect(
+			planOf(
+				'<p>Go <span data-tts-blank data-tts-break-ms="600" aria-label="Blank 1"></span> now.</p>',
+			),
+		).toEqual([
+			["Go", 600],
+			["blank", 600],
+			["now.", 0],
+		]);
+		expect(
+			planOf('<p>Go <span data-tts-blank><span>filled</span></span> now.</p>'),
+		).toEqual([["Go filled now.", 0]]);
+	});
+
+	test("names no authored pause", () => {
+		expect(
+			planOf('<p>Go <span data-tts-break-ms="600"></span> now.</p>'),
+		).toEqual([
+			["Go", 600],
+			["now.", 0],
+		]);
+	});
+
+	test("pauses alone when the host chooses pauses", () => {
+		expect(
+			speechPlanOf(render("<p>I have a ___ of shoes.</p>")).map(
+				(segment) => segment.text,
+			),
+		).toEqual(["I have a", "of shoes."]);
+	});
+
+	test("highlights nothing while the word plays, and the text around it as before", () => {
+		const service = naming();
+		const root = render("<p>I have a ___ of shoes.</p>");
+		const spoken = service.spellOutSegments(speechPlanOf(root, service));
+		const [before, word, after] = spoken.segments;
+		expect(word.text).toBe("blank");
+		// Each segment's offsets are its own, the word's in none of the text's.
+		expect(word.startOffset).toBeGreaterThanOrEqual(before.text.length);
+		expect(after.startOffset).toBe(word.startOffset + "blank".length);
+		expect(spoken.boundary("blank", word.startOffset, 5)).toBeNull();
+		expect(spoken.boundary("shoes", after.startOffset + 3, 5)).toEqual([
+			"shoes",
+			textOf(root).indexOf("shoes"),
+			5,
+		]);
+	});
+
+	test("says blank between pauses in content with math", async () => {
+		const service = naming();
+		service.generatedMathSpeechResolver = async () => ({
+			speechText: "x",
+			usedMathSpeech: true,
+			usedFallback: false,
+		});
+		const resolved = await service.resolveGeneratedSpeechContent(
+			render("<p>Is <math><mi>x</mi></math> the _____ one? Or is it ___.</p>"),
+			"",
+			"en-US",
+		);
+		expect(
+			resolved.speechChunks.map((chunk: any) => [
+				chunk.speechText,
+				chunk.pauseMsAfter ?? 0,
+			]),
+		).toEqual([
+			["Is", 0],
+			["x", 0],
+			["the", 600],
+			["blank", 600],
+			["one?", 0],
+			["Or is it", 600],
+			["blank.", 0],
+		]);
 	});
 });

@@ -329,11 +329,20 @@ text outside alternates read as written.
   highlight its counterpart, since its own text is clipped.
 - **Suppression still wins.** `data-tts-suppress` on an alternate or its
   ancestors keeps it unread.
-- **A drawn gap pauses.** Read-aloud goes by what is shown. Text that draws a
-  gap is an answer blank: read-aloud pauses 600 ms there, as at an empty
-  answer blank, and says neither its marks nor the label a screen reader says
-  instead, whether that is an `sr-only` sibling, an `aria-label` or none, so a
-  pause stands for a blank in every language. In a sentence, a gap is a run of
+- **A drawn gap reads as a blank.** Read-aloud goes by what is shown. Text
+  that draws a gap is an answer blank: read-aloud says "blank" there between
+  two 600 ms pauses, as the Smarter Balanced, New Meridian and Pennsylvania
+  read-aloud guidelines read one, and says neither its marks nor the label a
+  screen reader says instead, whether that is an `sr-only` sibling, an
+  `aria-label` or none. The word is the content language's: "blank" in
+  English, "espacio en blanco" in Spanish. In a language read-aloud has no
+  word for, and when the `textToSpeech` tool config sets
+  `answerBlanks: "pause"`, as Smarter Balanced reads to a listener who sees the
+  item, read-aloud pauses alone, as at an empty answer blank. Punctuation
+  closing a blank is said with its word ("She went blank."), and a blank that
+  starts or ends the text is said too. An interaction's empty response slot
+  reads the same way when it carries `data-tts-blank`; one that holds an
+  answer reads the answer. In a sentence, a gap is a run of
   three or more underscores or dashes, or two when one is an underscore
   (`_____`, `---`, `__`, `_ _ _`, `＿＿＿`), or brackets around space or such a
   run (`( )`, `（　）`), classed by Unicode category. Fewer marks are
@@ -370,8 +379,8 @@ text outside alternates read as written.
   an equation's terms cuts it, also inside an `mrow`, `mstyle` or `mpadded`
   grouping them, as TeX's `{\square}`, `\color{red}{\square}` and
   `\left(\square+2\right)` write, and in the presentation of `semantics`:
-  read-aloud speaks the math before it, pauses 600 ms and speaks the rest, and
-  the equation highlights whole. When the speech engine cannot read a part, the
+  read-aloud speaks the math before it, reads the blank as a drawn gap reads,
+  and speaks the rest, and the equation highlights whole. When the speech engine cannot read a part, the
   equation is read whole. A blank deeper in, such as a fraction's
   numerator, cannot be cut at: it reads as the speech engine's own "empty",
   in its language, or, where the engine has no word for empty and would say

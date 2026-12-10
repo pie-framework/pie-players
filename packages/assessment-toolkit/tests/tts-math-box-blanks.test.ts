@@ -97,6 +97,30 @@ describe("answer blanks math draws as boxes", () => {
 		]);
 	});
 
+	test.each([
+		["an exponent", "<msup><mn>10</mn><mi>□</mi></msup><mo>=</mo><mn>1000</mn>"],
+		["a subscript", "<msub><mi>a</mi><mrow><mi>□</mi></mrow></msub><mo>=</mo><mn>5</mn>"],
+	])("leaves a box in %s as drawn, which nothing can stand for", (_slot, body) => {
+		expect(
+			speakableMathPartsOf(
+				`<math xmlns="http://www.w3.org/1998/Math/MathML">${body}</math>`,
+			),
+		).toBeNull();
+	});
+
+	test("pauses at a line of several marks under space", async () => {
+		expect(
+			await chunksOf(
+				"<p>So <math><mn>3</mn><mo>+</mo><munder><mrow></mrow><mo>___</mo></munder><mo>=</mo><mn>5</mn></math> holds.</p>",
+			),
+		).toEqual([
+			["So", 0],
+			["3 +", 600],
+			["= 5", 0],
+			["holds.", 0],
+		]);
+	});
+
 	test("reads math holding only boxes inside a term", async () => {
 		expect(
 			await chunksOf(

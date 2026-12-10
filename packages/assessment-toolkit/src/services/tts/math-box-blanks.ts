@@ -68,6 +68,32 @@ const termsOf = (parent: Element): Element[] => {
 	return children.flatMap((child) => termsIn(child, children.length === 1));
 };
 
+/** Elements whose children after the first are scripts on it. */
+const SCRIPTED = new Set([
+	"msup",
+	"msub",
+	"msubsup",
+	"mover",
+	"munder",
+	"munderover",
+	"mmultiscripts",
+]);
+
+/**
+ * Whether `element` sits in a script, such as an exponent, where a speech
+ * engine says nothing for an empty one: `10^□` would read "10".
+ */
+const inScriptOf = (element: Element, math: Element): boolean => {
+	for (let child = element; child !== math && child.parentElement; ) {
+		const parent = child.parentElement;
+		if (SCRIPTED.has(nameOf(parent)) && parent.firstElementChild !== child) {
+			return true;
+		}
+		child = parent;
+	}
+	return false;
+};
+
 /** One part of an equation split at its answer blanks. */
 export type MathBlankPart = { mathml: string } | { blank: true };
 
@@ -80,7 +106,8 @@ const MAY_NEED_PREPARING = new RegExp(
  * `mathml` as read-aloud speaks it, cut at each blank among its terms, so
  * read-aloud pauses there as at a blank drawn in text; null when it needs no
  * change. A blank deeper in, such as a fraction's numerator, cannot be cut at:
- * it reads as the speech engine's "empty", unnamed. Text that is only space,
+ * it reads as the speech engine's "empty", unnamed, but in a script, such as an
+ * exponent, as the box it is. Text that is only space,
  * such as TeX's `\ `, which a speech engine also reads as "empty", goes
  * unspoken.
  */
@@ -100,12 +127,14 @@ export const speakableMathPartsOf = (
 	const blanks = termsOf(math).filter(isBoxBlank);
 	const unspoken = Array.from(math.getElementsByTagName("*")).filter(
 		(element) =>
-			(isBoxBlank(element) && !blanks.includes(element)) ||
-			(nameOf(element) === "mtext" && !element.textContent?.trim()),
+			!blanks.some((blank) => blank.contains(element)) &&
+			((isBoxBlank(element) && !inScriptOf(element, math)) ||
+				(nameOf(element) === "mtext" && !element.textContent?.trim())),
 	);
 	if (unspoken.length === 0 && blanks.length === 0) return null;
 	// A blank deeper in reads as the speech engine's own "empty", in its
-	// language; nothing in its place reads "denominator equals 1".
+	// language; nothing in its place reads "denominator equals 1". A blank in a
+	// script, which nothing can stand for, stays as drawn.
 	const placeholders: Element[] = [];
 	for (const element of unspoken) {
 		if (!element.isConnected) continue;
@@ -139,7 +168,7 @@ export const speakableMathPartsOf = (
 		terms = [];
 	};
 	for (const term of termsOf(math)) {
-		if (isBoxBlank(term)) {
+		if (blanks.includes(term)) {
 			flush();
 			parts.push({ blank: true });
 		} else {

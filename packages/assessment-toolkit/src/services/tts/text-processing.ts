@@ -141,7 +141,7 @@ const showsContent = (element: Element): boolean => {
 	const shown = shownTextOf(element);
 	return (
 		(!!shown.trim() && !isDrawnGap(shown)) ||
-		!!flatQuerySelector(element, "math, mjx-container")
+		!!flatQuerySelector(element, MATH_ELEMENTS)
 	);
 };
 
@@ -215,6 +215,7 @@ const MATH_ELEMENTS = "math, [data-mathml], .MathJax, mjx-container";
 
 /** Whether `element` holds math authored as TeX, which typesetting renders. */
 const holdsTeX = (element: Element): boolean =>
+	!!element.matches?.("[data-latex]") ||
 	!!flatQuerySelector(element, "[data-latex]") ||
 	/\\\(|\\\[|\$\$/.test(element.textContent ?? "");
 
@@ -317,8 +318,8 @@ export const DRAWN_BLANK_BREAK_MS = 600;
  */
 const isHiddenDrawnGap = (element: Element): boolean =>
 	element.getAttribute?.("aria-hidden") === "true" &&
-	!element.closest?.("math, mjx-container") &&
-	!flatQuerySelector(element, "math, mjx-container") &&
+	!element.closest?.(MATH_ELEMENTS) &&
+	!flatQuerySelector(element, MATH_ELEMENTS) &&
 	sightVisibilityOf(element) === "shown" &&
 	isDrawnGap(shownTextOf(element));
 

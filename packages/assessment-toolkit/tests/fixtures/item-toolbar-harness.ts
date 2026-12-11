@@ -24,7 +24,9 @@ import type {
 	ToolPolicyDecision,
 	ToolPolicyEntry,
 } from "../../src/policy/core/decision-types.js";
+import { ToolkitCoordinator } from "../../src/services/ToolkitCoordinator.js";
 import type {
+	ToolContextResolverMap,
 	ToolRegistration,
 	ToolRegistry,
 } from "../../src/services/ToolRegistry.js";
@@ -48,6 +50,8 @@ export interface ItemToolbarMountOptions {
 	toolCoordinator?: ToolCoordinatorApi;
 	/** The published coordinator's tool failure report; needs `placed`. */
 	reportToolFailure?: (toolId: string, phase: string, error: unknown) => void;
+	/** Host tool context resolvers on the published coordinator; needs `placed`. */
+	resolvers?: ToolContextResolverMap;
 }
 
 export interface MountedItemToolbar {
@@ -120,6 +124,7 @@ function publishCoordinator(
 	placed: PlacedTool[],
 	toolCoordinator?: ToolCoordinatorApi,
 	reportToolFailure?: ItemToolbarMountOptions["reportToolFailure"],
+	resolvers?: ToolContextResolverMap,
 ): ContextProvider<typeof assessmentToolkitRuntimeContext> {
 	const decision: ToolPolicyDecision = {
 		visibleTools: placed.map((entry) => ({
@@ -131,12 +136,33 @@ function publishCoordinator(
 		diagnostics: [],
 		provenance: {} as ToolPolicyDecision["provenance"],
 	};
+	// Resolution goes through a real coordinator, so a test sees the result
+	// shape the toolbar is handed in production.
+	const resolution = resolvers
+		? new ToolkitCoordinator({
+				assessmentId: "item-toolbar-harness",
+				lazyInit: true,
+				toolRegistry: registry,
+				toolContextResolvers: resolvers,
+			})
+		: null;
 	const toolkitCoordinator = {
 		decideToolPolicy: () => decision,
 		getPolicyInputs: () => ({ assessment: null, currentItemRef: null }),
 		onPolicyChange: () => () => {},
 		getToolRegistry: () => registry,
 		...(reportToolFailure ? { reportToolFailure } : {}),
+		...(resolution
+			? {
+					hasToolContextResolver: (toolId: string) =>
+						resolution.hasToolContextResolver(toolId),
+					resolveToolContext: (
+						context: Parameters<ToolkitCoordinator["resolveToolContext"]>[0],
+					) => resolution.resolveToolContext(context),
+					onToolContextResolverChange: (listener: () => void) =>
+						resolution.onToolContextResolverChange(listener),
+				}
+			: {}),
 	};
 	const provider = new ContextProvider(host, {
 		context: assessmentToolkitRuntimeContext,
@@ -162,6 +188,7 @@ export async function mountItemToolbar(
 				options.placed,
 				options.toolCoordinator,
 				options.reportToolFailure,
+				options.resolvers,
 			)
 		: null;
 

@@ -119,10 +119,13 @@ Allowed root sources:
 ## Item Metadata And Render Context
 
 Content-specific tool behavior comes from host `toolContextResolvers`, which
-run after placement, provider config, host policy and the profile gates, and may
-hide a surviving tool or attach render params to it. [Runtime tool context
+run after placement, provider config, host policy and the profile gates. They
+may show or hide a surviving tool, or leave that to the toolbar's own checks, and
+may attach render params to it. [Runtime tool context
 resolvers](./tool_provider_system.md#runtime-tool-context-resolvers) covers
-where hosts register them and the order they run in.
+where hosts register them and the order they run in, and
+[`calculatorResolverFromMetadata`](./tool_provider_system.md#calculator-from-item-metadata)
+builds the calculator's from a metadata key.
 
 For calculators, the resolver params are:
 

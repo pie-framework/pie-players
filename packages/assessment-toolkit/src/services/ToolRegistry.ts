@@ -179,11 +179,23 @@ export interface ToolContextResolverContext {
 }
 
 export interface ToolContextResolverResult {
+	/**
+	 * `true` shows the tool and `false` hides it, in place of the toolbar's own
+	 * relevance and applicability checks. Omitted leaves the tool to those
+	 * checks, under which a required or always-available grant survives
+	 * relevance.
+	 */
 	visible?: boolean;
+	/** Reach the tool through `getToolRenderParams`, whatever `visible` says. */
 	params?: Record<string, unknown>;
 	reason?: string;
 }
 
+/**
+ * Runs for a tool policy placed on the toolbar, so blocks and prohibitions have
+ * already applied. Returning nothing leaves the tool to the toolbar, as an
+ * omitted `visible` does.
+ */
 export type ToolContextResolver = (
 	context: ToolContextResolverContext,
 ) => ToolContextResolverResult | null | undefined;
@@ -195,7 +207,8 @@ export type ToolContextResolverMap = Record<
 
 export interface ResolvedToolContext {
 	toolId: string;
-	visible: boolean;
+	/** Absent when the resolver left visibility to the toolbar. */
+	visible?: boolean;
 	params: Record<string, unknown>;
 	reason?: string;
 }

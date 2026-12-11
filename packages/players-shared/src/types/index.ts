@@ -754,6 +754,15 @@ export interface Env {
 	role: PlayerRole;
 	partialScoring?: boolean;
 	/**
+	 * `false` asks an element in `evaluate` mode to mark a student's own response
+	 * and withhold the correct one; absent or `true` keeps the element's
+	 * correct-answer view, and `role: "instructor"` always gets it. Item session
+	 * control sets it on a reveal: `false` under `feedback: "correctness"`, `true`
+	 * under `"solution"`. Elements that do not honour it ignore it. A rendering
+	 * request, not answer-key protection: the item model still reaches the browser.
+	 */
+	revealCorrectResponse?: boolean;
+	/**
 	 * BCP 47 tag of the language the item's content is written in, when the
 	 * delivery knows it. The player reflects it onto the content subtree as
 	 * `lang`/`dir`; a host that emits nothing leaves the content unstamped.

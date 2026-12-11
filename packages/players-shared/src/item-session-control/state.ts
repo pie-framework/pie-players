@@ -150,10 +150,9 @@ function envOverrideFor(
 ): FeedbackEnvOverride | undefined {
 	const feedback = revealOverride ?? policy.feedback;
 	if (!revealed || feedback === "none") return undefined;
-	return {
-		mode: "evaluate",
-		role: feedback === "solution" ? "instructor" : "student",
-	};
+	return feedback === "solution"
+		? { mode: "evaluate", role: "instructor", revealCorrectResponse: true }
+		: { mode: "evaluate", role: "student", revealCorrectResponse: false };
 }
 
 /** Derive everything a rendering component needs from policy plus state. */

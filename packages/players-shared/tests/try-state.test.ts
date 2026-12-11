@@ -225,7 +225,11 @@ describe("resolveItemTryView", () => {
 			revealed: true,
 			triesRemaining: 1,
 		});
-		expect(view.envOverride).toEqual({ mode: "evaluate", role: "student" });
+		expect(view.envOverride).toEqual({
+			mode: "evaluate",
+			role: "student",
+			revealCorrectResponse: false,
+		});
 		expect(view.lastOutcome?.correctness).toBe("partial");
 	});
 
@@ -236,9 +240,10 @@ describe("resolveItemTryView", () => {
 			policy,
 			outcome: outcome("incorrect"),
 		});
-		expect(resolveItemTryView({ policy, state }).envOverride).toEqual({
+		expect(resolveItemTryView({ policy, state }).envOverride).toStrictEqual({
 			mode: "evaluate",
 			role: "instructor",
+			revealCorrectResponse: true,
 		});
 	});
 
@@ -312,7 +317,11 @@ describe("host-forced reveal", () => {
 		});
 		expect(
 			resolveItemTryView({ policy, state }).envOverride,
-		).toEqual({ mode: "evaluate", role: "instructor" });
+		).toStrictEqual({
+			mode: "evaluate",
+			role: "instructor",
+			revealCorrectResponse: true,
+		});
 	});
 
 	test("ignores a spent try budget, which a learner retry respects", () => {
@@ -341,7 +350,11 @@ describe("host-forced reveal", () => {
 		});
 		expect(
 			resolveItemTryView({ policy, state: checked }).envOverride,
-		).toEqual({ mode: "evaluate", role: "student" });
+		).toEqual({
+			mode: "evaluate",
+			role: "student",
+			revealCorrectResponse: false,
+		});
 
 		const forced = revealItemFeedback({
 			state: checked,
@@ -351,7 +364,11 @@ describe("host-forced reveal", () => {
 		});
 		expect(
 			resolveItemTryView({ policy, state: forced }).envOverride,
-		).toEqual({ mode: "evaluate", role: "instructor" });
+		).toStrictEqual({
+			mode: "evaluate",
+			role: "instructor",
+			revealCorrectResponse: true,
+		});
 		// No Try was spent by showing the answer.
 		expect(forced.tryCount).toBe(1);
 	});
@@ -365,7 +382,11 @@ describe("host-forced reveal", () => {
 		});
 		expect(
 			resolveItemTryView({ policy, state: forced }).envOverride,
-		).toEqual({ mode: "evaluate", role: "student" });
+		).toEqual({
+			mode: "evaluate",
+			role: "student",
+			revealCorrectResponse: false,
+		});
 	});
 
 	test("a learner retry clears the host override rather than keeping it", () => {
@@ -392,7 +413,11 @@ describe("host-forced reveal", () => {
 		});
 		expect(
 			resolveItemTryView({ policy, state: rechecked }).envOverride,
-		).toEqual({ mode: "evaluate", role: "student" });
+		).toEqual({
+			mode: "evaluate",
+			role: "student",
+			revealCorrectResponse: false,
+		});
 	});
 
 	test("re-revealing at the same level is idempotent", () => {

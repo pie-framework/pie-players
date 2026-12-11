@@ -10,11 +10,12 @@ const collapsed = withoutComments.replace(/\s+/g, "");
 
 /**
  * The scale a host's accommodation profile is written against. These are
- * Learnosity's four steps, which K-12 programs already specify, so they are a
+ * Learnosity's five steps, which K-12 programs already specify, so they are a
  * published contract rather than a tuning choice — moving one silently changes
  * what "large" means for every learner already assigned it.
  */
 const PRESETS: ReadonlyArray<readonly [string, string]> = [
+	["small", "0.75"],
 	["normal", "1"],
 	["large", "1.25"],
 	["xlarge", "1.5"],

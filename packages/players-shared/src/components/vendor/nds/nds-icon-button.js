@@ -792,82 +792,82 @@ var NdsIconButton = class NdsIconButton extends i {
 
         /* ── Primary ── */
         .nds-icon-button--primary {
-          background-color: var(--color-interactive-blue, #146eb3);
-          color: var(--color-primary-white, #ffffff);
+          background-color: var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
+          color: var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
         }
 
         .nds-icon-button--primary:hover:not(:disabled):not(.nds-icon-button--disabled) {
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, #000000);
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, var(--pie-text, #000000));
         }
 
         .nds-icon-button--primary:active:not(:disabled):not(.nds-icon-button--disabled) {
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, #000000);
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, var(--pie-text, #000000));
         }
 
         /* ── Secondary ── */
         .nds-icon-button--secondary {
-          background-color: var(--color-primary-white, #ffffff);
-          color: var(--color-interactive-blue, #146eb3);
-          box-shadow: inset 0 0 0 var(--stroke-1, 1px) var(--color-interactive-blue, #146eb3);
+          background-color: var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
+          color: var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
+          box-shadow: inset 0 0 0 var(--stroke-1, 1px) var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
         }
 
         .nds-icon-button--secondary:hover:not(:disabled):not(.nds-icon-button--disabled) {
-          background-color: var(--color-interactive-blue, #146eb3);
-          color: var(--color-primary-white, #ffffff);
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, #000000);
+          background-color: var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
+          color: var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, var(--pie-text, #000000));
         }
 
         .nds-icon-button--secondary:active:not(:disabled):not(.nds-icon-button--disabled) {
-          background-color: var(--color-interactive-blue, #146eb3);
-          color: var(--color-primary-white, #ffffff);
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, #000000);
+          background-color: var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
+          color: var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, var(--pie-text, #000000));
         }
 
         /* ── Tertiary ── */
         .nds-icon-button--tertiary {
-          background-color: var(--color-new-gray, #f3f5f7);
-          color: var(--color-interactive-blue, #146eb3);
+          background-color: var(--color-new-gray, var(--pie-background-dark, #f3f5f7));
+          color: var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
         }
 
         .nds-icon-button--tertiary:hover:not(:disabled):not(.nds-icon-button--disabled) {
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-interactive-blue, #146eb3);
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
         }
 
         .nds-icon-button--tertiary:active:not(:disabled):not(.nds-icon-button--disabled) {
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, #000000);
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, var(--pie-text, #000000));
         }
 
         /* ── Ghost ── */
         .nds-icon-button--ghost {
           background-color: transparent;
-          color: var(--color-interactive-blue, #146eb3);
+          color: var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
         }
 
         .nds-icon-button--ghost:hover:not(:disabled):not(.nds-icon-button--disabled) {
-          background-color: var(--color-new-gray, #f3f5f7);
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-interactive-blue, #146eb3);
+          background-color: var(--color-new-gray, var(--pie-background-dark, #f3f5f7));
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
         }
 
         .nds-icon-button--ghost:active:not(:disabled):not(.nds-icon-button--disabled) {
-          background-color: var(--color-new-gray, #f3f5f7);
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, #000000);
+          background-color: var(--color-new-gray, var(--pie-background-dark, #f3f5f7));
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, var(--pie-text, #000000));
         }
 
         /* ── Dark (for dark backgrounds) ── */
         .nds-icon-button--dark {
           background-color: transparent;
-          color: var(--color-primary-white, #ffffff);
-          box-shadow: inset 0 0 0 var(--stroke-1, 1px) var(--color-primary-white, #ffffff);
+          color: var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
+          box-shadow: inset 0 0 0 var(--stroke-1, 1px) var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
         }
 
         .nds-icon-button--dark:hover:not(:disabled):not(.nds-icon-button--disabled) {
-          background-color: var(--color-interactive-blue, #146eb3);
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-white, #ffffff);
+          background-color: var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
         }
 
         .nds-icon-button--dark:active:not(:disabled):not(.nds-icon-button--disabled) {
-          background-color: var(--color-interactive-blue, #146eb3);
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-white, #ffffff);
+          background-color: var(--color-interactive-blue, var(--pie-button-color, var(--pie-text, #146eb3)));
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
         }
 
         /* ── Danger (destructive CTAs — e.g. delete) ──
@@ -875,15 +875,15 @@ var NdsIconButton = class NdsIconButton extends i {
            (WCAG 2.1 AA pass). --color-primary-red (#fd4353) would fail at ~4:1. */
         .nds-icon-button--danger {
           background-color: var(--color-website-red, #cf3a4e);
-          color: var(--color-primary-white, #ffffff);
+          color: var(--color-primary-white, var(--pie-button-bg, var(--pie-white, #ffffff)));
         }
 
         .nds-icon-button--danger:hover:not(:disabled):not(.nds-icon-button--disabled) {
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, #000000);
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, var(--pie-text, #000000));
         }
 
         .nds-icon-button--danger:active:not(:disabled):not(.nds-icon-button--disabled) {
-          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, #000000);
+          box-shadow: inset 0 0 0 var(--stroke-2, 2px) var(--color-primary-black, var(--pie-text, #000000));
         }
 
         /* ── Disabled ── */
@@ -924,7 +924,7 @@ var NdsIconButton = class NdsIconButton extends i {
 
         /* ── Focus ── */
         .nds-icon-button:focus-visible {
-          outline: 2px solid var(--color-focus-blue, #2b87ff);
+          outline: 2px solid var(--color-focus-blue, var(--pie-button-focus-outline, #2b87ff));
           outline-offset: 2px;
         }
 

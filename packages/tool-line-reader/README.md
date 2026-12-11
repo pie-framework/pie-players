@@ -78,6 +78,20 @@ default to white to pair with a dark scrim, so a light fill needs a new glyph co
 with it, keeping 3:1 against the fill (WCAG 2.2 SC 1.4.11). The controls stay fully
 opaque whatever the frame opacity is, so the fill alone decides that ratio.
 
+### Learnosity look
+
+The window's geometry, shadow and control placement follow Learnosity's line
+reader, and only the fill differs. These two values reproduce Learnosity's, and
+mask slightly more strongly than the defaults; the `learnosity-tools` section demo
+applies them:
+
+```css
+:root {
+  --pie-tool-line-reader-frame-color: #1a1a1a;
+  --pie-tool-line-reader-frame-opacity: 0.88;
+}
+```
+
 ## Color schemes
 
 The frame stays a dark scrim in every PIE color scheme instead of following

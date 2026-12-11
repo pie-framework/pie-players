@@ -430,6 +430,9 @@ const am = {
 			// carries sentence punctuation.
 			selectionAvailableA11y:
 				"ለ“{text}” የማስታወሻ አሞሌ ይገኛል። ለማስታወሻ መሣሪያዎች Shift+F10 ይጫኑ።",
+			keyboardSelectionOnA11y:
+				"የቁልፍ ሰሌዳ ማስታወሻ በርቷል። በጽሑፉ ውስጥ ለመንቀሳቀስ ምስማር ቁልፎችን ይጠቀሙ፣ ለመምረጥ Shift ተጭነው ይያዙ እና ለማስታወሻ መሣሪያዎች Tab ይጫኑ። ለማቆም Escape ይጫኑ።",
+			keyboardSelectionOffA11y: "የቁልፍ ሰሌዳ ማስታወሻ ጠፍቷል",
 			highlightedYellowA11y: "“{text}” በቢጫ ተስደመቀ",
 			highlightedPinkA11y: "“{text}” በሮዝ ተስደመቀ",
 			highlightedBlueA11y: "“{text}” በሰማያዊ ተስደመቀ",

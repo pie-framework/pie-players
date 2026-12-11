@@ -441,6 +441,9 @@ const fr = {
 			highlightGreenA11y: "Surlignage vert",
 			selectionAvailableA11y:
 				"Barre d'outils d'annotation disponible pour « {text} ». Appuyez sur Maj+F10 pour accéder aux outils d'annotation.",
+			keyboardSelectionOnA11y:
+				"Activation de l'annotation au clavier. Utilisez les flèches pour parcourir le texte, maintenez la touche Maj enfoncée pour sélectionner et appuyez sur Tab pour accéder aux outils d'annotation. Appuyez sur Échap pour arrêter.",
+			keyboardSelectionOffA11y: "Désactivation de l'annotation au clavier",
 			highlightedYellowA11y: "« {text} » surligné en jaune",
 			highlightedPinkA11y: "« {text} » surligné en rose",
 			highlightedBlueA11y: "« {text} » surligné en bleu",

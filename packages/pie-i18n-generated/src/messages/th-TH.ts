@@ -406,6 +406,9 @@ const thTH = {
 			highlightGreenA11y: "เน้นสีเขียว",
 			selectionAvailableA11y:
 				"แถบเครื่องมือใส่หมายเหตุพร้อมใช้สำหรับ “{text}” กด Shift+F10 เพื่อเปิดเครื่องมือใส่หมายเหตุ",
+			keyboardSelectionOnA11y:
+				"เปิดการใส่หมายเหตุด้วยแป้นพิมพ์แล้ว ใช้ปุ่มลูกศรเพื่อเลื่อนไปในข้อความ กด Shift ค้างไว้เพื่อเลือก และกด Tab เพื่อเปิดเครื่องมือใส่หมายเหตุ กด Escape เพื่อหยุด",
+			keyboardSelectionOffA11y: "ปิดการใส่หมายเหตุด้วยแป้นพิมพ์แล้ว",
 			highlightedYellowA11y: "เน้น “{text}” ด้วยสีเหลืองแล้ว",
 			highlightedPinkA11y: "เน้น “{text}” ด้วยสีชมพูแล้ว",
 			highlightedBlueA11y: "เน้น “{text}” ด้วยสีน้ำเงินแล้ว",

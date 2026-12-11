@@ -415,6 +415,9 @@ const ja = {
 			highlightGreenA11y: "緑の強調",
 			selectionAvailableA11y:
 				"「{text}」の注釈ツールバーを使用できます。Shift+F10キーで注釈ツールを開きます。",
+			keyboardSelectionOnA11y:
+				"キーボード注釈をオンにしました。矢印キーでテキスト内を移動し、Shiftキーを押しながら選択し、Tabキーで注釈ツールを開きます。Escapeキーで終了します。",
+			keyboardSelectionOffA11y: "キーボード注釈をオフにしました",
 			highlightedYellowA11y: "「{text}」を黄色で強調しました",
 			highlightedPinkA11y: "「{text}」をピンクで強調しました",
 			highlightedBlueA11y: "「{text}」を青で強調しました",

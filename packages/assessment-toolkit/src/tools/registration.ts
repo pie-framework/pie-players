@@ -121,10 +121,16 @@ export type {
 export { createToolElement, resolveToolTag } from "./tool-tag-map.js";
 
 // Toolbar button/overlay wiring shared by every toolbar-toggle registration,
-// and the event a tool element announces its own active state with.
+// the event a tool element announces its own active state with, and the
+// contract between a selection gateway and the toolbar control that starts its
+// keyboard selection.
 export {
 	applyOverlaySurface,
 	createScopedVisibilityBinding,
+	KEYBOARD_SELECTION_ATTRIBUTE,
+	KEYBOARD_SELECTION_CHANGE_EVENT,
+	KEYBOARD_SELECTION_REQUEST_EVENT,
+	type KeyboardSelectionDetail,
 	syncButtonAndOverlayVisibility,
 	TOOL_ACTIVE_CHANGE_EVENT,
 } from "./registrations/toolbar-registration-helpers.js";
@@ -176,8 +182,10 @@ export {
 	composedClosest,
 	composedContains,
 	flatTextContent,
+	flatTreeParentElement,
 	isShadowRootNode,
 	retargetToTree,
+	walkFlatTree,
 } from "../services/tts/flat-tree.js";
 
 // Placement levels a tool resolves its placement against.

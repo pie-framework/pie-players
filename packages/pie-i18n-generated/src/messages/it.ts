@@ -466,6 +466,9 @@ const it = {
 			highlightGreenA11y: "Evidenziazione verde",
 			selectionAvailableA11y:
 				"La barra degli strumenti per l'annotazione del testo è disponibile per «{text}». Premere Shift+F10 per gli strumenti di annotazione.",
+			keyboardSelectionOnA11y:
+				"Annotazione da tastiera attivata. Usare i tasti freccia per spostarsi nel testo, tenere premuto Shift per selezionare e premere Tab per gli strumenti di annotazione. Premere Escape per terminare.",
+			keyboardSelectionOffA11y: "Annotazione da tastiera disattivata",
 			highlightedYellowA11y: "Testo «{text}» evidenziato in giallo",
 			highlightedPinkA11y: "Testo «{text}» evidenziato in rosa",
 			highlightedBlueA11y: "Testo «{text}» evidenziato in blu",

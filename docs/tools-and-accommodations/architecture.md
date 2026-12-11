@@ -150,7 +150,7 @@ The PIE Assessment Tools system provides:
 A capability declares how it is invoked, as `ToolActivation`:
 
 - **`toolbar-toggle`** — a button on a toolbar opens it. The default, and what a floating panel uses: calculator, ruler, protractor, periodic table, graph, line reader, both dictionaries.
-- **`selection-gateway`** — a section-scoped singleton that appears over a text selection and offers actions on it. `annotationToolbar` is the one PIE ships.
+- **`selection-gateway`** — a section-scoped singleton that appears over a text selection and offers actions on it, and a toolbar button that starts its keyboard selection. `annotationToolbar` is the one PIE ships.
 - **`region`** — rendered into a host surface with no toolbar button, for a capability that is part of the content rather than a tool over it.
 
 Activation is orthogonal to placement, to eligibility, and to whether the capability needs authored content. See [What Counts As A Tool](#what-counts-as-a-tool).
@@ -159,9 +159,15 @@ Activation is orthogonal to placement, to eligibility, and to whether the capabi
 
 A selection gateway is a capability that appears over the learner's text selection and offers actions on it. It hands the selection to a capability through `ToolkitCoordinator.requestTool`, as a shortcut onto a capability that is reachable without it. No capability depends on a gateway for its only input.
 
-The constraint is a browser fact. Chromium will not extend a selection with Shift+Arrow in non-editable content unless caret browsing is on, an OS-level toggle absent on mobile, so a sighted keyboard-only learner cannot originate a text selection at all. A capability reachable only through a selection is unreachable for them, which fails WCAG 2.2 SC 2.1.1.
+The constraint is a browser fact. Browsers extend a selection with Shift+Arrow in non-editable content only with caret browsing on, a toggle absent on mobile, so a keyboard-only learner originates a selection only through the gateway's own [keyboard selection](#keyboard-selection). That route takes several steps and exists only where a host mounts the gateway, and a capability reachable only through a selection fails WCAG 2.2 SC 2.1.1 wherever it does not.
 
-Both dictionaries therefore carry a toolbar button and their own term field, and treat an incoming `term` as one of two equal entry points. A capability that receives text from a gateway and offers no input of its own cannot be made keyboard accessible by any amount of work inside the gateway.
+Both dictionaries therefore carry a toolbar button and their own term field, and treat an incoming `term` as one of two equal entry points.
+
+### Keyboard selection
+
+A gateway's registration renders a toolbar button wherever the capability is placed: `ItemToolBar` renders `toolbar-toggle` and `selection-gateway` buttons alike. The button starts the gateway's keyboard selection in the toolbar's content region, a caret the arrow keys move and Shift extends through `Selection.modify`, which works on non-editable content in every engine. The gateway paints the caret, since browsers draw none there.
+
+The gateway is a section singleton in its own shadow root and no toolbar can reach it, so the two meet at the region. The button dispatches `pie-keyboard-selection-request` there, bubbling, composed and cancelable, and the gateway whose section holds the region claims it. While the mode is on the gateway marks the region with `data-pie-keyboard-selection`, and it dispatches `pie-keyboard-selection-change` on the region when the mode starts or stops. The mark is the button's pressed state, so a toolbar re-rendered mid-mode still shows it. A request no gateway claims, from a host that renders toolbars without mounting one, is reported as a `tool-request-open` failure. The names are exported from `tools/registration`.
 
 ### Selection-action pairing
 

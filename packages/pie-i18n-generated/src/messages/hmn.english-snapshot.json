@@ -315,6 +315,8 @@
 	"tools.annotationToolbar.highlightBlueA11y": "Blue highlight",
 	"tools.annotationToolbar.highlightGreenA11y": "Green highlight",
 	"tools.annotationToolbar.selectionAvailableA11y": "Annotation toolbar available for “{text}”. Press Shift+F10 for annotation tools.",
+	"tools.annotationToolbar.keyboardSelectionOnA11y": "Keyboard annotation on. Use the arrow keys to move through the text, hold Shift to select, and press Tab for annotation tools. Press Escape to stop.",
+	"tools.annotationToolbar.keyboardSelectionOffA11y": "Keyboard annotation off",
 	"tools.annotationToolbar.highlightedYellowA11y": "“{text}” highlighted in yellow",
 	"tools.annotationToolbar.highlightedPinkA11y": "“{text}” highlighted in pink",
 	"tools.annotationToolbar.highlightedBlueA11y": "“{text}” highlighted in blue",

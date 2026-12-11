@@ -408,6 +408,9 @@ const zh = {
 			highlightGreenA11y: "绿色高亮",
 			selectionAvailableA11y:
 				"“{text}”可使用批注工具栏。按 Shift+F10 打开批注工具。",
+			keyboardSelectionOnA11y:
+				"已开启键盘批注。使用方向键在文本中移动，按住 Shift 进行选择，按 Tab 打开批注工具。按 Escape 退出。",
+			keyboardSelectionOffA11y: "已关闭键盘批注",
 			highlightedYellowA11y: "已将“{text}”标为黄色高亮",
 			highlightedPinkA11y: "已将“{text}”标为粉色高亮",
 			highlightedBlueA11y: "已将“{text}”标为蓝色高亮",

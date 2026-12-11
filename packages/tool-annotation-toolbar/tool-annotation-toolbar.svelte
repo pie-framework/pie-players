@@ -18,6 +18,10 @@ Annotations are drawn through the runtime context's highlight coordinator and
 recorded per section and attempt in its element tool state store; read-aloud
 uses the context's TTS service. Under `<pie-assessment-toolkit>` the
 capability's registration supplies `enabled` and `selectionActions`.
+It claims `pie-keyboard-selection-request` from a content region in its scope
+and runs keyboard annotation there.
+
+@fires {CustomEvent<{ active: boolean }>} pie-keyboard-selection-change - On the content region, bubbling and composed, when keyboard annotation starts or stops there; the region carries `data-pie-keyboard-selection` while it is on.
 -->
 
 <script lang="ts">
@@ -42,7 +46,11 @@ capability's registration supplies `enabled` and `selectionActions`.
 		catalogContextHolding,
 		composedClosest,
 		composedContains,
-		isShadowRootNode
+		isShadowRootNode,
+		KEYBOARD_SELECTION_ATTRIBUTE,
+		KEYBOARD_SELECTION_CHANGE_EVENT,
+		KEYBOARD_SELECTION_REQUEST_EVENT,
+		type KeyboardSelectionDetail
 	} from '@pie-players/pie-assessment-toolkit/tools/registration';
 	import { resolveInterfaceI18n } from '@pie-players/pie-players-shared/i18n/provider';
 	import type { MessageKey } from '@pie-players/pie-players-shared/i18n/types';
@@ -56,6 +64,15 @@ capability's registration supplies `enabled` and `selectionActions`.
 		requestsSelectionToolbar,
 		toolbarAnchor
 	} from './selection-keyboard.js';
+	import {
+		caretMoveFor,
+		caretRectAt,
+		type CaretRect,
+		firstTextPoint,
+		isApplePlatform,
+		readSelectionEnds,
+		scrollRectIntoView
+	} from './keyboard-selection.js';
 	import { offersReadAloud, usableSelectionActions } from './selection-actions.js';
 	import { contentRegionHolding, readSelection } from './selection-range.js';
 
@@ -193,6 +210,29 @@ capability's registration supplies `enabled` and `selectionActions`.
 
 	/** Where focus was before it entered the strip, for Escape and dismissal. */
 	let focusReturnTarget: HTMLElement | null = null;
+
+	/**
+	 * The content region keyboard selection is on in, or `null`. One region at a
+	 * time: the strip is the section's, and so is the caret.
+	 */
+	let keyboardRegion: HTMLElement | null = null;
+	/** The region's own `tabindex`, put back when keyboard selection stops. */
+	let keyboardRegionTabindex: string | null = null;
+	/** Where focus was when keyboard selection started: the toolbar button, as a rule. */
+	let keyboardReturnFocus: HTMLElement | null = null;
+	/** The caret keyboard selection paints, in viewport coordinates. */
+	let caretBox = $state<CaretRect | null>(null);
+	/**
+	 * When focus leaving the region last stopped keyboard selection, and where.
+	 *
+	 * Pressing the toolbar button with a pointer takes focus from the region before
+	 * the click lands, which stops the mode; the click then asks to start it again.
+	 * A start request for the same region this soon after is that click, and it
+	 * meant stop.
+	 */
+	let keyboardStoppedByFocusLoss: { region: Element; at: number } | null = null;
+	const FOCUS_LOSS_CLICK_MS = 600;
+	const applePlatform = isApplePlatform();
 
 	/**
 	 * Speak through the live region, then clear it. One timer serves every
@@ -369,6 +409,7 @@ capability's registration supplies `enabled` and `selectionActions`.
 				: (callback: () => void) => setTimeout(callback, 16) as unknown as number;
 		selectionFrame = raf(() => {
 			selectionFrame = null;
+			updateCaret();
 			evaluateSelection();
 		}) as unknown as number;
 	}
@@ -382,6 +423,9 @@ capability's registration supplies `enabled` and `selectionActions`.
 	 */
 	function evaluateSelection(options: { force?: boolean } = {}) {
 		if (!enabled || !isBrowser) return;
+		// The learner is acting on the range the strip opened for. WebKit clears the
+		// selection when focus moves into the strip, which must not dismiss it.
+		if (stripHasFocus()) return;
 		// Mid-gesture: `pointerup` will call back once the selection has settled.
 		if (isPointerGestureActive(pointerDownAt, Date.now())) return;
 
@@ -478,6 +522,7 @@ capability's registration supplies `enabled` and `selectionActions`.
 	}
 
 	function handleScroll() {
+		updateCaret();
 		if (!toolbarState.isVisible && !toolbarState.selectedRange) return;
 		repositionToSelection();
 	}
@@ -498,6 +543,8 @@ capability's registration supplies `enabled` and `selectionActions`.
 	function finishAction() {
 		actedOnText = toolbarState.selectedText || null;
 		hideToolbar();
+		// The learner sees what they applied, and moves on from its end.
+		if (keyboardRegion) collapseSelectionToFocus(keyboardRegion);
 	}
 
 	/**
@@ -524,12 +571,28 @@ capability's registration supplies `enabled` and `selectionActions`.
 	 * which would be a WCAG 2.2 SC 3.2.1 change of context they did not ask for.
 	 */
 	function restoreFocus() {
-		const target = focusReturnTarget;
+		// A pointer that went into the strip during keyboard selection set no
+		// target, and the region is where the keys work.
+		const target = focusReturnTarget ?? keyboardRegion;
 		focusReturnTarget = null;
 		if (!target || !stripHasFocus()) return;
 		if (typeof target.focus === 'function' && target.isConnected) {
+			// Read first: the strip's focusout runs inside `focus()` and clears it.
+			const range = toolbarState.selectedRange;
 			target.focus({ preventScroll: true });
+			reinstateSelection(range);
 		}
+	}
+
+	/**
+	 * Put back the range the strip acted on when focusing the strip cleared the
+	 * selection, as WebKit does, so the learner's place in the text survives.
+	 */
+	function reinstateSelection(range: Range | null) {
+		const selection = window.getSelection();
+		if (!selection || !range || selection.rangeCount > 0) return;
+		if (!range.startContainer.isConnected) return;
+		selection.addRange(range.cloneRange());
 	}
 
 	function stripHasFocus(): boolean {
@@ -558,11 +621,9 @@ capability's registration supplies `enabled` and `selectionActions`.
 	function focusStrip() {
 		const controls = toolbarControls();
 		if (!controls.length) return;
-		if (!stripHasFocus() && isBrowser) {
-			const root = toolbarElement?.getRootNode() as DocumentOrShadowRoot | undefined;
-			const active = root?.activeElement;
-			focusReturnTarget = active instanceof HTMLElement ? active : null;
-		}
+		// The document's focus, through shadow roots: the strip's own root has no
+		// active element while focus is outside it.
+		if (!stripHasFocus() && isBrowser) focusReturnTarget = deepActiveElement();
 		activeControlIndex = clampIndex(activeControlIndex, controls.length);
 		controls[activeControlIndex]?.focus();
 	}
@@ -697,6 +758,14 @@ capability's registration supplies `enabled` and `selectionActions`.
 			return;
 		}
 		if (!requestsSelectionToolbar(e)) return;
+		if (openStripForSelection()) e.preventDefault();
+	}
+
+	/**
+	 * Show the strip for the current selection and move focus into it, for a
+	 * learner asking from the keyboard. Returns whether there was a strip to show.
+	 */
+	function openStripForSelection(): boolean {
 		// Evaluate first: the selection may exist without the strip having been shown
 		// yet, and a keyboard user pressing the shortcut is asking for it either way.
 		// `selectionchange` evaluation is coalesced into a frame, so the shortcut can
@@ -706,11 +775,213 @@ capability's registration supplies `enabled` and `selectionActions`.
 		// action left behind — otherwise acting on a selection would cost them the strip
 		// for that selection entirely.
 		if (!toolbarState.isVisible) evaluateSelection({ force: true });
-		if (!toolbarState.isVisible) return;
-		e.preventDefault();
+		if (!toolbarState.isVisible) return false;
 		// After the render that the show above just scheduled: focusing in the same
 		// tick finds no controls, because the strip has not been created yet.
 		void tick().then(() => focusStrip());
+		return true;
+	}
+
+	function deepActiveElement(): HTMLElement | null {
+		let active: Element | null = document.activeElement;
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+		return active instanceof HTMLElement ? active : null;
+	}
+
+	/**
+	 * A toolbar button asking to start or stop keyboard selection in its content
+	 * region. Claimed for any region in this strip's section, which is every
+	 * request that reaches the listener.
+	 */
+	function handleKeyboardSelectionRequest(event: Event) {
+		if (!enabled) return;
+		const region = event.composedPath()[0];
+		if (!(region instanceof HTMLElement)) return;
+		event.preventDefault();
+		const active = (event as CustomEvent<KeyboardSelectionDetail>).detail?.active === true;
+		const stoppedByFocusLoss = keyboardStoppedByFocusLoss;
+		keyboardStoppedByFocusLoss = null;
+		if (!active) {
+			if (keyboardRegion === region) stopKeyboardSelection({ restoreFocus: true });
+			return;
+		}
+		if (
+			stoppedByFocusLoss?.region === region &&
+			Date.now() - stoppedByFocusLoss.at < FOCUS_LOSS_CLICK_MS
+		) {
+			return;
+		}
+		startKeyboardSelection(region);
+	}
+
+	function startKeyboardSelection(region: HTMLElement) {
+		if (keyboardRegion === region) {
+			region.focus({ preventScroll: true });
+			return;
+		}
+		if (keyboardRegion) stopKeyboardSelection({ restoreFocus: false });
+		const returnFocus = deepActiveElement();
+		keyboardReturnFocus = returnFocus && !composedContains(region, returnFocus) ? returnFocus : null;
+		keyboardRegion = region;
+		keyboardRegionTabindex = region.getAttribute('tabindex');
+		// Focusable so the keys reach it, and out of the tab order as before.
+		if (keyboardRegionTabindex === null) region.setAttribute('tabindex', '-1');
+		region.setAttribute(KEYBOARD_SELECTION_ATTRIBUTE, '');
+		region.addEventListener('keydown', handleKeyboardSelectionKeyDown);
+		region.addEventListener('focusout', handleKeyboardSelectionFocusOut);
+		region.focus({ preventScroll: true });
+		placeCaret(region);
+		revealCaret(region);
+		region.dispatchEvent(
+			new CustomEvent<KeyboardSelectionDetail>(KEYBOARD_SELECTION_CHANGE_EVENT, {
+				detail: { active: true },
+				bubbles: true,
+				composed: true
+			})
+		);
+		announce(interfaceI18n.t('tools.annotationToolbar.keyboardSelectionOnA11y'), 8000);
+	}
+
+	function stopKeyboardSelection(options: { restoreFocus: boolean }) {
+		const region = keyboardRegion;
+		if (!region) return;
+		keyboardRegion = null;
+		region.removeEventListener('keydown', handleKeyboardSelectionKeyDown);
+		region.removeEventListener('focusout', handleKeyboardSelectionFocusOut);
+		const returnFocus = keyboardReturnFocus;
+		keyboardReturnFocus = null;
+		// Before the region stops being focusable, which would drop focus on the body.
+		if (options.restoreFocus && returnFocus?.isConnected) returnFocus.focus();
+		region.removeAttribute(KEYBOARD_SELECTION_ATTRIBUTE);
+		if (keyboardRegionTabindex === null) region.removeAttribute('tabindex');
+		else region.setAttribute('tabindex', keyboardRegionTabindex);
+		keyboardRegionTabindex = null;
+		caretBox = null;
+		region.dispatchEvent(
+			new CustomEvent<KeyboardSelectionDetail>(KEYBOARD_SELECTION_CHANGE_EVENT, {
+				detail: { active: false },
+				bubbles: true,
+				composed: true
+			})
+		);
+		announce(interfaceI18n.t('tools.annotationToolbar.keyboardSelectionOffA11y'), 3000);
+	}
+
+	/** Keep the learner's place when the selection is already in `region`, else start at its text. */
+	function placeCaret(region: HTMLElement) {
+		const selection = window.getSelection();
+		if (!selection) return;
+		const ends = readSelectionEnds(selection, region);
+		if (ends && composedContains(region, ends.anchor.node) && composedContains(region, ends.focus.node)) {
+			return;
+		}
+		const start = firstTextPoint(region);
+		if (start) selection.collapse(start.node, start.offset);
+	}
+
+	function collapseSelectionToFocus(region: HTMLElement) {
+		const selection = window.getSelection();
+		const ends = selection ? readSelectionEnds(selection, region) : null;
+		if (!selection || !ends || !composedContains(region, ends.focus.node)) return;
+		selection.collapse(ends.focus.node, ends.focus.offset);
+	}
+
+	/** Paint the caret at the selection's focus while it is in the keyboard region. */
+	function updateCaret() {
+		const region = keyboardRegion;
+		const selection = region && isBrowser ? window.getSelection() : null;
+		const ends = region && selection ? readSelectionEnds(selection, region) : null;
+		caretBox = region && ends && composedContains(region, ends.focus.node) ? caretRectAt(ends.focus) : null;
+	}
+
+	function revealCaret(region: HTMLElement) {
+		updateCaret();
+		const selection = window.getSelection();
+		const ends = selection ? readSelectionEnds(selection, region) : null;
+		if (caretBox && ends) scrollRectIntoView(caretBox, ends.focus.node);
+		updateCaret();
+	}
+
+	/**
+	 * Keys while focus is on the region itself; a control inside it keeps its own.
+	 * Arrows, Home and End move the caret and extend with Shift; Tab moves into the
+	 * strip when there is a selection to act on; Escape stops.
+	 */
+	function handleKeyboardSelectionKeyDown(e: KeyboardEvent) {
+		const region = keyboardRegion;
+		if (!region || e.defaultPrevented || isComposingKeyEvent(e)) return;
+		if (e.composedPath()[0] !== region) return;
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			stopKeyboardSelection({ restoreFocus: true });
+			return;
+		}
+		if (e.key === 'Tab') {
+			if (!e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && openStripForSelection()) {
+				e.preventDefault();
+			}
+			return;
+		}
+		const selectAll = applePlatform ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
+		if (selectAll && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') {
+			// The region's text, rather than the whole page's.
+			e.preventDefault();
+			window.getSelection()?.selectAllChildren(region);
+			return;
+		}
+		const move = caretMoveFor(e, applePlatform);
+		if (!move) return;
+		e.preventDefault();
+		moveCaret(region, move);
+	}
+
+	function moveCaret(region: HTMLElement, move: NonNullable<ReturnType<typeof caretMoveFor>>) {
+		const selection = window.getSelection();
+		if (!selection || typeof selection.modify !== 'function') return;
+		const before = readSelectionEnds(selection, region);
+		if (!before || !composedContains(region, before.focus.node)) {
+			placeCaret(region);
+			revealCaret(region);
+			return;
+		}
+		selection.modify(move.alter, move.direction, move.granularity);
+		const after = readSelectionEnds(selection, region);
+		if (!after || !composedContains(region, after.focus.node)) {
+			// The caret stays in the region it was started in.
+			selection.setBaseAndExtent(
+				before.anchor.node,
+				before.anchor.offset,
+				before.focus.node,
+				before.focus.offset
+			);
+			return;
+		}
+		revealCaret(region);
+	}
+
+	function handleKeyboardSelectionFocusOut() {
+		if (keyboardRegion) scheduleKeyboardFocusCheck(keyboardRegion);
+	}
+
+	/**
+	 * Stop once focus is neither on the region itself nor in the strip: the keys
+	 * work only there, and a caret left painted where they do not would mislead. A
+	 * control inside the region counts as leaving, since the learner went to
+	 * answer.
+	 *
+	 * Read once focus has landed: a focus event's `relatedTarget` is retargeted
+	 * across shadow roots, so from the region the strip's controls read as some
+	 * host above them.
+	 */
+	function scheduleKeyboardFocusCheck(region: HTMLElement) {
+		setTimeout(() => {
+			if (keyboardRegion !== region) return;
+			const active = deepActiveElement();
+			if (active === region || stripHasFocus()) return;
+			const toControl = !active || active === document.body || active === keyboardReturnFocus;
+			stopKeyboardSelection({ restoreFocus: false });
+			if (toControl) keyboardStoppedByFocusLoss = { region, at: Date.now() };
+		}, 0);
 	}
 
 	/**
@@ -747,6 +1018,7 @@ capability's registration supplies `enabled` and `selectionActions`.
 		if (next instanceof Node && toolbarElement?.contains(next)) return;
 		// Focus has already left, so there is nothing to restore.
 		focusReturnTarget = null;
+		if (keyboardRegion) scheduleKeyboardFocusCheck(keyboardRegion);
 		hideToolbar();
 	}
 
@@ -797,7 +1069,16 @@ capability's registration supplies `enabled` and `selectionActions`.
 		window.addEventListener('scroll', handleScroll, true);
 		window.addEventListener('resize', handleScroll);
 
+		// The toolbar buttons of this section's cards ask here, through their regions.
+		pointerEventTarget.addEventListener(KEYBOARD_SELECTION_REQUEST_EVENT, handleKeyboardSelectionRequest);
+
 		return () => {
+			pointerEventTarget.removeEventListener(
+				KEYBOARD_SELECTION_REQUEST_EVENT,
+				handleKeyboardSelectionRequest
+			);
+			stopKeyboardSelection({ restoreFocus: false });
+
 			if (announcementTimer !== null) clearTimeout(announcementTimer);
 			if (selectionFrame !== null && typeof cancelAnimationFrame === 'function') {
 				cancelAnimationFrame(selectionFrame);
@@ -1043,6 +1324,15 @@ capability's registration supplies `enabled` and `selectionActions`.
 	</div>
 {/if}
 
+<!-- The caret keyboard selection moves; browsers draw none in non-editable content. -->
+{#if caretBox}
+	<div
+		class="pie-tool-annotation-toolbar__caret"
+		style={`left:${caretBox.left}px; top:${caretBox.top}px; height:${caretBox.height}px;`}
+		aria-hidden="true"
+	></div>
+{/if}
+
 <!-- Screen reader announcements -->
 <div role="status" aria-live="polite" aria-atomic="true" class="pie-sr-only">
 	{positionAnnouncement}
@@ -1088,6 +1378,25 @@ capability's registration supplies `enabled` and `selectionActions`.
 			var(--pie-tool-annotation-toolbar-border, light-dark(#5c5c5c, #949494));
 		box-shadow: 0 10px 25px -8px rgb(0 0 0 / 0.3);
 		user-select: none;
+	}
+
+	/* Steady rather than blinking: it moves only on a key press, and a blink is
+	   motion a learner did not ask for. The text colour holds the contrast the
+	   text itself does against the content behind it. */
+	.pie-tool-annotation-toolbar__caret {
+		position: fixed;
+		z-index: 4199;
+		width: 2px;
+		margin-left: -1px;
+		background: var(--pie-text, #111827);
+		pointer-events: none;
+	}
+
+	@media (forced-colors: active) {
+		.pie-tool-annotation-toolbar__caret {
+			forced-color-adjust: none;
+			background: CanvasText;
+		}
 	}
 
 	.pie-tool-annotation-toolbar__highlight-swatch {

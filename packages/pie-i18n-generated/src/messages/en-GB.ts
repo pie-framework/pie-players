@@ -412,6 +412,9 @@ const enGB = {
 			highlightGreenA11y: "Green highlight",
 			selectionAvailableA11y:
 				"Annotation toolbar available for “{text}”. Press Shift+F10 for annotation tools.",
+			keyboardSelectionOnA11y:
+				"Keyboard annotation on. Use the arrow keys to move through the text, hold Shift to select, and press Tab for annotation tools. Press Escape to stop.",
+			keyboardSelectionOffA11y: "Keyboard annotation off",
 			highlightedYellowA11y: "“{text}” highlighted in yellow",
 			highlightedPinkA11y: "“{text}” highlighted in pink",
 			highlightedBlueA11y: "“{text}” highlighted in blue",

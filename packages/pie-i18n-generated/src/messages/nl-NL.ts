@@ -432,6 +432,9 @@ const nlNL = {
 			highlightGreenA11y: "Groen markeren",
 			selectionAvailableA11y:
 				"Werkbalk voor aantekeningen beschikbaar voor “{text}”. Druk op Shift+F10 voor de aantekeninghulpmiddelen.",
+			keyboardSelectionOnA11y:
+				"Aantekenen met toetsenbord aan. Beweeg met de pijltoetsen door de tekst, houd Shift ingedrukt om te selecteren en druk op Tab voor de aantekeninghulpmiddelen. Druk op Escape om te stoppen.",
+			keyboardSelectionOffA11y: "Aantekenen met toetsenbord uit",
 			highlightedYellowA11y: "“{text}” geel gemarkeerd",
 			highlightedPinkA11y: "“{text}” roze gemarkeerd",
 			highlightedBlueA11y: "“{text}” blauw gemarkeerd",

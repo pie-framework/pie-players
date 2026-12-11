@@ -16,7 +16,8 @@ A text selection toolbar for highlighting and annotating text in PIE assessment 
   - Framework-compatible (works with React, Vue, Svelte)
 - **Accessibility**:
   - Full ARIA labels and screen reader support
-  - Keyboard navigation (Escape to close)
+  - Keyboard annotation: a caret moved with the arrow keys, so a keyboard-only learner can select text; see below
+  - Keyboard navigation (Shift+F10 to open, Escape to close)
   - Focus-visible outlines
 - **Theme-aware**: the outline follows the declared `color-scheme` through `light-dark()`, and the `data-color-scheme` palettes set every token it reads (see Theming)
 
@@ -51,7 +52,26 @@ This strip does not know what an action does. Pairing an action to a capability 
 
 Activating an action dismisses the strip and latches it down for that selection: the selection survives on purpose, and opening a panel moves focus, which fires `selectionchange` — the strip would otherwise reappear over the panel the action just opened. Escape, focus leaving and an outside click do not latch, and Shift+F10 clears one.
 
-An action is a shortcut and never a capability's only route. Chromium will not extend a selection with Shift+Arrow in non-editable content unless caret browsing is on, an OS toggle absent on mobile, so a sighted keyboard-only learner cannot originate a selection at all — a capability reachable only from this strip is unreachable for them.
+An action is a shortcut and never a capability's only route: the dictionaries it opens keep their own term field, so a learner reaches them without selecting anything.
+
+### Keyboard annotation
+
+Browsers extend a selection with Shift+Arrow in non-editable content only with caret browsing on, a browser or OS toggle that is absent on mobile, and draw no caret there. Keyboard annotation is how a keyboard-only learner selects text here: the capability's toolbar button, on every item and passage toolbar where `annotationToolbar` is placed, starts it in that card's content region, and the strip paints a caret and drives the selection with `Selection.modify`.
+
+| Key | Effect |
+| --- | --- |
+| Arrow Left / Right | Move by character |
+| Option+Arrow on Apple keyboards, Control+Arrow elsewhere | Move by word |
+| Arrow Up / Down | Move by line |
+| Home / End, and Command+Arrow Left / Right on Apple keyboards | Move to the line's start or end |
+| Shift with any of the above | Extend the selection |
+| Command+A / Control+A | Select the region's text |
+| Tab, with text selected | Move into the strip, which opens on the selection |
+| Escape | Stop, and return focus to the button |
+
+The region takes focus with a temporary `tabindex="-1"`, its own `tabindex` put back on stop, and the caret cannot leave it. Starting and stopping are announced in the strip's live region, and the button's `aria-pressed` reflects the mode. The mode stops when focus moves anywhere but the region or the strip, a control inside the region included. After an action in the strip, focus returns to the region and the selection collapses to its end. Pointer and touch selection behave as without the mode.
+
+The button and the strip meet at the region, through the contract `@pie-players/pie-assessment-toolkit/tools/registration` exports. The button dispatches `KEYBOARD_SELECTION_REQUEST_EVENT` (`pie-keyboard-selection-request`) on the region, bubbling, composed and cancelable, with `{ active }`. The strip whose section holds the region claims it with `preventDefault()`, marks the region with `KEYBOARD_SELECTION_ATTRIBUTE` (`data-pie-keyboard-selection`) while the mode is on, and dispatches `KEYBOARD_SELECTION_CHANGE_EVENT` (`pie-keyboard-selection-change`) on it when the mode starts or stops. The section player mounts the strip. A host composing toolbars without it mounts `<pie-tool-annotation-toolbar>` itself, or the button's request goes unclaimed and the toolkit reports a `tool-request-open` failure.
 
 ## Events
 

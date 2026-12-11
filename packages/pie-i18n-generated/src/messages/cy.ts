@@ -435,6 +435,9 @@ const cy = {
 			highlightGreenA11y: "Amlygu gwyrdd",
 			selectionAvailableA11y:
 				"Mae'r bar offer anodi ar gael ar gyfer “{text}”. Pwyswch Shift+F10 i gael yr offer anodi.",
+			keyboardSelectionOnA11y:
+				"Trowyd anodi â'r bysellfwrdd ymlaen. Defnyddiwch y saeth i symud drwy'r testun. Daliwch Shift i lawr i ddewis. Pwyswch Tab i gael yr offer anodi. Pwyswch Escape i stopio.",
+			keyboardSelectionOffA11y: "Diffoddwyd anodi â'r bysellfwrdd",
 			highlightedYellowA11y: "Amlygwyd “{text}” mewn melyn",
 			highlightedPinkA11y: "Amlygwyd “{text}” mewn pinc",
 			highlightedBlueA11y: "Amlygwyd “{text}” mewn glas",

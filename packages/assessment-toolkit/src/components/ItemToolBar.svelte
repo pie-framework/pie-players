@@ -712,7 +712,12 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	);
 	const toolbarVisibleToolIds = $derived.by(() => {
 		const failed = failedToolModules?.registry === effectiveToolRegistry ? failedToolModules.toolIds : null;
-		const toolIds = effectiveToolRegistry.filterToolIdsByActivation(visibleToolIds, 'toolbar-toggle');
+		// A selection gateway renders its toolbar button here too: the button is the
+		// keyboard route to a selection, which the gateway itself only reacts to.
+		const toolIds = effectiveToolRegistry.filterToolIdsByActivation(visibleToolIds, [
+			'toolbar-toggle',
+			'selection-gateway'
+		]);
 		return failed ? toolIds.filter((toolId) => !failed.has(toolId)) : toolIds;
 	});
 

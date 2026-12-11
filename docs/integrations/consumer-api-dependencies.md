@@ -574,6 +574,21 @@ classes, the `pie-answer-eliminator-hatch` layer, the
 `ToolParameterMap`, or styles an eliminator hook. Hosts R and S place the
 eliminator and keep the default strikethrough toggle unchanged.
 
+Keyboard annotation was assessed on 2026-12-10 against every recorded checkout,
+Hosts P and S on their preloaded-player branches, and does not advance the
+verification date. Item toolbars now render a `selection-gateway` tool's button,
+and `annotationToolbar`'s button starts keyboard annotation in its toolbar's
+content region, so Hosts R and S, the two placing `annotationToolbar`, gain an
+Annotate button on each item and passage toolbar the tool is placed on. Both
+render through the section player, which mounts the gateway the button needs. The
+toolkit adds `KEYBOARD_SELECTION_REQUEST_EVENT`, `KEYBOARD_SELECTION_CHANGE_EVENT`,
+`KEYBOARD_SELECTION_ATTRIBUTE`, the `KeyboardSelectionDetail` type and the
+`flatTreeParentElement` and `walkFlatTree` exports, and `filterToolIdsByActivation`
+accepts a list of activations. No host source registers a selection gateway of its
+own, calls `renderToolbar` or `filterToolIdsByActivation`, or names the new events
+or attribute. In Safari the strip no longer closes when Shift+F10 moves focus into
+it.
+
 On 2026-11-17 the section player's `./browser` build began exporting
 `SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT` and
 `createUniversalPersonalNeedsProfile`, and `pie-theme` began exporting

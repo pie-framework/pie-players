@@ -419,6 +419,9 @@ const ur = {
 			highlightGreenA11y: "سبز نمایاں کاری",
 			selectionAvailableA11y:
 				"“{text}” کے لیے حاشیہ نویسی کے اوزار دستیاب ہیں۔ حاشیہ نویسی کے اوزاروں کے لیے Shift+F10 دبائیں۔",
+			keyboardSelectionOnA11y:
+				"کی بورڈ سے حاشیہ نویسی فعال ہو گئی۔ متن میں حرکت کے لیے تیر والی کلیدیں استعمال کریں، منتخب کرنے کے لیے Shift دبائے رکھیں، اور حاشیہ نویسی کے اوزاروں کے لیے Tab دبائیں۔ روکنے کے لیے Escape دبائیں۔",
+			keyboardSelectionOffA11y: "کی بورڈ سے حاشیہ نویسی بند ہو گئی",
 			highlightedYellowA11y: "“{text}” زرد رنگ میں نمایاں کیا گیا",
 			highlightedPinkA11y: "“{text}” گلابی رنگ میں نمایاں کیا گیا",
 			highlightedBlueA11y: "“{text}” نیلے رنگ میں نمایاں کیا گیا",

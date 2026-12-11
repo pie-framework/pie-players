@@ -406,6 +406,9 @@ const vi = {
 			highlightGreenA11y: "Tô sáng màu xanh lá",
 			selectionAvailableA11y:
 				"Thanh công cụ chú thích sẵn có cho “{text}”. Nhấn Shift+F10 để mở công cụ chú thích.",
+			keyboardSelectionOnA11y:
+				"Đã bật chú thích bằng bàn phím. Dùng các phím mũi tên để di chuyển trong văn bản, giữ Shift để chọn và nhấn Tab để mở công cụ chú thích. Nhấn Escape để dừng.",
+			keyboardSelectionOffA11y: "Đã tắt chú thích bằng bàn phím",
 			highlightedYellowA11y: "Đã tô sáng “{text}” màu vàng",
 			highlightedPinkA11y: "Đã tô sáng “{text}” màu hồng",
 			highlightedBlueA11y: "Đã tô sáng “{text}” màu xanh dương",

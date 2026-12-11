@@ -422,6 +422,9 @@ const bn = {
 			highlightGreenA11y: "সবুজ হাইলাইট",
 			selectionAvailableA11y:
 				"“{text}”-এর জন্য টীকা টুলবার উপলব্ধ। টীকার সরঞ্জামের জন্য Shift+F10 চাপুন।",
+			keyboardSelectionOnA11y:
+				"কীবোর্ড টীকা চালু করা হয়েছে। লেখার মধ্যে চলাচল করতে অ্যারো কী ব্যবহার করুন, নির্বাচন করতে Shift চেপে ধরে রাখুন এবং টীকার সরঞ্জামের জন্য Tab চাপুন। থামাতে Escape চাপুন।",
+			keyboardSelectionOffA11y: "কীবোর্ড টীকা বন্ধ করা হয়েছে",
 			highlightedYellowA11y: "“{text}” হলুদ হাইলাইট করা হয়েছে",
 			highlightedPinkA11y: "“{text}” গোলাপি হাইলাইট করা হয়েছে",
 			highlightedBlueA11y: "“{text}” নীল হাইলাইট করা হয়েছে",

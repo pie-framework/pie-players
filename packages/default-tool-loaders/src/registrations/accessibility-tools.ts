@@ -22,6 +22,7 @@ import {
 	type ToolComponentOverrides,
 } from "@pie-players/pie-assessment-toolkit/tools/registration";
 import { buildSelectionActions } from "./selection-actions.js";
+import { renderKeyboardSelectionToolbar } from "./keyboard-selection-toolbar.js";
 import { renderOverlayToolbar } from "./overlay-toolbar-render.js";
 
 /**
@@ -210,10 +211,15 @@ export const annotationToolbarRegistration: ToolRegistration = {
 		return { element, sync: applyServices };
 	},
 
+	/**
+	 * The button that starts and stops keyboard selection in this toolbar's
+	 * content region. The strip itself is the section's, so the button mounts no
+	 * element of its own.
+	 */
 	renderToolbar(
 		context: ToolContext,
 		toolbarContext: ToolbarContext,
 	): ToolToolbarRenderResult {
-		return renderOverlayToolbar(this, context, toolbarContext);
+		return renderKeyboardSelectionToolbar(this, context, toolbarContext);
 	},
 };

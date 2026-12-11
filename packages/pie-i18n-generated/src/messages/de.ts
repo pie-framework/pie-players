@@ -456,6 +456,10 @@ const de = {
 			highlightGreenA11y: "Grün hervorheben",
 			selectionAvailableA11y:
 				"Die Werkzeugleiste für Textanmerkungen ist für „{text}“ verfügbar. Drücken Sie Shift+F10 für die Anmerkungswerkzeuge.",
+			keyboardSelectionOnA11y:
+				"Tastaturmodus für Anmerkungen wurde aktiviert. Bewegen Sie sich mit den Pfeiltasten durch den Text, halten Sie zum Auswählen Shift gedrückt und drücken Sie Tab für die Anmerkungswerkzeuge. Drücken Sie Escape zum Beenden.",
+			keyboardSelectionOffA11y:
+				"Tastaturmodus für Anmerkungen wurde deaktiviert",
 			highlightedYellowA11y: "„{text}“ wurde gelb hervorgehoben",
 			highlightedPinkA11y: "„{text}“ wurde rosa hervorgehoben",
 			highlightedBlueA11y: "„{text}“ wurde blau hervorgehoben",

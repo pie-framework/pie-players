@@ -433,6 +433,9 @@ const pt = {
 			highlightGreenA11y: "Realce verde",
 			selectionAvailableA11y:
 				"Barra de ferramentas de anotação disponível para “{text}”. Pressione Shift+F10 para as ferramentas de anotação.",
+			keyboardSelectionOnA11y:
+				"A anotação pelo teclado foi ativada. Use as setas para percorrer o texto, mantenha a tecla Shift pressionada para selecionar e pressione Tab para as ferramentas de anotação. Pressione Escape para parar.",
+			keyboardSelectionOffA11y: "A anotação pelo teclado foi desativada",
 			highlightedYellowA11y: "“{text}” realçado em amarelo",
 			highlightedPinkA11y: "“{text}” realçado em rosa",
 			highlightedBlueA11y: "“{text}” realçado em azul",

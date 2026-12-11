@@ -423,6 +423,9 @@ const tr = {
 			highlightGreenA11y: "Yeşil vurgu",
 			selectionAvailableA11y:
 				"“{text}” için metin açıklaması araç çubuğu kullanılabilir hâle geldi. Açıklama araçları için Shift+F10 tuşlarına basın.",
+			keyboardSelectionOnA11y:
+				"Klavyeyle açıklama modu etkinleştirildi. Metinde ilerlemek için ok tuşlarını kullanın, seçmek için Shift tuşunu basılı tutun ve açıklama araçları için Tab tuşuna basın. Kapatmak için Escape tuşuna basın.",
+			keyboardSelectionOffA11y: "Klavyeyle açıklama modu devre dışı bırakıldı",
 			highlightedYellowA11y: "“{text}” sarıyla vurgulandı",
 			highlightedPinkA11y: "“{text}” pembeyle vurgulandı",
 			highlightedBlueA11y: "“{text}” maviyle vurgulandı",

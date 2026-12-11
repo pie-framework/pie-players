@@ -455,6 +455,9 @@ const fil = {
 			// quotes; clearedA11y ay may CLDR one/other, pareho ang teksto.
 			selectionAvailableA11y:
 				"Available ang toolbar ng anotasyon para sa “{text}”. Pindutin ang Shift+F10 para sa mga kagamitan sa anotasyon.",
+			keyboardSelectionOnA11y:
+				"Binuksan ang anotasyon gamit ang keyboard. Gamitin ang mga arrow key para gumalaw sa teksto, pindutin nang matagal ang Shift para pumili, at pindutin ang Tab para sa mga kagamitan sa anotasyon. Pindutin ang Escape para huminto.",
+			keyboardSelectionOffA11y: "Isinara ang anotasyon gamit ang keyboard",
 			highlightedYellowA11y: "Nai-highlight sa dilaw ang “{text}”",
 			highlightedPinkA11y: "Nai-highlight sa rosas ang “{text}”",
 			highlightedBlueA11y: "Nai-highlight sa asul ang “{text}”",

@@ -239,8 +239,9 @@ const toolContextResolvers = {
 
 It reads `key`, or each of several keys, from the item's `searchMetaData`, or
 `searchMetadata`, and then from its item reference, taking a string or an array
-of strings. When an item carries more than one listed value, the first entry in
-`values` that it carries decides:
+of strings. A host that builds its section with `sectionFromItem` passes the
+metadata as its `searchMetaData` option. When an item carries more than one listed
+value, the first entry in `values` that it carries decides:
 
 | Item carries | Result |
 | --- | --- |

@@ -746,7 +746,10 @@ config's `passage` becomes the item's passage, and its `instructorResources` and
 `defaultExtraModels` stay on the item's config. The section carries no `baseId`
 or `version`; `options.sectionId` names the section, which defaults to the
 config's `id`, and the player takes it as the section id when `section-id` is
-unset.
+unset. `options.searchMetaData` becomes the item's `searchMetaData`, where a tool
+context resolver such as
+[`calculatorResolverFromMetadata`](../../docs/tools-and-accommodations/tool_provider_system.md#calculator-from-item-metadata)
+reads it.
 
 ## Backend delivery for embedded items
 

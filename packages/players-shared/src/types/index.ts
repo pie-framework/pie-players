@@ -142,6 +142,11 @@ export interface ItemEntity extends VersionEntity, ConfigContainerEntity {
 	curriculumStandards?: CurriculumStandard[];
 	/** DOK and Bloom's classifications, on the same terms. No player reads it. */
 	skillLevels?: SkillLevel[];
+	/**
+	 * Search metadata, as PIE stores it with the item. No player reads it; a host's
+	 * tool context resolver can, as `calculatorResolverFromMetadata` does.
+	 */
+	searchMetaData?: Record<string, unknown>;
 	retired?: boolean;
 	published?: boolean;
 	configuration?: any;

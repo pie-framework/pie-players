@@ -21,6 +21,11 @@ export interface ItemSectionOptions {
 	itemVId?: string;
 	/** The item's session, in the shape `<pie-item-player session>` takes. */
 	session?: unknown;
+	/**
+	 * Set as the item's `searchMetaData`, for the tool context resolvers that read
+	 * it, such as `calculatorResolverFromMetadata`.
+	 */
+	searchMetaData?: Record<string, unknown>;
 }
 
 export interface ItemSection {
@@ -78,6 +83,9 @@ export function sectionFromItem(
 	const item: ReferencedItemEntity = isAdvancedItemConfig(config)
 		? itemFromAdvancedConfig(config)
 		: { id: config.id, config };
+	if (options.searchMetaData !== undefined) {
+		item.searchMetaData = options.searchMetaData;
+	}
 	const itemRef: AssessmentItemRef = { identifier: config.id, item };
 	if (options.itemVId !== undefined) itemRef.itemVId = options.itemVId;
 	return {

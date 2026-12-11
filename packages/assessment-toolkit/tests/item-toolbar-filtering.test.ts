@@ -403,3 +403,111 @@ describe("<pie-item-toolbar> active-state wiring", () => {
 		expect(counts.unsubscribes).toBe(counts.subscribes);
 	});
 });
+
+describe("<pie-item-toolbar> page-tab-order shell", () => {
+	/** A tool opening a page-tab-order shell around one control, as the calculator does. */
+	function shelledRegistry() {
+		let notify: ((active: boolean) => void) | null = null;
+		const element = document.createElement("div");
+		const control = document.createElement("button");
+		control.textContent = "tool control";
+		element.append(control);
+		const registry = new ToolRegistry();
+		registry.register({
+			...toolbarTool({ toolId: "shelled" }),
+			renderToolbar: () => ({
+				toolId: "shelled",
+				button: {
+					toolId: "shelled",
+					label: "shelled",
+					icon: "test",
+					ariaLabel: "shelled",
+					onClick: () => {},
+				},
+				elements: [
+					{
+						element,
+						mount: "after-buttons",
+						shell: { title: "shelled", closeable: true, pageTabOrder: true },
+					},
+				],
+				subscribeActive: (callback) => {
+					notify = callback;
+					return () => {};
+				},
+			}),
+		});
+		registry.setToolModuleLoaders({ shelled: async () => {} });
+		return { registry, open: () => notify?.(true) };
+	}
+
+	function deepActiveElement(): Element | null {
+		let active = document.activeElement;
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+		return active;
+	}
+
+	/** Opens the shell from its toolbar button, so the button is the opener. */
+	async function openShell(toolbar: Mounted, open: () => void) {
+		toolbar.toolbar.shadowRoot
+			?.querySelector<HTMLButtonElement>('button[aria-label="shelled"]')
+			?.focus();
+		open();
+		await settle();
+		const guard = (edge: "start" | "end") =>
+			document.querySelector<HTMLElement>(`[data-pie-tool-shell-focus-guard="${edge}"]`);
+		return { start: guard("start"), end: guard("end") };
+	}
+
+	test("with no scope element, Tab off the shell's end reaches the page's next stop", async () => {
+		const { registry, open } = shelledRegistry();
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [{ toolId: "shelled", alwaysAvailable: true }],
+		});
+		mounted.push(toolbar);
+		const next = document.createElement("button");
+		next.textContent = "after the toolbar";
+		toolbar.toolbar.after(next);
+
+		const { start, end } = await openShell(toolbar, open);
+		expect(end).not.toBeNull();
+		end?.focus();
+		expect(deepActiveElement()).toBe(next);
+
+		next.remove();
+		// The guards ignore focus until the redirect that moved it has settled.
+		await settle(1);
+		end?.focus();
+		expect(deepActiveElement()?.getAttribute("aria-label")).toBe("shelled");
+
+		await settle(1);
+		start?.focus();
+		expect(deepActiveElement()?.getAttribute("aria-label")).toBe("shelled");
+		expect(start?.hasAttribute("aria-hidden")).toBe(false);
+		expect(end?.hasAttribute("aria-hidden")).toBe(false);
+	});
+
+	test("Tab off the shell's end skips a scope control that cannot take focus", async () => {
+		const { registry, open } = shelledRegistry();
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [{ toolId: "shelled", alwaysAvailable: true }],
+		});
+		mounted.push(toolbar);
+		const scope = document.createElement("div");
+		const hidden = document.createElement("button");
+		hidden.style.visibility = "hidden";
+		const choice = document.createElement("input");
+		choice.type = "radio";
+		scope.append(hidden, choice);
+		toolbar.toolbar.before(scope);
+		(toolbar.toolbar as HTMLElement & { scopeElement: HTMLElement }).scopeElement = scope;
+		await settle();
+
+		const { end } = await openShell(toolbar, open);
+		end?.focus();
+		expect(deepActiveElement()).toBe(choice);
+		scope.remove();
+	});
+});

@@ -153,7 +153,6 @@
 		"@playwright/test": "^1.65.2",
 		"@types/bun": "^1.4.5",
 		"esbuild": "^0.28.2",
-		"glob": "^14.0.6",
 		"lefthook": "2.2.2",
 		"playwright": "^1.65.2",
 		"publint": "^0.3.25",

@@ -9,7 +9,6 @@ import {
 	classifyFindings,
 	collectFindings,
 	collectShippedNames,
-	collectWorkspacePackages,
 	countBySeverity,
 	formatCounts,
 	meetsLevel,
@@ -62,7 +61,15 @@ function pkg(json) {
 function createFixtureRoot() {
 	const root = mkdtempSync(path.join(tmpdir(), "pie-check-audit-"));
 
-	write(root, "package.json", pkg({ name: "root", private: true }));
+	write(
+		root,
+		"package.json",
+		pkg({
+			name: "root",
+			private: true,
+			workspaces: ["packages/*", "apps/*", "tools/*"],
+		}),
+	);
 
 	write(
 		root,
@@ -213,15 +220,6 @@ describe("shipped closure", () => {
 		);
 
 		expect(collectShippedNames(root).has("never-installed")).toBe(true);
-	});
-
-	test("collectWorkspacePackages finds packages and apps but tolerates missing dirs", () => {
-		const root = createFixtureRoot();
-		const names = collectWorkspacePackages(root).map(({ json }) => json.name);
-
-		expect(names).toContain("@scope/shared");
-		expect(names).toContain("@scope/demo");
-		expect(names).not.toContain("root");
 	});
 });
 

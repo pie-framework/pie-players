@@ -1,12 +1,8 @@
 import { execSync } from "node:child_process";
-import {
-	existsSync,
-	mkdirSync,
-	readdirSync,
-	readFileSync,
-	rmSync,
-} from "node:fs";
+import { mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
+
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 /**
  * Local pack script.
@@ -21,21 +17,12 @@ const outDir = join(repoRoot, "local-builds");
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
-const isPublished = (rel) => {
-	const manifest = join(repoRoot, rel, "package.json");
-	return (
-		existsSync(manifest) &&
-		JSON.parse(readFileSync(manifest, "utf8")).private !== true
-	);
-};
-
 // tools/cli is private and packed anyway.
 const packagesToPack = [
 	"tools/cli",
-	...readdirSync(join(repoRoot, "packages"))
-		.map((name) => `packages/${name}`)
-		.filter(isPublished)
-		.sort(),
+	...listPublishablePackages(repoRoot)
+		.map(({ relativeDir }) => relativeDir)
+		.filter((relativeDir) => relativeDir !== "tools/cli"),
 ];
 
 for (const rel of packagesToPack) {

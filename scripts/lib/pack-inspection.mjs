@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -192,55 +192,6 @@ export const parsePackJson = (rawOutput) => {
 		`npm pack JSON payload was neither an array nor an object: ${typeof payload}`,
 	);
 };
-
-export const getWorkspaceDirs = ({
-	root = process.cwd(),
-	workspaceRoots = ["packages", "tools"],
-} = {}) => {
-	const rootPkg = readJson(path.join(root, "package.json"));
-	const workspaces = Array.isArray(rootPkg.workspaces)
-		? rootPkg.workspaces
-		: [];
-	const allowedRoots = new Set(workspaceRoots);
-	const dirs = new Set();
-
-	for (const workspace of workspaces) {
-		if (typeof workspace !== "string") continue;
-		const workspaceRoot = workspace.endsWith("/*")
-			? workspace.slice(0, -2)
-			: workspace;
-		if (!allowedRoots.has(workspaceRoot)) continue;
-		if (workspace.endsWith("/*")) {
-			const parent = path.join(root, workspaceRoot);
-			if (!existsSync(parent)) continue;
-			for (const entry of readdirSync(parent, { withFileTypes: true })) {
-				if (entry.isDirectory()) dirs.add(path.join(parent, entry.name));
-			}
-			continue;
-		}
-		dirs.add(path.join(root, workspace));
-	}
-
-	return [...dirs]
-		.filter((dir) => existsSync(path.join(dir, "package.json")))
-		.sort((a, b) => a.localeCompare(b));
-};
-
-export const getPublishablePackages = ({
-	root = process.cwd(),
-	workspaceRoots = ["packages"],
-} = {}) =>
-	getWorkspaceDirs({ root, workspaceRoots })
-		.map((dir) => {
-			const manifestPath = path.join(dir, "package.json");
-			return {
-				dir,
-				manifestPath,
-				pkg: readJson(manifestPath),
-			};
-		})
-		.filter(({ pkg }) => pkg?.private !== true)
-		.sort((a, b) => (a.pkg.name ?? a.dir).localeCompare(b.pkg.name ?? b.dir));
 
 export const packedFilesFromPackData = (packData) =>
 	new Set((packData?.[0]?.files ?? []).map((entry) => toPosix(entry.path)));

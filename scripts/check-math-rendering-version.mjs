@@ -9,6 +9,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
+
 const ROOT = process.cwd();
 const TARGET_DEP = "@pie-lib/math-rendering-module";
 const SOURCE_MANIFEST = path.join(
@@ -23,7 +25,6 @@ const DEP_SECTIONS = [
 	"peerDependencies",
 	"optionalDependencies",
 ];
-const WORKSPACE_ROOTS = ["packages", "apps", "tools"];
 
 const fail = (message) => {
 	console.error(`[check-math-rendering-version] ${message}`);
@@ -46,24 +47,10 @@ if (typeof sourceVersion !== "string" || sourceVersion.length === 0) {
 	);
 }
 
-const manifestPaths = [];
-const rootManifest = path.join(ROOT, "package.json");
-if (existsSync(rootManifest)) {
-	manifestPaths.push(rootManifest);
-}
-
-for (const root of WORKSPACE_ROOTS) {
-	const absRoot = path.join(ROOT, root);
-	if (!existsSync(absRoot)) continue;
-
-	for (const dirent of readdirSync(absRoot, { withFileTypes: true })) {
-		if (!dirent.isDirectory()) continue;
-		const manifestPath = path.join(absRoot, dirent.name, "package.json");
-		if (existsSync(manifestPath)) {
-			manifestPaths.push(manifestPath);
-		}
-	}
-}
+const manifestPaths = [
+	path.join(ROOT, "package.json"),
+	...listWorkspacePackages(ROOT).map(({ manifestPath }) => manifestPath),
+];
 
 const occurrences = [];
 const violations = [];

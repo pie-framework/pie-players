@@ -23,10 +23,11 @@
  * resolve the same way here; their tables stay where they are declared.
  */
 
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { CALCULATOR_SHARED_SVELTE_SOURCE_RELATIVE } from "../packages/tool-calculator-shared/svelte-source-aliases.js";
 import { PLAYERS_SHARED_SVELTE_SOURCE_RELATIVE } from "../packages/players-shared/svelte-source-aliases.js";
+import { listWorkspacePackages } from "../scripts/lib/workspace-packages.mjs";
 
 /** The workspace root, as a real path, because module ids are real paths. */
 export const REPO_ROOT = realpathSync(path.resolve(import.meta.dirname, ".."));
@@ -77,40 +78,21 @@ const ALIASED_SOURCES: Record<string, Record<string, string>> = {
 
 const SOURCE_EXTENSIONS = [".ts", ".svelte", ".js"];
 
-export interface WorkspacePackage {
+interface WorkspacePackage {
 	name: string;
 	dir: string;
-	manifest: {
-		name?: string;
-		exports?: unknown;
-	};
+	relativeDir: string;
+	manifest: { exports?: unknown };
 }
 
-/** Every workspace package the root manifest's `workspaces` globs name. */
-export function workspacePackages(root = REPO_ROOT): WorkspacePackage[] {
-	const rootManifest = JSON.parse(
-		readFileSync(path.join(root, "package.json"), "utf8"),
+/**
+ * Every `@pie-players/*` workspace package, the names a test imports. The list
+ * is `scripts/lib/workspace-packages.mjs`, which every repository script reads.
+ */
+function workspacePackages(root: string): WorkspacePackage[] {
+	return listWorkspacePackages(root).filter(({ name }) =>
+		name?.startsWith("@pie-players/"),
 	);
-	const packages: WorkspacePackage[] = [];
-	for (const pattern of rootManifest.workspaces ?? []) {
-		const dirs = pattern.endsWith("/*")
-			? readdirSync(path.join(root, pattern.slice(0, -2)), {
-					withFileTypes: true,
-				})
-					.filter((entry) => entry.isDirectory())
-					.map((entry) => path.join(root, pattern.slice(0, -2), entry.name))
-					.sort()
-			: [path.join(root, pattern)];
-		for (const dir of dirs) {
-			const manifestPath = path.join(dir, "package.json");
-			if (!existsSync(manifestPath)) continue;
-			const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-			if (manifest.name?.startsWith("@pie-players/")) {
-				packages.push({ name: manifest.name, dir, manifest });
-			}
-		}
-	}
-	return packages;
 }
 
 /** The target a runtime import of one `exports` entry resolves to. */
@@ -172,7 +154,7 @@ function typesSourceOf(dir: string, entry: unknown): string | undefined {
 export function workspaceExports(root = REPO_ROOT): WorkspaceExport[] {
 	const found: WorkspaceExport[] = [];
 	const missing: string[] = [];
-	for (const { name, dir, manifest } of workspacePackages(root)) {
+	for (const { name, dir, relativeDir, manifest } of workspacePackages(root)) {
 		const exportsMap =
 			typeof manifest.exports === "string"
 				? { ".": manifest.exports }
@@ -197,9 +179,9 @@ export function workspaceExports(root = REPO_ROOT): WorkspaceExport[] {
 				missing.push(`${specifier} (${target})`);
 			}
 		}
-		const aliased =
-			ALIASED_SOURCES[path.relative(root, dir).split(path.sep).join("/")];
-		for (const [specifier, source] of Object.entries(aliased ?? {})) {
+		for (const [specifier, source] of Object.entries(
+			ALIASED_SOURCES[relativeDir] ?? {},
+		)) {
 			found.push({ specifier, source: path.join(dir, source) });
 		}
 	}

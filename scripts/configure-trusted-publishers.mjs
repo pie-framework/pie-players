@@ -49,7 +49,7 @@
  */
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -327,7 +327,7 @@ if (!slug)
 	fail(
 		`could not parse owner/repo from repository.url: ${JSON.stringify(rootManifest.repository?.url ?? "")}`,
 	);
-const allPackages = publishablePackages(ROOT, rootManifest, readdirSync);
+const allPackages = publishablePackages(ROOT);
 if (allPackages.length === 0) fail("no publishable packages found.");
 
 let packages = allPackages;

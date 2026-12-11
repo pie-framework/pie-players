@@ -70,8 +70,10 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
+
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const DEFAULT_ROOT = process.cwd();
 
@@ -90,9 +92,6 @@ const SHIPPED_FAIL_LEVEL = "low";
 
 /** Dev-only findings are printed from this severity up, and never block. */
 const DEV_REPORT_LEVEL = "low";
-
-/** Workspace globs to scan for package manifests. */
-const WORKSPACE_DIRS = ["packages", "apps", "tools"];
 
 /**
  * Shipped findings that are known and accepted for now, keyed by GHSA id.
@@ -134,24 +133,6 @@ function readJsonOrNull(filePath) {
 }
 
 /**
- * Collects workspace package manifests. Returns `{ dir, json }` entries.
- */
-export function collectWorkspacePackages(root = DEFAULT_ROOT) {
-	const found = [];
-	for (const workspaceDir of WORKSPACE_DIRS) {
-		const base = path.join(root, workspaceDir);
-		if (!existsSync(base)) continue;
-		for (const entry of readdirSync(base, { withFileTypes: true })) {
-			if (!entry.isDirectory()) continue;
-			const dir = path.join(base, entry.name);
-			const json = readJsonOrNull(path.join(dir, "package.json"));
-			if (json?.name) found.push({ dir, json });
-		}
-	}
-	return found;
-}
-
-/**
  * Resolves a dependency name to its installed manifest, walking `node_modules`
  * from `fromDir` up to `root` the way the runtime resolver would.
  */
@@ -178,14 +159,14 @@ function resolveInstalled(root, fromDir, name) {
  * Workspace-to-workspace links are symlinks, so a publishable package depending
  * on another is followed transparently.
  */
-export function collectShippedNames(root = DEFAULT_ROOT, workspacePackages) {
-	const packages = workspacePackages ?? collectWorkspacePackages(root);
-	const publishable = packages.filter(({ json }) => json.private !== true);
-
+export function collectShippedNames(
+	root = DEFAULT_ROOT,
+	publishable = listPublishablePackages(root),
+) {
 	const shipped = new Set();
 	const queue = [];
 
-	for (const { dir, json } of publishable) {
+	for (const { dir, manifest: json } of publishable) {
 		for (const field of [
 			"dependencies",
 			"optionalDependencies",
@@ -367,11 +348,9 @@ if (import.meta.main) {
 		process.exit(1);
 	}
 
-	const workspacePackages = collectWorkspacePackages(DEFAULT_ROOT);
-	const publishableCount = workspacePackages.filter(
-		({ json }) => json.private !== true,
-	).length;
-	const shippedNames = collectShippedNames(DEFAULT_ROOT, workspacePackages);
+	const publishable = listPublishablePackages(DEFAULT_ROOT);
+	const publishableCount = publishable.length;
+	const shippedNames = collectShippedNames(DEFAULT_ROOT, publishable);
 	const findings = collectFindings(audit.auditJson, shippedNames);
 	const { shipped, dev, blocking, allowed, staleAllowlistIds } =
 		classifyFindings(findings);

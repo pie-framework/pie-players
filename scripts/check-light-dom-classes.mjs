@@ -20,6 +20,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
+
 const ROOT = process.cwd();
 const PACKAGES = join(ROOT, "packages");
 const SKIP_DIRECTORIES = new Set(["node_modules", "dist", "build", ".turbo"]);
@@ -107,12 +109,9 @@ function walk(dir, out = []) {
 /** Workspace package name → the `.svelte` components its root entry re-exports. */
 function readPackageComponents() {
 	const components = new Map();
-	for (const entry of readdirSync(PACKAGES)) {
-		const dir = join(PACKAGES, entry);
-		const manifest = join(dir, "package.json");
+	for (const { name, dir } of listWorkspacePackages(ROOT)) {
 		const index = join(dir, "index.ts");
-		if (!existsSync(manifest) || !existsSync(index)) continue;
-		const { name } = JSON.parse(readFileSync(manifest, "utf8"));
+		if (!existsSync(index)) continue;
 		const byExport = new Map();
 		for (const match of readFileSync(index, "utf8").matchAll(
 			/export\s*\{\s*default\s+as\s+(\w+)\s*\}\s*from\s*["'](\.[^"']+\.svelte)["']/g,

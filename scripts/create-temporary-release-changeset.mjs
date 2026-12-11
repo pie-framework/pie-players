@@ -1,47 +1,22 @@
 #!/usr/bin/env node
 
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { highestTaggedVersion } from "./lib/fixed-versioning.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
-const PACKAGE_ROOT = path.join(ROOT, "packages");
 const CHANGESET_DIR = path.join(ROOT, ".changeset");
 const CHANGESET_FILE = path.join(
 	CHANGESET_DIR,
 	"temporary-release-all-packages.md",
 );
 
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
-
 const fail = (message) => {
 	console.error(`[create-temporary-release-changeset] ${message}`);
 	process.exit(1);
-};
-
-const discoverPublishablePackages = () => {
-	if (!existsSync(PACKAGE_ROOT)) return [];
-
-	const packages = [];
-
-	for (const entry of readdirSync(PACKAGE_ROOT, { withFileTypes: true })) {
-		if (!entry.isDirectory()) continue;
-
-		const manifestPath = path.join(PACKAGE_ROOT, entry.name, "package.json");
-		if (!existsSync(manifestPath)) continue;
-
-		const manifest = readJson(manifestPath);
-		if (manifest.private) continue;
-		if (typeof manifest.name !== "string") continue;
-		if (!manifest.name.startsWith("@pie-players/")) continue;
-		if (typeof manifest.version !== "string") continue;
-
-		packages.push({ name: manifest.name, version: manifest.version });
-	}
-
-	return packages.sort((a, b) => a.name.localeCompare(b.name));
 };
 
 /**
@@ -83,9 +58,11 @@ if (!existsSync(CHANGESET_DIR)) {
 	fail("Missing .changeset directory.");
 }
 
-const packages = discoverPublishablePackages();
+const packages = listPublishablePackages(ROOT)
+	.sort(byName)
+	.map(({ name, manifest }) => ({ name, version: manifest.version }));
 if (packages.length === 0) {
-	fail("No publishable @pie-players packages discovered under packages/*.");
+	fail("No publishable workspace packages discovered.");
 }
 
 const pendingCheck = releaseAlreadyPending(packages);

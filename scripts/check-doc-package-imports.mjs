@@ -1,52 +1,37 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { markdownDocs } from "./lib/markdown-docs.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
-const PACKAGES_DIR = path.join(ROOT, "packages");
-const APPS_DIR = path.join(ROOT, "apps");
-const TOOLS_DIR = path.join(ROOT, "tools");
 const ALLOWED_EXTERNAL_PACKAGES = new Set([
 	"@pie-players/pie-preloaded-player",
 ]);
 
 const toPosix = (value) => value.replaceAll(path.sep, "/");
 const rel = (filePath) => toPosix(path.relative(ROOT, filePath));
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 const collectPackageExports = () => {
 	const packages = new Map();
-	for (const workspaceDir of [PACKAGES_DIR, APPS_DIR, TOOLS_DIR]) {
-		if (!existsSync(workspaceDir)) continue;
-		for (const entry of readdirSync(workspaceDir, { withFileTypes: true })) {
-			if (!entry.isDirectory()) continue;
-			const packageJsonPath = path.join(
-				workspaceDir,
-				entry.name,
-				"package.json",
-			);
-			if (!existsSync(packageJsonPath)) continue;
+	for (const { name, manifestPath, manifest } of listWorkspacePackages(ROOT)) {
+		if (!name?.startsWith("@pie-players/")) continue;
 
-			const manifest = readJson(packageJsonPath);
-			if (!manifest.name?.startsWith("@pie-players/")) continue;
+		const exportKeys =
+			typeof manifest.exports === "string"
+				? new Set(["."])
+				: new Set(
+						Object.keys(manifest.exports ?? { ".": manifest.main ?? "" }),
+					);
+		const distImportTargets = collectDistImportTargets(manifest);
 
-			const exportKeys =
-				typeof manifest.exports === "string"
-					? new Set(["."])
-					: new Set(
-							Object.keys(manifest.exports ?? { ".": manifest.main ?? "" }),
-						);
-			const distImportTargets = collectDistImportTargets(manifest);
-
-			packages.set(manifest.name, {
-				manifestPath: packageJsonPath,
-				exportKeys,
-				distImportTargets,
-			});
-		}
+		packages.set(name, {
+			manifestPath,
+			exportKeys,
+			distImportTargets,
+		});
 	}
 	return packages;
 };

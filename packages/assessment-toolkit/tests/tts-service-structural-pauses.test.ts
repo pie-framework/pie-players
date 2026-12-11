@@ -1593,8 +1593,9 @@ describe("TTSService structural pauses", () => {
 		expect(impl.segmentCalls).toHaveLength(0);
 	});
 
-	test("seekForward replays generated math speech from the next chunk", async () => {
+	test("seekForward replays generated math speech from the next chunk with a provider that takes no plan", async () => {
 		const impl = new MockTTSImpl(true);
+		(impl as any).speakSegments = undefined;
 		const service = new TTSService();
 		await service.initialize(new MockTTSProvider(impl, "server-tts", true));
 		let releaseFirstSpeak = null as (() => void) | null;
@@ -1659,8 +1660,9 @@ describe("TTSService structural pauses", () => {
 		expect(impl.speakCalls).toEqual(["Solve", "one half", "now."]);
 	});
 
-	test("setPlaybackRate restarts generated math speech at the current chunk", async () => {
+	test("setPlaybackRate restarts generated math speech at the current chunk with a provider that takes no plan", async () => {
 		const impl = new MockTTSImpl(true);
+		(impl as any).speakSegments = undefined;
 		const service = new TTSService();
 		await service.initialize(new MockTTSProvider(impl, "server-tts", true));
 		let releaseFirstSpeak = null as (() => void) | null;
@@ -1724,6 +1726,129 @@ describe("TTSService structural pauses", () => {
 		expect(impl.settingsUpdates).toContainEqual({ rate: 1.5 });
 		expect(impl.stopCalls).toBe(1);
 		expect(impl.speakCalls).toEqual(["Solve", "Solve", "one half", "now."]);
+	});
+
+	const mathChunks = () => [
+		{
+			speechText: "Solve",
+			visibleText: "Solve",
+			sourceElement: null,
+			speechMatchesVisibleText: true,
+		},
+		{
+			speechText: "one half.",
+			visibleText: "1 2.",
+			sourceElement: null,
+			speechMatchesVisibleText: false,
+			pauseMsAfter: 120,
+		},
+		{
+			speechText: "Now pick one.",
+			visibleText: "Now pick one.",
+			sourceElement: null,
+			speechMatchesVisibleText: true,
+			pauseMsAfter: 80,
+		},
+	];
+	const resolvedMath = (speechChunks: unknown[]) => async () => ({
+		contentToSpeak: "Solve one half. Now pick one.",
+		speechText: "Solve one half. Now pick one.",
+		visibleText: "Solve 1 2. Now pick one.",
+		highlightText: "Solve 1 2. Now pick one.",
+		normalizedText: "Solve 1 2. Now pick one.",
+		usedCatalogSpoken: false,
+		speechSource: "dom-or-input",
+		containsMathMarkup: true,
+		speechMatchesVisibleText: false,
+		speechChunks,
+	});
+
+	test("speaks generated math speech as one plan when the provider takes one", async () => {
+		const impl = new MockTTSImpl(true);
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "server-tts", true));
+		(service as any).resolveSpeechContent = resolvedMath(mathChunks());
+		(service as any).buildPositionMap = () => {};
+
+		await service.speak(contentWith("Solve 1 2. Now pick one."));
+
+		expect(impl.speakCalls).toEqual([]);
+		// The last chunk's pause is the service's to wait, not the provider's.
+		expect(impl.segmentCalls).toEqual([
+			[
+				{ text: "Solve", startOffset: 0, pauseMsAfter: 0 },
+				{ text: "one half.", startOffset: 6, pauseMsAfter: 120 },
+				{ text: "Now pick one.", startOffset: 16, pauseMsAfter: 0 },
+			],
+		]);
+	});
+
+	test("keeps a speak per chunk when a chunk carries SSML", async () => {
+		const impl = new MockTTSImpl(true);
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "server-tts", true));
+		const chunks: unknown[] = mathChunks();
+		const plain = mathChunks()[1];
+		chunks[1] = {
+			...plain,
+			speechText: "<speak>one half.</speak>",
+			plainFallback: plain,
+		};
+		(service as any).resolveSpeechContent = resolvedMath(chunks);
+		(service as any).buildPositionMap = () => {};
+
+		await service.speak(contentWith("Solve 1 2. Now pick one."));
+
+		expect(impl.segmentCalls).toHaveLength(0);
+		expect(impl.speakCalls).toEqual([
+			"Solve",
+			"<speak>one half.</speak>",
+			"Now pick one.",
+		]);
+	});
+
+	test("seekForward restarts a plan of generated math speech from the next chunk", async () => {
+		const impl = new MockTTSImpl(true);
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "server-tts", true));
+		let releaseFirstPlan = null as (() => void) | null;
+		let firstPlanStarted: (() => void) | null = null;
+		const firstPlanStartedPromise = new Promise<void>((resolve) => {
+			firstPlanStarted = resolve;
+		});
+		impl.speakSegments = async (segments: TTSSpeechSegment[]) => {
+			impl.segmentCalls.push(segments);
+			if (impl.segmentCalls.length === 1) {
+				// The first word of the first chunk sounds, then the plan holds.
+				impl.onWordBoundary?.("Solve", 0, 5);
+				firstPlanStarted?.();
+				await new Promise<void>((resolve) => {
+					releaseFirstPlan = resolve;
+				});
+			}
+		};
+		impl.stop = () => {
+			impl.stopCalls += 1;
+			releaseFirstPlan?.();
+		};
+		(service as any).resolveSpeechContent = resolvedMath(mathChunks());
+		(service as any).buildPositionMap = () => {};
+
+		const speakPromise = service.speak(contentWith("Solve 1 2. Now pick one."));
+		await firstPlanStartedPromise;
+
+		await service.seekForward();
+		releaseFirstPlan?.();
+		await speakPromise;
+
+		expect(impl.speakCalls).toEqual([]);
+		expect(impl.segmentCalls.map((plan) => plan.map(({ text }) => text))).toEqual(
+			[
+				["Solve", "one half.", "Now pick one."],
+				["one half.", "Now pick one."],
+			],
+		);
+		expect(impl.segmentCalls[1][0].startOffset).toBe(6);
 	});
 
 	test("ignores slow superseded speech resolution before playback starts", async () => {

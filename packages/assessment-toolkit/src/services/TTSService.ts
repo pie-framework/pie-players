@@ -532,6 +532,9 @@ export class TTSService {
 	private lastRenderedRegionTarget: RenderableHighlightTarget | null = null;
 	// The read's own plan range for one a provider reports in spelled segments.
 	private spokenPlanRange: ((range: PlanRange) => PlanRange) | null = null;
+	// What a playback without word boundaries paints for its plan range while
+	// composed chunks are read as segments: the chunk the range starts in.
+	private wordlessChunkHighlight: ((range: PlanRange) => void) | null = null;
 	private telemetryReporter:
 		| ((
 				eventName: string,
@@ -597,6 +600,11 @@ export class TTSService {
 	private highlightWordlessPlayback(
 		planRange?: TTSPlaybackStart["planRange"],
 	): void {
+		if (planRange && this.wordlessChunkHighlight) {
+			this.highlightCoordinator?.clearTTSWord();
+			this.wordlessChunkHighlight(planRange);
+			return;
+		}
 		if (this.activeHighlightMode !== "word") return;
 		const paint = planRange
 			? () =>
@@ -3534,6 +3542,111 @@ export class TTSService {
 		this.highlightRenderableActiveTarget(decision.activeTarget);
 	}
 
+	/**
+	 * Speak `chunks`, which start at seek segment `firstIndex`, in one
+	 * `speakSegments` call, so a provider that batches a plan reads them in as
+	 * few requests as it can. Each word boundary paints in the chunk it falls
+	 * in, as that chunk does when spoken alone. Only chunks of plain speech
+	 * qualify, whose seek segments are their speech text: a recording, SSML or
+	 * spelled-out letters keep a speak per chunk. Returns false, having spoken
+	 * nothing, when the chunks do not qualify or the provider takes no plan.
+	 */
+	private async speakChunksAsSegments(
+		chunks: SpeechCompositionChunk[],
+		firstIndex: number,
+		runId: number,
+	): Promise<boolean> {
+		const provider = this.provider;
+		if (!provider || typeof provider.speakSegments !== "function") {
+			return false;
+		}
+		const segments = this.seekSegments.slice(
+			firstIndex,
+			firstIndex + chunks.length,
+		);
+		const qualifies =
+			segments.length === chunks.length &&
+			chunks.every(
+				(chunk, index) =>
+					!chunk.audio &&
+					!chunk.plainFallback &&
+					!isSsmlDocument(chunk.speechText) &&
+					segments[index].text === chunk.speechText &&
+					!this.spellOut(chunk.speechText, this.chunkTextSource(chunk)),
+			);
+		if (!qualifies) return false;
+
+		const entries = chunks.map((chunk, index) => ({
+			segment: segments[index],
+			highlighting: this.catalogChunkHighlighting(chunk),
+		}));
+		const ownerOf = (position: number): number => {
+			let owner = 0;
+			for (let index = 0; index < entries.length; index++) {
+				if (entries[index].segment.startOffset > position) break;
+				owner = index;
+			}
+			return owner;
+		};
+		let current = -1;
+		const enter = (index: number) => {
+			if (index === current) return;
+			current = index;
+			this.lastRenderedRegionTarget = null;
+			entries[index].highlighting.highlightStart();
+		};
+
+		await this.waitWhilePaused(runId);
+		if (runId !== this.speakRunId || this.provider !== provider) return true;
+		this.currentBoundaryOffset = segments[0].startOffset;
+		this.runWhenPlaybackStarts(runId, () => enter(0));
+		const previousOnWordBoundary = provider.onWordBoundary;
+		const installedHandler: NonNullable<
+			ITTSProviderImplementation["onWordBoundary"]
+		> = (word, position, length) => {
+			if (runId !== this.speakRunId) return;
+			const index = ownerOf(position);
+			enter(index);
+			this.currentBoundaryOffset = position;
+			entries[index].highlighting.onBoundary?.(
+				word,
+				position - entries[index].segment.startOffset,
+				length,
+			);
+		};
+		const wordlessChunkHighlight = (range: PlanRange) => {
+			if (runId === this.speakRunId) enter(ownerOf(range.start));
+		};
+		provider.onWordBoundary = installedHandler;
+		this.wordlessChunkHighlight = wordlessChunkHighlight;
+		// The last chunk's pause is waited here, as a speak per chunk waits it:
+		// a provider waits only the pauses between its segments.
+		const last = segments.length - 1;
+		try {
+			await provider.speakSegments(
+				this.segmentsWithinLimit(
+					segments.map(({ text, startOffset, pauseMsAfter }, index) => ({
+						text,
+						startOffset,
+						pauseMsAfter: index === last ? 0 : pauseMsAfter,
+					})),
+				),
+			);
+		} finally {
+			if (
+				this.provider === provider &&
+				provider.onWordBoundary === installedHandler
+			) {
+				provider.onWordBoundary = previousOnWordBoundary;
+			}
+			if (this.wordlessChunkHighlight === wordlessChunkHighlight) {
+				this.wordlessChunkHighlight = null;
+			}
+		}
+		await this.waitChunkPause(chunks[last], runId);
+		return true;
+	}
+
 	private async speakCatalogChunk(
 		chunk: SpeechCompositionChunk,
 		runId: number,
@@ -3687,6 +3800,46 @@ export class TTSService {
 			});
 			return;
 		}
+		const highlighting = this.catalogChunkHighlighting(chunk);
+		this.runWhenPlaybackStarts(runId, highlighting.highlightStart);
+		const provider = this.provider;
+		const previousOnWordBoundary = provider.onWordBoundary;
+		const onBoundary = highlighting.onBoundary;
+		const installedHandler:
+			| ITTSProviderImplementation["onWordBoundary"]
+			| undefined = onBoundary
+			? (word, position, length) => {
+					if (runId !== this.speakRunId) return;
+					onBoundary(word, position, length);
+				}
+			: undefined;
+		provider.onWordBoundary = installedHandler;
+		try {
+			await this.speakWithinLimit(
+				chunk.speechText,
+				runId,
+				this.chunkTextSource(chunk),
+			);
+		} finally {
+			if (
+				this.provider === provider &&
+				runId === this.speakRunId &&
+				provider.onWordBoundary === installedHandler
+			) {
+				provider.onWordBoundary = previousOnWordBoundary;
+			}
+		}
+	}
+
+	/**
+	 * How a spoken chunk highlights: what it paints when its speech starts, and,
+	 * when it highlights word by word, what a word boundary in its speech text
+	 * paints.
+	 */
+	private catalogChunkHighlighting(chunk: SpeechCompositionChunk): {
+		highlightStart: () => void;
+		onBoundary: ITTSProviderImplementation["onWordBoundary"];
+	} {
 		const contentRoot =
 			chunk.regionElement || chunk.sourceElement || this.currentContentElement;
 		const pipelineChunk = contentRoot
@@ -3709,7 +3862,7 @@ export class TTSService {
 			!pipelineChunk || pipelineChunk.offsetSpace === "unsupported"
 				? "unknown"
 				: pipelineChunk.offsetSpace;
-		this.runWhenPlaybackStarts(runId, () => {
+		const highlightStart = () => {
 			if (highlightPlan && pipelineChunk && chunk.mathAlignment) {
 				this.renderHighlightDecision(
 					highlightPlan.resolveInitial(pipelineChunk.id),
@@ -3717,7 +3870,7 @@ export class TTSService {
 			} else {
 				this.highlightCatalogRegion(chunk);
 			}
-		});
+		};
 		// A sentence-mode read takes no word boundaries, aligned chunk or not.
 		const canUseChunkBoundaries =
 			this.resolveHighlightMode() === "word" &&
@@ -3728,60 +3881,23 @@ export class TTSService {
 					chunk.visibleMap &&
 					(chunk.playbackMode === "exact-word" ||
 						chunk.playbackMode === "anchor-span")));
-		if (!canUseChunkBoundaries) {
-			const provider = this.provider;
-			const previousOnWordBoundary = provider.onWordBoundary;
-			provider.onWordBoundary = undefined;
-			try {
-				await this.speakWithinLimit(
-					chunk.speechText,
-					runId,
-					this.chunkTextSource(chunk),
+		if (!canUseChunkBoundaries || !highlightPlan || !pipelineChunk) {
+			return { highlightStart, onBoundary: undefined };
+		}
+		return {
+			highlightStart,
+			onBoundary: (word, position, length) => {
+				this.renderHighlightDecision(
+					highlightPlan.resolveBoundary({
+						chunkId: pipelineChunk.id,
+						word,
+						position,
+						length,
+						providerOffsetSpace,
+					}),
 				);
-			} finally {
-				if (
-					this.provider === provider &&
-					runId === this.speakRunId &&
-					provider.onWordBoundary === undefined
-				) {
-					provider.onWordBoundary = previousOnWordBoundary;
-				}
-			}
-			return;
-		}
-
-		const provider = this.provider;
-		const previousOnWordBoundary = provider.onWordBoundary;
-		const installedHandler: NonNullable<
-			ITTSProviderImplementation["onWordBoundary"]
-		> = (word, position, length) => {
-			if (runId !== this.speakRunId || !highlightPlan || !pipelineChunk) return;
-			this.renderHighlightDecision(
-				highlightPlan.resolveBoundary({
-					chunkId: pipelineChunk.id,
-					word,
-					position,
-					length,
-					providerOffsetSpace,
-				}),
-			);
+			},
 		};
-		provider.onWordBoundary = installedHandler;
-		try {
-			await this.speakWithinLimit(
-				chunk.speechText,
-				runId,
-				this.chunkTextSource(chunk),
-			);
-		} finally {
-			if (
-				this.provider === provider &&
-				runId === this.speakRunId &&
-				provider.onWordBoundary === installedHandler
-			) {
-				provider.onWordBoundary = previousOnWordBoundary;
-			}
-		}
 	}
 
 	private async executeSpeakPlayback(args: {
@@ -3793,6 +3909,9 @@ export class TTSService {
 		speechChunks?: SpeechCompositionChunk[];
 	}): Promise<void> {
 		if (args.speechChunks?.length && this.provider) {
+			if (await this.speakChunksAsSegments(args.speechChunks, 0, args.runId)) {
+				return;
+			}
 			for (let index = 0; index < args.speechChunks.length; index++) {
 				await this.waitWhilePaused(args.runId);
 				if (args.runId !== this.speakRunId) return;
@@ -3956,7 +4075,16 @@ export class TTSService {
 				highlightMode: this.activeHighlightMode,
 				wordBoundaryOffset: this.activeWordBoundaryOffset,
 			});
-			if (restartChunks) {
+			if (
+				restartChunks &&
+				(await this.speakChunksAsSegments(
+					restartChunks,
+					safeTargetIndex,
+					runId,
+				))
+			) {
+				// Spoken as segments.
+			} else if (restartChunks) {
 				for (let index = 0; index < restartChunks.length; index++) {
 					await this.waitWhilePaused(runId);
 					if (runId !== this.speakRunId) return;

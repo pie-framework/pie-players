@@ -130,6 +130,65 @@ describe("assembleGeneratedSpeech (pure core)", () => {
 		expect(loads[2]).not.toBe(loads[0]);
 		expect(loads[3]).toBe(loads[2]);
 	});
+
+	test("joins the period after an equation to the equation, never speaking it alone", async () => {
+		const chunks: MathAwareSpeechChunk[] = [
+			{ type: "text", text: "The expanded form of a number is" },
+			{
+				type: "math",
+				mathml: "<math><mn>50</mn><mo>+</mo><mn>8</mn></math>",
+				fallbackText: "50+8",
+			},
+			{ type: "text", text: ". Select the standard form of the same number." },
+		];
+		const assembled = await assembleGeneratedSpeech({
+			chunks,
+			visibleText:
+				"The expanded form of a number is 50+8. Select the standard form of the same number.",
+			language: "en-US",
+			resolveMathSpeech: stubMathSpeech("50 plus 8"),
+		});
+
+		expect(assembled.segments.map(({ segment }) => segment.spokenText)).toEqual([
+			"The expanded form of a number is",
+			"50 plus 8.",
+			"Select the standard form of the same number.",
+		]);
+		expect(assembled.plainSpeechText).toBe(
+			"The expanded form of a number is 50 plus 8. Select the standard form of the same number.",
+		);
+	});
+
+	test("puts closing punctuation inside an equation's SSML", async () => {
+		const assembled = await assembleGeneratedSpeech({
+			chunks: [
+				{ type: "math", mathml: "<math><mi>x</mi></math>", fallbackText: "x" },
+				{ type: "text", text: ")." },
+			],
+			visibleText: "x).",
+			produceSsml: true,
+			resolveMathSpeech: async () => ({
+				speechText: "x",
+				ssml: "<speak>x</speak>",
+				usedMathSpeech: true,
+				usedFallback: false,
+			}),
+		});
+
+		expect(assembled.segments).toHaveLength(1);
+		expect(assembled.segments[0].segment).toMatchObject({
+			spokenText: "x).",
+			ssml: "<speak>x).</speak>",
+		});
+	});
+
+	test("drops closing punctuation with nothing spoken before it", async () => {
+		const assembled = await assembleGeneratedSpeech({
+			chunks: [{ type: "text", text: "." }],
+			visibleText: ".",
+		});
+		expect(assembled.segments).toHaveLength(0);
+	});
 });
 
 describe("buildGeneratedSpeechFromRoot + planToCompositionChunkInputs (DOM adapter)", () => {

@@ -438,7 +438,7 @@ describe("naming answer blanks math draws", () => {
 				'<p lang="es">Así <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math>.</p>',
 				{ ...say, language: "es-ES" },
 			),
-		).toContainEqual(["3 + espacio en blanco = 5", 0]);
+		).toContainEqual(["3 + espacio en blanco = 5.", 0]);
 	});
 
 	test("highlights the equation while it reads the word", async () => {

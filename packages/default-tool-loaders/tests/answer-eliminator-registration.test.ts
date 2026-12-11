@@ -78,8 +78,27 @@ test("the answer eliminator's button draws its registration's icon", () => {
 test("the answer eliminator takes its strategy from its policy parameters", () => {
 	expect(renderStrategy({ strategy: "mask" })).toBe("mask");
 	expect(renderStrategy({ strategy: "cross" })).toBe("cross");
+	expect(renderStrategy({ strategy: "hatch" })).toBe("hatch");
 	expect(renderStrategy({ strategy: "erase" })).toBe("strikethrough");
 	expect(renderStrategy(null)).toBe("strikethrough");
+});
+
+test("the answer eliminator takes its interaction from its policy parameters", () => {
+	const renderInteraction = (parameters: Record<string, unknown> | null) =>
+		renderToolbar(parameters)?.elements?.[0]?.element?.getAttribute("interaction");
+	expect(renderInteraction({ interaction: "masking" })).toBe("masking");
+	expect(renderInteraction({ interaction: "modal" })).toBe("toggle");
+	expect(renderInteraction(null)).toBe("toggle");
+});
+
+test("the masking interaction names and draws the toolbar button for masking", () => {
+	const toggle = renderToolbar(null)?.button;
+	const masking = renderToolbar({ interaction: "masking" })?.button;
+	expect(toggle?.ariaLabel).toBe("Strike Through, eliminate answer choices");
+	expect(masking?.ariaLabel).toBe("Answer Masking, mask answer choices");
+	expect(masking?.tooltip).toBe("Answer Masking");
+	expect(masking?.icon).toBe("eye-slash");
+	expect(masking?.faIconName).toBe("eye-slash");
 });
 
 function itemContext(config: Record<string, unknown>): ToolContext {

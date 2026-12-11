@@ -487,7 +487,7 @@ SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT.passage  // ["textToSpeech", "annotation
 Tool registration supports explicit activation semantics:
 
 - `toolbar-toggle` (default): rendered as a regular toolbar button and toggled by the coordinator.
-- `selection-gateway`: mounted as a singleton gateway that reacts to text selection and opens in-place actions.
+- `selection-gateway`: mounted as a singleton gateway that reacts to text selection and opens in-place actions; its `renderToolbar` button renders on toolbars too, and `annotationToolbar`'s starts keyboard selection in the toolbar's content region.
 - `region`: rendered into a host surface, with no toolbar button and no icon.
 
 ### Selection-Gateway Example

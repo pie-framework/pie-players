@@ -390,8 +390,12 @@ const hmn = {
 			description: "Ua kab hla cov xaiv lus teb",
 			buttonA11y: "Ua kab hla, tshem cov xaiv lus teb",
 			tooltip: "Ua Kab Hla",
+			maskingButtonA11y: "Npog lus teb, npog cov xaiv lus teb",
+			maskingTooltip: "Npog Lus Teb",
 			toggleA11y: "Tshem {choice}",
 			eliminatedA11y: "(tshem lawm)",
+			maskToggleA11y: "Npog {choice}",
+			maskedA11y: "(npog lawm)",
 			unlabeledChoice: "Xaiv uas tsis muaj npe",
 		},
 		highlighter: {
@@ -420,6 +424,9 @@ const hmn = {
 			highlightGreenA11y: "Kev ua xim ntsuab",
 			selectionAvailableA11y:
 				"Cov khoom siv sau cim ntawv siv tau rau “{text}”. Nias Shift+F10 rau cov khoom siv sau cim.",
+			keyboardSelectionOnA11y:
+				"Kev sau cim nrog keyboard qhib lawm. Siv arrow keys tsav mus hauv cov ntawv, tuav Shift cia los xaiv, thiab nias Tab rau cov khoom siv sau cim. Nias Escape kom nres.",
+			keyboardSelectionOffA11y: "Kev sau cim nrog keyboard kaw lawm",
 			highlightedYellowA11y: "“{text}” ua xim daj lawm",
 			highlightedPinkA11y: "“{text}” ua xim liab lawm",
 			highlightedBlueA11y: "“{text}” ua xim xiav lawm",

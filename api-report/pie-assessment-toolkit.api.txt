@@ -304,11 +304,16 @@
   type ContentCapabilityPhase
   type ContentCapabilityPolicy
   type ElementSupports
+  type FlatTreeVisitResult
   HighlightColor
   HighlightCoordinator
   type HighlightCoordinatorApi
   type HostedToolContext
   type HostedToolSize
+  KEYBOARD_SELECTION_ATTRIBUTE
+  KEYBOARD_SELECTION_CHANGE_EVENT
+  KEYBOARD_SELECTION_REQUEST_EVENT
+  type KeyboardSelectionDetail
   type NormalizedTTSSpeedOption
   type ParsedToolInstanceId
   type ResolveContentCapabilitiesArgs
@@ -373,6 +378,7 @@
   findBrowserVoice
   findShellScopeHost
   flatTextContent
+  flatTreeParentElement
   formatTTSSpeedOptionsAsText
   hasMathContent
   hasReadableText
@@ -395,3 +401,4 @@
   retargetToTree
   syncButtonAndOverlayVisibility
   waitForBrowserVoices
+  walkFlatTree

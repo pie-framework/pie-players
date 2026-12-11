@@ -561,6 +561,45 @@ reset hands back `--pie-button-bg` and `--pie-button-color`, which the NDS
 toggle's fill and glyph take through the palette bridge. Host C places no
 eliminator, and Host M's checkout holds only a build.
 
+The answer eliminator's opt-in masking mode was assessed on 2026-12-10 against
+every recorded checkout, Hosts P and S on their preloaded-player branches, and
+does not advance the verification date. It adds `hatch` to `strategy`, an
+`interaction` attribute (`toggle` by default, `masking` for the masking mode), the
+`interaction` key and the `hatch` value on `ToolParameterMap.answerEliminator`, and
+`components.css` rules that match only the new `pie-answer-eliminator-hatched`
+classes, the `pie-answer-eliminator-hatch` layer, the
+`pie-answer-eliminator-toggle--cover` toggle and the
+`data-pie-answer-eliminator-cover` container attribute. No host source sets
+`strategy`, `interaction` or eliminator tool parameters, reads
+`ToolParameterMap`, or styles an eliminator hook. Hosts R and S place the
+eliminator and keep the default strikethrough toggle unchanged.
+
+Keyboard annotation was assessed on 2026-12-10 against every recorded checkout,
+Hosts P and S on their preloaded-player branches, and does not advance the
+verification date. Item toolbars now render a `selection-gateway` tool's button,
+and `annotationToolbar`'s button starts keyboard annotation in its toolbar's
+content region, so Hosts R and S, the two placing `annotationToolbar`, gain an
+Annotate button on each item and passage toolbar the tool is placed on. Both
+render through the section player, which mounts the gateway the button needs. The
+toolkit adds `KEYBOARD_SELECTION_REQUEST_EVENT`, `KEYBOARD_SELECTION_CHANGE_EVENT`,
+`KEYBOARD_SELECTION_ATTRIBUTE`, the `KeyboardSelectionDetail` type and the
+`flatTreeParentElement` and `walkFlatTree` exports, and `filterToolIdsByActivation`
+accepts a list of activations. No host source registers a selection gateway of its
+own, calls `renderToolbar` or `filterToolIdsByActivation`, or names the new events
+or attribute. In Safari the strip no longer closes when Shift+F10 moves focus into
+it. The same change has an item toolbar button take focus when a pointer presses
+it, as WebKit does not, so on Hosts A, C, R and S in Safari closing a tool's window
+returns focus to its button, where it went to the page before. No host source
+reads which element holds focus after a toolbar press. Their section players' scroll
+hint also no longer covers a control that keyboard focus scrolls to the bottom of
+the items pane: the pane scrolls it clear, which moves the pane on that focus
+change. The
+reading panel of `<pie-tool-tts-inline>`, when the space beside its button is too
+narrow for it, now opens above the button where below would leave the viewport,
+and pins to the viewport's bottom over the button where neither holds it. That
+reaches Hosts A, C and R, which place `textToSpeech`, on narrow or magnified
+cards, and Host R more often, as the Annotate button narrows that space.
+
 On 2026-11-17 the section player's `./browser` build began exporting
 `SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT` and
 `createUniversalPersonalNeedsProfile`, and `pie-theme` began exporting

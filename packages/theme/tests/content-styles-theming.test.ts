@@ -136,8 +136,10 @@ describe("content stylesheet theming", () => {
 		expect(collapsed).not.toContain("font-size:18px");
 		expect(collapsed).not.toContain("calc(1.75em/1.125)");
 		expect(16 * 1.75).toBe(28);
-		// SC 2.5.8's 24px minimum still clears at the smallest base PNP offers.
-		expect(14 * 1.75).toBeGreaterThanOrEqual(24);
+		// SC 2.5.8's 24px minimum: the `small` preset's 12px base gives 21px, so
+		// the box carries a px floor.
+		expect(16 * 0.75 * 1.75).toBeLessThan(24);
+		expect(collapsed).toContain("min-width:24px;min-height:24px;");
 		// The NDS button's px heights rescale to the same text.
 		expect(collapsed).toContain("--height-32:2em;");
 	});

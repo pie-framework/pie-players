@@ -375,8 +375,12 @@ const zhHant = {
 			description: "劃掉答案選項",
 			buttonA11y: "劃記，劃掉答案選項",
 			tooltip: "劃記",
+			maskingButtonA11y: "遮蓋答案，遮蓋答案選項",
+			maskingTooltip: "遮蓋答案",
 			toggleA11y: "劃掉{choice}",
 			eliminatedA11y: "（已劃掉）",
+			maskToggleA11y: "遮蓋{choice}",
+			maskedA11y: "（已遮蓋）",
 			unlabeledChoice: "未標示選項",
 		},
 		highlighter: {
@@ -404,6 +408,9 @@ const zhHant = {
 			highlightBlueA11y: "藍色醒目提示",
 			highlightGreenA11y: "綠色醒目提示",
 			selectionAvailableA11y: "「{text}」已可使用標註工具列。按 Shift+F10 使用標註工具。",
+			keyboardSelectionOnA11y:
+				"已開啟鍵盤標註。使用方向鍵在文字中移動，按住 Shift 進行選取，按 Tab 使用標註工具。按 Escape 結束。",
+			keyboardSelectionOffA11y: "已關閉鍵盤標註",
 			highlightedYellowA11y: "已以黃色醒目提示「{text}」",
 			highlightedPinkA11y: "已以粉紅色醒目提示「{text}」",
 			highlightedBlueA11y: "已以藍色醒目提示「{text}」",

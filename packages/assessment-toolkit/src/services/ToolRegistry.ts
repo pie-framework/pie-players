@@ -567,7 +567,10 @@ export interface ToolRegistration {
 	/**
 	 * Activation model for this tool.
 	 * - toolbar-toggle: rendered as a toolbar button (default)
-	 * - selection-gateway: rendered as a singleton selection-driven gateway
+	 * - selection-gateway: rendered as a section-singleton gateway over the
+	 *   learner's selection, and as its `renderToolbar` button on toolbars;
+	 *   `annotationToolbar`'s starts the gateway's keyboard selection in the
+	 *   toolbar's content region
 	 * - region: rendered into a host surface, with no toolbar button
 	 */
 	activation?: ToolActivation;
@@ -1102,14 +1105,16 @@ export class ToolRegistry {
 	}
 
 	/**
-	 * Filter tool IDs by activation type.
+	 * Filter tool IDs by activation type, or by any of several.
 	 */
 	filterToolIdsByActivation(
 		toolIds: string[],
-		activation: ToolActivation,
+		activation: ToolActivation | readonly ToolActivation[],
 	): string[] {
-		return toolIds.filter(
-			(toolId) => this.getToolActivation(toolId) === activation,
+		const accepted: readonly ToolActivation[] =
+			typeof activation === "string" ? [activation] : activation;
+		return toolIds.filter((toolId) =>
+			accepted.includes(this.getToolActivation(toolId)),
 		);
 	}
 

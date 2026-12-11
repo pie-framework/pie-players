@@ -160,8 +160,8 @@ governs:
 PIE implements: the annotation toolbar, the inline read-aloud tool and the line
 reader announce through polite live regions (`role="status"`,
 `aria-live="polite"`). The answer eliminator adds visually hidden
-"(eliminated)" text to the choice label, so a screen reader reads the state with
-the choice.
+"(eliminated)" text to the choice label, or "(masked)" in its masking mode, so a
+screen reader reads the state with the choice.
 
 ## In This Project
 

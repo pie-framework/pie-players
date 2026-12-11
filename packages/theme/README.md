@@ -439,8 +439,8 @@ that state under `forced-color-adjust: none`
 
 ## Font size scaling
 
-`font-sizes.css` carries four presets on `--pie-font-scale` — `normal` (1),
-`large` (1.25), `xlarge` (1.5), `xxlarge` (1.75). They are Learnosity's steps,
+`font-sizes.css` carries five presets on `--pie-font-scale` — `small` (0.75),
+`normal` (1), `large` (1.25), `xlarge` (1.5), `xxlarge` (1.75). They are Learnosity's steps,
 which K-12 accommodation profiles are already written against, so the numbers are
 a contract: changing one changes what `large` means for every learner assigned it.
 

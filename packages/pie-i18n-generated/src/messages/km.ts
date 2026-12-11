@@ -388,8 +388,12 @@ const km = {
 			description: "គូសបន្ទាត់ឆ្លងកាត់ជម្រើសចម្លើយ",
 			buttonA11y: "គូសបន្ទាត់ឆ្លងកាត់, ដកជម្រើសចម្លើយចេញ",
 			tooltip: "គូសបន្ទាត់ឆ្លងកាត់",
+			maskingButtonA11y: "បិទបាំងចម្លើយ, បិទបាំងជម្រើសចម្លើយ",
+			maskingTooltip: "បិទបាំងចម្លើយ",
 			toggleA11y: "ដក {choice} ចេញ",
 			eliminatedA11y: "(បានដកចេញ)",
+			maskToggleA11y: "បិទបាំង {choice}",
+			maskedA11y: "(បានបិទបាំង)",
 			unlabeledChoice: "ជម្រើសគ្មានឈ្មោះ",
 		},
 		highlighter: {
@@ -418,6 +422,9 @@ const km = {
 			highlightGreenA11y: "ការបន្លិចពណ៌បៃតង",
 			selectionAvailableA11y:
 				"របារឧបករណ៍សម្គាល់អត្ថបទអាចប្រើបានសម្រាប់ “{text}”។ ចុច Shift+F10 ដើម្បីប្រើឧបករណ៍សម្គាល់អត្ថបទ។",
+			keyboardSelectionOnA11y:
+				"បានបើកការសម្គាល់ដោយប្រើក្តារចុច។ ប្រើគ្រាប់ចុចទ្រនិចព្រួញដើម្បីផ្លាស់ទីក្នុងអត្ថបទ, សង្កត់ Shift ឱ្យជាប់ដើម្បីជ្រើសរើស, និងចុច Tab ដើម្បីប្រើឧបករណ៍សម្គាល់អត្ថបទ។ ចុច Escape ដើម្បីបញ្ឈប់។",
+			keyboardSelectionOffA11y: "បានបិទការសម្គាល់ដោយប្រើក្តារចុច",
 			highlightedYellowA11y: "បានបន្លិច “{text}” ជាពណ៌លឿង",
 			highlightedPinkA11y: "បានបន្លិច “{text}” ជាពណ៌ស្វាយចន្ទី",
 			highlightedBlueA11y: "បានបន្លិច “{text}” ជាពណ៌ខៀវ",

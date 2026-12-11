@@ -401,8 +401,12 @@ const cy = {
 			description: "Taro'r opsiynau ateb drwodd",
 			buttonA11y: "Taro Trwodd, dileu opsiynau ateb",
 			tooltip: "Taro Trwodd",
+			maskingButtonA11y: "Cuddio Atebion, cuddio opsiynau ateb",
+			maskingTooltip: "Cuddio Atebion",
 			toggleA11y: "Taro {choice} drwodd",
 			eliminatedA11y: "(wedi'i daro trwodd)",
+			maskToggleA11y: "Cuddio {choice}",
+			maskedA11y: "(wedi'i guddio)",
 			unlabeledChoice: "Dewis heb label",
 		},
 		highlighter: {
@@ -431,6 +435,9 @@ const cy = {
 			highlightGreenA11y: "Amlygu gwyrdd",
 			selectionAvailableA11y:
 				"Mae'r bar offer anodi ar gael ar gyfer “{text}”. Pwyswch Shift+F10 i gael yr offer anodi.",
+			keyboardSelectionOnA11y:
+				"Trowyd anodi â'r bysellfwrdd ymlaen. Defnyddiwch y saeth i symud drwy'r testun. Daliwch Shift i lawr i ddewis. Pwyswch Tab i gael yr offer anodi. Pwyswch Escape i stopio.",
+			keyboardSelectionOffA11y: "Diffoddwyd anodi â'r bysellfwrdd",
 			highlightedYellowA11y: "Amlygwyd “{text}” mewn melyn",
 			highlightedPinkA11y: "Amlygwyd “{text}” mewn pinc",
 			highlightedBlueA11y: "Amlygwyd “{text}” mewn glas",

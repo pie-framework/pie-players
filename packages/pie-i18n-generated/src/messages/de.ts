@@ -420,8 +420,12 @@ const de = {
 			description: "Antwortmöglichkeiten durchstreichen",
 			buttonA11y: "Durchstreichen, Antwortmöglichkeiten ausschließen",
 			tooltip: "Durchstreichen",
+			maskingButtonA11y: "Antworten abdecken, Antwortmöglichkeiten abdecken",
+			maskingTooltip: "Antworten abdecken",
 			toggleA11y: "{choice} durchstreichen",
 			eliminatedA11y: "(durchgestrichen)",
+			maskToggleA11y: "{choice} abdecken",
+			maskedA11y: "(abgedeckt)",
 			unlabeledChoice: "Antwortmöglichkeit ohne Beschriftung",
 		},
 		highlighter: {
@@ -452,6 +456,10 @@ const de = {
 			highlightGreenA11y: "Grün hervorheben",
 			selectionAvailableA11y:
 				"Die Werkzeugleiste für Textanmerkungen ist für „{text}“ verfügbar. Drücken Sie Shift+F10 für die Anmerkungswerkzeuge.",
+			keyboardSelectionOnA11y:
+				"Tastaturmodus für Anmerkungen wurde aktiviert. Bewegen Sie sich mit den Pfeiltasten durch den Text, halten Sie zum Auswählen Shift gedrückt und drücken Sie Tab für die Anmerkungswerkzeuge. Drücken Sie Escape zum Beenden.",
+			keyboardSelectionOffA11y:
+				"Tastaturmodus für Anmerkungen wurde deaktiviert",
 			highlightedYellowA11y: "„{text}“ wurde gelb hervorgehoben",
 			highlightedPinkA11y: "„{text}“ wurde rosa hervorgehoben",
 			highlightedBlueA11y: "„{text}“ wurde blau hervorgehoben",

@@ -891,8 +891,8 @@ mjx-c.mjx-c27 {
  * border, their hover fill, the focus ring and the pressed state the calculator
  * and TTS triggers use. em, not px: PNP font scaling raises the surrounding
  * text without touching px boxes. `font: inherit` makes 1em the surrounding
- * text, so the box is 28px at a 16px base and clears SC 2.5.8's 24px for any
- * base at or above 14px.
+ * text, so the box is 28px at a 16px base. The px floor holds SC 2.5.8's 24px
+ * below a 13.7px base, which the `small` font-size preset reaches.
  */
 :where([data-pie-content]) .pie-answer-eliminator-toggle--plain {
 	box-sizing: border-box;
@@ -901,6 +901,8 @@ mjx-c.mjx-c27 {
 	justify-content: center;
 	width: 1.75em;
 	height: 1.75em;
+	min-width: 24px;
+	min-height: 24px;
 	padding: 0;
 	border: 1px solid var(--pie-button-border, var(--pie-border, #c6c6c6));
 	border-radius: 50%;
@@ -1063,6 +1065,142 @@ mjx-c.mjx-c27 {
 	.pie-answer-eliminator-masked {
 	opacity: 0.2;
 	filter: blur(2px);
+}
+
+/*
+ * The hatch strategy: a hatched box over the whole choice, control and text
+ * alike, with the text dimmed further than the shared dim, as a masking mode
+ * shows a masked choice. The hatch is drawn on a layer the tool lays over the
+ * container, above any background the element paints inside it, and on an
+ * inline container itself, behind each of its line fragments. A plain toggle
+ * stays above the layer. Forced colours drop the hatch and dash the outline,
+ * which a hovered choice draws solid. The line colour is a relative colour:
+ * Firefox draws a repeating gradient whose stops use color-mix() for only its
+ * first few repeats.
+ */
+:where([data-pie-content])
+	[data-pie-answer-eliminated="true"]
+	> .pie-answer-eliminator-hatch,
+:where([data-pie-content])
+	[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched--inline {
+	background-image: repeating-linear-gradient(
+		135deg,
+		var(--pie-border, #c6c6c6) 0 1px,
+		transparent 1px 10px
+	);
+	outline: 1px solid var(--pie-border, #c6c6c6);
+	outline-offset: -1px;
+}
+
+/* Lighter lines where relative colour is supported. Gated, not cascaded: a
+ * declaration holding var() parses everywhere and only fails once computed,
+ * which would leave no hatch at all where the syntax is missing. */
+@supports (color: rgb(from red r g b / 0.4)) {
+	:where([data-pie-content])
+		[data-pie-answer-eliminated="true"]
+		> .pie-answer-eliminator-hatch,
+	:where([data-pie-content])
+		[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched--inline {
+		background-image: repeating-linear-gradient(
+			135deg,
+			rgb(from var(--pie-border, #c6c6c6) r g b / 0.4) 0 1px,
+			transparent 1px 10px
+		);
+	}
+}
+
+:where([data-pie-content])
+	.pie-answer-eliminator-hatch
+	~ .pie-answer-eliminator-toggle:not(.pie-answer-eliminator-toggle--cover) {
+	position: relative;
+}
+
+@media (forced-colors: active) {
+	:where([data-pie-content])
+		[data-pie-answer-eliminated="true"]
+		> .pie-answer-eliminator-hatch,
+	:where([data-pie-content])
+		[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched--inline {
+		outline-style: dashed;
+	}
+}
+
+:where([data-pie-content])
+	[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched
+	[data-pie-answer-eliminator-label="true"]:not(:where([data-color-scheme] *)) {
+	opacity: 0.45;
+}
+
+/*
+ * The masking mode's toggle: a transparent button laid over the whole choice,
+ * which is positioned for it, so a click anywhere on the choice eliminates or
+ * restores it. Hover outlines the choice; focus rings it.
+ */
+/* No specificity, so a container the element positions itself keeps its own
+ * position, which places the cover as well. */
+:where([data-pie-content]) :where([data-pie-answer-eliminator-cover="block"]) {
+	position: relative;
+}
+
+:where([data-pie-content]) .pie-answer-eliminator-toggle--cover {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+:where([data-pie-content]) .pie-answer-eliminator-toggle--cover:hover:not(:disabled) {
+	outline: 1px solid var(--pie-text, #333);
+	outline-offset: -1px;
+}
+
+:where([data-pie-content]) .pie-answer-eliminator-toggle--cover:focus-visible {
+	outline: 2px solid var(--pie-button-focus-outline, #0066cc);
+	outline-offset: -2px;
+}
+
+:where([data-pie-content]) .pie-answer-eliminator-toggle--cover:disabled {
+	cursor: not-allowed;
+}
+
+/*
+ * An inline choice's box spans only its first line fragment to its last, so a
+ * cover would miss a choice that wraps. The choice takes the clicks itself
+ * while its toggle is live, the toggle stays in the tab order visually hidden,
+ * and the choice draws the hover and focus around each of its line fragments.
+ */
+:where([data-pie-content])
+	[data-pie-answer-eliminator-cover^="inline"]
+	> .pie-answer-eliminator-toggle--cover {
+	inset: auto;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+:where([data-pie-content]) [data-pie-answer-eliminator-cover="inline"] {
+	cursor: pointer;
+}
+
+:where([data-pie-content]) [data-pie-answer-eliminator-cover="inline"]:hover {
+	outline: 1px solid var(--pie-text, #333);
+}
+
+:where([data-pie-content])
+	[data-pie-answer-eliminator-cover^="inline"]:has(
+		> .pie-answer-eliminator-toggle--cover:focus-visible
+	) {
+	outline: 2px solid var(--pie-button-focus-outline, #0066cc);
+	outline-offset: 1px;
 }
 
 /*

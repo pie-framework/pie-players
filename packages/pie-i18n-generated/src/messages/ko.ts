@@ -377,8 +377,12 @@ const ko = {
 			description: "답안 선택지에 취소선 표시",
 			buttonA11y: "취소선, 답안 선택지 제외",
 			tooltip: "취소선",
+			maskingButtonA11y: "답안 가리기, 답안 선택지 가리기",
+			maskingTooltip: "답안 가리기",
 			toggleA11y: "{choice}에 취소선 표시",
 			eliminatedA11y: "(제외됨)",
+			maskToggleA11y: "{choice} 가리기",
+			maskedA11y: "(가려짐)",
 			unlabeledChoice: "레이블 없는 선택지",
 		},
 		highlighter: {
@@ -407,6 +411,9 @@ const ko = {
 			highlightGreenA11y: "초록색 형광펜",
 			selectionAvailableA11y:
 				"“{text}”에 주석 도구 모음을 사용할 수 있습니다. 주석 도구를 사용하려면 Shift+F10을 누르세요.",
+			keyboardSelectionOnA11y:
+				"키보드 주석이 켜졌습니다. 화살표 키로 텍스트 안에서 이동하고, Shift 키를 누른 채 선택하고, Tab 키를 눌러 주석 도구를 사용하세요. 중지하려면 Escape 키를 누르세요.",
+			keyboardSelectionOffA11y: "키보드 주석이 꺼졌습니다",
 			highlightedYellowA11y: "“{text}”을(를) 노란색으로 강조했습니다",
 			highlightedPinkA11y: "“{text}”을(를) 분홍색으로 강조했습니다",
 			highlightedBlueA11y: "“{text}”을(를) 파란색으로 강조했습니다",

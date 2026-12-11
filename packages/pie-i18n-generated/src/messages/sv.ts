@@ -390,8 +390,12 @@ const sv = {
 			description: "Stryk över svarsalternativ",
 			buttonA11y: "Genomstryk, uteslut svarsalternativ",
 			tooltip: "Genomstryk",
+			maskingButtonA11y: "Täck svar, täck svarsalternativ",
+			maskingTooltip: "Täck svar",
 			toggleA11y: "Genomstryk {choice}",
 			eliminatedA11y: "(uteslutet)",
+			maskToggleA11y: "Täck {choice}",
+			maskedA11y: "(täckt)",
 			unlabeledChoice: "Alternativ utan etikett",
 		},
 		highlighter: {
@@ -420,6 +424,9 @@ const sv = {
 			highlightGreenA11y: "Grön markering",
 			selectionAvailableA11y:
 				"Verktygsfält för annotering tillgängligt för ”{text}”. Tryck på Skift+F10 för annoteringsverktyg.",
+			keyboardSelectionOnA11y:
+				"Annotering med tangentbordet har aktiverats. Använd piltangenterna för att flytta runt i texten, håll ned Skift för att markera och tryck på Tabb för annoteringsverktyg. Tryck på Escape för att avsluta.",
+			keyboardSelectionOffA11y: "Annotering med tangentbordet har inaktiverats",
 			highlightedYellowA11y: "”{text}” markerad med gult",
 			highlightedPinkA11y: "”{text}” markerad med rosa",
 			highlightedBlueA11y: "”{text}” markerad med blått",

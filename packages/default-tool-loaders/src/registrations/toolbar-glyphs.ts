@@ -20,6 +20,7 @@ const TOOLBAR_FA_GLYPHS: Readonly<Record<string, string>> = {
 	"book-open": "book-open",
 	calculator: "calculator",
 	"chart-bar": "chart-bar",
+	"eye-slash": "eye-slash",
 	highlighter: "highlighter",
 	"magnifying-glass": "magnifying-glass-plus",
 	photo: "image",

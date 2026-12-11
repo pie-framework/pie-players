@@ -11,6 +11,7 @@
 	"include": [
 		"element-props.ts",
 		"index.ts",
+		"keyboard-selection.ts",
 		"selection-actions.ts",
 		"selection-keyboard.ts",
 		"selection-range.ts",

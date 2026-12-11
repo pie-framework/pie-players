@@ -888,6 +888,24 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		...nativeToolbarItems,
 		...normalizedHostButtons
 	]);
+
+	/**
+	 * Run a button's `onClick` with focus on the button.
+	 *
+	 * WebKit leaves focus where it was when a pointer presses a button, so a tool
+	 * that returns focus to what invoked it, as the hosted shell and keyboard
+	 * selection do, would find the page. The pressed button takes focus first, as
+	 * the other engines give it.
+	 */
+	function activateToolbarButton(event: MouseEvent, onClick: (() => void) | undefined) {
+		const pressed = event
+			.composedPath()
+			.find((node): node is HTMLButtonElement => node instanceof HTMLButtonElement);
+		let active: Element | null = document.activeElement;
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+		if (pressed && pressed !== active) pressed.focus({ preventScroll: true });
+		onClick?.();
+	}
 	type MountedToolElement = {
 		key: string;
 		toolId: string;
@@ -2573,7 +2591,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 							button-aria-label={item.ariaLabel || item.label}
 							title={item.tooltip || item.label}
 							disabled={item.disabled}
-							onclick={item.onClick}
+							onclick={(event: MouseEvent) => activateToolbarButton(event, item.onClick)}
 						></pie-nds-icon-button>
 					</span>
 				{:else if isToolbarLinkItem(item)}
@@ -2601,7 +2619,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 						type="button"
 						class="item-toolbar__button"
 						class:item-toolbar__button--active={isToolbarItemActive(item)}
-						onclick={item.onClick}
+						onclick={(event) => activateToolbarButton(event, item.onClick)}
 						aria-label={item.ariaLabel || item.label}
 						aria-pressed={isToolbarItemActive(item)}
 						title={item.tooltip || item.label}

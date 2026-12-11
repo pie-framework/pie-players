@@ -74,6 +74,16 @@ async function startFromKeyboard(page: Page, shell: string) {
 	await expect(region(page, shell)).toBeFocused();
 }
 
+/** Arrow through the strip, its one tab stop, to the control named `name`. */
+async function focusStripControl(page: Page, name: string) {
+	const control = strip(page).getByRole("button", { name });
+	for (let step = 0; step < 12; step += 1) {
+		if (await control.evaluate((node) => node.matches(":focus"))) return;
+		await page.keyboard.press("ArrowRight");
+	}
+	await expect(control).toBeFocused();
+}
+
 test.describe("keyboard annotation", () => {
 	for (const [where, shell] of Object.entries(SHELLS)) {
 		test(`the button starts it in the ${where}, and Escape returns to the button`, async ({
@@ -173,6 +183,11 @@ test.describe("keyboard annotation", () => {
 			"aria-pressed",
 			"true",
 		);
+		// Down until the selection moves: WebKit cleared it when the strip took
+		// focus, and putting it back must not bring the strip straight back.
+		await page.waitForTimeout(200);
+		await expect(strip(page)).toBeHidden();
+		expect(await selectedText(page)).not.toBe("");
 		// The selection is back where the learner left it, ready to extend further.
 		await page.keyboard.press("Shift+ArrowRight");
 		await expect(strip(page)).toBeVisible();
@@ -194,6 +209,84 @@ test.describe("keyboard annotation", () => {
 			"false",
 		);
 		await expect(caret(page)).toHaveCount(0);
+	});
+
+	test("a pointer start, then Escape, returns focus to the button", async ({
+		page,
+	}) => {
+		await gotoDemo(page);
+		await button(page, SHELLS.item).click();
+		await expect(region(page, SHELLS.item)).toBeFocused();
+
+		await page.keyboard.press("Escape");
+
+		await expect(button(page, SHELLS.item)).toBeFocused();
+		await expect(button(page, SHELLS.item)).toHaveAttribute(
+			"aria-pressed",
+			"false",
+		);
+	});
+
+	test("a press held past any click delay still turns it off", async ({
+		page,
+	}) => {
+		await gotoDemo(page);
+		await startFromKeyboard(page, SHELLS.item);
+		const box = await button(page, SHELLS.item).boundingBox();
+		if (!box) throw new Error("The button has no box.");
+
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.waitForTimeout(900);
+		await page.mouse.up();
+
+		await expect(button(page, SHELLS.item)).toHaveAttribute(
+			"aria-pressed",
+			"false",
+		);
+		await expect(caret(page)).toHaveCount(0);
+		await expect(announcement(page)).toContainText("Keyboard annotation off");
+	});
+
+	test("Shift+Tab to the button stops it, and Enter there starts it again", async ({
+		page,
+	}) => {
+		await gotoDemo(page);
+		await startFromKeyboard(page, SHELLS.item);
+		await button(page, SHELLS.item).focus();
+		await expect(button(page, SHELLS.item)).toHaveAttribute(
+			"aria-pressed",
+			"false",
+		);
+
+		await page.keyboard.press("Enter");
+
+		await expect(region(page, SHELLS.item)).toBeFocused();
+		await expect(button(page, SHELLS.item)).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+	});
+
+	test("a keyboard selection takes an underline, and Clear All removes it", async ({
+		page,
+	}) => {
+		await gotoDemo(page);
+		await startFromKeyboard(page, SHELLS.passage);
+		const modifier = await wordModifier(page);
+
+		await page.keyboard.press(`Shift+${modifier}+ArrowRight`);
+		await page.keyboard.press("Tab");
+		await focusStripControl(page, "Underline selected text");
+		await page.keyboard.press("Enter");
+		await expect(announcement(page)).toContainText("underlined");
+
+		await page.keyboard.press(`Shift+${modifier}+ArrowLeft`);
+		await page.keyboard.press("Tab");
+		await focusStripControl(page, "Clear all annotations from document");
+		await page.keyboard.press("Enter");
+		await expect(announcement(page)).toContainText(/cleared/i);
+		await expect(region(page, SHELLS.passage)).toBeFocused();
 	});
 
 	test("a pointer selection still opens the strip, with no caret", async ({

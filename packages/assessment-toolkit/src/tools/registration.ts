@@ -182,6 +182,7 @@ export {
 	composedClosest,
 	composedContains,
 	flatTextContent,
+	type FlatTreeVisitResult,
 	flatTreeParentElement,
 	isShadowRootNode,
 	retargetToTree,

@@ -520,6 +520,7 @@ Items pane of a section player: renders the item cards of the current compositio
 	});
 
 	let scrollHintSentinel = $state<HTMLDivElement | null>(null);
+	let scrollHintBand = $state<HTMLDivElement | null>(null);
 	let isScrollable = $state(false);
 	let scrollContainer = $state<HTMLElement | null>(null);
 
@@ -717,6 +718,35 @@ Items pane of a section player: renders the item cards of the current compositio
 			});
 		}
 
+		// The hint is a sticky band over the pane's last 56px, and focusing a control
+		// scrolls it only as far as the pane's bottom edge, under the band (WCAG
+		// 2.4.11). Once the browser's own focus scroll has run, the overlap is
+		// scrolled back out, never past the focused element's top. Keyboard focus
+		// only: a press focuses on pointerdown, and moving the pane under the pointer
+		// before pointerup drops the click.
+		let focusHandle: ReturnType<typeof setTimeout> | null = null;
+		const keepFocusClearOfHint = (event: FocusEvent) => {
+			const target = event.composedPath()[0];
+			if (!(target instanceof Element)) return;
+			if (focusHandle !== null) clearTimeout(focusHandle);
+			focusHandle = setTimeout(() => {
+				focusHandle = null;
+				syncContainer();
+				readScrollable();
+				const band = scrollHintBand;
+				if (!container || !band || !isScrollable || !target.isConnected) return;
+				if (!target.matches(":focus-visible")) return;
+				const bandRect = band.getBoundingClientRect();
+				const rect = target.getBoundingClientRect();
+				const overlap = Math.min(
+					rect.bottom - bandRect.top,
+					rect.top - container.getBoundingClientRect().top,
+				);
+				if (overlap > 0 && rect.top < bandRect.bottom) container.scrollBy({ top: overlap });
+			}, 0);
+		};
+		host.addEventListener("focusin", keepFocusClearOfHint);
+
 		scheduleRead();
 
 		return () => {
@@ -724,6 +754,8 @@ Items pane of a section player: renders the item cards of the current compositio
 				clearTimeout(pendingHandle);
 				pendingHandle = null;
 			}
+			if (focusHandle !== null) clearTimeout(focusHandle);
+			host.removeEventListener("focusin", keepFocusClearOfHint);
 			mutationObserver.disconnect();
 			resizeObserver.disconnect();
 			detachScroll?.();
@@ -804,6 +836,7 @@ Items pane of a section player: renders the item cards of the current compositio
 	{/if}
 
 	<div
+		bind:this={scrollHintBand}
 		class="pie-section-player-scroll-hint"
 		style:visibility={isScrollable ? "visible" : "hidden"}
 	>

@@ -304,6 +304,7 @@
   type ContentCapabilityPhase
   type ContentCapabilityPolicy
   type ElementSupports
+  type FlatTreeVisitResult
   HighlightColor
   HighlightCoordinator
   type HighlightCoordinatorApi

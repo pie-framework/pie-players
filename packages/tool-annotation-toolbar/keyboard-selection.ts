@@ -136,9 +136,18 @@ export function openShadowRootsWithin(root: Element): ShadowRoot[] {
 	return roots;
 }
 
+/** The shadow roots `node` sits in, innermost first. */
+const shadowRootsAround = (node: Node): ShadowRoot[] => {
+	const roots: ShadowRoot[] = [];
+	for (let root = node.getRootNode(); root instanceof ShadowRoot; root = root.host.getRootNode()) {
+		roots.push(root);
+	}
+	return roots;
+};
+
 /**
  * The selection's anchor and focus as the nodes that hold them, also when they
- * lie in open shadow roots under `region`.
+ * lie in open shadow roots under `region` or `region` itself lies in one.
  */
 export function readSelectionEnds(
 	selection: Selection,
@@ -169,7 +178,7 @@ const composedRangeWithin = (
 ): StaticRange | null => {
 	const getComposedRanges = selection.getComposedRanges;
 	if (typeof getComposedRanges !== "function") return null;
-	const shadowRoots = openShadowRootsWithin(region);
+	const shadowRoots = [...shadowRootsAround(region), ...openShadowRootsWithin(region)];
 	if (shadowRoots.length === 0) return null;
 	try {
 		return getComposedRanges.call(selection, { shadowRoots })[0] ?? null;
@@ -200,8 +209,11 @@ export function firstTextPoint(region: Element): CaretPoint | null {
 		if (node.nodeType !== Node.TEXT_NODE) return undefined;
 		const offset = (node as Text).data.search(/\S/);
 		if (offset < 0) return undefined;
+		// Rendered, and larger than the 1px box visually hidden text keeps for
+		// screen readers: the caret starts where the learner can see it.
 		const parent = flatTreeParentElement(node);
-		if (!parent || parent.getClientRects().length === 0) return undefined;
+		const rects = parent ? Array.from(parent.getClientRects()) : [];
+		if (!rects.some((rect) => rect.width > 1 && rect.height > 1)) return undefined;
 		found = { node, offset };
 		return "stop";
 	});
@@ -267,7 +279,11 @@ export function caretRectAt(point: CaretPoint): CaretRect | null {
 		});
 	}
 	if (child.nodeType !== Node.ELEMENT_NODE) return null;
-	return toCaretRect((child as Element).getClientRects()[0], "left");
+	const boxes = (child as Element).getClientRects();
+	// After the last child, as Select All leaves the focus, the caret is at its end.
+	return child === point.node.childNodes[point.offset]
+		? toCaretRect(boxes[0], "left")
+		: toCaretRect(boxes[boxes.length - 1], "right");
 }
 
 const SCROLL_MARGIN = 8;

@@ -74,7 +74,13 @@ and runs keyboard annotation there.
 		scrollRectIntoView
 	} from './keyboard-selection.js';
 	import { offersReadAloud, usableSelectionActions } from './selection-actions.js';
-	import { contentRegionHolding, readSelection } from './selection-range.js';
+	import {
+		boundsOf,
+		contentRegionHolding,
+		readSelection,
+		sameBounds,
+		type SelectionBounds,
+	} from './selection-range.js';
 
 	let {
 		enabled = true,
@@ -191,7 +197,9 @@ and runs keyboard annotation there.
 	let announcedForText: string | null = null;
 
 	/**
-	 * Selection text a completed action has finished with.
+	 * Bounds of the selection a completed action has finished with. Bounds rather
+	 * than text: the same word selected elsewhere, or a selection grown by a space,
+	 * is a new selection.
 	 *
 	 * An action that hands the selection elsewhere is done with the strip, but the
 	 * selection itself survives on purpose — the learner's place in the text is not
@@ -199,11 +207,12 @@ and runs keyboard annotation there.
 	 * over the panel the action just opened, and opening a panel moves focus, which
 	 * fires one.
 	 *
-	 * Only completed actions latch. Escape, focus leaving and an outside click do not,
-	 * because a learner who dismissed the strip may want it again — Shift+F10 is how
-	 * they ask, and that path clears the latch.
+	 * A dismissal that returns focus from the strip to the text latches too, since
+	 * that fires `selectionchange` in every engine. Focus leaving elsewhere and an
+	 * outside click do not, because a learner who dismissed the strip may want it
+	 * again. Shift+F10 is how they ask, and that path clears the latch.
 	 */
-	let actedOnText: string | null = null;
+	let latchedSelection: SelectionBounds | null = null;
 
 	/** Roving-tabindex cursor. The control set is conditional, so this is clamped on use. */
 	let activeControlIndex = $state(0);
@@ -223,15 +232,14 @@ and runs keyboard annotation there.
 	/** The caret keyboard selection paints, in viewport coordinates. */
 	let caretBox = $state<CaretRect | null>(null);
 	/**
-	 * When focus leaving the region last stopped keyboard selection, and where.
+	 * The region whose focus check waits for the pointer that took focus from it.
 	 *
-	 * Pressing the toolbar button with a pointer takes focus from the region before
-	 * the click lands, which stops the mode; the click then asks to start it again.
-	 * A start request for the same region this soon after is that click, and it
-	 * meant stop.
+	 * A press on the toolbar button takes focus on pointerdown and clicks on
+	 * release, however long it is held. Stopping at pointerdown would make the
+	 * click read the mode as off and start it again, so the check runs once the
+	 * click has landed.
 	 */
-	let keyboardStoppedByFocusLoss: { region: Element; at: number } | null = null;
-	const FOCUS_LOSS_CLICK_MS = 600;
+	let focusCheckAfterPointer: HTMLElement | null = null;
 	const applePlatform = isApplePlatform();
 
 	/**
@@ -448,10 +456,10 @@ and runs keyboard annotation there.
 
 		// A new selection is a new question, so the latch only spans the one it was set
 		// for. `force` is the learner asking with Shift+F10, which overrides it outright.
-		if (actedOnText !== null && (options.force || actedOnText !== text)) {
-			actedOnText = null;
+		if (latchedSelection && (options.force || !sameBounds(latchedSelection, range))) {
+			latchedSelection = null;
 		}
-		if (actedOnText === text) return;
+		if (latchedSelection) return;
 
 		overlappingAnnotationId = findOverlappingAnnotation(range);
 
@@ -461,8 +469,10 @@ and runs keyboard annotation there.
 		toolbarState.selectedRange = range.cloneRange();
 		repositionToSelection(range);
 
-		// Announce once per selection, not once per keystroke.
-		if (announcedForText !== text) {
+		// Announce once per selection, not once per keystroke. Under keyboard
+		// selection a visible strip is announced once: every Shift+Arrow is a new
+		// selection, and the mode's own announcement already named the keys.
+		if (announcedForText !== text && !(keyboardRegion && alreadyVisible)) {
 			announcedForText = text;
 			announce(
 				interfaceI18n.t('tools.annotationToolbar.selectionAvailableA11y', {
@@ -491,7 +501,9 @@ and runs keyboard annotation there.
 		const rect = range.getBoundingClientRect();
 		const viewport = { width: window.innerWidth || 0, height: window.innerHeight || 0 };
 		if (isRectOffScreen(rect, viewport)) {
-			// Keep the selection; only the affordance goes away.
+			// Keep the selection; only the affordance goes away, and focus must not go
+			// with it.
+			if (stripHasFocus()) restoreFocus();
 			toolbarState.isVisible = false;
 			return;
 		}
@@ -534,14 +546,17 @@ and runs keyboard annotation there.
 	function handlePointerUp() {
 		pointerDownAt = null;
 		scheduleSelectionEvaluation();
+		const region = focusCheckAfterPointer;
+		focusCheckAfterPointer = null;
+		if (region) scheduleKeyboardFocusCheck(region);
 	}
 
 	/**
 	 * Dismiss after a completed action, latching so the surviving selection does not
-	 * bring the strip straight back. See {@link actedOnText}.
+	 * bring the strip straight back. See {@link latchedSelection}.
 	 */
 	function finishAction() {
-		actedOnText = toolbarState.selectedText || null;
+		latchedSelection = boundsOf(toolbarState.selectedRange);
 		hideToolbar();
 		// The learner sees what they applied, and moves on from its end.
 		if (keyboardRegion) collapseSelectionToFocus(keyboardRegion);
@@ -581,6 +596,10 @@ and runs keyboard annotation there.
 			const range = toolbarState.selectedRange;
 			target.focus({ preventScroll: true });
 			reinstateSelection(range);
+			// Focus coming back to the text, and putting a cleared selection back, both
+			// fire `selectionchange`, which would show the strip the learner just
+			// dismissed; it stays down until the selection moves.
+			if (range) latchedSelection = boundsOf(range);
 		}
 	}
 
@@ -790,25 +809,19 @@ and runs keyboard annotation there.
 
 	/**
 	 * A toolbar button asking to start or stop keyboard selection in its content
-	 * region. Claimed for any region in this strip's section, which is every
-	 * request that reaches the listener.
+	 * region. Claimed, and stopped, for a region in this strip's scope, as the
+	 * toolkit claims `pie-register`: one gateway answers a region.
 	 */
 	function handleKeyboardSelectionRequest(event: Event) {
-		if (!enabled) return;
+		if (!enabled || event.defaultPrevented) return;
 		const region = event.composedPath()[0];
 		if (!(region instanceof HTMLElement)) return;
+		if (effectiveScopeElement && !composedContains(effectiveScopeElement, region)) return;
 		event.preventDefault();
+		event.stopPropagation();
 		const active = (event as CustomEvent<KeyboardSelectionDetail>).detail?.active === true;
-		const stoppedByFocusLoss = keyboardStoppedByFocusLoss;
-		keyboardStoppedByFocusLoss = null;
 		if (!active) {
 			if (keyboardRegion === region) stopKeyboardSelection({ restoreFocus: true });
-			return;
-		}
-		if (
-			stoppedByFocusLoss?.region === region &&
-			Date.now() - stoppedByFocusLoss.at < FOCUS_LOSS_CLICK_MS
-		) {
 			return;
 		}
 		startKeyboardSelection(region);
@@ -846,6 +859,7 @@ and runs keyboard annotation there.
 		const region = keyboardRegion;
 		if (!region) return;
 		keyboardRegion = null;
+		if (focusCheckAfterPointer === region) focusCheckAfterPointer = null;
 		region.removeEventListener('keydown', handleKeyboardSelectionKeyDown);
 		region.removeEventListener('focusout', handleKeyboardSelectionFocusOut);
 		const returnFocus = keyboardReturnFocus;
@@ -923,7 +937,10 @@ and runs keyboard annotation there.
 			return;
 		}
 		const selectAll = applePlatform ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
-		if (selectAll && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') {
+		// The A key by its character, or by its position where the layout's letters
+		// are not Latin, as the platform's own select-all reads it.
+		const keyA = e.key.toLowerCase() === 'a' || (e.code === 'KeyA' && !/^[a-z]$/i.test(e.key));
+		if (selectAll && !e.altKey && !e.shiftKey && keyA) {
 			// The region's text, rather than the whole page's.
 			e.preventDefault();
 			window.getSelection()?.selectAllChildren(region);
@@ -971,16 +988,19 @@ and runs keyboard annotation there.
 	 *
 	 * Read once focus has landed: a focus event's `relatedTarget` is retargeted
 	 * across shadow roots, so from the region the strip's controls read as some
-	 * host above them.
+	 * host above them. A pointer still held defers the read past its click: see
+	 * {@link focusCheckAfterPointer}.
 	 */
 	function scheduleKeyboardFocusCheck(region: HTMLElement) {
 		setTimeout(() => {
 			if (keyboardRegion !== region) return;
+			if (isPointerGestureActive(pointerDownAt, Date.now())) {
+				focusCheckAfterPointer = region;
+				return;
+			}
 			const active = deepActiveElement();
 			if (active === region || stripHasFocus()) return;
-			const toControl = !active || active === document.body || active === keyboardReturnFocus;
 			stopKeyboardSelection({ restoreFocus: false });
-			if (toControl) keyboardStoppedByFocusLoss = { region, at: Date.now() };
 		}, 0);
 	}
 
@@ -1040,6 +1060,11 @@ and runs keyboard annotation there.
 		focusReturnTarget = null;
 		hideToolbar();
 	}
+
+	// A strip turned off mid-mode takes the mode with it.
+	$effect(() => {
+		if (!enabled) untrack(() => stopKeyboardSelection({ restoreFocus: true }));
+	});
 
 	// Restores on mount and whenever the key moves: a new section or attempt.
 	$effect(() => {

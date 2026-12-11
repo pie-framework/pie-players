@@ -167,7 +167,7 @@ Both dictionaries therefore carry a toolbar button and their own term field, and
 
 A gateway's registration renders a toolbar button wherever the capability is placed: `ItemToolBar` renders `toolbar-toggle` and `selection-gateway` buttons alike. The button starts the gateway's keyboard selection in the toolbar's content region, a caret the arrow keys move and Shift extends through `Selection.modify`, which works on non-editable content in every engine. The gateway paints the caret, since browsers draw none there.
 
-The gateway is a section singleton in its own shadow root and no toolbar can reach it, so the two meet at the region. The button dispatches `pie-keyboard-selection-request` there, bubbling, composed and cancelable, and the gateway whose section holds the region claims it. While the mode is on the gateway marks the region with `data-pie-keyboard-selection`, and it dispatches `pie-keyboard-selection-change` on the region when the mode starts or stops. The mark is the button's pressed state, so a toolbar re-rendered mid-mode still shows it. A request no gateway claims, from a host that renders toolbars without mounting one, is reported as a `tool-request-open` failure. The names are exported from `tools/registration`.
+The gateway is a section singleton in its own shadow root and no toolbar can reach it, so the two meet at the region. The button dispatches `pie-keyboard-selection-request` there, bubbling, composed and cancelable, and the gateway whose section holds the region claims it and stops it. While the mode is on the gateway marks the region with `data-pie-keyboard-selection`, and it dispatches `pie-keyboard-selection-change` on the region when the mode starts or stops. The mark is the button's pressed state, so a toolbar re-rendered mid-mode still shows it. A request no gateway claims, from a host that renders toolbars without mounting one, is reported as a `tool-request-open` failure. The names are exported from `tools/registration`.
 
 ### Selection-action pairing
 
@@ -620,10 +620,10 @@ Tool receives event and displays with data
 `annotationToolbar` runs as one section-scoped singleton gateway, whichever toolbars carry its button:
 
 - Mounted once per section runtime
-- Activated by text selection events in content
+- Activated by text selection events in content, and by its toolbar button, which starts keyboard selection in that toolbar's content region (see [Keyboard selection](#keyboard-selection))
 - Owns highlight, underline and read-aloud of the selection
 - Renders `ToolSelectionAction` entries supplied by whoever composes it, and calls `requestTool` through them. The composition layer pairs those to the dictionary and picture dictionary; the gateway names neither.
-- Latches itself down after a completed action, because the selection survives on purpose and opening a panel fires `selectionchange` — without the latch the strip returns over the panel it just opened. Escape and focus leaving do not latch; Shift+F10 clears one.
+- Latches itself down after a completed action, because the selection survives on purpose and opening a panel fires `selectionchange` — without the latch the strip returns over the panel it just opened. Escape from inside the strip latches too, until the selection moves: returning focus to the text fires `selectionchange`, and so does putting back a selection WebKit cleared as the strip took focus. Focus leaving elsewhere and an outside click do not latch. Shift+F10 clears a latch.
 
 Whether it shows follows the standard decision order: placement, the provider's `enabled` flag, the allow and block lists, custom policy sources and the profile, then any host resolver. [Runtime Tool Context Resolvers](./tool_provider_system.md#runtime-tool-context-resolvers) gives the full order.
 

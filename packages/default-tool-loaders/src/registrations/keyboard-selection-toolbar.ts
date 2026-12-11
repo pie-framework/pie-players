@@ -62,23 +62,26 @@ export function renderKeyboardSelectionToolbar(
 		tooltip: toolbarContext.i18n.t(`tools.${toolId}.tooltip` as MessageKey),
 		onClick: () => {
 			const target = region();
-			if (!target) return;
 			const detail: KeyboardSelectionDetail = { active: !isActive() };
-			const unclaimed = target.dispatchEvent(
-				new CustomEvent(KEYBOARD_SELECTION_REQUEST_EVENT, {
-					detail,
-					bubbles: true,
-					composed: true,
-					cancelable: true,
-				}),
-			);
+			const unclaimed =
+				!target ||
+				target.dispatchEvent(
+					new CustomEvent(KEYBOARD_SELECTION_REQUEST_EVENT, {
+						detail,
+						bubbles: true,
+						composed: true,
+						cancelable: true,
+					}),
+				);
 			if (unclaimed) {
 				reportToolFailure(
 					toolbarContext.toolkitCoordinator,
 					toolId,
 					"tool-request-open",
 					new Error(
-						"No selection gateway holds this content region. The section player mounts one; a host composing toolbars without it mounts the gateway's element itself.",
+						target
+							? "No selection gateway holds this content region. The section player mounts one; a host composing toolbars without it mounts the gateway's element itself."
+							: "This toolbar has no content region to start keyboard selection in.",
 					),
 				);
 			}

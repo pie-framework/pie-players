@@ -587,7 +587,18 @@ toolkit adds `KEYBOARD_SELECTION_REQUEST_EVENT`, `KEYBOARD_SELECTION_CHANGE_EVEN
 accepts a list of activations. No host source registers a selection gateway of its
 own, calls `renderToolbar` or `filterToolIdsByActivation`, or names the new events
 or attribute. In Safari the strip no longer closes when Shift+F10 moves focus into
-it.
+it. The same change has an item toolbar button take focus when a pointer presses
+it, as WebKit does not, so on Hosts A, C, R and S in Safari closing a tool's window
+returns focus to its button, where it went to the page before. No host source
+reads which element holds focus after a toolbar press. Their section players' scroll
+hint also no longer covers a control that keyboard focus scrolls to the bottom of
+the items pane: the pane scrolls it clear, which moves the pane on that focus
+change. The
+reading panel of `<pie-tool-tts-inline>`, when the space beside its button is too
+narrow for it, now opens above the button where below would leave the viewport,
+and pins to the viewport's bottom over the button where neither holds it. That
+reaches Hosts A, C and R, which place `textToSpeech`, on narrow or magnified
+cards, and Host R more often, as the Annotate button narrows that space.
 
 On 2026-11-17 the section player's `./browser` build began exporting
 `SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT` and

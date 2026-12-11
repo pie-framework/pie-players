@@ -568,8 +568,9 @@ export interface ToolRegistration {
 	 * Activation model for this tool.
 	 * - toolbar-toggle: rendered as a toolbar button (default)
 	 * - selection-gateway: rendered as a section-singleton gateway over the
-	 *   learner's selection, and as a toolbar button that starts the gateway's
-	 *   keyboard selection in the toolbar's content region
+	 *   learner's selection, and as its `renderToolbar` button on toolbars;
+	 *   `annotationToolbar`'s starts the gateway's keyboard selection in the
+	 *   toolbar's content region
 	 * - region: rendered into a host surface, with no toolbar button
 	 */
 	activation?: ToolActivation;

@@ -663,6 +663,7 @@ export const sectionDemos: Record<string, SectionDemoInfo> = {
 			"`section.itemSessionControl` sets the default (three Tries, correctness feedback); each `assessmentItemRefs[].itemSessionControl` overrides it field by field.",
 			"A check calls the item player's existing `provideScore()` and reports the outcomes; the section controller derives correctness and owns Try state.",
 			'Only the revealed item\'s `env` becomes `mode: "evaluate"` — its neighbours stay editable, which is the per-item seam the section env never had.',
+			"`isc-q1` keeps correctness feedback, whose reveal projects `revealCorrectResponse: false`: an element that honours it marks the learner's own pick and withholds the correct answer, so the next Try is not a copy.",
 			'`isc-q2` uses `feedback: "solution"`, so its reveal projects `role: "instructor"` and the element shows the authored correct response.',
 			'`isc-q3` uses `revealOn: "on-final-try"`: the first two checks record a Try and reveal nothing.',
 			"`isc-q4` sets `enabled: false`, so one ordinary item sits inside a section with item session control and has no check control at all.",

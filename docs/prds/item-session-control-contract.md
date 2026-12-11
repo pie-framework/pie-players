@@ -218,6 +218,7 @@ make this contract decide what an element's outcome may contain.
 export interface FeedbackEnvOverride {
   mode: "evaluate";
   role: "student" | "instructor";
+  revealCorrectResponse?: boolean; // always set: false under "correctness", true under "solution"
 }
 ```
 
@@ -227,17 +228,35 @@ that item alone:
 | `feedback` | projection | effect |
 | --- | --- | --- |
 | `"none"` | none | the Try is recorded, nothing is revealed |
-| `"correctness"` | `mode: "evaluate"`, `role: "student"` | the element renders its own correctness feedback |
-| `"solution"` | `mode: "evaluate"`, `role: "instructor"` | the element additionally renders the authored correct response |
+| `"correctness"` | `mode: "evaluate"`, `role: "student"`, `revealCorrectResponse: false` | the element marks the learner's own response and shows nothing of the correct one |
+| `"solution"` | `mode: "evaluate"`, `role: "instructor"`, `revealCorrectResponse: true` | the element additionally renders the authored correct response |
+
+Every element releases its answer key in evaluate mode whatever the role, so
+`role: "student"` alone does not keep the correct response from a learner: a
+learner who checks a wrong answer could read it and copy it into the next Try.
+`revealCorrectResponse: false` asks the element to withhold it, and is
+opt-in because hosts outside item session control render evaluate mode for a
+learner reviewing a finished test. An element that does not honour the field
+ignores it, so the two releases need no order. pie-elements-ng's element
+contract lists the elements that honour it.
+
+The field is always projected, so a value the host set on its own env cannot
+leak into a reveal. One exception: a section env whose own `role` is
+`"instructor"` renders for a scorer or reviewer, so `"correctness"` leaves
+`revealCorrectResponse` to the host's env there and the element shows its
+correct-answer view as it did before the field existed.
 
 The section env stays section-wide and the projection is per item, derived from
 Try state at the one point item params are built. A per-item env in the
 runtime config would make every layout carry an env-resolution order.
 
-PIE guarantees the mode and role it projects, not what a given element draws in
-them. `env.role` has never been an authorization boundary — it selects a
-rendering. The host decides whether a learner may see solutions by setting the
-policy; PIE enforces that decision by not projecting `"instructor"` otherwise.
+PIE guarantees the env it projects, not what a given element draws in it.
+`env.role` has never been an authorization boundary — it selects a rendering —
+and `revealCorrectResponse` is not one either: it is a rendering request, not
+answer-key protection, and an unhosted player still ships the item model,
+`choices[].correct` included, to the browser. The host decides whether a
+learner may see solutions by setting the policy; PIE enforces that decision by
+not projecting `"instructor"` otherwise.
 
 `mode: "evaluate"` also makes elements read-only, which is the behavior a
 revealed item wants. A retry clears `revealed`, the projection is withdrawn, and
@@ -391,11 +410,13 @@ slice restores with its Try state cleared, both silently.
 
 This PRD does not change:
 
-- PIE element runtime or controller contracts;
+- PIE element runtime or controller contracts, beyond the optional
+  `Env.revealCorrectResponse` an element may honour and may ignore;
 - versioned `pie-*--version-*` tag names or any contract identifier;
-- `pie-item-player` properties, events, or imperative methods —
-  `provideScore()` is called, not modified, and keeps its
-  `pie-item contract compatibility` exemption unchanged;
+- `pie-item-player` properties, events, or imperative methods — `env` forwards
+  the new optional field like any other, and `provideScore()` is called, not
+  modified, and keeps its `pie-item contract compatibility` exemption
+  unchanged;
 - existing section item-session propagation or completion behavior;
 - `assessment-player` routing, submission, or rollup.
 
@@ -534,12 +555,17 @@ adapter and its validation suite do not exist.
   only, projection present in the composition model, disabled sections producing
   no projection.
 - View state: per-item env projection applied to the revealed item only, section
-  env unchanged for its neighbors, projection withdrawn on retry.
+  env unchanged for its neighbors, projection withdrawn on retry;
+  `revealCorrectResponse` `false` under `"correctness"` and `true` under
+  `"solution"` whatever value the host's env set, except that `"correctness"`
+  leaves it to an env whose `role` is `"instructor"`.
 - Browser, against a real item player and the internal event route: the control
   renders only where the policy is enabled; a check reveals correctness on that
   item alone while its neighbors stay at the section env; a retry reopens it; a
-  single-try item loses its control; `feedback: "solution"` projects the
-  instructor role; `on-final-try` records a Try and reveals nothing until the
+  single-try item loses its control; `"correctness"` projects
+  `revealCorrectResponse: false` and a retry withdraws it; `feedback:
+  "solution"` projects the instructor role and `revealCorrectResponse: true`;
+  `on-final-try` records a Try and reveals nothing until the
   last; the status region is polite and present before it has content; the
   control is operable by keyboard and keeps focus across a check; the mastery
   rollup reflects the Tries taken.
@@ -549,6 +575,9 @@ The pure module is covered by `packages/players-shared/tests/try-*.test.ts` and
 the controller and view state by `section-controller-tries.test.ts` and
 `section-player-feedback-env.test.ts` in `packages/section-player/tests/`, and
 the browser cases by `section-player-item-session-control.spec.ts` beside them.
+What an element draws under each reveal is checked by
+`local-esm-cdn/section-player-item-session-control-reveal.spec.ts`, which runs
+outside CI against a built pie-elements-ng checkout that honours the field.
 Run `bun run typecheck`, `bun run test` and the
 [packaging](../../AGENTS.md#custom-element-import-and-packaging-boundaries) and
 [toolkit boundary](../../AGENTS.md#monorepo-map) checks; Playwright-backed tests

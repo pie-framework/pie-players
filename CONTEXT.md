@@ -128,7 +128,7 @@ The four-valued outcome of a **Try** — correct, partial, incorrect, or unknown
 _Avoid_: Correct/incorrect boolean, pass/fail
 
 **Feedback Reveal**:
-What a learner sees after a **Try**, expressed as the `env` PIE projects onto that one item: none, correctness (`mode: "evaluate"`, `role: "student"`), or solution (`role: "instructor"`). PIE selects the render mode; the element draws the feedback.
+What a learner sees after a **Try**, expressed as the `env` PIE projects onto that one item: none, correctness (`mode: "evaluate"`, `role: "student"`, `revealCorrectResponse: false`), or solution (`role: "instructor"`, `revealCorrectResponse: true`). PIE selects the render mode; the element draws the feedback. Under correctness an element that honours `revealCorrectResponse` marks the learner's own response and shows nothing of the correct one; an element that does not shows its correct-answer view as under solution.
 _Avoid_: Feedback UI, show answer
 
 **Forced Reveal**:

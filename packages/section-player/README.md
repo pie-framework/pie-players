@@ -618,9 +618,12 @@ A section with `itemSessionControl` set lets the learner check and retry: each
 enabled item gets a check-answer control, records Tries against `maxTries`, and reveals feedback by
 `feedback` and `revealOn` (`"on-try"`, or `"on-final-try"`, which resolves to
 `"on-try"` under `maxTries: "unlimited"`). An item ref changes the section's
-policy field by field. A revealed item gets the env projection, `mode:
-"evaluate"` (with `role: "instructor"` under `feedback: "solution"`) over the
-section env for that item alone, and the element draws the feedback. A section
+policy field by field. A revealed item gets the env projection over the
+section env for that item alone, and the element draws the feedback:
+`mode: "evaluate"`, `role: "student"` and `revealCorrectResponse: false` under
+`feedback: "correctness"`, which an element that honours the field answers by
+withholding the correct response, and `role: "instructor"` with
+`revealCorrectResponse: true` under `"solution"`. A section
 in which no item is enabled delivers unchanged, with no control, state or env
 projection. Scoring a Try needs an unhosted item player
 ([player requirements](../../docs/section-player/item-session-control.md#player-requirements)):

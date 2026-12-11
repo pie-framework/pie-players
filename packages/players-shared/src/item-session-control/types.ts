@@ -18,9 +18,11 @@ export type TryLimit = number | "unlimited";
  * What the learner sees after a Try.
  *
  * PIE does not render feedback — it selects the render mode the element already
- * implements. `"correctness"` projects `role: "student"`, `"solution"` projects
- * `role: "instructor"`, which is the element convention for additionally
- * revealing the authored correct response.
+ * implements. `"correctness"` projects `role: "student"` with
+ * `revealCorrectResponse: false`, which asks the element to mark the learner's
+ * own response and withhold the correct one. `"solution"` projects
+ * `role: "instructor"`, the element convention for also revealing the authored
+ * correct response.
  */
 export type FeedbackReveal = "none" | "correctness" | "solution";
 
@@ -134,6 +136,14 @@ export interface TrySectionSlice {
 export interface FeedbackEnvOverride {
 	mode: "evaluate";
 	role: "student" | "instructor";
+	/**
+	 * Optional, like every member this contract adds, but item session control
+	 * always sets it, so a value the host put on its own env cannot leak through.
+	 * `false` under `"correctness"`: an element that honours it marks the
+	 * learner's own response and shows nothing of the correct one, and an older
+	 * element ignores it. `true` under `"solution"`, which reveals the key.
+	 */
+	revealCorrectResponse?: boolean;
 }
 
 /**

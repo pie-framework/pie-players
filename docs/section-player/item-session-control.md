@@ -125,18 +125,35 @@ that item alone:
 | `feedback` | Projected env | What the element renders |
 | --- | --- | --- |
 | `"none"` | none | Nothing; the Try is recorded and not revealed |
-| `"correctness"` | `mode: "evaluate"`, `role: "student"` | Its correctness feedback |
-| `"solution"` | `mode: "evaluate"`, `role: "instructor"` | Its correctness feedback and the authored correct response |
+| `"correctness"` | `mode: "evaluate"`, `role: "student"`, `revealCorrectResponse: false` | Marks the learner's own response right or wrong, and shows nothing of the correct response |
+| `"solution"` | `mode: "evaluate"`, `role: "instructor"`, `revealCorrectResponse: true` | Its correctness feedback and the authored correct response |
 
-PIE guarantees the projected mode and role; the element decides what to draw in
-them. Evaluate mode makes the revealed item read-only while its neighbors stay
+PIE guarantees the projected env; the element decides what to draw in it.
+`revealCorrectResponse: false` is a request that only an element honouring it
+acts on, and pie-elements-ng's element contract
+(`docs/PIE_ELEMENT_CONTRACT.md`) lists which do. Any other element, and a
+release of one from before it honoured the field, ignores it and renders
+evaluate mode as it always has: it marks the correct choice a learner missed or
+offers Show correct answer, so under `"correctness"` it shows the correct
+response as `"solution"` does.
+
+A section env whose own `role` is `"instructor"` is exempt from the withholding:
+it renders for a scorer or reviewer, who still needs the key on a revealed item.
+Under `"correctness"` such an item gets `mode: "evaluate"` and `role: "student"`
+with whatever `revealCorrectResponse` the host's env carries, and under
+`"solution"` the field is always `true`.
+
+Evaluate mode makes the revealed item read-only while its neighbors stay
 editable. The projection reaches the mounted item player as a property change,
 so the item keeps its session across a reveal and across the retry that
 withdraws it.
 
-`env.role` selects a rendering and authorizes nothing. The policy decides
-whether a learner may see solutions: PIE projects `role: "instructor"` only under
-`feedback: "solution"` or a Forced Reveal at that level.
+`env.role` selects a rendering and authorizes nothing, and so does
+`revealCorrectResponse`: it is a rendering request, not answer-key protection.
+An unhosted player still ships the item model to the browser, `choices[].correct`
+included, where a learner can read it. The policy decides whether a learner may
+see solutions: PIE projects `role: "instructor"` only under `feedback:
+"solution"` or a Forced Reveal at that level.
 
 ## Host controls
 

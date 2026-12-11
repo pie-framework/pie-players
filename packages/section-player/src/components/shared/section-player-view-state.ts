@@ -4,8 +4,9 @@ import type {
 } from "@pie-players/pie-players-shared/types";
 import type { I18nProvider } from "@pie-players/pie-players-shared/i18n";
 import {
-	resolveItemTryView,
+	type FeedbackEnvOverride,
 	type ItemTryView,
+	resolveItemTryView,
 } from "@pie-players/pie-players-shared/item-session-control";
 import type { SectionCompositionModel } from "../../controllers/types.js";
 import {
@@ -250,7 +251,10 @@ export function getTimedMediaItemView(args: {
  * - The content's declared `language` becomes `env.locale`, so a Spanish variant
  *   beside an English item scores and stamps as Spanish. Content that declares no
  *   language keeps the section's locale.
- * - A revealed item's feedback override.
+ * - A revealed item's feedback override. Its `revealCorrectResponse` always wins
+ *   over a value the host set on the section env, except that correctness
+ *   feedback does not withhold the correct response from a host whose own env
+ *   says `role: "instructor"` (see {@link feedbackEnvFor}).
  *
  * `applyPlayerParams` diffs env by signature, so either narrowing reaches a
  * mounted player as a property assignment rather than a remount — the item keeps
@@ -269,8 +273,29 @@ function narrowContentEnv(
 	return {
 		...env,
 		...(language ? { locale: language } : {}),
-		...(override ?? {}),
+		...(override ? feedbackEnvFor(env, override) : {}),
 	};
+}
+
+/**
+ * The feedback override as it applies over `env`.
+ *
+ * Withholding the correct response is for a learner. A host whose own env says
+ * `role: "instructor"` renders for a scorer or reviewer, who still needs the key
+ * on a revealed item, so correctness feedback leaves `revealCorrectResponse` to
+ * the host's env: absent, the element shows its correct-answer view as it did
+ * before the field existed. `role` selects a rendering and is no authorization
+ * boundary, so a host rendering for a learner must not send `"instructor"`.
+ */
+function feedbackEnvFor(
+	env: Record<string, unknown>,
+	override: FeedbackEnvOverride,
+): Partial<FeedbackEnvOverride> {
+	if (override.revealCorrectResponse === false && env.role === "instructor") {
+		const { mode, role } = override;
+		return { mode, role };
+	}
+	return override;
 }
 
 function copyItemSessionForPlayer(

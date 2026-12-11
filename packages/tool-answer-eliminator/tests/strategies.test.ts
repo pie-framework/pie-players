@@ -5,12 +5,13 @@ const ownsDom = typeof window === "undefined";
 if (ownsDom) GlobalRegistrator.register();
 
 const { CrossStrategy } = await import("../strategies/cross-strategy");
+const { HatchStrategy } = await import("../strategies/hatch-strategy");
 const { MaskStrategy } = await import("../strategies/mask-strategy");
 const { StrikethroughStrategy } = await import(
 	"../strategies/strikethrough-strategy"
 );
 
-const { own } = await import("../owned-nodes");
+const { isOwned, own } = await import("../owned-nodes");
 
 const originalClientRects = Range.prototype.getClientRects;
 /** Each text node's line fragments: happy-dom lays no text out. */
@@ -55,7 +56,7 @@ function layOut(container: HTMLElement, width = 300, height = 40) {
 	Object.defineProperty(container, "offsetHeight", { value: height });
 }
 
-for (const Strategy of [StrikethroughStrategy, CrossStrategy, MaskStrategy]) {
+for (const Strategy of [StrikethroughStrategy, CrossStrategy, MaskStrategy, HatchStrategy]) {
 	test(`${Strategy.name} tracks eliminations and leaves the eliminated state to the core`, () => {
 		const strategy = new Strategy();
 		strategy.initialize();
@@ -241,6 +242,46 @@ test("mask dims the content through a class", () => {
 	expect(a.content.classList.contains("pie-answer-eliminator-masked")).toBe(
 		false,
 	);
+});
+
+test("hatch lays a layer over a block container, ahead of the toggle, and hatches an inline one itself", () => {
+	const strategy = new HatchStrategy();
+	const block = choice("a");
+	// happy-dom computes no default `position`; a browser reports `static`.
+	block.container.style.position = "static";
+	const inline = choice("b");
+	inline.container.style.display = "inline";
+
+	strategy.apply("a", block.target);
+	strategy.apply("b", inline.target);
+	const layer = block.container.querySelector(":scope > .pie-answer-eliminator-hatch");
+	expect(layer?.nextElementSibling).toBe(block.toggle);
+	expect(layer?.getAttribute("aria-hidden")).toBe("true");
+	expect(isOwned(layer)).toBe(true);
+	expect(block.container.style.position).toBe("relative");
+	expect(block.container.classList.contains("pie-answer-eliminator-hatched")).toBe(true);
+	expect(inline.container.querySelector(".pie-answer-eliminator-hatch")).toBe(null);
+	expect(inline.container.className).toBe(
+		"pie-answer-eliminator-hatched pie-answer-eliminator-hatched--inline",
+	);
+
+	strategy.remove("a");
+	strategy.remove("b");
+	expect(block.container.querySelector(".pie-answer-eliminator-hatch")).toBe(null);
+	expect(block.container.style.position).toBe("static");
+	expect(block.container.className).toBe("");
+	expect(inline.container.className).toBe("");
+});
+
+test("hatch keeps a container's own positioning", () => {
+	const strategy = new HatchStrategy();
+	const a = choice("a");
+	a.container.style.position = "absolute";
+
+	strategy.apply("a", a.target);
+	expect(a.container.style.position).toBe("absolute");
+	strategy.remove("a");
+	expect(a.container.style.position).toBe("absolute");
 });
 
 test("cross draws an X over block content, ahead of the toggle", () => {

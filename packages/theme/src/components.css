@@ -1068,13 +1068,19 @@ mjx-c.mjx-c27 {
 /*
  * The hatch strategy: a hatched box over the whole choice, control and text
  * alike, with the text dimmed further than the shared dim, as a masking mode
- * shows a masked choice. Forced colours drop the hatch and dash the outline,
+ * shows a masked choice. The hatch is drawn on a layer the tool lays over the
+ * container, above any background the element paints inside it, and on an
+ * inline container itself, behind each of its line fragments. A plain toggle
+ * stays above the layer. Forced colours drop the hatch and dash the outline,
  * which a hovered choice draws solid. The line colour is a relative colour:
  * Firefox draws a repeating gradient whose stops use color-mix() for only its
  * first few repeats.
  */
 :where([data-pie-content])
-	[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched {
+	[data-pie-answer-eliminated="true"]
+	> .pie-answer-eliminator-hatch,
+:where([data-pie-content])
+	[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched--inline {
 	background-image: repeating-linear-gradient(
 		135deg,
 		rgb(from var(--pie-border, #c6c6c6) r g b / 0.4) 0 1px,
@@ -1084,9 +1090,18 @@ mjx-c.mjx-c27 {
 	outline-offset: -1px;
 }
 
+:where([data-pie-content])
+	.pie-answer-eliminator-hatch
+	~ .pie-answer-eliminator-toggle:not(.pie-answer-eliminator-toggle--cover) {
+	position: relative;
+}
+
 @media (forced-colors: active) {
 	:where([data-pie-content])
-		[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched {
+		[data-pie-answer-eliminated="true"]
+		> .pie-answer-eliminator-hatch,
+	:where([data-pie-content])
+		[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched--inline {
 		outline-style: dashed;
 	}
 }

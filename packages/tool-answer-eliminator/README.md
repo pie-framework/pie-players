@@ -260,11 +260,13 @@ The core owns the eliminated state: it sets `data-pie-answer-eliminated="true"` 
 | `strikethrough` (default) | A line through each line of text, an X over each image, and a line or an X over rendered math |
 | `cross` | An X corner to corner over block content, and a line through each line box of inline content |
 | `mask` | Dims and blurs the content |
-| `hatch` | A hatched box over the whole choice, control included, with its text dimmed further |
+| `hatch` | A hatched box over the whole choice, control included, with its text dimmed further outside a colour scheme |
 
 Every strategy also dims the content, so elimination survives a strike colour the learner cannot tell from the text. The dim stops at the content, so the toggle and its focus ring keep their contrast; under a colour scheme it is lighter, since the scheme certifies a contrast a full dim breaks.
 
 `strikethrough` and `cross` draw SVG marks in the container, ahead of the toggle and outside the dimmed content, so the strike keeps its full colour and the element's markup stays as it rendered it. The marks follow the content's layout: a `ResizeObserver` on the container and the content, or on the nearest box of an inline one, a late web font, and the element's own changes to its markup move them. Each `cross` mark wipes in from the inline start once, mirrored for right-to-left content.
+
+`hatch` lays a layer of its own over the container, ahead of the toggle, so the hatch shows above any background the element paints inside the choice; a plain toggle stays above it. An inline container takes the hatch as its own background instead, behind each of its line fragments. `strikethrough`, `cross` and `hatch` position a static container `relative` while its choice is eliminated.
 
 `strikethrough` measures the text line by line and lays one line over each, through fragments that share a line, whatever elements they sit in. Text the learner does not see is not struck: hidden by `visibility`, transparent, or clipped to a pixel as screen-reader-only text is. Each `img` takes an X, each diagonal over a wider light casing (`--pie-answer-eliminator-image-strike-casing-color`, package-private with no compatibility guarantee) so it stays legible over dark artwork.
 

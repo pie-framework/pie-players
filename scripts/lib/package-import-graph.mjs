@@ -135,8 +135,12 @@ export function scanDeclarationImports(
 }
 
 // A `<script>` block of a Svelte component; an attribute value may hold a `>`.
+// Svelte ends the block at `</script`, optional whitespace and `>`. The pattern
+// also takes any letter case and any end tag `</script …>`, as CodeQL's
+// js/bad-tag-filter asks: it reads a little more than Svelte compiles, such as
+// the children of a `<Script>` component, and never less.
 const SVELTE_SCRIPT_PATTERN =
-	/<script\b(?:[^>"']|"[^"]*"|'[^']*')*>([\s\S]*?)<\/script>/g;
+	/<script\b(?:[^>"']|"[^"]*"|'[^']*')*>([\s\S]*?)<\/script\b[^>]*>/dgi;
 
 const scriptKindFor = (fileName) => {
 	const extension = path.extname(fileName);
@@ -224,8 +228,7 @@ export function scanSourceImports(code, fileName = "source.ts") {
 		return scanSourceText(code, fileName, scriptKindFor(fileName));
 	}
 	return [...code.matchAll(SVELTE_SCRIPT_PATTERN)].flatMap((match) => {
-		const offset =
-			match.index + match[0].length - match[1].length - "</script>".length;
+		const [offset] = match.indices[1];
 		return scanSourceText(match[1], fileName, ts.ScriptKind.TS).map(
 			(entry) => ({
 				...entry,

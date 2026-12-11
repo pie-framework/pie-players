@@ -213,6 +213,57 @@ describe("scanSourceImports", () => {
 		expect(sourceLocation(code, entries[1].start)).toBe("5:20");
 	});
 
+	const expectLocated = (code, entries) => {
+		for (const { specifier, start } of entries) {
+			expect(code.slice(start + 1, start + 1 + specifier.length)).toBe(
+				specifier,
+			);
+		}
+	};
+
+	// Svelte ends a script block at `</script`, optional whitespace and `>`.
+	test.each([
+		["</script >", "</script >"],
+		["</script\\n>", "</script\n>"],
+		["</script\\t\\n >", "</script\t\n >"],
+	])("reads a Svelte script block closed by %s", (_, closing) => {
+		const code = `<script lang="ts">\n\timport pad from "left-pad";\n${closing}\n<p>{pad}</p>\n`;
+		const entries = scanSourceImports(code, "Probe.svelte");
+		expect(kinds(entries)).toEqual(["static left-pad"]);
+		expectLocated(code, entries);
+	});
+
+	// Svelte takes `<Script>` for a component, but reading one errs on the side
+	// of a reported import, as the whole-file scan before this one did.
+	test.each(["SCRIPT", "Script"])(
+		"reads a <%s> block, whatever the tag's letter case",
+		(tag) => {
+			const code = `<${tag} lang="ts">\n\timport pad from "left-pad";\n</${tag}>\n`;
+			const entries = scanSourceImports(code, "Probe.svelte");
+			expect(kinds(entries)).toEqual(["static left-pad"]);
+			expectLocated(code, entries);
+		},
+	);
+
+	test("reads no markup or style beside a block closed by </script >", () => {
+		const code = [
+			'<script module lang="ts">',
+			'\texport { shared } from "module-block";',
+			"</script >",
+			'<pre>import { sample } from "in-markup";</pre>',
+			'<style>/* import x from "in-style"; */ @import "in-style.css";</style>',
+			'<script lang="ts">',
+			'\timport Child from "./Child.svelte";',
+			"</script>",
+		].join("\n");
+		const entries = scanSourceImports(code, "Widget.svelte");
+		expect(kinds(entries)).toEqual([
+			"static module-block",
+			"static ./Child.svelte",
+		]);
+		expectLocated(code, entries);
+	});
+
 	test("locates each specifier's string literal", () => {
 		const code = 'import a from "a";\n\tconst b = await import("b");\n';
 		expect(

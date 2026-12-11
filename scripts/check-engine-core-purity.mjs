@@ -28,8 +28,14 @@
  * data, parameterize it through the resolver/adapter inputs.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
+
+import {
+	scanSourceImports,
+	sourceLocation,
+} from "./lib/package-import-graph.mjs";
+import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const TOOLKIT_SRC = path.join(ROOT, "packages", "assessment-toolkit", "src");
@@ -42,37 +48,23 @@ const SCOPED_DIRS = [
 	{ dir: path.join(POLICY_BASE, "sources"), label: "policy/sources" },
 ];
 
-const FORBIDDEN_IMPORT_PATTERNS = [
+const FORBIDDEN_IMPORT_RULES = [
 	{
-		regex: /from\s+['"]svelte(?:\/[^'"]+)?['"]/g,
+		matches: (specifier) =>
+			specifier === "svelte" || specifier.startsWith("svelte/"),
 		reason: "imports from `svelte` (engine core / adapter must be plain TS)",
 	},
 	{
-		regex: /from\s+['"]@pie-players\/pie-section-player[^'"]*['"]/g,
+		matches: (specifier) =>
+			specifier.startsWith("@pie-players/pie-section-player"),
 		reason:
 			"imports from `@pie-players/pie-section-player*` (wrong dependency direction; section-player is downstream of the toolkit)",
 	},
 	{
-		regex: /from\s+['"][^'"]+\.svelte['"]/g,
+		matches: (specifier) => /\.svelte(?:[?#]|$)/.test(specifier),
 		reason: "imports from a `.svelte` source file",
 	},
 ];
-
-function listTsFiles(dir) {
-	const out = [];
-	for (const entry of readdirSync(dir)) {
-		const full = path.join(dir, entry);
-		const stat = statSync(full);
-		if (stat.isDirectory()) {
-			out.push(...listTsFiles(full));
-			continue;
-		}
-		if (stat.isFile() && full.endsWith(".ts")) {
-			out.push(full);
-		}
-	}
-	return out;
-}
 
 function rel(p) {
 	return path.relative(ROOT, p).replaceAll("\\", "/");
@@ -83,18 +75,22 @@ let totalFiles = 0;
 const labelCounts = {};
 
 for (const scope of SCOPED_DIRS) {
-	const files = listTsFiles(scope.dir);
+	const files = walkFiles(scope.dir, { includeFile: withExtensions(".ts") });
 	totalFiles += files.length;
 	labelCounts[scope.label] = files.length;
 	for (const file of files) {
 		const src = readFileSync(file, "utf8");
-		for (const { regex, reason } of FORBIDDEN_IMPORT_PATTERNS) {
-			// Reset because regex carries state with the `g` flag.
-			regex.lastIndex = 0;
-			let match = regex.exec(src);
-			while (match) {
-				violations.push({ file: rel(file), match: match[0], reason });
-				match = regex.exec(src);
+		// Every form counts, `import type` included.
+		for (const { specifier, start } of scanSourceImports(src, file)) {
+			for (const { matches, reason } of FORBIDDEN_IMPORT_RULES) {
+				if (matches(specifier)) {
+					violations.push({
+						file: rel(file),
+						location: sourceLocation(src, start),
+						specifier,
+						reason,
+					});
+				}
 			}
 		}
 	}
@@ -105,7 +101,7 @@ if (violations.length > 0) {
 		"[check-engine-core-purity] purity violation(s) under packages/assessment-toolkit/src/{runtime,policy}/{core,adapter,sources}/:",
 	);
 	for (const v of violations) {
-		console.error(`  ${v.file}: ${v.match} — ${v.reason}`);
+		console.error(`  ${v.file}:${v.location}: "${v.specifier}" — ${v.reason}`);
 	}
 	console.error(
 		"\nEngine cores (runtime + policy) and the runtime adapter are pure TS " +

@@ -17,12 +17,13 @@
  * writes are recorded in the element manifest instead.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
+
+import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const PACKAGES = join(ROOT, "packages");
-const SKIP_DIRECTORIES = new Set(["node_modules", "dist", "build", ".turbo"]);
 
 /**
  * Class names a light-DOM element may carry outside the namespace. Each is a
@@ -94,16 +95,6 @@ export function collectMarkupClasses(source) {
 export const isAllowedLightDomClass = (name) =>
 	name.startsWith("pie-") || ALLOWED_CLASSES.has(name);
 
-function walk(dir, out = []) {
-	for (const entry of readdirSync(dir)) {
-		if (SKIP_DIRECTORIES.has(entry)) continue;
-		const full = join(dir, entry);
-		if (statSync(full).isDirectory()) walk(full, out);
-		else if (entry.endsWith(".svelte")) out.push(full);
-	}
-	return out;
-}
-
 /** Workspace package name → the `.svelte` components its root entry re-exports. */
 function readPackageComponents() {
 	const components = new Map();
@@ -148,9 +139,9 @@ function renderedComponents(file, source, packageComponents) {
 
 export function findLightDomClassViolations() {
 	const packageComponents = readPackageComponents();
-	const roots = walk(PACKAGES).filter((file) =>
-		LIGHT_DOM.test(readFileSync(file, "utf8")),
-	);
+	const roots = walkFiles(PACKAGES, {
+		includeFile: withExtensions(".svelte"),
+	}).filter((file) => LIGHT_DOM.test(readFileSync(file, "utf8")));
 	const reachedFrom = new Map(roots.map((file) => [file, file]));
 	const queue = [...roots];
 	while (queue.length > 0) {

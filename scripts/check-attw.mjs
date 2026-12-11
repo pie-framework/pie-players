@@ -17,6 +17,7 @@ import {
 	mapConcurrent,
 	readPublishPolicy,
 } from "./lib/pack-inspection.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const ATTW_PARSE_RETRIES = 1;
@@ -32,7 +33,6 @@ const ATTW_ARGS = [
 	".",
 ];
 
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 const policy = readPublishPolicy(ROOT);
 const WORKSPACE_ROOTS = Array.isArray(policy.workspaceRoots)
 	? policy.workspaceRoots

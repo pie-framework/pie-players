@@ -4,9 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { builtinModules } from "node:module";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
 
-import { stripComments } from "./lib/strip-comments.mjs";
+import { scanSourceImports } from "./lib/package-import-graph.mjs";
+import { toPackageName } from "./lib/package-specifier.mjs";
+import { readJson, readJsonOrNull } from "./lib/read-json.mjs";
+import { walkFiles } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const rootManifestPath = path.join(ROOT, "package.json");
@@ -21,15 +23,8 @@ const SOURCE_EXTENSIONS = new Set([
 	".svelte",
 ]);
 
-const IGNORED_DIRS = new Set([
-	".git",
-	".turbo",
-	".svelte-kit",
-	"build",
-	"coverage",
-	"dist",
-	"node_modules",
-]);
+// Top-level directories of a workspace whose code is not the workspace's own.
+const EXAMPLE_DIRS = new Set(["demo", "example", "examples"]);
 
 const SHELL_BUILTINS = new Set([
 	"bash",
@@ -86,10 +81,6 @@ function fail(message) {
 	process.exit(1);
 }
 
-function readJson(filePath) {
-	return JSON.parse(fs.readFileSync(filePath, "utf8"));
-}
-
 function isExternalSpecifier(specifier) {
 	return (
 		specifier &&
@@ -129,90 +120,6 @@ export function isDeclaredSubpathImport(manifest, specifier) {
 	);
 }
 
-function toPackageName(specifier) {
-	if (specifier.startsWith("@")) {
-		const [scope, name] = specifier.split("/");
-		return scope && name ? `${scope}/${name}` : specifier;
-	}
-	return specifier.split("/")[0];
-}
-
-const scriptKindForPath = (filePath) => {
-	const ext = path.extname(filePath);
-	if (ext === ".tsx") return ts.ScriptKind.TSX;
-	if (ext === ".jsx") return ts.ScriptKind.JSX;
-	if (ext === ".js" || ext === ".mjs" || ext === ".cjs") {
-		return ts.ScriptKind.JS;
-	}
-	return ts.ScriptKind.TS;
-};
-
-const stringLiteralValue = (node) =>
-	ts.isStringLiteralLike(node) ? node.text : null;
-
-function collectSpecifiersFromAst(content, filePath) {
-	const out = new Set();
-	const sourceFile = ts.createSourceFile(
-		filePath,
-		content,
-		ts.ScriptTarget.Latest,
-		true,
-		scriptKindForPath(filePath),
-	);
-
-	const addSpecifier = (node) => {
-		const specifier = stringLiteralValue(node);
-		if (specifier) out.add(specifier);
-	};
-
-	const visit = (node) => {
-		if (ts.isImportDeclaration(node) && node.moduleSpecifier) {
-			addSpecifier(node.moduleSpecifier);
-		} else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
-			addSpecifier(node.moduleSpecifier);
-		} else if (
-			ts.isImportEqualsDeclaration(node) &&
-			ts.isExternalModuleReference(node.moduleReference)
-		) {
-			addSpecifier(node.moduleReference.expression);
-		} else if (
-			ts.isCallExpression(node) &&
-			node.arguments.length === 1 &&
-			(node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-				(ts.isIdentifier(node.expression) &&
-					node.expression.text === "require"))
-		) {
-			addSpecifier(node.arguments[0]);
-		}
-		ts.forEachChild(node, visit);
-	};
-
-	visit(sourceFile);
-	return [...out];
-}
-
-function collectSpecifiersWithRegex(content) {
-	const out = new Set();
-	const cleanContent = stripComments(content);
-	const patterns = [
-		/import\s+[^'"`]*?\sfrom\s*['"]([^'"]+)['"]/g,
-		// Side-effect import, the form a custom-element registration takes.
-		/\bimport\s*['"]([^'"]+)['"]/g,
-		/import\s*\(\s*['"]([^'"]+)['"]\s*\)/g,
-		/export\s+[^'"`]*?\sfrom\s*['"]([^'"]+)['"]/g,
-		/require\(\s*['"]([^'"]+)['"]\s*\)/g,
-	];
-
-	for (const re of patterns) {
-		let match;
-		while ((match = re.exec(cleanContent))) {
-			out.add(match[1]);
-		}
-	}
-
-	return [...out];
-}
-
 /**
  * Whether `manifest` declares `packageName` in a section that puts an edge in the
  * build graph.
@@ -232,33 +139,26 @@ export function declaresBuildEdge(manifest, packageName) {
 	);
 }
 
+/** The modules `content` names, each once, in source order. */
 export function collectSpecifiers(content, filePath = "source.ts") {
-	if (path.extname(filePath) === ".svelte") {
-		return collectSpecifiersWithRegex(content);
-	}
-	return collectSpecifiersFromAst(content, filePath);
+	return [
+		...new Set(
+			scanSourceImports(content, filePath).map(({ specifier }) => specifier),
+		),
+	];
 }
 
-function walkFiles(startDir, result, workspaceRoot = startDir) {
-	for (const entry of fs.readdirSync(startDir, { withFileTypes: true })) {
-		if (IGNORED_DIRS.has(entry.name)) continue;
-		const fullPath = path.join(startDir, entry.name);
-		if (entry.isDirectory()) {
-			const relativeDir = path.relative(workspaceRoot, fullPath);
-			const topLevelSegment = relativeDir.split(path.sep)[0];
-			if (["demo", "example", "examples"].includes(topLevelSegment)) continue;
-			if (
-				fullPath !== workspaceRoot &&
-				fs.existsSync(path.join(fullPath, "package.json"))
-			)
-				continue;
-			walkFiles(fullPath, result, workspaceRoot);
-			continue;
-		}
-		if (SOURCE_EXTENSIONS.has(path.extname(entry.name))) {
-			result.push(fullPath);
-		}
-	}
+/**
+ * The source files of the workspace at `workspaceDir`, leaving out its
+ * top-level demos and examples and any package nested inside it.
+ */
+function workspaceSourceFiles(workspaceDir) {
+	return walkFiles(workspaceDir, {
+		pruneDir: (dir) =>
+			EXAMPLE_DIRS.has(path.relative(workspaceDir, dir).split(path.sep)[0]) ||
+			fs.existsSync(path.join(dir, "package.json")),
+		includeFile: (filePath) => SOURCE_EXTENSIONS.has(path.extname(filePath)),
+	});
 }
 
 function splitScriptCommands(script) {
@@ -292,14 +192,12 @@ function collectTsAliasPrefixes(pkgDir) {
 	for (const candidate of candidates) {
 		const tsconfigPath = path.join(pkgDir, candidate);
 		if (!fs.existsSync(tsconfigPath)) continue;
-		try {
-			const tsconfig = readJson(tsconfigPath);
-			const paths = tsconfig?.compilerOptions?.paths ?? {};
-			for (const key of Object.keys(paths)) {
-				aliases.add(key.replace(/\/\*$/, ""));
-			}
-		} catch {
-			// Non-fatal for dependency check.
+		// Non-fatal for the dependency check: a tsconfig that JSON cannot parse,
+		// such as one with comments, contributes no aliases.
+		const tsconfig = readJsonOrNull(tsconfigPath);
+		const paths = tsconfig?.compilerOptions?.paths ?? {};
+		for (const key of Object.keys(paths)) {
+			aliases.add(key.replace(/\/\*$/, ""));
 		}
 	}
 	return [...aliases];
@@ -359,10 +257,7 @@ function main() {
 		]);
 
 		const aliasPrefixes = collectTsAliasPrefixes(workspace.dir);
-		const files = [];
-		walkFiles(workspace.dir, files);
-
-		for (const filePath of files) {
+		for (const filePath of workspaceSourceFiles(workspace.dir)) {
 			let content = "";
 			try {
 				content = fs.readFileSync(filePath, "utf8");

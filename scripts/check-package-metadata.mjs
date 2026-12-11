@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -8,11 +8,10 @@ import {
 	getWorkspaceDirs,
 	readPublishPolicy,
 } from "./lib/pack-inspection.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const ROOT_PACKAGE_JSON = path.join(ROOT, "package.json");
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 const hasTruthy = (value) => {
 	if (Array.isArray(value)) return value.length > 0;

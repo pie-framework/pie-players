@@ -22,13 +22,12 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { readJsonOrNull } from "./lib/read-json.mjs";
 
 const LABEL = "[sync-svelte-kit]";
 const WORKSPACE_ROOTS = ["apps", "packages", "tools"];
-
-const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 /** Workspace directories that depend on @sveltejs/kit and so have a sync to run. */
 function discoverSvelteKitProjects() {
@@ -45,12 +44,8 @@ function discoverSvelteKitProjects() {
 			const manifestPath = join(dir, "package.json");
 			if (!existsSync(manifestPath)) continue;
 
-			let manifest;
-			try {
-				manifest = readJson(manifestPath);
-			} catch {
-				continue;
-			}
+			const manifest = readJsonOrNull(manifestPath);
+			if (manifest === null) continue;
 
 			const dependsOnKit = [
 				manifest.dependencies,

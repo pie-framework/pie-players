@@ -15,6 +15,8 @@ import {
 	typesEntryFiles,
 	undeclaredElementTags,
 } from "./lib/element-declarations.mjs";
+import { readJson } from "./lib/read-json.mjs";
+import { walkEveryFile, walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const PACKAGES_DIR = path.join(ROOT, "packages");
@@ -22,34 +24,7 @@ const INVENTORY_PATH = path.join(ROOT, "docs", "CUSTOM_ELEMENTS_INVENTORY.md");
 
 const hasArg = (flag) => process.argv.includes(flag);
 const readText = (filePath) => readFileSync(filePath, "utf8");
-const readJson = (filePath) => JSON.parse(readText(filePath));
 const rel = (p) => path.relative(ROOT, p).replaceAll("\\", "/");
-
-const walk = (dir, visitor) => {
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		if (
-			entry.name === "node_modules" ||
-			entry.name === "dist" ||
-			entry.name === ".svelte-kit"
-		) {
-			continue;
-		}
-		const fullPath = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			walk(fullPath, visitor);
-		} else {
-			visitor(fullPath);
-		}
-	}
-};
-
-const listFiles = (dir, predicate) => {
-	const files = [];
-	walk(dir, (filePath) => {
-		if (predicate(filePath)) files.push(filePath);
-	});
-	return files;
-};
 
 // Components whose tag is declared by the package entry rather than by
 // `svelte:options`, because the entry registers the class through a function
@@ -86,14 +61,9 @@ const discoverCustomElementPackages = () => {
 		const packageJsonPath = path.join(pkgDir, "package.json");
 		if (!existsSync(packageJsonPath)) continue;
 
-		const customElementSvelteFiles = [];
-		walk(pkgDir, (filePath) => {
-			if (!filePath.endsWith(".svelte")) return;
-			const src = readText(filePath);
-			if (src.includes("customElement={{")) {
-				customElementSvelteFiles.push(filePath);
-			}
-		});
+		const customElementSvelteFiles = walkFiles(pkgDir, {
+			includeFile: withExtensions(".svelte"),
+		}).filter((filePath) => readText(filePath).includes("customElement={{"));
 
 		if (customElementSvelteFiles.length === 0) continue;
 
@@ -161,10 +131,7 @@ const validatePackageDist = (pkgInfo) => {
 	const failures = [];
 	const distDir = path.join(pkgInfo.pkgDir, "dist");
 	const distJsFiles = existsSync(distDir)
-		? listFiles(
-				distDir,
-				(filePath) => filePath.endsWith(".js") && !filePath.endsWith(".map"),
-			)
+		? walkEveryFile(distDir, { includeFile: withExtensions(".js") })
 		: [];
 	if (distJsFiles.length === 0) {
 		failures.push(

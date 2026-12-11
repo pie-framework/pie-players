@@ -17,6 +17,8 @@ import {
 import { SOURCE_MAP_COMMENT_TEXT } from "../packages/players-shared/source-map-comment-text.mjs";
 import { readPublishPolicy } from "./lib/pack-inspection.mjs";
 import { scanScriptImports } from "./lib/package-import-graph.mjs";
+import { splitPackageSpecifier } from "./lib/package-specifier.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const EVAL_REQUIRE_PATTERN = /eval\((["'])require\1\)/;
@@ -166,8 +168,10 @@ const STATIC_BARE_PATTERN = /(?:^|[\s;}])import\s*(["'])([^"'\n]+)\1/g;
 const DYNAMIC_PATTERN = /\bimport\(\s*(["'])([^"'\n]+)\1/g;
 
 /**
- * The module specifiers a bundle imports: `static` ones load with the bundle,
- * `dynamic` ones (`import("m")`) when the code calling them runs.
+ * The module specifiers a bundle's text spells as imports: `static` ones load
+ * with the bundle, `dynamic` ones (`import("m")`) when the code calling them
+ * runs. Matched in the text rather than parsed, so a specifier inside a string
+ * counts too: a browser build may hold module source it evaluates later.
  */
 export function findModuleSpecifiers(content) {
 	const collect = (pattern) =>
@@ -176,6 +180,16 @@ export function findModuleSpecifiers(content) {
 		static: [...collect(STATIC_FROM_PATTERN), ...collect(STATIC_BARE_PATTERN)],
 		dynamic: collect(DYNAMIC_PATTERN),
 	};
+}
+
+/** The specifiers a bundle imports, parsed: `static` and `dynamic` as above. */
+function parsedModuleSpecifiers(content) {
+	const imports = scanScriptImports(content);
+	const ofKind = (kind) =>
+		imports
+			.filter((entry) => entry.kind === kind)
+			.map((entry) => entry.specifier);
+	return { static: ofKind("static"), dynamic: ofKind("dynamic") };
 }
 
 /**
@@ -203,7 +217,7 @@ export function analyzeSpeechRuleEngineBoundary(files) {
 	const issues = [];
 
 	for (const file of files) {
-		const specifiers = findModuleSpecifiers(file.content);
+		const specifiers = parsedModuleSpecifiers(file.content);
 		const resolve = (specifier) => {
 			if (!specifier.startsWith(".")) return undefined;
 			const target = path.posix.join(
@@ -382,7 +396,11 @@ export function findInlinedHostSharedPackages(
 
 const FILE_EXTENSION_PATTERN = /\.(?:[cm]?js|json|css|wasm)$/;
 
-/** The package name and subpath of a bare specifier; null for any other. */
+/**
+ * The package name and subpath of a bare specifier, the subpath without its
+ * leading `./` and empty for the package itself; null for any other specifier,
+ * or one with an empty segment.
+ */
 export function splitBareSpecifier(specifier) {
 	if (/^(?:\.|\/|[a-z][a-z\d+.-]*:)/i.test(specifier)) return null;
 	const parts = specifier.split("/");
@@ -390,10 +408,8 @@ export function splitBareSpecifier(specifier) {
 	if (parts.length < nameLength || parts.some((part) => part === "")) {
 		return null;
 	}
-	return {
-		name: parts.slice(0, nameLength).join("/"),
-		subpath: parts.slice(nameLength).join("/"),
-	};
+	const { name, subpath } = splitPackageSpecifier(specifier);
+	return { name, subpath: subpath === "." ? "" : subpath.slice(2) };
 }
 
 /**
@@ -768,8 +784,8 @@ const readDistFiles = (dir) =>
 		content: readFileSync(filePath, "utf8"),
 	}));
 
-const readManifest = (dir) =>
-	JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
+/** The manifest of the package at `dir`. */
+const readManifest = (dir) => readJson(path.join(dir, "package.json"));
 
 function checkNoIdenticalFiles(failures) {
 	for (const dir of listPackageDistDirs()) {
@@ -866,7 +882,7 @@ function findInstalledManifest(fromDir, name) {
 	for (let dir = fromDir; ; dir = path.dirname(dir)) {
 		const candidate = path.join(dir, "node_modules", name, "package.json");
 		if (existsSync(candidate)) {
-			return JSON.parse(readFileSync(candidate, "utf8"));
+			return readJson(candidate);
 		}
 		if (dir === path.dirname(dir)) return null;
 	}
@@ -878,7 +894,7 @@ function checkFullySpecifiedSubpaths(failures) {
 		if (readManifest(packageDir).private) continue;
 		const manifests = new Map();
 		for (const file of readDistFiles(dir)) {
-			const specifiers = findModuleSpecifiers(file.content);
+			const specifiers = parsedModuleSpecifiers(file.content);
 			for (const specifier of [...specifiers.static, ...specifiers.dynamic]) {
 				const parsed = splitBareSpecifier(specifier);
 				if (!parsed?.subpath) continue;

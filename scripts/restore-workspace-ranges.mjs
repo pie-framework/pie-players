@@ -2,6 +2,7 @@
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { readJsonOrNull } from "./lib/read-json.mjs";
 
 const repoRoot = process.cwd();
 const workspaceRoots = ["packages", "tools", "apps"];
@@ -11,8 +12,6 @@ const depSections = [
 	"optionalDependencies",
 	"devDependencies",
 ];
-
-const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 const packageJsonPaths = [];
 const localPackageNames = new Set();
@@ -24,15 +23,13 @@ for (const root of workspaceRoots) {
 		if (!entry.isDirectory()) continue;
 		const pkgJsonPath = join(rootDir, entry.name, "package.json");
 		if (!existsSync(pkgJsonPath)) continue;
-		try {
-			const pkg = readJson(pkgJsonPath);
-			if (pkg?.name) {
-				localPackageNames.add(pkg.name);
-			}
-			packageJsonPaths.push(pkgJsonPath);
-		} catch {
-			// Ignore non-package directories.
+		// A directory without a readable manifest is not a package.
+		const pkg = readJsonOrNull(pkgJsonPath);
+		if (pkg === null) continue;
+		if (pkg.name) {
+			localPackageNames.add(pkg.name);
 		}
+		packageJsonPaths.push(pkgJsonPath);
 	}
 }
 

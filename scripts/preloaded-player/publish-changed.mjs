@@ -1,7 +1,8 @@
 import { execSync } from "node:child_process";
 import crypto from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { readJson } from "../lib/read-json.mjs";
 
 function repoRoot() {
 	return process.cwd();
@@ -35,10 +36,6 @@ function listConfigFiles() {
 		.filter((e) => e.isFile() && e.name.endsWith(".json"))
 		.map((e) => path.join(CONFIG_DIR, e.name))
 		.sort();
-}
-
-function readJson(filePath) {
-	return JSON.parse(readFileSync(filePath, "utf8"));
 }
 
 function extractElements(filePath) {

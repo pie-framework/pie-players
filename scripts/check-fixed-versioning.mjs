@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -9,6 +9,7 @@ import {
 	highestTaggedVersion,
 	parseSemver,
 } from "./lib/fixed-versioning.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const CHANGESET_CONFIG_PATH = path.join(ROOT, ".changeset", "config.json");
@@ -19,8 +20,6 @@ const DEP_SECTIONS = [
 	"optionalDependencies",
 	"devDependencies",
 ];
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 const discoverPublishablePackages = () => {
 	const packages = [];

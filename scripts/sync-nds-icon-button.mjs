@@ -24,6 +24,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readJson } from "./lib/read-json.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const vendorDir = join(
@@ -169,9 +170,7 @@ async function main() {
 			join(repoRoot, "packages/players-shared/package.json"),
 		);
 		const litDir = dirname(requireFromShared.resolve("lit/package.json"));
-		const litVersion = JSON.parse(
-			readFileSync(join(litDir, "package.json"), "utf8"),
-		).version;
+		const litVersion = readJson(join(litDir, "package.json")).version;
 
 		const { build } = await import("vite");
 		const outDir = join(workDir, "out");

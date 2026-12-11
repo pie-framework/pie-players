@@ -7,6 +7,7 @@ import {
 	statSync,
 } from "node:fs";
 import path from "node:path";
+import { readJson } from "./lib/read-json.mjs";
 
 const DEFAULT_ROOT = process.cwd();
 // Concrete packages are the `pie-tool-*` packages and the calculator engines
@@ -173,7 +174,7 @@ function checkManifest(root, relPath, failures) {
 		return;
 	}
 
-	const manifest = JSON.parse(readFileSync(absPath, "utf8"));
+	const manifest = readJson(absPath);
 	for (const field of [
 		"dependencies",
 		"peerDependencies",
@@ -214,7 +215,7 @@ function checkPackageTsconfigs(root, failures) {
 		);
 		for (const filePath of files) {
 			const relPath = relative(root, filePath);
-			const tsconfig = JSON.parse(readFileSync(filePath, "utf8"));
+			const tsconfig = readJson(filePath);
 			const paths = tsconfig.compilerOptions?.paths || {};
 			for (const packageName of Object.keys(paths)) {
 				if (CONCRETE_TOOL_PACKAGE_PATTERN.test(packageName)) {

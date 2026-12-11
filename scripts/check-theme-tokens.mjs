@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import { readJson } from "./lib/read-json.mjs";
 import { stripComments } from "./lib/strip-comments.mjs";
+import { walkFiles } from "./lib/walk-files.mjs";
 
 const DEFAULT_ROOT = process.cwd();
 const THEME_DEFINITIONS_PATH = "packages/theme/src/theme-definitions.ts";
@@ -25,15 +27,6 @@ const VALID_SOURCE_EXTENSIONS = new Set([
 	".svelte",
 	".ts",
 	".tsx",
-]);
-
-const SKIP_DIR_NAMES = new Set([
-	".git",
-	".svelte-kit",
-	".turbo",
-	"build",
-	"dist",
-	"node_modules",
 ]);
 
 const SOURCE_USAGE_ROOTS = ["packages"];
@@ -101,14 +94,21 @@ function readText(root, relPath, failures) {
 	return readFileSync(absPath, "utf8");
 }
 
-function readJson(root, relPath, failures) {
-	const text = readText(root, relPath, failures);
-	if (!text) return null;
+/**
+ * The JSON at `relPath`, or null once `failures` records why it cannot be read:
+ * this check reports every problem it finds rather than stopping at the first.
+ */
+function readJsonOrFailure(root, relPath, failures) {
+	const absPath = path.join(root, relPath);
+	if (!existsSync(absPath)) {
+		failures.push(`[theme-tokens] missing required path: ${relPath}`);
+		return null;
+	}
 	try {
-		return JSON.parse(text);
+		return readJson(absPath);
 	} catch (error) {
 		failures.push(
-			`[theme-tokens] invalid JSON in ${relPath}: ${error.message}`,
+			`[theme-tokens] invalid JSON in ${relPath}: ${error.cause?.message ?? error.message}`,
 		);
 		return null;
 	}
@@ -269,18 +269,11 @@ function assertSameParticipation(failures, registry, generated) {
 	}
 }
 
-function walkFiles(root, relDir, visitor) {
+/** Calls `visitor` with each source file under `relDir` that the usage checks read. */
+function forEachSourceUsageFile(root, relDir, visitor) {
 	const absDir = path.join(root, relDir);
 	if (!existsSync(absDir)) return;
-
-	for (const entry of readdirSync(absDir)) {
-		const absPath = path.join(absDir, entry);
-		const stats = statSync(absPath);
-		if (stats.isDirectory()) {
-			if (SKIP_DIR_NAMES.has(entry)) continue;
-			walkFiles(root, rel(root, absPath), visitor);
-			continue;
-		}
+	for (const absPath of walkFiles(absDir, { includeFile: isSourceUsageFile })) {
 		visitor(absPath);
 	}
 }
@@ -293,7 +286,7 @@ function isSourceUsageFile(absPath) {
 }
 
 function checkRootScript(root, failures) {
-	const packageJson = readJson(root, "package.json", failures);
+	const packageJson = readJsonOrFailure(root, "package.json", failures);
 	const script = packageJson?.scripts?.["check:theme-tokens"];
 	if (
 		!script ||
@@ -448,8 +441,7 @@ function checkSourceUsage(root, registry, failures) {
 	const reported = new Set();
 
 	for (const relDir of SOURCE_USAGE_ROOTS) {
-		walkFiles(root, relDir, (absPath) => {
-			if (!isSourceUsageFile(absPath)) return;
+		forEachSourceUsageFile(root, relDir, (absPath) => {
 			const relPath = rel(root, absPath);
 			if (relPath === TOKEN_REGISTRY_PATH) return;
 
@@ -498,8 +490,7 @@ const NDS_MOUNT_PATTERNS = [
 
 function checkNdsPaletteBridge(root, failures) {
 	for (const usageRoot of SOURCE_USAGE_ROOTS) {
-		walkFiles(root, usageRoot, (absPath) => {
-			if (!isSourceUsageFile(absPath)) return;
+		forEachSourceUsageFile(root, usageRoot, (absPath) => {
 			const relPath = rel(root, absPath);
 			const source = readFileSync(absPath, "utf8");
 			if (!source.includes("pie-nds-icon-button")) return;
@@ -616,8 +607,7 @@ function collectInlinePaints(source) {
  */
 function checkInlineStyleLiterals(root, failures) {
 	for (const usageRoot of SOURCE_USAGE_ROOTS) {
-		walkFiles(root, usageRoot, (absPath) => {
-			if (!isSourceUsageFile(absPath)) return;
+		forEachSourceUsageFile(root, usageRoot, (absPath) => {
 			const relPath = rel(root, absPath);
 			const source = readFileSync(absPath, "utf8");
 			if (!source.includes("style")) return;
@@ -639,7 +629,7 @@ export function checkThemeTokens(root = DEFAULT_ROOT) {
 	checkNdsPaletteBridge(root, failures);
 	checkInlineStyleLiterals(root, failures);
 
-	const registry = readJson(root, TOKEN_REGISTRY_PATH, failures) || [];
+	const registry = readJsonOrFailure(root, TOKEN_REGISTRY_PATH, failures) || [];
 	if (!Array.isArray(registry)) {
 		failures.push(
 			`[theme-tokens] ${TOKEN_REGISTRY_PATH} must contain an array`,

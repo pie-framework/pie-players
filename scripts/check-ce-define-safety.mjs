@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { stripComments } from "./lib/strip-comments.mjs";
+import { walkFiles } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const SEARCH_ROOT = path.join(ROOT, "packages");
@@ -27,38 +28,14 @@ const DIRECT_DEFINE_PATTERN = /customElements\.define\s*\(/g;
 const LITERAL_DEFINE_PATTERN =
 	/(?:defineCustomElementSafely|customElements\.define)\(\s*["']([^"']+)["']/g;
 
-const shouldSkipDir = (name) =>
-	name === "node_modules" ||
-	name === "dist" ||
-	name === ".svelte-kit" ||
-	name === "coverage" ||
-	name === ".turbo" ||
-	name === "build" ||
-	name === "__tests__" ||
-	name === "tests";
-
-const collectSourceFiles = (dir, out) => {
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		const absPath = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			if (!shouldSkipDir(entry.name)) {
-				collectSourceFiles(absPath, out);
-			}
-			continue;
-		}
-		const ext = path.extname(entry.name);
-		if (SOURCE_EXTENSIONS.has(ext)) {
-			out.push(absPath);
-		}
-	}
-};
-
 const relPath = (absPath) => path.relative(ROOT, absPath).replace(/\\/g, "/");
 
-const files = [];
-if (existsSync(SEARCH_ROOT)) {
-	collectSourceFiles(SEARCH_ROOT, files);
-}
+const files = existsSync(SEARCH_ROOT)
+	? walkFiles(SEARCH_ROOT, {
+			skipDirs: ["__tests__", "tests"],
+			includeFile: (filePath) => SOURCE_EXTENSIONS.has(path.extname(filePath)),
+		})
+	: [];
 
 const failures = [];
 const literalTagOwners = new Map();

@@ -23,9 +23,14 @@
  * binding, alignment, and chunk emission live in `./dom/` (the adapter).
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
-import ts from "typescript";
+
+import {
+	scanSourceImports,
+	sourceLocation,
+} from "./lib/package-import-graph.mjs";
+import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const CORE_DIR = path.join(
@@ -72,74 +77,16 @@ const FORBIDDEN_IMPORT_RULES = [
 	},
 ];
 
-function listCoreTsFiles(dir) {
-	const out = [];
-	for (const entry of readdirSync(dir)) {
-		const full = path.join(dir, entry);
-		const stat = statSync(full);
-		if (stat.isDirectory()) {
-			// The DOM adapter subtree is intentionally allowed DOM/renderer access.
-			if (full === DOM_DIR) continue;
-			out.push(...listCoreTsFiles(full));
-			continue;
-		}
-		if (stat.isFile() && full.endsWith(".ts")) {
-			out.push(full);
-		}
-	}
-	return out;
-}
-
 function rel(p) {
 	return path.relative(ROOT, p).replaceAll("\\", "/");
 }
 
-function stringLiteralValue(node) {
-	return ts.isStringLiteralLike(node) ? node.text : null;
-}
-
-function collectModuleSpecifiers(sourceFile) {
-	const specifiers = [];
-	const addSpecifier = (node) => {
-		const specifier = stringLiteralValue(node);
-		if (!specifier) return;
-		const { line, character } = sourceFile.getLineAndCharacterOfPosition(
-			node.getStart(sourceFile),
-		);
-		specifiers.push({
-			specifier,
-			location: `${line + 1}:${character + 1}`,
-		});
-	};
-
-	const visit = (node) => {
-		if (ts.isImportDeclaration(node) && node.moduleSpecifier) {
-			addSpecifier(node.moduleSpecifier);
-		} else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
-			addSpecifier(node.moduleSpecifier);
-		} else if (
-			ts.isImportEqualsDeclaration(node) &&
-			ts.isExternalModuleReference(node.moduleReference)
-		) {
-			addSpecifier(node.moduleReference.expression);
-		} else if (
-			ts.isCallExpression(node) &&
-			node.arguments.length === 1 &&
-			(node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-				(ts.isIdentifier(node.expression) &&
-					node.expression.text === "require"))
-		) {
-			addSpecifier(node.arguments[0]);
-		}
-		ts.forEachChild(node, visit);
-	};
-
-	visit(sourceFile);
-	return specifiers;
-}
-
 const violations = [];
-const files = listCoreTsFiles(CORE_DIR);
+const files = walkFiles(CORE_DIR, {
+	// The DOM adapter subtree is intentionally allowed DOM/renderer access.
+	pruneDir: (dir) => dir === DOM_DIR,
+	includeFile: withExtensions(".ts"),
+});
 
 for (const file of files) {
 	// The barrel re-exports the DOM adapter as the module's public surface; it
@@ -147,19 +94,12 @@ for (const file of files) {
 	// anyway, but skipping keeps intent explicit.)
 	if (file === path.join(CORE_DIR, "index.ts")) continue;
 	const src = readFileSync(file, "utf8");
-	const sourceFile = ts.createSourceFile(
-		file,
-		src,
-		ts.ScriptTarget.Latest,
-		true,
-		ts.ScriptKind.TS,
-	);
-	for (const { specifier, location } of collectModuleSpecifiers(sourceFile)) {
+	for (const { specifier, start } of scanSourceImports(src, file)) {
 		for (const { matches, reason } of FORBIDDEN_IMPORT_RULES) {
 			if (matches(specifier)) {
 				violations.push({
 					file: rel(file),
-					location,
+					location: sourceLocation(src, start),
 					specifier,
 					reason,
 				});

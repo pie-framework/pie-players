@@ -21,7 +21,10 @@
 				"$TURBO_ROOT$/packages/players-shared/*.js",
 				"$TURBO_ROOT$/packages/players-shared/*.ts",
 				"$TURBO_ROOT$/scripts/prune-unreachable-declarations.mjs",
-				"$TURBO_ROOT$/scripts/check-svelte-type-imports.mjs"
+				"$TURBO_ROOT$/scripts/check-svelte-type-imports.mjs",
+				"$TURBO_ROOT$/scripts/lib/package-import-graph.mjs",
+				"$TURBO_ROOT$/scripts/lib/package-specifier.mjs",
+				"$TURBO_ROOT$/scripts/lib/read-json.mjs"
 			]
 		},
 		"test": {

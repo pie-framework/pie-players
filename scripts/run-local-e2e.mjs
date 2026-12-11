@@ -14,7 +14,6 @@
  */
 
 import { spawn, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 
@@ -22,6 +21,7 @@ import {
 	LOCAL_GATE_E2E_SUITES,
 	planLocalE2e,
 } from "./lib/local-e2e-suites.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const LABEL = "[local-e2e]";
 
@@ -118,9 +118,7 @@ async function runConcurrently(runs, concurrency, env) {
 }
 
 async function main() {
-	const packageJson = JSON.parse(
-		readFileSync(path.join(process.cwd(), "package.json"), "utf8"),
-	);
+	const packageJson = readJson(path.join(process.cwd(), "package.json"));
 	const { builds, runs, failures } = planLocalE2e(
 		packageJson.scripts,
 		LOCAL_GATE_E2E_SUITES,

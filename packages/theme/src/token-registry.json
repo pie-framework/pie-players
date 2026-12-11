@@ -1002,6 +1002,21 @@
 		"fallbackPolicy": "Canonical backdrop a modal dialog lays over the page. Every built-in sets a dark translucent veil, since a scrim that follows the text colour lightens a dark page instead of receding it."
 	},
 	{
+		"name": "--pie-shadow",
+		"owner": "@pie-players/pie-theme",
+		"scope": "canonical-semantic",
+		"category": "surface",
+		"status": "active",
+		"schemeParticipation": "required",
+		"definedIn": [
+			"packages/theme/src/theme-definitions.ts"
+		],
+		"documentedIn": [
+			"packages/theme/README.md"
+		],
+		"fallbackPolicy": "Canonical colour of elevation shadows: menus, dropdowns, dialogs, floating panels and the lift on hover. A component mixes it to its own strength, as color-mix(in srgb, var(--pie-shadow) 20%, transparent), rather than writing a fixed black. Every built-in sets #000000, since a shadow that follows the text colour glows on a dark page instead of receding."
+	},
+	{
 		"name": "--pie-scrollbar-thumb",
 		"owner": "@pie-players/pie-section-player",
 		"scope": "package-private",

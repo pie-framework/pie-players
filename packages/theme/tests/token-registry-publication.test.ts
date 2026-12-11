@@ -101,7 +101,7 @@ describe("the published types describe the published data", () => {
 						.length,
 				]),
 			),
-		).toEqual({ required: 69, optional: 19, excluded: 33 });
+		).toEqual({ required: 70, optional: 19, excluded: 33 });
 	});
 
 	test("category stays a plain string, and every entry has one", () => {

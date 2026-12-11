@@ -31,7 +31,10 @@ import type {
 	ToolPolicyChangeEvent,
 } from "../../src/policy/engine.js";
 import type { ToolContext } from "../../src/services/tool-context.js";
-import type { ToolbarContext } from "../../src/services/ToolRegistry.js";
+import type {
+	ToolbarContext,
+	ToolContextResolverResult,
+} from "../../src/services/ToolRegistry.js";
 import { createTestToolRegistry } from "../fixtures/test-tool-registry.js";
 
 // Tool ids chosen to satisfy the registry's per-tool `supportedLevels`
@@ -160,6 +163,37 @@ describe("ToolkitCoordinator policy-engine integration", () => {
 				})
 				.visibleTools.map((entry) => entry.toolId),
 		).toEqual([]);
+	});
+
+	test("a resolver that answers no visibility leaves it out of the resolved context", () => {
+		const context = {
+			level: "item",
+			assessment: {},
+			itemRef: { id: "i1" },
+			item: { id: "i1", config: {} },
+		} as ToolContext;
+		const toolbarContext = {
+			scope: { level: "item", scopeId: "i1" },
+		} as ToolbarContext;
+		const resolveWith = (result: ToolContextResolverResult | null | undefined) =>
+			makeCoordinator({
+				tools: { placement: { item: ["calculator"] } },
+				toolContextResolvers: { calculator: () => result },
+			}).resolveToolContext({ toolId: "calculator", context, toolbarContext });
+
+		expect(resolveWith(null)).toEqual({ toolId: "calculator", params: {} });
+		expect(resolveWith(undefined)).toEqual({ toolId: "calculator", params: {} });
+		expect(resolveWith({ params: { calculatorType: "basic" } })).toEqual({
+			toolId: "calculator",
+			params: { calculatorType: "basic" },
+			reason: undefined,
+		});
+		expect(resolveWith({ visible: false, reason: "none" })).toEqual({
+			toolId: "calculator",
+			visible: false,
+			params: {},
+			reason: "none",
+		});
 	});
 
 	test("setToolContextResolvers replaces the resolver map and emits one change", () => {

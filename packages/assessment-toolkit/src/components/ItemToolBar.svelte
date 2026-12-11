@@ -659,13 +659,14 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		return resolved;
 	});
 
-	// Passes 2 and 3, in decision order. A host that resolved a tool's visibility
-	// keeps that answer: it may own an adapter this content works with. The
-	// registry decides the rest, and a granted accommodation survives relevance
-	// there.
+	// Passes 2 and 3, in decision order. A host resolver that answered a tool's
+	// visibility keeps that answer: it may own an adapter this content works
+	// with. The registry decides the rest, including a tool whose resolver left
+	// `visible` out, and a granted accommodation survives relevance there.
 	const visibleToolIds = $derived.by(() => {
 		void elementDefinitionVersion;
 		const hostResolved = hostResolvedToolContextById;
+		const hostVisible = (toolId: string) => hostResolved[toolId]?.visible;
 		const entries = (
 			decidedTools ??
 			allowedToolIds.map((toolId) => ({
@@ -674,7 +675,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				alwaysAvailable: false,
 				activateAtInit: false
 			}))
-		).filter((entry) => !hostResolved[effectiveToolRegistry.normalizeToolId(entry.toolId)]);
+		).filter((entry) => hostVisible(effectiveToolRegistry.normalizeToolId(entry.toolId)) === undefined);
 		const contexts = !contentReady ? [] : toolContext ? [toolContext, ...elementContexts] : elementContexts;
 		const reportCallbackFailure: ToolCallbackFailureHandler = (toolId, phase, error) =>
 			reportToolFailure(runtimeContext?.toolkitCoordinator, toolId, phase, error);
@@ -683,7 +684,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				runtimeContext?.toolkitCoordinator?.getToolConfig?.(toolId) ?? null
 			)
 		);
-		return allowedToolIds.filter((toolId) => visible.has(toolId) || hostResolved[toolId]?.visible);
+		return allowedToolIds.filter((toolId) => hostVisible(toolId) ?? visible.has(toolId));
 	});
 	// Re-decide visibility when an element the content names is defined late.
 	$effect(() => {

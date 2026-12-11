@@ -36,6 +36,9 @@ export type {
 	ToolToolbarButtonDefinition,
 	ToolToolbarRenderResult,
 	ToolbarContext,
+	ToolContextResolver,
+	ToolContextResolverContext,
+	ToolContextResolverResult,
 } from "../services/ToolRegistry.js";
 export { ToolRegistry } from "../services/ToolRegistry.js";
 // A registration's own display name in the interface locale. A tool window's

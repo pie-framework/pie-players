@@ -2968,13 +2968,7 @@ export class ToolkitCoordinator {
 				reason: "Tool context resolver threw.",
 			};
 		}
-		if (!result) {
-			return {
-				toolId: context.toolId,
-				visible: true,
-				params: {},
-			};
-		}
+		if (!result) return { toolId: context.toolId, params: {} };
 
 		const params =
 			result.params &&
@@ -2984,7 +2978,9 @@ export class ToolkitCoordinator {
 				: {};
 		return {
 			toolId: context.toolId,
-			visible: result.visible !== false,
+			...(typeof result.visible === "boolean"
+				? { visible: result.visible }
+				: {}),
 			params,
 			reason: typeof result.reason === "string" ? result.reason : undefined,
 		};

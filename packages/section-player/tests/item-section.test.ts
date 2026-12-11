@@ -53,6 +53,16 @@ describe("sectionFromItem", () => {
 		expect(section.assessmentItemRefs?.[0]?.itemVId).toBe("vid-42");
 	});
 
+	test("sets search metadata on the item", () => {
+		const searchMetaData = { "STAR_rli-kas:calcavailable": ["CALCAVA_STANDARD"] };
+		const { section } = sectionFromItem(pie, { searchMetaData });
+		expect(section.assessmentItemRefs?.[0]?.item).toEqual({
+			id: "item-42",
+			config: pie,
+			searchMetaData,
+		});
+	});
+
 	test("maps an advanced config, keeping its extras on the item config", () => {
 		const instructorResources: [PieContent] = [{ ...pie, id: "resource-1" }];
 		const defaultExtraModels = { q1: { partialScoring: true } };

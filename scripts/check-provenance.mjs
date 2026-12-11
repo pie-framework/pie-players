@@ -36,6 +36,8 @@ import { planRetry, policyFromEnv } from "./lib/registry-propagation.mjs";
 
 const ROOT = process.cwd();
 const REGISTRY = "https://registry.npmjs.org";
+/** How long one registry read may take before it counts as a failed fetch. */
+const FETCH_TIMEOUT_MS = 60_000;
 
 const rootManifestPath = path.join(ROOT, "package.json");
 if (!existsSync(rootManifestPath)) {
@@ -88,11 +90,20 @@ const propagationPolicy = policyFromEnv(process.env);
 const startedAt = Date.now();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Throws with an E404-shaped message when the version is absent, so planRetry recognises it. */
+/**
+ * Throws with an E404-shaped message when the version is absent, so planRetry recognises it.
+ * A 404 for the whole package counts as absent, because a first publish can lag too. Any other
+ * failed response throws its HTTP status, so it is reported as a failed fetch at once rather
+ * than waited on and reported as a missing release.
+ */
 async function fetchVersionEntry(name) {
 	const res = await fetch(`${REGISTRY}/${name.replace("/", "%2F")}`, {
 		cache: "no-store",
+		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
 	});
+	if (!res.ok && res.status !== 404) {
+		throw new Error(`HTTP ${res.status} ${res.statusText}`.trim());
+	}
 	const doc = await res.json();
 	const entry = doc?.versions?.[version];
 	if (!entry) throw new Error(`E404 no ${version} on the registry for ${name}`);

@@ -193,6 +193,32 @@ test.describe("keyboard annotation", () => {
 		await expect(strip(page)).toBeVisible();
 	});
 
+	test("starting from the keyboard leaves the items pane where it is", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 520 });
+		await gotoDemo(page);
+		const paneScroll = () =>
+			page.evaluate(() => {
+				const pane = document.querySelector("pie-section-player-items-pane");
+				return ((pane as HTMLElement).parentElement as HTMLElement).scrollTop;
+			});
+		// A region taller than the pane, as passages and long items are: the
+		// scroll hint's focus correction must leave it be.
+		expect(
+			await region(page, SHELLS.item).evaluate((node) => {
+				const pane = document.querySelector("pie-section-player-items-pane");
+				return node.getBoundingClientRect().height - ((pane as HTMLElement).parentElement as HTMLElement).clientHeight;
+			}),
+		).toBeGreaterThan(0);
+		await button(page, SHELLS.item).focus();
+		const before = await paneScroll();
+		await page.keyboard.press("Enter");
+		await expect(region(page, SHELLS.item)).toBeFocused();
+		await page.waitForTimeout(200);
+		expect(await paneScroll()).toBe(before);
+	});
+
 	test("a pointer turns it on and off again", async ({ page }) => {
 		await gotoDemo(page);
 		await button(page, SHELLS.item).click();

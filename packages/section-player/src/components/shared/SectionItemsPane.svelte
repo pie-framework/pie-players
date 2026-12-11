@@ -721,13 +721,21 @@ Items pane of a section player: renders the item cards of the current compositio
 		// The hint is a sticky band over the pane's last 56px, and focusing a control
 		// scrolls it only as far as the pane's bottom edge, under the band (WCAG
 		// 2.4.11). Once the browser's own focus scroll has run, the overlap is
-		// scrolled back out, never past the focused element's top. Keyboard focus
-		// only: a press focuses on pointerdown, and moving the pane under the pointer
-		// before pointerup drops the click.
+		// scrolled back out. Only for focus that follows a key press: a pointer
+		// focuses on press, and moving the pane under it before release drops the
+		// click. `:focus-visible` cannot tell, since it matches every focused text
+		// field.
 		let focusHandle: ReturnType<typeof setTimeout> | null = null;
+		let lastInputWasKey = false;
+		const noteKey = () => {
+			lastInputWasKey = true;
+		};
+		const notePointer = () => {
+			lastInputWasKey = false;
+		};
 		const keepFocusClearOfHint = (event: FocusEvent) => {
 			const target = event.composedPath()[0];
-			if (!(target instanceof Element)) return;
+			if (!(target instanceof Element) || !lastInputWasKey) return;
 			if (focusHandle !== null) clearTimeout(focusHandle);
 			focusHandle = setTimeout(() => {
 				focusHandle = null;
@@ -735,16 +743,21 @@ Items pane of a section player: renders the item cards of the current compositio
 				readScrollable();
 				const band = scrollHintBand;
 				if (!container || !band || !isScrollable || !target.isConnected) return;
-				if (!target.matches(":focus-visible")) return;
+				// The hint's own button sits in the band.
+				if (band.contains(target)) return;
 				const bandRect = band.getBoundingClientRect();
+				const paneTop = container.getBoundingClientRect().top;
 				const rect = target.getBoundingClientRect();
-				const overlap = Math.min(
-					rect.bottom - bandRect.top,
-					rect.top - container.getBoundingClientRect().top,
-				);
-				if (overlap > 0 && rect.top < bandRect.bottom) container.scrollBy({ top: overlap });
+				// Taller than the pane, as a content region focused for keyboard
+				// annotation is: no scroll shows it whole, so the pane stays put.
+				if (rect.height >= container.clientHeight) return;
+				// Never past the element's top, for one taller than the room left.
+				const overlap = Math.min(rect.bottom - bandRect.top, rect.top - paneTop);
+				if (overlap > 0 && rect.top < bandRect.bottom) container.scrollBy({ top: Math.ceil(overlap) });
 			}, 0);
 		};
+		document.addEventListener("keydown", noteKey, true);
+		document.addEventListener("pointerdown", notePointer, true);
 		host.addEventListener("focusin", keepFocusClearOfHint);
 
 		scheduleRead();
@@ -755,6 +768,8 @@ Items pane of a section player: renders the item cards of the current compositio
 				pendingHandle = null;
 			}
 			if (focusHandle !== null) clearTimeout(focusHandle);
+			document.removeEventListener("keydown", noteKey, true);
+			document.removeEventListener("pointerdown", notePointer, true);
 			host.removeEventListener("focusin", keepFocusClearOfHint);
 			mutationObserver.disconnect();
 			resizeObserver.disconnect();

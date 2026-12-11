@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const ROUTE = "/three-questions?mode=candidate&layout=splitpane";
 const VERTICAL_ROUTE = "/three-questions?mode=candidate&layout=vertical";
@@ -12,6 +12,38 @@ const HINT = ".pie-section-player-scroll-hint";
  * listener that all coalesce into one deferred layout read, so these assertions
  * poll rather than expecting a synchronous update.
  */
+/**
+ * Scroll the pane so the first radio of the second question sits with its
+ * bottom 20px into the hint's band, and mark it for the test to find.
+ */
+async function radioUnderTheHint(page: Page) {
+	await page.setViewportSize({ width: 1280, height: 600 });
+	await page.goto(ROUTE, { waitUntil: "networkidle" });
+	await expect(page.locator(HINT).first()).toHaveCSS("visibility", "visible");
+	await page.evaluate((hintSelector) => {
+		const pane = document.querySelector("pie-section-player-items-pane") as HTMLElement;
+		const container = pane.parentElement as HTMLElement;
+		const band = pane.querySelector(hintSelector) as HTMLElement;
+		const radios = [...pane.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+		const names = [...new Set(radios.map((radio) => radio.name))];
+		const radio = radios.find((candidate) => candidate.name === names[1]) as HTMLInputElement;
+		radio.setAttribute("data-probe", "under-hint");
+		const offset = radio.getBoundingClientRect().bottom - (band.getBoundingClientRect().top + 20);
+		container.scrollTop += offset;
+	}, HINT);
+	return page.locator('[data-probe="under-hint"]');
+}
+
+const paneScrollTop = (page: Page) =>
+	page.evaluate(() => ((document.querySelector("pie-section-player-items-pane") as HTMLElement).parentElement as HTMLElement).scrollTop);
+
+const overlapWithHint = (page: Page) =>
+	page.evaluate((hintSelector) => {
+		const radio = document.querySelector('[data-probe="under-hint"]') as HTMLElement;
+		const band = document.querySelector(`pie-section-player-items-pane ${hintSelector}`) as HTMLElement;
+		return radio.getBoundingClientRect().bottom - band.getBoundingClientRect().top;
+	}, HINT);
+
 test.describe("section player scroll hint", () => {
 	test("tracks scroll position and content growth", async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 600 });
@@ -166,5 +198,25 @@ test.describe("section player scroll hint", () => {
 				}),
 			)
 			.toBeGreaterThan(0);
+	});
+
+	test("keyboard focus under the hint scrolls the control clear of it", async ({ page }) => {
+		const radio = await radioUnderTheHint(page);
+		expect(await overlapWithHint(page)).toBeGreaterThan(0);
+		await radio.focus();
+		await page.keyboard.press("Shift+Tab");
+		await page.keyboard.press("Tab");
+		await expect(radio).toBeFocused();
+		await expect.poll(() => overlapWithHint(page)).toBeLessThanOrEqual(0);
+	});
+
+	test("a pointer press under the hint leaves the pane where it is", async ({ page }) => {
+		const radio = await radioUnderTheHint(page);
+		const before = await paneScrollTop(page);
+		const box = (await radio.boundingBox())!;
+		await page.mouse.click(box.x + box.width / 2, box.y + 4);
+		await expect(radio).toBeChecked();
+		await page.waitForTimeout(200);
+		expect(await paneScrollTop(page)).toBe(before);
 	});
 });

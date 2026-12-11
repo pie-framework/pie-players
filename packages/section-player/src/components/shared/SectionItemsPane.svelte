@@ -734,8 +734,11 @@ Items pane of a section player: renders the item cards of the current compositio
 			lastInputWasKey = false;
 		};
 		const keepFocusClearOfHint = (event: FocusEvent) => {
-			const target = event.composedPath()[0];
+			const path = event.composedPath();
+			const target = path[0];
 			if (!(target instanceof Element) || !lastInputWasKey) return;
+			// The hint's own button sits in the band.
+			if (scrollHintBand && path.includes(scrollHintBand)) return;
 			if (focusHandle !== null) clearTimeout(focusHandle);
 			focusHandle = setTimeout(() => {
 				focusHandle = null;
@@ -743,8 +746,6 @@ Items pane of a section player: renders the item cards of the current compositio
 				readScrollable();
 				const band = scrollHintBand;
 				if (!container || !band || !isScrollable || !target.isConnected) return;
-				// The hint's own button sits in the band.
-				if (band.contains(target)) return;
 				const bandRect = band.getBoundingClientRect();
 				const paneTop = container.getBoundingClientRect().top;
 				const rect = target.getBoundingClientRect();

@@ -219,4 +219,23 @@ test.describe("section player scroll hint", () => {
 		await page.waitForTimeout(200);
 		expect(await paneScrollTop(page)).toBe(before);
 	});
+
+	for (const [variant, route] of [
+		["plain", ROUTE],
+		["NDS", "/quiz-engine-nds-icon?mode=candidate&layout=splitpane"],
+	] as const) {
+		test(`keyboard focus on the hint's own ${variant} button leaves the pane where it is`, async ({ page }) => {
+			await page.setViewportSize({ width: 1280, height: 420 });
+			await page.goto(route, { waitUntil: "networkidle" });
+			await expect(page.locator(HINT).first()).toHaveCSS("visibility", "visible");
+			const hintButton = page.getByRole("button", { name: "Scroll down" }).first();
+			const before = await paneScrollTop(page);
+			// Focus following a key press is keyboard focus to the pane.
+			await page.keyboard.press("Shift");
+			await hintButton.focus();
+			await expect(hintButton).toBeFocused();
+			await page.waitForTimeout(200);
+			expect(await paneScrollTop(page)).toBe(before);
+		});
+	}
 });

@@ -95,6 +95,7 @@ const cy = {
 		itemsRegionA11y: "Cwestiynau",
 		sectionToolsA11y: "Offer yr adran",
 		scrollDownA11y: "Sgrolio i lawr",
+		scrollableContentA11y: "Cynnwys y gellir ei sgrolio",
 		resizePanels: "Newid maint y paneli",
 		resizePassagesAndItemsA11y: "Newid maint paneli'r testunau a'r cwestiynau",
 		resizeMediaRegion: "Newid maint y rhanbarth cyfryngau",
@@ -489,6 +490,9 @@ const cy = {
 				pauseA11y: "Oedi darllen",
 				resumeA11y: "Ailddechrau darllen",
 			},
+			spoken: {
+				answerBlank: "bwlch",
+			},
 		},
 		signLanguage: {
 			name: "Iaith Arwyddion",
@@ -624,6 +628,9 @@ const cy = {
 			inlineSpeedButtons: "Botymau cyflymder mewn-llinell",
 			resetToDefaults: "Ailosod i'r rhagosodiadau",
 			mathHighlighting: "Amlygu mathemateg",
+			answerBlanks: "Bylchau ateb",
+			answerBlanksSay: "Dweud “bwlch”",
+			answerBlanksPause: "Saib yn unig",
 			checkingAvailability: "Yn gwirio argaeledd…",
 			recheck: "Ail-wirio",
 			voice: "Llais",

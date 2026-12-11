@@ -46,6 +46,7 @@
 	--pie-focus-unchecked: #e0e0e0;
 	--pie-focus-unchecked-border: #757575;
 	--pie-font-scale: 1;
+	--pie-highlight: var(--pie-annotation-yellow-highlight);
 	--pie-incorrect: #a65f00;
 	--pie-incorrect-icon: #bf0d00;
 	--pie-incorrect-secondary: #ffebee;
@@ -64,7 +65,17 @@
 	--pie-tertiary-light: #d0e2f0;
 	--pie-text: black;
 	--pie-tool-annotation-toolbar-border: #5c5c5c;
+	--pie-tts-highlight-accent: #ffa000;
 	--pie-white: #ffffff;
+}
+
+:where([data-theme="light"], pie-theme[theme="light"]:not([scope="document"])) {
+	--pie-choice-hover-bg: initial;
+	--pie-choice-hover-color: initial;
+	--pie-choice-hover-outline: initial;
+	--pie-choice-selected-bg: initial;
+	--pie-choice-selected-color: initial;
+	--pie-choice-selected-outline: initial;
 }
 
 [data-theme="dark"],
@@ -113,6 +124,7 @@
 	--pie-focus-unchecked: #666666;
 	--pie-focus-unchecked-border: #ffffff;
 	--pie-font-scale: 1;
+	--pie-highlight: var(--pie-annotation-yellow-highlight);
 	--pie-incorrect: #ff3333;
 	--pie-incorrect-icon: #ff0000;
 	--pie-incorrect-secondary: #330000;
@@ -131,7 +143,17 @@
 	--pie-tertiary-light: #99ffff;
 	--pie-text: #ffffff;
 	--pie-tool-annotation-toolbar-border: #949494;
+	--pie-tts-highlight-accent: #ffa000;
 	--pie-white: #000000;
+}
+
+:where([data-theme="dark"], pie-theme[theme="dark"]:not([scope="document"])) {
+	--pie-choice-hover-bg: initial;
+	--pie-choice-hover-color: initial;
+	--pie-choice-hover-outline: initial;
+	--pie-choice-selected-bg: initial;
+	--pie-choice-selected-color: initial;
+	--pie-choice-selected-outline: initial;
 }
 
 @media (forced-colors: active) {
@@ -148,6 +170,8 @@
 		--pie-button-border: CanvasText;
 		--pie-button-focus-outline: Highlight;
 		--pie-button-hover-border: CanvasText;
+		--pie-choice-hover-outline: CanvasText;
+		--pie-choice-selected-outline: Highlight;
 		--pie-disabled: GrayText;
 		--pie-disabled-secondary: GrayText;
 		--pie-focus-checked-border: Highlight;

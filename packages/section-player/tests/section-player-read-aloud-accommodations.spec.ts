@@ -1,4 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import {
+	forceBrowserTtsRuntime,
+	installFakeSpeech,
+	spokenTexts,
+} from "../../../test-support/browser-speech";
 
 /**
  * E2E tests for read-aloud suppression and recorded audio.
@@ -40,58 +45,6 @@ test.use({
 });
 
 /**
- * Silent stand-in for browser speech synthesis that records what was spoken.
- * Duplicated from the TTS specs rather than shared, which is this suite's
- * convention — each spec is self-contained. Utterances end quickly here because
- * every assertion below is about a completed read, not about controls.
- */
-async function recordSpeech(page: Page): Promise<void> {
-	await page.addInitScript(() => {
-		if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-		const spoken: string[] = [];
-		(window as unknown as { __pieSpoken: string[] }).__pieSpoken = spoken;
-		const original = window.speechSynthesis;
-		let speaking = false;
-		let active: SpeechSynthesisUtterance | null = null;
-		const fake: SpeechSynthesis = {
-			...original,
-			getVoices: () => original.getVoices(),
-			speak: (utterance: SpeechSynthesisUtterance) => {
-				spoken.push(String(utterance.text || ""));
-				active = utterance;
-				speaking = true;
-				utterance.onstart?.(new Event("start") as SpeechSynthesisEvent);
-				window.setTimeout(() => {
-					speaking = false;
-					active?.onend?.(new Event("end") as SpeechSynthesisEvent);
-					active = null;
-				}, 50);
-			},
-			cancel: () => {
-				active?.onend?.(new Event("end") as SpeechSynthesisEvent);
-				active = null;
-				speaking = false;
-			},
-			pause: () => {},
-			resume: () => {},
-			get speaking() {
-				return speaking;
-			},
-			get paused() {
-				return false;
-			},
-			get pending() {
-				return false;
-			},
-		};
-		Object.defineProperty(window, "speechSynthesis", {
-			configurable: true,
-			value: fake,
-		});
-	});
-}
-
-/**
  * Observes media playback without replacing it: the real `play` still runs, so a
  * clip Chromium cannot decode still fails here. A stub that resolved everything
  * would make a broken asset indistinguishable from a working one — the mistake
@@ -112,32 +65,12 @@ async function recordAudioPlays(page: Page): Promise<void> {
 	});
 }
 
-const spokenText = (page: Page) =>
-	page.evaluate(
-		() => (window as unknown as { __pieSpoken?: string[] }).__pieSpoken || [],
-	);
-
 const audioPlays = (page: Page) =>
 	page.evaluate(
 		() =>
 			(window as unknown as { __pieAudioPlays?: string[] }).__pieAudioPlays ||
 			[],
 	);
-
-async function forceBrowserTtsRuntime(page: Page): Promise<void> {
-	await page.evaluate(async () => {
-		const coordinator = (
-			window as unknown as { __pieDemoToolkitCoordinator?: any }
-		).__pieDemoToolkitCoordinator;
-		if (!coordinator?.updateToolConfig) return;
-		coordinator.updateToolConfig("textToSpeech", {
-			enabled: true,
-			backend: "browser",
-			transportMode: "pie",
-		});
-		await coordinator?.ensureTTSReady?.();
-	});
-}
 
 // `data-canonical-item-id` sits on nodes *inside* the card, not on the card, and
 // the read-aloud control lives in the card header — a different subtree. So the
@@ -149,7 +82,7 @@ function itemCard(page: Page, itemId: string) {
 }
 
 async function gotoDemo(page: Page) {
-	await recordSpeech(page);
+	await installFakeSpeech(page);
 	await recordAudioPlays(page);
 	await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 	await page.waitForSelector("pie-section-player-splitpane", {
@@ -177,14 +110,14 @@ test.describe("read-aloud suppression", () => {
 		await readAloud(page, "read-aloud-suppressed");
 
 		await expect
-			.poll(async () => (await spokenText(page)).join(" | "), {
+			.poll(async () => (await spokenTexts(page)).join(" | "), {
 				message: "expected the prompt around the suppressed word to be spoken",
 				timeout: 15_000,
 			})
 			.toContain(SUPPRESSED_PROMPT);
 
 		// The whole point: reading it aloud would answer the item.
-		const spoken = await spokenText(page);
+		const spoken = await spokenTexts(page);
 		expect(spoken.join(" | ")).not.toContain(SUPPRESSED_WORD);
 		// And the accommodation still did its job for everything else — an
 		// item-level read-aloud switch would have taken the directions too.
@@ -200,7 +133,7 @@ test.describe("read-aloud suppression", () => {
 
 		// Select just that word and ask the service to speak the selection. Two
 		// clicks is all a candidate would need.
-		const spokenBefore = (await spokenText(page)).length;
+		const spokenBefore = (await spokenTexts(page)).length;
 		await word.evaluate((element) => {
 			const range = document.createRange();
 			range.selectNodeContents(element);
@@ -214,7 +147,7 @@ test.describe("read-aloud suppression", () => {
 		});
 
 		await page.waitForTimeout(1_000);
-		const spoken = await spokenText(page);
+		const spoken = await spokenTexts(page);
 		expect(spoken.length).toBe(spokenBefore);
 		expect(spoken.join(" | ")).not.toContain(SUPPRESSED_WORD);
 	});
@@ -234,7 +167,9 @@ test.describe("recorded audio as a spoken alternate", () => {
 			})
 			.toContain(PHOTOSYNTHESIS_CLIP);
 
-		expect((await spokenText(page)).join(" | ")).not.toContain(RECORDED_PROMPT);
+		expect((await spokenTexts(page)).join(" | ")).not.toContain(
+			RECORDED_PROMPT,
+		);
 	});
 
 	test("prefers the recording when the node carries a script as well", async ({
@@ -250,7 +185,7 @@ test.describe("recorded audio as a spoken alternate", () => {
 			})
 			.toContain(CHLOROPLAST_CLIP);
 
-		expect((await spokenText(page)).join(" | ")).not.toContain(
+		expect((await spokenTexts(page)).join(" | ")).not.toContain(
 			BOTH_FORMS_PROMPT,
 		);
 	});
@@ -271,7 +206,7 @@ test.describe("recorded audio as a spoken alternate", () => {
 			.toContain(MISSING_CLIP);
 
 		await expect
-			.poll(async () => (await spokenText(page)).join(" | "), {
+			.poll(async () => (await spokenTexts(page)).join(" | "), {
 				message: "expected the reading script to be spoken instead",
 				timeout: 15_000,
 			})

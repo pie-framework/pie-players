@@ -158,7 +158,7 @@ const textToSpeech = {
 
 The provider's `initialize()` receives the config the toolkit builds for every
 backend: `voice`, `rate`, `pitch`, `language`, `providerOptions` (the host's
-`language` as `locale`) and `mathTokenHighlighting`. `apiEndpoint` and the
+`language` as `locale`), `mathTokenHighlighting` and `answerBlanks`. `apiEndpoint` and the
 backend and transport keys are not required. With `requiresAuth: true` on the
 descriptor, the toolkit first awaits `provider.runtime.authFetcher` and merges what it returns, such as
 `authToken` or `headers`, into that config. A provider that fails to initialize

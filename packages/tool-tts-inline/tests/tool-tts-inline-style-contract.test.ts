@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { contrastRatio } from "../../../test-support/contrast";
 
 const source = await Bun.file(
 	new URL("../tool-tts-inline.svelte", import.meta.url),
@@ -16,31 +17,6 @@ const cssRuleBody = (selector: string): string => {
 		throw new Error(`Could not parse CSS rule for ${selector}`);
 	}
 	return styleSource.slice(openBrace + 1, closeBrace);
-};
-
-const hexToRgb = (hex: string): [number, number, number] => {
-	const normalized = hex.replace("#", "");
-	return [0, 2, 4].map((index) =>
-		Number.parseInt(normalized.slice(index, index + 2), 16),
-	) as [number, number, number];
-};
-
-const relativeLuminance = ([red, green, blue]: [number, number, number]) => {
-	const toLinear = (channel: number) => {
-		const value = channel / 255;
-		return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-	};
-	return (
-		0.2126 * toLinear(red) + 0.7152 * toLinear(green) + 0.0722 * toLinear(blue)
-	);
-};
-
-const contrastRatio = (foreground: string, background: string): number => {
-	const fg = relativeLuminance(hexToRgb(foreground));
-	const bg = relativeLuminance(hexToRgb(background));
-	const lighter = Math.max(fg, bg);
-	const darker = Math.min(fg, bg);
-	return (lighter + 0.05) / (darker + 0.05);
 };
 
 const triggerSnippet = source.slice(
@@ -147,7 +123,10 @@ describe("tool-tts-inline trigger styling contract", () => {
 			.replace(/\/\*[\s\S]*?\*\//g, "")
 			.replace(/\s+/g, "");
 		expect(declarations).toContain(
-			"--color-new-gray:var(--pie-background-dark,#f3f5f7)",
+			"--color-new-gray:var(--pie-tool-trigger-background,var(--pie-background-dark,#f3f5f7))",
+		);
+		expect(declarations).toContain(
+			".pie-tool-tts-inline__trigger--plain{background:var(--pie-tool-trigger-background,var(--pie-button-background-color,var(--pie-button-bg,var(--pie-background,#fff))));}",
 		);
 		expect(declarations).toContain(
 			"--color-primary-white:var(--pie-button-background-color,var(--pie-button-bg,var(--pie-white,#ffffff)))",
@@ -314,6 +293,11 @@ describe("tool-tts-inline speed control accessibility contract", () => {
 		).replace(/\s+/g, "");
 
 		expect(body).toContain("var(--pie-tool-trigger-active-background,");
+		// Open falls back to the rest hook, so a host that sets only
+		// --pie-tool-trigger-background keeps its fill while the panel is open.
+		expect(body).toContain(
+			"var(--pie-tool-trigger-active-background,var(--pie-tool-trigger-background,",
+		);
 		expect(body).toContain("var(--pie-tool-trigger-active-color,");
 		expect(body).toContain("var(--pie-tool-trigger-active-border-color,");
 	});

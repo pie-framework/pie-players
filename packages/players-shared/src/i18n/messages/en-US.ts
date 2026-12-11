@@ -88,6 +88,11 @@ const enUS = {
 		itemsRegionA11y: "Items",
 		sectionToolsA11y: "Section tools",
 		scrollDownA11y: "Scroll down",
+		/**
+		 * The item player's question or passage content while it is wider than
+		 * its column and scrolls sideways, like a wide table's own scroll region.
+		 */
+		scrollableContentA11y: "Scrollable content",
 		resizePanels: "Resize panels",
 		resizePassagesAndItemsA11y: "Resize passages and items panels",
 		resizeMediaRegion: "Resize media region",
@@ -579,6 +584,14 @@ const enUS = {
 				pauseA11y: "Pause reading",
 				resumeA11y: "Resume reading",
 			},
+			/**
+			 * Words read-aloud speaks itself. Looked up in the language of the
+			 * content being read, which may differ from the interface locale.
+			 */
+			spoken: {
+				/** Said at an answer blank, between two pauses. */
+				answerBlank: "blank",
+			},
 		},
 		signLanguage: {
 			name: "Sign Language",
@@ -739,6 +752,9 @@ const enUS = {
 			inlineSpeedButtons: "Inline speed buttons",
 			resetToDefaults: "Reset to defaults",
 			mathHighlighting: "Math highlighting",
+			answerBlanks: "Answer blanks",
+			answerBlanksSay: "Say “blank”",
+			answerBlanksPause: "Pause only",
 			checkingAvailability: "Checking availability…",
 			recheck: "Recheck",
 			voice: "Voice",

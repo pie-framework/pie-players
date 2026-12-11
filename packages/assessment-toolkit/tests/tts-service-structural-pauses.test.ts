@@ -38,6 +38,33 @@ const visibleMapOver = (text: string) => {
 	);
 };
 
+// The generated math speech chunks for `markup`, each with its pause after it,
+// with every equation spoken as "x".
+const mathChunksOf = async (markup: string): Promise<Array<[string, number]>> => {
+	const service = new TTSService();
+	(service as any).generatedMathSpeechResolver = async () => ({
+		speechText: "x",
+		usedMathSpeech: true,
+		usedFallback: false,
+	});
+	const root = realDocument.createElement("div");
+	root.innerHTML = markup;
+	realDocument.body.append(root);
+	try {
+		const { speechChunks } = await (
+			service as any
+		).resolveGeneratedSpeechContent(root, "", "en-US");
+		return speechChunks.map(
+			(chunk: { speechText: string; pauseMsAfter?: number }) => [
+				chunk.speechText,
+				chunk.pauseMsAfter ?? 0,
+			],
+		);
+	} finally {
+		root.remove();
+	}
+};
+
 // The speech plan for `markup`, laid out in the real DOM so blocks are told
 // from inline markup by their computed display, as in a browser.
 const speechPlanOf = (markup: string): TTSSpeechSegment[] => {
@@ -315,6 +342,187 @@ describe("TTSService structural pauses", () => {
 		expect(segments[0].pauseMsAfter).toBeGreaterThan(0);
 	});
 
+	// An empty answer blank has no text, so the speech ran through it: "I am going
+	// to the car" (PIE-1778). Its screen-reader text stays unspoken.
+	const emptyBlank =
+		'<span data-tts-break-ms="600"><span aria-hidden="true">&nbsp;</span><span class="sr-only">(blank)</span></span>';
+
+	test("pauses for its authored time at an empty data-tts-break-ms element", () => {
+		const segments = speechPlanOf(
+			`<p>I am going to ${emptyBlank} the car.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to",
+			"the car.",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("separates the words around an empty data-tts-break-ms element", () => {
+		const segments = speechPlanOf(`<p>going to${emptyBlank}the car.</p>`);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"going to",
+			"the car.",
+		]);
+	});
+
+	test("adds no pause for a hidden empty data-tts-break-ms element", () => {
+		const segments = speechPlanOf(
+			'<p>I am going to <span aria-hidden="true" data-tts-break-ms="600"></span> the car.</p>',
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to the car.",
+		]);
+	});
+
+	test("speaks punctuation after an empty data-tts-break-ms element before the pause", () => {
+		const segments = speechPlanOf(
+			`<p>I am going to ${emptyBlank}, then home. Next ${emptyBlank}.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to ,",
+			"then home. Next .",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("keeps a straight quote after an empty data-tts-break-ms element with the words before it", () => {
+		const segments = speechPlanOf(
+			`<p>He said "go to ${emptyBlank}" loudly, "${emptyBlank} now".</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			'He said "go to "',
+			'loudly, "',
+			'now".',
+		]);
+	});
+
+	test("leaves a possessive or a decimal after an empty data-tts-break-ms element to the words after it", () => {
+		const segments = speechPlanOf(
+			`<p>The ${emptyBlank}'s owner is ${emptyBlank}.5 metres tall.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"The",
+			"'s owner is",
+			".5 metres tall.",
+		]);
+	});
+
+	test("keeps a spaced period after an empty data-tts-break-ms element with the words before it", () => {
+		const segments = speechPlanOf(
+			`<p>I am going to${emptyBlank} . Next one.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to .",
+			"Next one.",
+		]);
+	});
+
+	test("speaks no punctuation alone between empty data-tts-break-ms elements", () => {
+		const segments = speechPlanOf(
+			`<p>The colors are ${emptyBlank}, ${emptyBlank}, and ${emptyBlank}.</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"The colors are , ,",
+			"and .",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("keeps a block holding only a mark as its own segment", () => {
+		const segments = speechPlanOf(
+			`<p>Where is my hat${emptyBlank}</p><div>.</div><div>?</div><div>!</div><ul><li>3</li><li>?</li></ul>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"Where is my hat",
+			".",
+			"?",
+			"!",
+			"3",
+			"?",
+		]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+		expect(segments[1].pauseMsAfter).toBeGreaterThan(0);
+	});
+
+	test("pauses once, for the longer time, at two boundaries with only space between them", () => {
+		const segments = speechPlanOf(
+			`<p><span data-tts-break-ms="180">will</span> ${emptyBlank}go</p>`,
+		);
+		expect(segments.map((segment) => segment.text)).toEqual(["will", "go"]);
+		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	test("pauses at blocks and an empty data-tts-break-ms element in generated math speech", async () => {
+		const chunks = await mathChunksOf(
+			`<p>Let <math><mi>x</mi></math> be a number.</p><p>I am going to ${emptyBlank} the car.</p>`,
+		);
+		expect(chunks.map(([text]) => text)).toEqual([
+			"Let",
+			"x",
+			"be a number.",
+			"I am going to",
+			"the car.",
+		]);
+		expect(chunks[2][1]).toBeGreaterThan(0);
+		expect(chunks[3][1]).toBe(600);
+		expect(chunks[4][1]).toBe(0);
+	});
+
+	test("pauses before a block's first equation in generated math speech", async () => {
+		// MathJax CHTML draws glyphs with CSS, so its output holds no spoken text.
+		const equation = (mi: string) =>
+			`<mjx-container><mjx-math aria-hidden="true"><mjx-mi><mjx-c></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"><math><mi>${mi}</mi></math></mjx-assistive-mml></mjx-container>`;
+		const chunks = await mathChunksOf(
+			`<p>Ana ate part of a pizza.</p><p>${equation("a")} of the pizza is left.</p><div>${equation("b")}</div><div>${equation("c")}</div>`,
+		);
+		expect(chunks.map(([text]) => text)).toEqual([
+			"Ana ate part of a pizza.",
+			"x",
+			"of the pizza is left.",
+			"x",
+			"x",
+		]);
+		expect(chunks[0][1]).toBeGreaterThan(0);
+		expect(chunks[1][1]).toBe(0);
+		expect(chunks[2][1]).toBeGreaterThan(0);
+		expect(chunks[3][1]).toBeGreaterThan(0);
+	});
+
+	test("speaks a period after an empty data-tts-break-ms element before the pause in generated math speech", async () => {
+		const chunks = await mathChunksOf(
+			`<p>Solve <math><mi>x</mi></math> by ${emptyBlank}. Then stop.</p>`,
+		);
+		expect(chunks.map(([text]) => text)).toEqual([
+			"Solve",
+			"x",
+			"by.",
+			"Then stop.",
+		]);
+		expect(chunks[2][1]).toBe(600);
+	});
+
+	// A filled blank is an inline-grid box whose answer `<p>` lays out as a block.
+	test("reads a filled blank inside the sentence", () => {
+		const segments = speechPlanOf(
+			'<div>I am going to <span style="display:inline-grid"><span style="display:flex"><p>drive</p></span></span> the car.</div>',
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"I am going to drive the car.",
+		]);
+	});
+
+	test("pauses between the blocks of an inline-block box holding several", () => {
+		const segments = speechPlanOf(
+			'<div><span style="display:inline-block"><p>Para one.</p><p>Para two.</p></span></div>',
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"Para one.",
+			"Para two.",
+		]);
+		expect(segments[0].pauseMsAfter).toBeGreaterThan(0);
+	});
+
 	test("uses speech plan for generated content and scales pauses by rate", async () => {
 		const impl = new MockTTSImpl(true);
 		const service = new TTSService();
@@ -405,6 +613,42 @@ describe("TTSService structural pauses", () => {
 
 		expect(impl.speakCalls).toEqual(["Option B"]);
 		expect(highlightedWords).toEqual(["Opti"]);
+	});
+
+	test("highlights each word a plan-speaking provider reports at its plan offset", async () => {
+		const impl = new MockTTSImpl(true);
+		impl.speakSegments = async (segments: TTSSpeechSegment[]) => {
+			for (const segment of segments) {
+				let local = 0;
+				for (const word of segment.text.split(" ")) {
+					impl.onWordBoundary?.(word, segment.startOffset + local, word.length);
+					local += word.length + 1;
+				}
+			}
+		};
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl));
+
+		(service as any).buildPositionMap = () => {};
+		(service as any).normalizedToDOM = visibleMapOver("Choose from Option B");
+		(service as any).createSpeechPlan = () =>
+			[
+				{ text: "Choose from", startOffset: 0, pauseMsAfter: 120 },
+				{ text: "Option B", startOffset: 12, pauseMsAfter: 0 },
+			] as TTSSpeechSegment[];
+		const highlightedWords: string[] = [];
+		service.setHighlightCoordinator({
+			highlightTTSWord: (ranges: Range[]) => {
+				highlightedWords.push(ranges.join(""));
+			},
+			highlightTTSSentence: () => {},
+			clearTTS: () => {},
+			clearTTSWord: () => {},
+		} as any);
+
+		await service.speak(contentWith("Choose from Option B"));
+
+		expect(highlightedWords).toEqual(["Choose", "from", "Option", "B"]);
 	});
 
 	test("defaults to sentence highlight mode when the provider reports no word boundaries", async () => {
@@ -915,6 +1159,27 @@ describe("TTSService structural pauses", () => {
 		expect(impl.settingsUpdates).toContainEqual({ rate: 1.25 });
 		expect(impl.stopCalls).toBe(0);
 		expect(impl.speakCalls).toHaveLength(0);
+		expect(service.getState()).toBe(PlaybackState.PAUSED);
+	});
+
+	test("setPlaybackRate while paused does not restart a plan-speaking provider whose playback reports no plan range", async () => {
+		const impl = new MockTTSImpl(true);
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "browser", true));
+		(service as any).state = PlaybackState.PAUSED;
+		(service as any).currentText = "First sentence. Second sentence.";
+		(service as any).seekSegments = [
+			{ text: "First sentence.", startOffset: 0, pauseMsAfter: 0 },
+			{ text: "Second sentence.", startOffset: 16, pauseMsAfter: 0 },
+		] as TTSSpeechSegment[];
+		(service as any).activePlaybackRate = 1;
+		(service as any).playbackSynthesizedAhead = false;
+
+		await service.setPlaybackRate(1.25);
+
+		expect(impl.settingsUpdates).toContainEqual({ rate: 1.25 });
+		expect(impl.stopCalls).toBe(0);
+		expect(impl.segmentCalls).toHaveLength(0);
 		expect(service.getState()).toBe(PlaybackState.PAUSED);
 	});
 

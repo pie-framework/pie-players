@@ -1,14 +1,43 @@
 # @pie-players/pie-item-player
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- fcefc87: Item and passage content wider than its column now scrolls sideways inside the player instead of being cut off by the section player's panes or spilling out of the item player (WCAG 1.4.10 Reflow at 400% zoom). The item player makes its item and passage containers a focusable group named "Scrollable content" (new interface-locale key `player.scrollableContentA11y`, translated in every generated catalog) only while in-flow content or text overflows them: an authored `min-width`, preformatted text, a long URL, a fixed-width element layout. Tables and images keep their own scroll wrappers, and a container that fits stays a plain block. While a container scrolls, it reserves room below its content for a popup an element opens inside the item, such as a math keypad, so the popup shows whole and scrolls sideways with the content.
+- 3e13cfc: The item player README documents how the player behaves inside a host's shadow root (PIE-1775): it adopts the content stylesheet into the root that holds it, leaves a root that already holds a copy alone, and leaves the styles elements inject at runtime (Emotion, MathJax, bundle CSS) in `document.head`. It also notes that `model-updated` can arrive before `load-complete` without an author edit. The `components.css` header no longer calls its confined selectors bare.
+- 8f89743: The item player's session debugger, `<pie-item-player-session-debugger>`, now follows the item player's rules for its `locale` and `i18n`: an interface-locale catalog that fails to load dispatches a recoverable `framework-error` (`kind: "i18n-locale-load"`) on the panel, where the failure was ignored, and a provider whose owner already asked for that locale is not asked again. The item player itself behaves as before.
+- 4b4386d: The section player's passages and items divider now follows a pen or touch drag, where it answered only a mouse, and stays under the pointer at any width, where it moved 0.1% of the split per pixel. Under a right-to-left locale, where the passages pane sits on the right, its arrow keys and drag move it the way they point; the section card's media divider now does the same, as the item player's passage divider already did. All three dividers now share this behaviour: Escape during a drag puts the divider back wherever focus is, where it worked only on a focused divider and not at all on the passages divider, and Escape with no drag in progress is left alone. Their classes, attributes and keyboard bounds are unchanged.
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- 54059e5: A failed IIFE element bundle now reports why. When the bundle `<script>` fails, the loader requests the URL again to read the bundle host's answer: a client error or a failed compile ends the retries at once with the host's message, and other server errors are retried as before under that message. A 401 or 403 is retried too, since that request cannot carry the cookies a `<script>` sends to another origin. `bundle-retry-status` gains a `failed` state for the early end. The section player's passages pane shows the load error where it stayed on "Loading passage content…".
+
+  The loader's outer deadline now defaults to the IIFE retry window plus one attempt, so a bundle that never builds fails with the host's last answer instead of a generic "not defined within 120000 ms", and an `iifeBundleRetry.timeoutMs` above two minutes is honoured. Retry delays spread over ±20%, the request for the host's answer gives up after 10 seconds, and with an integrity hash it is the same request that checks the bytes.
+
+  Host A, which exits the session on `section-error`, now gets it within one attempt on such a failure instead of after the two-minute retry window.
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
 
 - e74a2de: Element bundles can carry Subresource Integrity hashes (PIE-1580). `loaderOptions.integrity` maps a bundle or module URL to its `sha256`, `sha384` or `sha512` hash, and the browser refuses to run code whose bytes differ: the `iife` strategy sets the hash on the bundle's script, and browser ESM puts it in the import map and on each `package.json` read. Browsers before Chrome 127, Safari 18 and Firefox 138 ignore import-map hashes. A malformed hash fails the load, and `requireIntegrity: true` refuses any load without one. A refused load fails its elements with the `integrity-failed` reason, dispatches `pie-bundle-integrity-failed` on `window` with the URL, the expected hash and, when the bytes can be fetched again, their actual hash, and reports to the instrumentation provider. Once `integrity` holds an entry, a load it has no hash for goes ahead and reports `pie-bundle-integrity-unchecked` with its URL, once per URL, so a host sees hashes keyed by another URL and bundles without one before it sets `requireIntegrity`. The `iife` strategy stops retrying a bundle whose bytes do not match.
-  
+
   Browser ESM loads, which include the item player's `esm` strategy, `<pie-print>` and the item list's pinned summaries, now admit only exact versions unless the host passes an `elementPackagePolicy`, so a dist-tag such as `latest` or a range fails the element's load. A host that loads tags passes `requireExactVersions: false`; `allowedPackages` is now optional and accepts `@scope/*`. `installTrustedTypesDefaultPolicy({ scriptUrlPrefixes })` from `@pie-players/pie-players-shared/security` installs a Trusted Types default policy for pages that enforce Trusted Types: it sanitizes the HTML legacy elements assign through `innerHTML`, admits only JSON as script text, and admits only script URLs under the host's prefixes.
 - e538ab6: A `.pie-table-scroll` wrapper with nothing to scroll no longer clips what a PIE element opens inside the table. Previously the keypad of a math-inline or math-templated answer field in a table was cut off at the table's bottom edge; in a table that fits its column it now opens in full. The theme makes the wrapper a scroll container only while it is a region. The live item player keeps it a region only while the table is wider than its column. Markup sanitized outside the player keeps the region, and the scroll, on every wrapper. The wrapper is `display: flow-root` instead of `block`, so the table lays out the same either way.
-  
+
   To decide whether a wrapper scrolls, the player now measures the wrapped table or image by its own width and inline-start margin, not by the wrapper's scroll width. An open keypad that reaches past the column therefore no longer reads as overflow and turns the wrapper back into a scroll container. Transformed content is still measured by the scroll width, which counts the transform. An image wrapper still scrolls as before. It no longer becomes a tab stop when the only thing past the edge is the image's empty end margin, or an overflow of 1px. A keypad in a table that does scroll is still clipped by it: escaping a scroll container is the element's to do, by positioning its popup `fixed`.
 - Updated dependencies [e74a2de]
 - Updated dependencies [dd7683c]
@@ -43,13 +72,13 @@
 - cdedeb8: Every package now ships a `LICENSE` file, the published bundles keep the `@license` notices of the libraries they inline (DOMPurify, lit, MathJax, speech-rule-engine, MathLive, Compute Engine, JSXGraph), and every package that inlines third-party code ships a `THIRD-PARTY-LICENSES.txt` beside its bundles with each inlined package's version and full licence text; builds used to strip the notices. `@pie-players/pie-calculator-cortex`'s licence file is now the MIT text plus the third-party notices.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - da266bd: The content stylesheet no longer restyles a host page's own elements: the legacy content classes that are common words (`.abs`, `.variable`, `.whole`, `.noprint`, `.passage-title` and the rest) now match only inside `[data-pie-content]`, and only `kds-*`, `mjx-*`, `TEX-*` and `.frac` stay page-wide. Authored markup a host portals outside a `[data-pie-content]` subtree loses the confined rules.
-  
+
   The item player and the print player adopt the content stylesheet into the ShadowRoot they sit in, through the new `adoptContentStylesInto` in `@pie-players/pie-players-shared/ui/content-styles`, so content mounted in a host's shadow tree is styled. The NDS icon button loads when `ndsIcons` is on instead of at import. The toolkit's CSS highlight names are now `pie-tts-word`, `pie-tts-sentence` and `pie-annotation-<colour>`, and the colour-scheme registry is shared across module copies on a page like the provider registry. `check:event-names` fails on a new event outside the `pie-` namespace.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 - Updated dependencies [e566569]
 - Updated dependencies [022bb44]
@@ -309,7 +338,7 @@
   entries, names the session rather than the item in a session model request, and
   rejects with the service's error detail. Its flat model response, under
   authored tags, now refreshes item and passage models.
-  
+
   This breaks three things. `backend.authoring` drops `provider`, `baseUrl`,
   `endpoints`, `request` and `auth`, along with the `BackendAuthoringEndpoints`
   type, so every authoring operation needs `backend.authoring.client`. The score
@@ -348,7 +377,7 @@
   on it showed a half-drawn item and read its render time low. An element still
   empty once the player's DOM has been quiet for 200ms, such as a rubric shown to
   a student, counts as rendering nothing.
-  
+
   Hosts P and M gate on `load-complete`, and the section player's `content-loaded`
   and `pie-loading-complete`, which Host A counts, follow it: they now arrive once
   the elements have rendered, and up to 200ms later for an item holding an
@@ -358,7 +387,7 @@
   host that reveals the item on it could show the markup's TeX raw for a moment,
   then typeset at a different scale from the elements' math, shifting the layout.
   A renderer that is torn down while it waits no longer emits `load-complete`.
-  
+
   Hosts P and M gate on `load-complete`, and the section player's `content-loaded`
   and `pie-loading-complete`, which Host A counts, follow it: for an item whose
   markup holds math they now arrive once that math is typeset.
@@ -375,7 +404,7 @@
   CDN's npm root. Under `preloaded` the item player forwards the adapter's
   `pie-mathjax-no-asset-root` and `pie-mathjax-version-conflict` events to
   instrumentation when `trackPageActions` is on.
-  
+
   Generated preloaded packages carry MathJax inside their element and player
   chunks and list each font and speech file under `dist/mathjax/npm/` in
   `assetUrls` by `new URL(…, import.meta.url)`, so every file loads from the
@@ -383,7 +412,7 @@
   processes the entry. Speech ships in English; a build config's `speechLocales`
   ships more. The generator takes elements on adapter 0.1.3 or later and no longer
   ships `dist/mathjax/load.js` or a page MathJax.
-  
+
   Hosts P and R load generated packages: a set config pinning elements on an
   earlier adapter stops building until it moves, and packages already published are
   unchanged. Host M registers no math options, so the player's own markup math
@@ -391,7 +420,6 @@
   `iife` and see no change.
 - 296055c: `registerPreloadedElements` takes `math.inTabOrder`, a boolean it writes to `window["@pie-lib/math-rendering@2"].opts.inTabOrder`. With `true`, copies of `@pie-element/shared-math-rendering-mathjax` that read it put typeset math in the keyboard tab order as they start MathJax; unset, math stays out of it.
 - ad05203: Remove deprecated surfaces.
-  
   - `pie-item-player` drops `customClassname`, `bundleHost`, `bundleEndpoints`, `disableBundler` and `reFetchBundle`; use `customClassName`, `loaderOptions.bundleHost` and `strategy="preloaded"`.
   - `pie-item-player` drops `updateElementModel()`; reassign `config` instead.
   - `scorePieItem` drops `outcomeArguments` and always calls `outcome(model, session, env)`.
@@ -413,7 +441,7 @@
   classes show text-coloured rules where they showed faint grey ones. Under a
   color scheme, the rules around a filled cell the scheme inverts take its page
   colour, so adjacent filled header cells stay apart.
-  
+
   Consumer impact: Host V loads its own copy, scoped to its item container. Its
   item tables get the stronger rules once it upgrades `pie-theme`; until then they
   keep the fixed `#dee2e6` grey used before 0.3.66.
@@ -515,7 +543,7 @@
   in their own entry. Importing `@pie-players/pie-item-player` no longer starts
   that load either, so a host that loads IIFE element bundles itself must await
   `ensureItemPlayerMathRenderingReady()` before the first bundle evaluates.
-  
+
   Under `esm` and `preloaded` the elements therefore typeset with MathJax 4, which,
   outside a generated build, loads with its New Computer Modern fonts from
   `cdn.jsdelivr.net` whatever `esmCdnUrl` names,
@@ -595,7 +623,7 @@
   provider initialized before the agent loads sends once it arrives. A
   `window.newrelic` whose `noticeError` or `addPageAction` is not a function no
   longer counts as the agent.
-  
+
   This adds volume for a host that enables `trackPageActions` without naming a
   provider and whose agent can load after the first player: on those pages the
   item player's runtime errors, and the resource page actions and errors of items
@@ -623,7 +651,7 @@
 - 69f0b76: Load a generated `@pie-players/pie-preloaded-player` build into a page that
   already registered `pie-item-player`, which is what a host running the section
   player presents (PIE-1070).
-  
+
   The build's own copy of the item player redefined the tag, threw
   `NotSupportedError` and rejected the build's initialization. The item player
   now registers only through `definePieItemPlayer`, which leaves a registered tag
@@ -643,7 +671,7 @@
   hosted warns about each preloaded tag registered without a controller.
   `ElementAssertionError` names the tags each missing tag's package is registered
   as.
-  
+
   Generated preloaded builds register through that entry and install the item
   player's own math renderer, keeping one the page already has, so a build's
   `dist/` tree carries `preloaded.js` in place of `math-rendering.js`. The
@@ -707,7 +735,7 @@
 - 598ac56: Published type declarations no longer import `svelte`, which a host without
   Svelte cannot resolve: under `skipLibCheck: false` its type-check failed with
   TS2307.
-  
+
   The section-player debugger and TTS settings panels, `tool-answer-eliminator`,
   the inline calculators and `tool-tts-inline` now declare nothing from their root
   entry, because importing one only registers its element. A TypeScript import of
@@ -772,11 +800,11 @@
 
 - e2fd6b8: Guarantee that a committed response reaches the host before its element stops
   existing (PIE-1058).
-  
+
   A delivery element coalesces its `session-changed` dispatch, so a response the
   learner had finished entering could be dropped when the element was discarded
   inside that window, with no event at all for a host to detect.
-  
+
   `pie-players-shared` adds `commitPendingSessions(root)`,
   `bindPageLifecycleCommit()` and `noteSessionBaseline`/`noteSessionObserved`. The
   item player commits on a `config` change, on `visibilitychange` to `hidden`, on
@@ -784,18 +812,18 @@
   before navigation, `updateInput()` and `persist()`. Every commit carries
   `detail.sessionCommitReason`, and nothing is announced unless it changed since
   the host last heard. No element version is required.
-  
+
   Hosts listening on `<pie-item-player>` or `document` need no change, except when
   they unmount the player themselves, which calls
   `commitPendingElementSessions()` first. A host supplying its own
   `backend.delivery` client forwards `requestOptions.keepalive` to `fetch`. Hosts
   that added DOM-level dirty-tracking workarounds can remove them.
-  
+
   `docs/prds/session-commit-on-teardown.md` records the contract.
 - 83d30e3: Restore two behaviours hosts had from the legacy players, so moving from
   `<pie-player>` or the fixed player to `<pie-item-player>` and
   `@pie-players/pie-preloaded-player` changes nothing but the server support.
-  
+
   The `session` property is live again. `<pie-player>` pushed an entry per model
   into the host's own `session.data` through `findOrAddSession` as the item
   rendered, and the element then mutated that entry in place, so a host read the
@@ -810,10 +838,10 @@
   stays intact. `detail.session` is unchanged and remains the authoritative
   payload. `pie-players-shared` exports `projectSessionIntoHostContainer` and
   `ensureHostSessionEntries` for a player that owns its own host contract.
-  
+
   Quiz Engine's PIE item element read `session.data` this way and saw an empty
   array after its move to the preloaded player, on plain `multiple-choice`.
-  
+
   The preloaded player announces its load the way
   `@pie-framework/pie-fixed-player-static` did: `PiePlayerLoadEvent` on
   `document` with detail `PIE-Fixed-Player-Load-Complete`, a matching
@@ -821,14 +849,14 @@
   initializes after the player and misses the dispatch. A failed initialization
   dispatches `PIE-Fixed-Player-Load-Failed` before the error propagates, as it did
   there. Star listens for this signal.
-  
+
   `resolveUrl` in the built-in `pie-api` client now collapses a doubled `/api`.
   `<pie-api-player>` carried that segment in its `host` and left it out of its
   paths; this client does the reverse, so a host pasting its old `host` into
   `baseUrl` requested `/api/api/player/load`. A base ending in `/api` and a path
   starting with `/api/` resolve to one. A backend that really serves `/api/api`
   leaves `baseUrl` at the origin and puts the whole path in `endpoints`.
-  
+
   The section player hands each embedded item player a copy of the item session
   rather than the composition's object, and `EMPTY_ITEM_SESSION` — the one object
   that stands in for every item with no session yet — is frozen. Without both, a
@@ -836,7 +864,7 @@
   and into what `persist()` saves. `projectSessionIntoHostContainer` and
   `ensureHostSessionEntries` refuse a frozen container or a frozen `data` array for
   the same reason.
-  
+
   One legacy behaviour is deliberately not restored: `<pie-player>`'s
   `responseCompleted` event, which that component declares and never emits.
 - Updated dependencies [e2fd6b8]
@@ -861,7 +889,7 @@
   version and math-speech API. The workspace override prevents future installs
   from selecting an affected XML version, and rebuilt player/tool bundles use
   the patched dependency.
-  
+
   Consumers resolving Speech Rule Engine as an external dependency must also
   refresh their own lockfile to `@xmldom/xmldom` 0.9.12 or newer on the 0.9 line;
   workspace overrides are not inherited from the published toolkit package.
@@ -877,38 +905,38 @@
 ### Patch Changes
 
 - e3169f8: Keep item-player styles and custom math renderers authoritative.
-  
+
   Same-origin external styles now receive a private scope per default player
   instance. Concurrent requests for one stylesheet share only the in-flight
   fetch; style nodes are materialized per scope and released with their player.
   Explicit custom classes and opted-in cross-origin link loading keep their
   existing behavior.
-  
+
   Default math initialization no longer overwrites a custom renderer installed
   while its dynamic import is in flight.
 - b544a28: `pie-item-player` now reports when correct responses are populated.
-  
+
   `add-correct-response`, `env` and `mode` are public attributes on
   `<pie-item-player>`, so any page script can set them, and `populateCorrectResponses`
   escalates internally to `role: "instructor"` to generate the answers. With the
   default `hosted={false}`, the player loads a `client-player.js` bundle, so the
   controllers and the answer key are in the browser. A learner can therefore reveal
   correct answers from the console.
-  
+
   No gate is added, because none is available at this layer. A legitimate preview
   (`mode="view"`, `role="student"`, controllers client-side — a shape real hosts
   ship) is indistinguishable from a tampered delivery from inside the player, so
   any check strict enough to stop the second breaks the first. In-page code has
   full authority over in-page state; the boundary is `hosted="true"` /
   `player.js`, which keeps the controllers and the answer key server-side.
-  
+
   What is available is detection. The player now emits
   `correct-responses-populated` whenever correct responses actually reach the
   session, carrying `itemId`, `mode`, `role`, `bundleType`, `populatedCount` and
   the `config.models[].element` names — never session entries, since those hold the
   answers and this payload reaches a host's telemetry provider. A host that did not request correct
   responses in that context can treat the event as tampering and act server-side.
-  
+
   The item player also gains the instrumentation bridge the section, toolkit and
   assessment players already have; it previously resolved an instrumentation
   provider only to pass it to the loader, so nothing it emitted itself reached
@@ -916,7 +944,7 @@
   `pie-item-correct-responses-populated`. The item player's other events stay off
   the bridge deliberately: `session-changed` carries learner responses, and
   forwarding response data to telemetry by default is a host's decision.
-  
+
   Additive. No existing event, attribute or default changes.
 - Updated dependencies [e8ab025]
 - Updated dependencies [9868ee1]
@@ -949,7 +977,7 @@
 
 - f71c7c1: Let a host override the content's autoplay decision through an
   `autoplay-audio-enabled` attribute on `<pie-item-player>`.
-  
+
   `autoplayAudioEnabled` is a model field the Learnosity → PIE transform derives per
   item from its `rli-kas:STARcollection` tag, and the imported value was the only
   answer available at delivery time. The prop is tri-state. Left `undefined` — the
@@ -958,53 +986,53 @@
   to `true` or `false`, the value is written onto every entry in `models`, including
   entries that never declared the field, so one host answer covers the whole item and
   the player stops distinguishing "the content said false" from "the host said false".
-  
+
   It runs inside `prepareConfigEntity`, after `normalizePreloadedElementVersions` and
   before `makeUniqueTags`, so a stimulus item's passage config is covered on the same
   terms as its item config. Changing the prop re-enters `loadConfig` rather than
   mutating a mounted element; the session controller is keyed by item id and is not
   reset on that path, so a toggle mid-item does not discard responses.
-  
+
   The override is host surface, not a PNP policy id — it claims no AfA support token
   and reads nothing about the learner, so it does not foreclose the per-program answer
   `docs/prds/audio-accommodations.md` argues for. That PRD leaves open whether
   runtime-adjustable autoplay is required at all: its position is that autoplay goes
-  both ways *by program*, which makes `MapLearnosityToPieOptions.autoplay.byCollection`
+  both ways _by program_, which makes `MapLearnosityToPieOptions.autoplay.byCollection`
   in `pie-api-aws` the natural home and costs PIE nothing. The two paths coexist —
   with the prop unset the transform's answer stands unchanged — so whether the
   requirement is genuinely runtime-adjustable is still a product decision this does
   not settle.
-  
+
   Covered by `packages/item-player/tests/autoplay-audio-override.test.ts`.
 - 5de2375: Scale the learner-facing text that sits outside the scaled content hosts.
-  
+
   `font-sizes.css` scales `pie-item-shell`, `pie-passage-shell` and
   `pie-item-player`, and text inside them that inherits its size follows. Five
   declarations did not, and four of them are text a learner reads: the item and
   passage card titles, the formative status line carrying tries-remaining and
   correctness, the item player's build warning, and the tabbed layout's tab labels.
   At the 175% preset the item body grew and those stayed put.
-  
-  The cards are the reason inheritance was never going to cover it — a card *wraps*
+
+  The cards are the reason inheritance was never going to cover it — a card _wraps_
   the shell that gets scaled, so nothing above these rules carries the scaled size.
   Each now reads `--pie-font-scale` directly, root-relative rather than as an `em`
   factor, because the scaled hosts nest inside the cards and an `em` factor would
   compound a requested 1.25 into 1.56.
-  
+
   The tab label was a hard `12px`, the last pixel type size in the content path. It
   ignored the accommodation and the reader's own browser font size together, so tab
   labels stayed 12px beside body text at 175%. It is `0.75rem` now — the same 12px
   at a default root, diverging only for a host that moves the root size, which is
   what using rem is for.
-  
+
   Nothing changes when no host opts in: `var(--pie-font-scale, 1)` resolves to 1 and
   every one of these renders exactly as before.
-  
+
   Tool and debug chrome is deliberately excluded. An accommodation applies to what
   the learner reads, and a calculator keypad growing with the passage is a layout
   problem rather than an accommodation.
 - 951c222: Put the debug and inspection panels on the `--pie-*` contract.
-  
+
   Every panel read DaisyUI's own `--color-*` slots — `--color-base-100`,
   `--color-base-200`, `--color-base-300`, `--color-base-content`, `--color-primary`
   and the state slots. That is the supported flow reversed: DaisyUI is meant to feed
@@ -1013,7 +1041,7 @@
   none, but never the colour scheme the tester selected. Inspecting a section under
   White on Black meant a white panel over a dark page. Several surfaces were mixed
   toward `white` explicitly, so they stayed light however the slot resolved.
-  
+
   Panel surfaces are now `--pie-text` on `--pie-background-dark`, the pair the
   contract certifies for a recessed surface. Not `--pie-background`, which is what
   `--color-base-100` maps to: a floating panel needs an opaque surface, and the light
@@ -1021,7 +1049,7 @@
   backdrop shows through. Panel chrome — headers, buttons, tabs, table headers, code
   blocks — takes the `--pie-button-*` family, with `--pie-button-active-bg` kept
   paired with `--pie-button-color` since that is the only ink certified against it.
-  
+
   Selected and destructive states moved from tinted fills to the boundary, so labels
   sit on a certified pair: `--pie-incorrect` for destructive, `--pie-missing` for
   warning, `--pie-tertiary` for informational, each of which clears 4.5:1 against the
@@ -1029,7 +1057,7 @@
   design and are documented where they sit: drop shadows, and the TTS modal's scrim,
   which recedes the page behind it and would wash it out if it followed an ink that
   inverts to white under a dark scheme.
-  
+
   A source guard holds the boundary — no panel may read a DaisyUI slot or paint a
   colour with no `--pie-*` token — and a Playwright case checks that the tokens
   resolve to something legible once a panel is mounted in a themed page. Its
@@ -1037,14 +1065,14 @@
   scheme: the contrast ratios passed on the old version too, because the panel was
   white on both.
 - 55016b5: Fold the player error banners into the palette when a colour scheme asks for one.
-  
+
   The three banners — two in `players-shared`'s `PieItemPlayer`, one in
   `pie-item-player` — were painted with a pinned `#d32f2f` edge, `#ffebee` fill and
   `#c62828` ink. That was never a contrast failure, since fill and ink were pinned
   together and measure about 6.2:1 wherever they render. It was a palette failure: a
   learner on White on Black or Yellow on Navy met a pale pink box in the middle of
   the scheme they chose in order to be able to read the screen.
-  
+
   All three now use `--pie-fixed-hue-collapse`, exact at 0% for every Base Theme and
   folded at 100% for every scheme. The collapsed ink is `--pie-text`, not
   `--pie-incorrect`: the error hue against this tint drops to 4.14:1 under Black on
@@ -1052,18 +1080,18 @@
   pair is now a declared contrast relationship, `incorrect feedback surface text`, so
   `assertCanonicalThemeDefinitions` keeps it true for any scheme added later rather
   than it having been measured once.
-  
+
   `--pie-incorrect-secondary` is a tint of the page, roughly 1.1:1 from it, so the
   collapsed banner reads as a banner by its `--pie-incorrect` edge — which clears
   4.53:1 against every scheme's page. This is the division of labour the periodic
   table's collapsed cells already rely on.
-  
+
   The colours moved out of the inline `style` attributes into each component's
   `.pie-player-error` rule. An inline declaration outranks any stylesheet, so a host
   could not have restyled the banner without `!important`; it now behaves like the
   rest of the players' chrome.
 - 00b8a71: Localize player and tool chrome, with Dutch as the first complete locale.
-  
+
   A host sets one attribute — `locale="nl-NL"` on `pie-item-player` or a
   section-player layout element, or `runtime.locale`, which wins — and every string
   the suite renders itself follows it: toolbar labels, tool panels, player status
@@ -1074,7 +1102,7 @@
   rendered-string change reaches live delivery on a host's next install with no
   build signal on their side, so a host that opts into nothing must keep exactly
   the chrome it has.
-  
+
   Interface locale is the deployment's fact and no element can know it, so it travels
   as a composition context rather than through `model`: the toolkit publishes the
   resolved locale and one provider on its runtime context, and every capability
@@ -1085,13 +1113,13 @@
   component that finds no publisher falls back to an English-only default provider
   rather than rendering raw message keys, which is what keeps tools working in
   `print-player`, in Studio preview and in a bare harness.
-  
+
   Content language is untouched and remains a separate concern on a separate
   channel. QTI 3's implementation guide states the independence directly: a
   candidate may choose an interface language which may or may not also be the
   language of the content. Conflating the two is why classic PIE renders Spanish
   widget chrome for a Spanish item.
-  
+
   `@pie-players/pie-players-shared/i18n` is rebuilt around that. Catalogs are
   TypeScript modules keyed by full BCP-47 tag, replacing JSON keyed by bare
   language: the English catalog's shape now generates the `MessageKey` union, so a
@@ -1107,19 +1135,19 @@
   `withLocale()` for two players rendering different locales from one provider, and
   it no longer writes `lang`/`dir` to `document.documentElement`, which an embedded
   player has no business doing. Components stamp their own host instead.
-  
+
   The module split is what keeps this off the wire. `i18n/types` is type-only and
   erases; `i18n/provider` carries the 5 KB English catalog; the dynamic loader map
   lives in `i18n/catalogs`, which players import and tools do not. Since every
   player and tool `vite.config.ts` sets `external: []`, that boundary is the
   difference between one locale chunk and eighteen tool bundles each carrying a
   catalog they will never load.
-  
+
   `ToolRegistration` gains optional `nameKey` and `descriptionKey` beside the
   still-required `name` and `description`. The keys are supplied by
   `default-tool-loaders`, which owns the packaged capability set, and a
   host-authored registration with no keys renders its `name` verbatim.
-  
+
   The English catalog does enumerate a `tools.<capability>` namespace per packaged
   capability, so `default-tool-loaders` is not the only file naming them.
   `check:capability-neutrality` is unaffected: what it protects is core not
@@ -1128,7 +1156,7 @@
   catalog per capability would satisfy the letter of it and cost both the
   single-reference coverage check and the bundle boundary that keeps locale strings
   out of eighteen tool bundles.
-  
+
   English output is byte-identical. Every English catalog value reproduces the
   literal it replaced exactly, punctuation and inconsistencies included, because
   fixed lockstep patch-only versioning puts a reworded string into a host's live
@@ -1140,7 +1168,7 @@
   Case button label, the lowercase announcement and the raw state token in the
   accessible name. Improving any of these strings is a separate change with its own
   entry.
-  
+
   `en-US` and `nl-NL` are complete at 402 keys, and they are the only locales
   shipped. The pre-adoption `es`/`zh`/`ar` catalogs are deleted rather than
   re-keyed: 76 of their 142 keys named UI this codebase does not render — a
@@ -1151,11 +1179,11 @@
   them could load outside a bundler in any version through `0.3.67`; and nothing
   read them, here or in any consumer checkout. Machine-filling the gap would ship
   strings nobody has read, to learners.
-  
+
   `check:i18n-coverage` now runs in the pre-commit and CI gates: a locale declared
   complete must stay at 100%, a locale mid-translation can be listed as carried and
   is reported without gating, and either fails on a key English no longer defines.
-  
+
   The pre-adoption i18n layer is replaced rather than versioned alongside.
   `BUNDLED_TRANSLATIONS`, `loadTranslations`, `SimpleI18n.tn()` and two Svelte
   composables are gone. A grep of all three consumer checkouts finds no call site
@@ -1166,12 +1194,12 @@
 - 9631742: Move the backend delivery and authoring state machine out of `PieItemPlayer.svelte`
   into `src/backend/orchestrator.svelte.ts`, and load the built-in pie-api transport
   on demand.
-  
+
   No behaviour change. The custom-element surface — 45 props, the imperative
   `loadFromBackend`/`saveSession`/`score`/`saveContent`/`releaseContent` methods, and
   the `backend-*` event payloads and their emission order — is identical; the exported
   methods are now one-line delegations to the orchestrator.
-  
+
   The component was carrying 233 lines of backend orchestration spread across most of
   its length: two config/session overrides, five signature and generation counters,
   three request-token race guards, four effects and the autosave debounce, none of
@@ -1184,11 +1212,11 @@
   without it. The config selectors stay statically imported, because the signature
   computations that drive the effects are synchronous reads over the backend config
   object.
-  
+
   `stableStringifyForKey` moves to `src/utils/stable-stringify.ts`: the component's
   config and renderer keys and the orchestrator's session signatures have to agree on
   what "unchanged" means, and a copy in each would let them drift.
-  
+
   `pie-api-client.ts` is dead weight for any host that supplies its own
   `delivery.client`, and every call site was already async, so `delivery.ts` and
   `authoring.ts` reach it through `await import("./pie-api-client.js")`. It leaves the
@@ -1196,15 +1224,15 @@
   no longer in `dist/pie-item-player.js`. Not a meaningful size win at ~3 KB gzipped
   against a 51 KB entry; it is the boundary that matters, in that the transport a host
   has replaced is now provably unreferenced.
-  
+
   Covered by the existing backend unit tests and the backend delivery, section,
   authoring-contract and authoring-media e2e specs.
 - 27284f8: Remove four duplicated public surfaces. Each was audited against all three
   consumer checkouts first; none of the removed names is consumed by any of them.
-  
+
   **The toolkit's forked `DesmosCalculatorProvider` is gone** from the
   `./tools/client` subpath. `@pie-players/pie-calculator-desmos` owns that class,
-  and the toolkit's own runtime path already instantiated *its* copy — the fork was
+  and the toolkit's own runtime path already instantiated _its_ copy — the fork was
   reachable only as public API. The two were not interchangeable: the canonical
   provider takes `initialize({ apiKey, proxyEndpoint, onTelemetry })` and documents
   `proxyEndpoint` as the way to keep the key server-side, while the fork accepted
@@ -1213,7 +1241,7 @@
   no server-side key path, and a host serving a Desmos proxy endpoint could not use
   it. `tool-calculator-desmos`'s setup docs now point at the canonical package and at
   `proxyEndpoint` rather than at a bare key.
-  
+
   **`TTSToolConfig` is now defined in terms of `TTSRuntimeSettings`** instead of
   redeclaring its 23 fields. They had drifted in both directions, which is how
   `mathTokenHighlighting` came to be honoured at runtime while being unnameable on
@@ -1223,14 +1251,14 @@
   interface because `ToolConfig.provider` is `unknown` where the runtime settings
   narrow it to the three provider ids, and an interface cannot inherit a member two
   parents type differently.
-  
+
   **`AuthoringValidationResult` is re-exported from `pie-item-player`** rather than
   redeclared there. The local copy widened `validatedModels` to `any[]` while
   `validateModels()` is implemented against `players-shared`'s
   `Array<PieModel & { validation?: unknown }>`, so a consumer typing against this
   package lost the model typing the implementation actually returns. The name still
   exports from here; only its precision changes.
-  
+
   **The `highlighter` capability is removed** from `default-tool-loaders`, along with
   `highlighterToolRegistration`. It mounted `pie-tool-annotation-toolbar` through the
   same loader as `annotationToolbar`, carried the same `"Highlighter"` name and
@@ -1238,7 +1266,7 @@
   rendered two identically-labelled buttons opening the same element. That collision
   was already known: the placement test excluded `highlighter` from one preset by
   hand.
-  
+
   No grant is lost. `annotationToolbarRegistration.pnpSupportIds` already accepted
   all three of the removed capability's ids, and its three `universalSupportIds`
   (`highlighter`, `textHighlight`, `annotation`) moved onto the surviving capability,
@@ -1252,7 +1280,7 @@
   problems than the first sweep caught, concentrated in the TTS provider stack and
   the debugger-tool family. No public surface changes; behaviour fixes are called
   out explicitly.
-  
+
   **TTS rate and pitch.** Polly and Google both advertised `supportsRate` /
   `supportsPitch` while never reading `request.rate` / `request.pitch` — a caller
   asking for a different speech rate got normal-speed audio with no error.
@@ -1260,13 +1288,13 @@
   in an SSML `<prosody>` envelope on both providers; already-SSML input is left
   alone. `pitch` follows this repo's existing 0-2 multiplier convention (the TTS
   settings UI's `normalizePitch`), converted to SSML's relative percentage form.
-  
+
   **SchoolCity speech-mark timing.** `tts-client-server`'s custom-transport parser
   reimplemented SchoolCity's JSONL wire format from scratch, with none of the
   offset/time-unit corrections `SchoolCityServerProvider` applies — reproducing the
   mistiming bug that correction was built to fix. `normalizeSpeechMarks` moves to
   `tts-server-core` so both share one implementation.
-  
+
   **TTS error-mapping granularity.** Polly collapsed every AWS SDK error to
   `PROVIDER_ERROR`; SchoolCity did the same for every HTTP failure. Both now map
   to `TEXT_TOO_LONG` / `INVALID_REQUEST` / `RATE_LIMIT_EXCEEDED` /
@@ -1275,13 +1303,13 @@
   these four `TTSErrorCode` members onto HTTP responses, so Polly's
   `TextLengthExceededException` reaching `TEXT_TOO_LONG` is newly correct handling
   on a path that previously always fell through to a generic error.
-  
+
   **Rate-to-speedRate bucketing.** `SchoolCityServerProvider` and
   `ServerTTSProvider` each bucketed a numeric rate into `slow`/`medium`/`fast`
   with different thresholds, disagreeing for rate 1.1-1.49.
   `resolveSpeedRateBucket` in `tts-server-core` is now the one implementation,
   on the server's deliberate 0.95-1.5 tolerance band.
-  
+
   **Shadow-DOM-blind theme lookup.** `tool-color-scheme`'s host lookup called
   `closest('pie-theme')` from inside its own open shadow root, which
   `Element.closest()` can never cross — on any page with more than one
@@ -1291,7 +1319,7 @@
   canonical "resolve host, set scheme, persist" sequence, replacing both
   `tool-color-scheme`'s own copy and `apps/section-demos`' independently-drifted
   version.
-  
+
   **Debugger-panel subscription lifecycle.** `EventPanel` and `SectionSessionPanel`
   each reimplemented the same subscribe/detach/resubscribe scaffolding;
   `SectionSessionPanel`'s read and wrote reactive state directly inside a tracked
@@ -1302,12 +1330,12 @@
   `persistence-scope` / `persistence-panel-id` through for `PnpPanel` and
   `SectionSessionPanel`, which had neither despite `SharedFloatingPanel` supporting
   layout persistence and two sibling debuggers already exposing it.
-  
+
   **Pointer-drag tracking.** `tool-line-reader` and `tool-text-to-speech` each
   hand-rolled identical pointer-capture drag-position tracking.
   `createPointerDragController` in `players-shared/ui` covers the shared position
   math; `tool-line-reader`'s separate resize handling stays where it is.
-  
+
   **Custom-element registration.** `pie-print` bypassed its own package's guarded
   registry and called Lit's `@customElement` decorator directly, which throws an
   uncaught `NotSupportedError` on double-bundling where every other player
@@ -1317,7 +1345,7 @@
   one implementation, which incidentally fixes a latent bug where an
   already-registered tag not tracked locally hit a doomed wrapped-subclass retry
   instead of short-circuiting.
-  
+
   **Everything else.** `coerceBooleanLike` had three different, disagreeing
   implementations across `section-player` and `assessment-player` for the same
   attribute-coercion job; unified in `players-shared`. `sanitize-item-markup` and
@@ -1502,7 +1530,6 @@
 
   Scoping now walks the stylesheet brace-by-brace, in a new `scopeStylesheetCss` export from
   `@pie-players/pie-players-shared`:
-
   - `@media`, `@supports`, `@container`, `@layer` and `@scope` keep their prelude and have
     their inner rules scoped, recursively.
   - `@font-face`, `@keyframes` (including vendor-prefixed), `@page`, `@property` and
@@ -1823,7 +1850,6 @@
 ### Patch Changes
 
 - 698aa82: Add `focusFirst()` to `pie-item-player` and nest it after section navigation focuses the current item card.
-
   - Export `queryFirstFocusableDeep`, `focusFirstFocusableInElement`, `isProgrammaticFocusTarget`, and `FOCUSABLE_SELECTOR` from `@pie-players/pie-players-shared` (deep traversal into **open** shadow roots; same selector basis as the focus trap).
   - `pie-item-player.focusFirst()` moves focus to the first visible interactive control inside the item.
   - Section player scaffold calls `focusFirst()` after programmatic focus lands on an item card (`start-of-content` without passage, and `current-item`).

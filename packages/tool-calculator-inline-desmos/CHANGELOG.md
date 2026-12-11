@@ -1,5 +1,39 @@
 # @pie-players/pie-tool-calculator-inline
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 3081d90: `--pie-tool-trigger-background` sets the resting fill of every tool button: the section, passage and item toolbars, the inline read-aloud, calculator and answer-eliminator triggers, and the NDS icon buttons the players render under `nds-icons`. It inherits, so one declaration on the player element reaches the section toolbar, which the player renders inside its own shadow root where no host selector reaches. Until now an NDS button's fill followed only `--pie-background-dark`, the token the section player also paints its backdrop from, so a host clearing that backdrop cleared the section toolbar's button fills with it. Unset, every button keeps the fill it has today.
+- Updated dependencies [268468c]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [44b7249]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [801fb61]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [2c47ede]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- Updated dependencies [effc992]
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [7a1a629]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.13
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
@@ -35,9 +69,9 @@
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 - Updated dependencies [e566569]
 - Updated dependencies [022bb44]
@@ -93,7 +127,7 @@
   and debugger custom elements, sharing their inputs with the current Svelte components.
   Properties remain optional until mount. The calculator wrapper re-exports the
   provider-neutral calculator element interface.
-  
+
   Existing tags, inputs, runtime exports and filenames stay the same. Hosts can import
   the native types and use document.createElement/querySelector without requiring
   Svelte declarations or casting to copied interfaces.
@@ -316,7 +350,7 @@
   `@pie-players/pie-item-player`, so a page with both players defines one
   `pie-item-player` and fetches one MathJax module. The toolkit's `sideEffects`
   lists only its custom elements.
-  
+
   The section player's `./contracts/*` and `./policies` subpaths register no
   element and import in Node. Each exports only its own module's names, so import
   anything else from the package root. `pie-players-shared` drops
@@ -332,7 +366,7 @@
 - 598ac56: Published type declarations no longer import `svelte`, which a host without
   Svelte cannot resolve: under `skipLibCheck: false` its type-check failed with
   TS2307.
-  
+
   The section-player debugger and TTS settings panels, `tool-answer-eliminator`,
   the inline calculators and `tool-tts-inline` now declare nothing from their root
   entry, because importing one only registers its element. A TypeScript import of
@@ -488,7 +522,7 @@
   inline trigger, tests, documentation, and a section-player demo. Basic requests
   map to GeoGebra Scientific, while scientific and graphing use their matching
   embedded apps.
-  
+
   Move calculator lifecycle and UI into a provider-neutral shared package, keep
   vendor settings in their implementation packages, and select implementations
   through the same `provider.init`, `provider.runtime`, and `settings` schema.
@@ -496,7 +530,7 @@
   load and runtime `proxyEndpoint` initialization for existing clients. The
   packaged composition selects the GeoGebra element and lazy bundle from the same
   provider config used by the toolkit.
-  
+
   Document that PIE bundles only MIT-licensed adapter code, not either vendor
   application. Clarify the separate Desmos and GeoGebra license obligations,
   runtime credential boundary, attribution, and self-hosting restrictions.
@@ -523,15 +557,14 @@
 - 67f286c: Reword sixteen English interface strings that the i18n adoption deliberately
   carried over unchanged, and settle one naming rule for the nine toolbar tool
   buttons.
-  
+
   Adopting the interface locale held English byte-identical on purpose, so that a
   host who opted into nothing saw exactly the chrome they already had and no text
   change hid inside a refactor. That left a set of strings keyed but not fixed. This
   is that follow-up, and it is a text change with nothing else in it.
-  
+
   Most of them are accessible names, which is why they are worth the entry: a screen
   reader reads them aloud, and a host may be asserting the exact string.
-  
   - `tools.protractor.toolA11y` no longer ends "Current rotation displayed via
     Moveable.js". A learner does not need the name of the drag library, and the
     clause said nothing about how to use the tool. The keyboard instructions in
@@ -553,7 +586,7 @@
     already establishes it.
   - `debug.liveUpdatesDisconnected` and `debug.tts.applying` used three ASCII dots
     where `common.loading` uses an ellipsis. Now consistent.
-  
+
   One key pair is removed rather than reworded. `tools.ruler` carried three forms of
   each unit name because the pre-adoption code rendered three: Title Case on the
   button, lowercase in the announcement, and the raw `'inches' | 'cm'` state token in
@@ -561,9 +594,9 @@
   and "cm" for the other, in a string a screen reader speaks as two letters. The
   abbreviation pair is gone and both of those now interpolate the spelled-out
   in-sentence form, leaving two forms per unit instead of three.
-  
+
   ## Toolbar button accessible names
-  
+
   Every toolbar tool button is a toggle: the toolbar mirrors its active state onto
   the button as `aria-pressed`. Two of the nine names contradicted that by naming an
   action — "Open ruler tool" announced as "Open ruler tool, toggle button, pressed"
@@ -571,7 +604,7 @@
   screen reader renders as an unpredictable pause, and two of them collided outright:
   `tools.highlighter` and `tools.annotationToolbar` both resolved to "Highlight
   text" for different buttons.
-  
+
   All nine now follow one rule. The name contains the button's visible tooltip
   verbatim, per WCAG 2.5.3 Label in Name, and adds a comma-separated purpose clause
   only where the tooltip alone does not identify the tool — so "Ruler" and
@@ -580,11 +613,11 @@
   `tools.answerEliminator.buttonA11y` previously did not contain its own tooltip
   ("Strike Through") at all, which is the 2.5.3 failure rather than a style
   preference.
-  
+
   `tools.annotationToolbar.tooltip` changes from "Highlight" to "Annotate": two
-  toolbar buttons carrying the same *visible* label is a defect, and this tool also
+  toolbar buttons carrying the same _visible_ label is a defect, and this tool also
   underlines, removes and clears.
-  
+
   The calculator's name no longer swaps between "Open …" and "Close …" as it opens.
   Three unlocalized strings surfaced while making that change, all of them built by
   splicing a raw type token into an English template, and all of them rendered:
@@ -595,25 +628,25 @@
   provider implements — including `graphing`, which the inline element accepts from
   its host and which the old template rendered while the catalog had no key for it —
   and drops the six open/close keys the swap needed.
-  
+
   ## nl-NL
-  
+
   The rewordings above leave it alone: a translation was never obliged to reproduce
   an English flaw, and it already rendered the protractor's help without the
   Moveable.js clause. The button naming rule is not an English matter, so all nine
   Dutch `buttonA11y` values move with their English counterparts, and
   `tools.annotationToolbar.tooltip` becomes "Aantekenen" for the same reason it
   becomes "Annotate". Both catalogs stay complete.
-  
+
   ## Downstream impact
-  
+
   This is the only part of the interface-locale work that changes what a host
   renders with no `locale` supplied. Host A is the affected consumer — it drives
   live delivery with the toolbar placed — and Host R renders the same buttons.
   Neither asserts, styles, nor selects on any of the retired strings, so the
   exposure is screen-reader output only. See `docs/integrations/consumer-api-dependencies.md`.
 - 00b8a71: Localize player and tool chrome, with Dutch as the first complete locale.
-  
+
   A host sets one attribute — `locale="nl-NL"` on `pie-item-player` or a
   section-player layout element, or `runtime.locale`, which wins — and every string
   the suite renders itself follows it: toolbar labels, tool panels, player status
@@ -624,7 +657,7 @@
   rendered-string change reaches live delivery on a host's next install with no
   build signal on their side, so a host that opts into nothing must keep exactly
   the chrome it has.
-  
+
   Interface locale is the deployment's fact and no element can know it, so it travels
   as a composition context rather than through `model`: the toolkit publishes the
   resolved locale and one provider on its runtime context, and every capability
@@ -635,13 +668,13 @@
   component that finds no publisher falls back to an English-only default provider
   rather than rendering raw message keys, which is what keeps tools working in
   `print-player`, in Studio preview and in a bare harness.
-  
+
   Content language is untouched and remains a separate concern on a separate
   channel. QTI 3's implementation guide states the independence directly: a
   candidate may choose an interface language which may or may not also be the
   language of the content. Conflating the two is why classic PIE renders Spanish
   widget chrome for a Spanish item.
-  
+
   `@pie-players/pie-players-shared/i18n` is rebuilt around that. Catalogs are
   TypeScript modules keyed by full BCP-47 tag, replacing JSON keyed by bare
   language: the English catalog's shape now generates the `MessageKey` union, so a
@@ -657,19 +690,19 @@
   `withLocale()` for two players rendering different locales from one provider, and
   it no longer writes `lang`/`dir` to `document.documentElement`, which an embedded
   player has no business doing. Components stamp their own host instead.
-  
+
   The module split is what keeps this off the wire. `i18n/types` is type-only and
   erases; `i18n/provider` carries the 5 KB English catalog; the dynamic loader map
   lives in `i18n/catalogs`, which players import and tools do not. Since every
   player and tool `vite.config.ts` sets `external: []`, that boundary is the
   difference between one locale chunk and eighteen tool bundles each carrying a
   catalog they will never load.
-  
+
   `ToolRegistration` gains optional `nameKey` and `descriptionKey` beside the
   still-required `name` and `description`. The keys are supplied by
   `default-tool-loaders`, which owns the packaged capability set, and a
   host-authored registration with no keys renders its `name` verbatim.
-  
+
   The English catalog does enumerate a `tools.<capability>` namespace per packaged
   capability, so `default-tool-loaders` is not the only file naming them.
   `check:capability-neutrality` is unaffected: what it protects is core not
@@ -678,7 +711,7 @@
   catalog per capability would satisfy the letter of it and cost both the
   single-reference coverage check and the bundle boundary that keeps locale strings
   out of eighteen tool bundles.
-  
+
   English output is byte-identical. Every English catalog value reproduces the
   literal it replaced exactly, punctuation and inconsistencies included, because
   fixed lockstep patch-only versioning puts a reworded string into a host's live
@@ -690,7 +723,7 @@
   Case button label, the lowercase announcement and the raw state token in the
   accessible name. Improving any of these strings is a separate change with its own
   entry.
-  
+
   `en-US` and `nl-NL` are complete at 402 keys, and they are the only locales
   shipped. The pre-adoption `es`/`zh`/`ar` catalogs are deleted rather than
   re-keyed: 76 of their 142 keys named UI this codebase does not render — a
@@ -701,11 +734,11 @@
   them could load outside a bundler in any version through `0.3.67`; and nothing
   read them, here or in any consumer checkout. Machine-filling the gap would ship
   strings nobody has read, to learners.
-  
+
   `check:i18n-coverage` now runs in the pre-commit and CI gates: a locale declared
   complete must stay at 100%, a locale mid-translation can be listed as carried and
   is reported without gating, and either fails on a key English no longer defines.
-  
+
   The pre-adoption i18n layer is replaced rather than versioned alongside.
   `BUNDLED_TRANSLATIONS`, `loadTranslations`, `SimpleI18n.tn()` and two Svelte
   composables are gone. A grep of all three consumer checkouts finds no call site
@@ -714,19 +747,19 @@
   parallel implementation of the kind that produced `I18nService` as a copy of
   `SimpleI18n`.
 - 76003e2: Fold two pinned accents into the palette when a colour scheme asks for one.
-  
+
   The section player's selected passage/questions pill was a fixed `#1D7375` that no
   scheme could reach. Its own white-on-teal text is legible, but as the mark of which
   tab is selected the fill owes 1.4.11's 3:1 against the track, and it measured
   1.42:1 under Yellow on Navy, 2.26:1 under Light Gray on Dark Gray and 2.80:1 under
   Black on Violet.
-  
+
   The inline calculator's open-state trigger was worse, because there the pinned
   value was the ink: the fill already followed `--pie-primary` while the text stayed
   `white`. On the schemes whose primary is a pale yellow that pairing is about 1:1 —
   1.06:1 under Yellow on Blue, 1.07:1 under White on Black, 1.05:1 under Yellow on
   Navy — so the glyph vanished on three of the palettes chosen for legibility.
-  
+
   Both now use the `--pie-fixed-hue-collapse` mechanism the periodic table
   established: the pinned value is exact at 0%, which is every Base Theme, and at
   100%, which is every scheme, the fill resolves to `--pie-primary` and the ink to
@@ -735,7 +768,7 @@
   `--pie-background`, the same ratio separates the fill from what it sits on. Mixing
   rather than substituting keeps the ink clear of the light Base Theme's transparent
   `--pie-background`, where a substitution would render it invisible.
-  
+
   Two consequences worth knowing. The calculator's deeper hover fill collapses to
   `--pie-primary` rather than `--pie-primary-dark`, since that darker slot pairs
   with the page colour at 3.56:1 under Light Gray on Dark Gray; under a scheme the
@@ -743,7 +776,7 @@
   the host override hooks still win in both components, unchanged.
 - 27284f8: Re-register a tool with the coordinator when the coordinator instance changes,
   so stacking and visibility keep working after a runtime-context republish.
-  
+
   Six tools registered once and never again. The guard was a `$state` boolean
   flipped inside a tracked `$effect` — `if (coordinator && toolId && !registered)`
   — so the first coordinator to arrive won permanently. The coordinator does not
@@ -755,18 +788,18 @@
   Teardown had the mirror fault: it unregistered `toolId` from whichever
   coordinator happened to be current, which after a swap is not the one holding
   the registration.
-  
+
   Each of the six now tracks the coordinator and id it actually registered
   against, unregisters from that one before re-registering when either changes,
   and unregisters from it on destroy. The bookkeeping moved from `$state` to plain
   `let`, because a reactive write inside a tracked effect body is what AGENTS.md's
   Svelte Subscription Safety section rules out; the effect is now idempotent and
   compares stable identities rather than relying on a one-shot flag.
-  
+
   `pie-tool-answer-eliminator` already re-registered correctly and is unchanged in
   behaviour. Its bookkeeping moves to plain `let` for the same reason, so all
   seven tools now carry one pattern.
-  
+
   No public surface changes. A host that never republishes the runtime context
   sees exactly what it saw before.
 - Updated dependencies [2d8ce6a]

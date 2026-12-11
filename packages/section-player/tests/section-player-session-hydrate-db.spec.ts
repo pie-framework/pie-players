@@ -154,6 +154,18 @@ test.describe("session hydrate db flow", () => {
 	test("hydrates baseline, persists user updates, and resets in one click", async ({
 		page,
 	}) => {
+		// The page renders the section its server returns. The esm loader refuses
+		// an element version that is not exact, which fails the section whenever
+		// the server answers before the route's own copy has loaded.
+		const elementPolicyErrors: string[] = [];
+		page.on("console", (message) => {
+			if (
+				message.type() === "error" &&
+				message.text().includes("Element package policy")
+			) {
+				elementPolicyErrors.push(message.text());
+			}
+		});
 		const sectionPort = process.env.SECTION_DEMOS_PORT || "5300";
 		const baseUrl =
 			process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:${sectionPort}`;
@@ -280,5 +292,6 @@ test.describe("session hydrate db flow", () => {
 			sectionId: SECTION_PAGE_ONE,
 		});
 		expect(getSnapshotFingerprint(stableSnapshot)).toBe(baselineFingerprint);
+		expect(elementPolicyErrors).toEqual([]);
 	});
 });

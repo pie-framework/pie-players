@@ -645,9 +645,11 @@ cursor along the minor grid and Enter or Space applies the current mode at it.
 	}
 
 	/* Toolbar */
+	/* The bar is a raised surface and the tool labels are its text, the pair every theme
+	   certifies; the pressed tool inverts the page's own pair, the page colour on the ink. */
 	.pie-tool-graph__toolbar {
 		padding: 8px;
-		background: var(--pie-primary-light, #5a7fa3); /* Lighter teal-like color */
+		background: var(--pie-surface, #ebecf1);
 		display: flex;
 		gap: 16px;
 		align-items: center;
@@ -667,23 +669,27 @@ cursor along the minor grid and Enter or Space applies the current mode at it.
 		align-items: center;
 		gap: 4px;
 		padding: 8px 12px;
-		background: color-mix(in srgb, var(--pie-white, #fff) 20%, transparent);
+		background: transparent;
 		border: 2px solid transparent;
 		border-radius: 4px;
 		cursor: pointer;
-		color: var(--pie-white, #fff);
+		color: var(--pie-text, #222);
 		font-size: 12px;
 		transition: all 0.2s;
 	}
 
+	/* An outline, not a wash: a tint under the label drops it below 4.5:1 in some schemes. */
 	.pie-tool-graph__tool-button:hover {
-		background: color-mix(in srgb, var(--pie-white, #fff) 30%, transparent);
+		border-color: var(--pie-text, #222);
 	}
 
+	/* Not --pie-white on --pie-primary: themes certify that pair at 3:1, for a glyph, and
+	   this label is text. Under DaisyUI it is base-100 on primary, 3.9:1 in the demo's
+	   `light`. --pie-text on --pie-background holds 4.5:1 in every theme. */
 	.pie-tool-graph__tool-button.pie-tool-graph__tool-button--active {
-		background: var(--pie-background, #fff);
-		color: var(--pie-primary-dark, #2c3e50);
-		border-color: var(--pie-primary-dark, #2c3e50);
+		background: var(--pie-text, #222);
+		color: var(--pie-background, #fff);
+		border-color: var(--pie-text, #222);
 	}
 
 	.pie-tool-graph__tool-icon {
@@ -703,7 +709,7 @@ cursor along the minor grid and Enter or Space applies the current mode at it.
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		color: var(--pie-white, #fff);
+		color: var(--pie-text, #222);
 		font-size: 12px;
 		padding-left: 8px;
 	}

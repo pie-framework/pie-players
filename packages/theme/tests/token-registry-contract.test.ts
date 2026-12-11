@@ -36,6 +36,11 @@ const requiredNonCanonicalTokens = registry
 const expectedBaseTokens = [
 	...new Set([...canonicalDefaultTokens, ...requiredNonCanonicalTokens]),
 ].sort();
+const expectedBaseTokensFor = (baseTheme: "light" | "dark") =>
+	expectedBaseTokens.filter((name) => {
+		const entry = entriesByName.get(name);
+		return (entry?.baseThemes ?? ["light", "dark"]).includes(baseTheme);
+	});
 const lightBaseTokens = Object.keys(getBaseThemeVariables("light")).sort();
 const darkBaseTokens = Object.keys(getBaseThemeVariables("dark")).sort();
 
@@ -104,23 +109,23 @@ describe("PIE theme token registry contract", () => {
 	});
 
 	test("both Base Themes expose canonical defaults plus required accessibility hooks", () => {
-		expect(lightBaseTokens).toEqual(expectedBaseTokens);
-		expect(darkBaseTokens).toEqual(expectedBaseTokens);
+		expect(lightBaseTokens).toEqual(expectedBaseTokensFor("light"));
+		expect(darkBaseTokens).toEqual(expectedBaseTokensFor("dark"));
 	});
 
-	test("active canonical registry entries are backed by both Base Themes", () => {
-		const lightBaseSet = new Set(lightBaseTokens);
-		const darkBaseSet = new Set(darkBaseTokens);
+	test("active canonical registry entries are backed by the Base Themes that set them", () => {
+		const baseSets = {
+			light: new Set(lightBaseTokens),
+			dark: new Set(darkBaseTokens),
+		};
 
 		for (const entry of activeCanonicalEntries) {
-			expect(
-				lightBaseSet.has(entry.name),
-				`${entry.name} is active canonical but missing from the light Base Theme`,
-			).toBe(true);
-			expect(
-				darkBaseSet.has(entry.name),
-				`${entry.name} is active canonical but missing from the dark Base Theme`,
-			).toBe(true);
+			for (const baseTheme of ["light", "dark"] as const) {
+				expect(
+					baseSets[baseTheme].has(entry.name),
+					`${entry.name} disagrees with the ${baseTheme} Base Theme`,
+				).toBe((entry.baseThemes ?? ["light", "dark"]).includes(baseTheme));
+			}
 		}
 	});
 

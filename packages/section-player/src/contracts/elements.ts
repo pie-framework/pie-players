@@ -44,6 +44,13 @@ export interface SectionPlayerElementProps {
 	baseHeadingLevel?: number;
 	showToolbar?: boolean | string | null;
 	toolbarPosition?: string;
+	/**
+	 * Where item and passage cards lay out their own toolbars: `top`, a bar in
+	 * the card's header row (the default), or `right`, a rail along the card's
+	 * trailing edge that flips under a right-to-left direction. Other values
+	 * read as `top`.
+	 */
+	cardToolbarPosition?: string;
 	toolRegistry?: ToolRegistry | null;
 	sectionHostButtons?: ToolbarItem[];
 	itemHostButtons?: ToolbarItem[];
@@ -128,6 +135,12 @@ export interface PieSectionPlayerBaseElement extends HTMLElement, SectionPlayerB
 export interface SectionPlayerShellElementProps {
 	showToolbar?: boolean | string | null;
 	toolbarPosition?: string;
+	/**
+	 * Shows a `left` or `right` toolbar at the top, as the shell does by itself
+	 * at viewports up to 1100px wide. A layout sets it from its own narrow
+	 * breakpoint, so the toolbar keeps its node instead of being re-rendered.
+	 */
+	toolbarCollapsed?: boolean | string | null;
 	enabledTools?: string;
 	toolRegistry?: ToolRegistry | null;
 	sectionHostButtons?: ToolbarItem[];

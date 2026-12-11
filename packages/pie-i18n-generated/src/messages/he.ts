@@ -80,6 +80,7 @@ const he = {
 		itemsRegionA11y: "שאלות",
 		sectionToolsA11y: "כלי המקטע",
 		scrollDownA11y: "גלילה מטה",
+		scrollableContentA11y: "תוכן נגלל",
 		resizePanels: "שינוי גודל החלוניות",
 		resizePassagesAndItemsA11y: "שינוי גודל חלוניות הקטעים והשאלות",
 		resizeMediaRegion: "שינוי גודל אזור המדיה",
@@ -474,6 +475,9 @@ const he = {
 				pauseA11y: "השהיית הקריאה",
 				resumeA11y: "חידוש הקריאה",
 			},
+			spoken: {
+				answerBlank: "מקום ריק",
+			},
 		},
 		signLanguage: {
 			name: "שפת סימנים",
@@ -605,6 +609,9 @@ const he = {
 			inlineSpeedButtons: "לחצני מהירות משולבים",
 			resetToDefaults: "איפוס לברירות המחדל",
 			mathHighlighting: "הדגשת מתמטיקה",
+			answerBlanks: "מקומות ריקים לתשובה",
+			answerBlanksSay: "לומר „מקום ריק”",
+			answerBlanksPause: "השהיה בלבד",
 			checkingAvailability: "בודק זמינות…",
 			recheck: "בדיקה מחדש",
 			voice: "קול",

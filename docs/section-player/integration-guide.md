@@ -400,7 +400,13 @@ it.
 ```
 
 The color-scheme tool (`theme`) is the learner's control: it writes the
-learner's requested scheme to the nearest `<pie-theme>`. Attributes, provider
+learner's requested scheme to the nearest `<pie-theme>`, so the scheme reaches
+that element's tokens and leaves host markup that reads its own palette as it
+was. A host that recolors its whole page, header and buttons included, wraps the
+page in one `<pie-theme scope="document">`, drives `scheme` from its own
+switcher and leaves the tool out
+([Page-level color schemes](../theming/how-theming-works.md#page-level-color-schemes)).
+Attributes, provider
 adapters (DaisyUI is built in), registered custom schemes and the
 stylesheet-only path are in the
 [theme package README](../../packages/theme/README.md);

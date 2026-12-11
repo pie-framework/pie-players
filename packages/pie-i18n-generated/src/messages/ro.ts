@@ -79,6 +79,7 @@ const ro = {
 		itemsRegionA11y: "Itemi",
 		sectionToolsA11y: "Instrumentele secțiunii",
 		scrollDownA11y: "Derulează în jos",
+		scrollableContentA11y: "Conținut derulabil",
 		resizePanels: "Redimensionează panourile",
 		resizePassagesAndItemsA11y: "Redimensionează panourile cu texte și itemi",
 		resizeMediaRegion: "Redimensionează zona media",
@@ -486,6 +487,9 @@ const ro = {
 				pauseA11y: "Întrerupe citirea",
 				resumeA11y: "Reia citirea",
 			},
+			spoken: {
+				answerBlank: "spațiu liber",
+			},
 		},
 		signLanguage: {
 			name: "Limba semnelor",
@@ -622,6 +626,9 @@ const ro = {
 			inlineSpeedButtons: "Butoane de viteză inline",
 			resetToDefaults: "Resetează la valorile implicite",
 			mathHighlighting: "Evidențierea formulelor",
+			answerBlanks: "Spații pentru răspuns",
+			answerBlanksSay: "Spune „spațiu liber”",
+			answerBlanksPause: "Doar pauză",
 			checkingAvailability: "Se verifică disponibilitatea…",
 			recheck: "Verifică din nou",
 			voice: "Voce",

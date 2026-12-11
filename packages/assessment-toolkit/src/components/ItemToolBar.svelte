@@ -585,6 +585,10 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		return shellContext?.scopeElement || null;
 	}
 
+	const toolbarEdge = $derived(
+		position === 'top' || position === 'left' || position === 'right' ? position : 'bottom'
+	);
+
 	/** The context every registration renders with; tool ids crossing it are base ids. */
 	function createToolbarContext(): ToolbarContext {
 		const coordinator = effectiveToolCoordinator || null;
@@ -603,7 +607,8 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 			language: effectiveLanguage,
 			i18n: interfaceI18n,
 			ui: {
-				size
+				size,
+				position: toolbarEdge
 			},
 			getScopeElement: resolveScopeElement,
 			getGlobalElementId: resolveGlobalElementId,
@@ -2010,7 +2015,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				'--color-interactive-blue',
 				'var(--pie-calculator-button-color, var(--pie-button-color, var(--pie-text, #222)))'
 			);
-			shellEl.style.setProperty('--color-new-gray', 'var(--pie-background-dark, #f3f5f7)');
+			shellEl.style.setProperty('--color-new-gray', 'var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7))');
 			shellEl.style.setProperty('--color-primary-white', 'var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)))');
 			shellEl.style.setProperty('--color-primary-black', 'var(--pie-text, #000000)');
 			shellEl.style.setProperty(
@@ -2724,7 +2729,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		padding: 0.25rem;
 		border: 1px solid var(--pie-button-border, var(--pie-border, #ccc));
 		border-radius: 0.25rem;
-		background-color: var(--pie-button-bg, var(--pie-background, white));
+		background-color: var(--pie-tool-trigger-background, var(--pie-button-bg, var(--pie-background, white)));
 		color: var(--pie-button-color, var(--pie-text, #333));
 		cursor: pointer;
 		transition: all 0.15s ease;
@@ -2763,7 +2768,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		   design-system palette, which no PIE theme sets, so a tertiary button
 		   kept a #f3f5f7 pill on every page — and once the glyph followed the
 		   theme, a light glyph landed on that light pill. */
-		--color-new-gray: var(--pie-background-dark, #f3f5f7);
+		--color-new-gray: var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7));
 		--color-primary-white: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)));
 		--color-primary-black: var(--pie-text, #000000);
 		--color-focus-blue: var(--pie-button-focus-outline, #2b87ff);

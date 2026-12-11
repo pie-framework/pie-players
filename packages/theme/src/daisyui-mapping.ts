@@ -23,6 +23,8 @@ import {
 } from "./contrast.js";
 import {
 	getAnnotationHighlightFills,
+	getBaseThemeVariables,
+	getInvertedChoiceStates,
 	resolvePaletteColorScheme,
 } from "./theme-definitions.js";
 
@@ -88,15 +90,18 @@ export type DaisyMappingEntry =
 	| { token: string; kind: "state-fill"; from: DaisySlot }
 	/**
 	 * The light or the dark value, by the measured polarity of the slot. For the
-	 * fills PIE ships as a light and a dark set; unmeasured, the entry is left out
-	 * and the resolver picks the set.
+	 * values PIE ships as a light and a dark set; unmeasured, or measured to a
+	 * polarity with no value, the entry is left out and the resolver decides. With
+	 * `minimum`, the chosen value is then held to that ratio against the page the
+	 * way a `legible` entry is.
 	 */
 	| {
 			token: string;
 			kind: "polarity";
 			from: DaisySlot;
-			light: string;
-			dark: string;
+			light?: string;
+			dark?: string;
+			minimum?: number;
 	  };
 
 const legible = (token: string, from: DaisySlot): DaisyMappingEntry => ({
@@ -136,6 +141,29 @@ const highlightFill = (token: string): DaisyMappingEntry => ({
 	dark: getAnnotationHighlightFills("dark")[token],
 });
 
+/**
+ * A token both Base Themes set, taken from the one whose polarity matches the
+ * page. The light Base Theme writes these inline under every DaisyUI theme, so
+ * without an entry a dark DaisyUI page keeps values chosen for a white one.
+ */
+const basePair = (token: string, minimum: number): DaisyMappingEntry => ({
+	token,
+	kind: "polarity",
+	from: "base100",
+	light: getBaseThemeVariables("light")[token],
+	dark: getBaseThemeVariables("dark")[token],
+	minimum,
+});
+
+/** A choice state the light Base Theme leaves unset and a dark page paints. */
+const polarityState = (token: string): DaisyMappingEntry => ({
+	token,
+	kind: "polarity",
+	from: "base100",
+	light: getBaseThemeVariables("light")[token],
+	dark: getInvertedChoiceStates()[token],
+});
+
 /** The resolver's polarity rule, so the fills and `color-scheme` agree. */
 const polarityOf = (color: Srgb): "light" | "dark" | null =>
 	color.a < 1
@@ -151,6 +179,17 @@ export const DAISYUI_PIE_TOKEN_MAP: readonly DaisyMappingEntry[] = [
 	direct("--pie-dropdown-background", "base300"),
 	// Reuse the active-button tint so base-content stays legible on Valentine.
 	mix("--pie-surface", "base300", "base100", 70),
+	// The choice fills follow the button hover and active pair: base-200 under the
+	// pointer, and the same base-300 tint for the selected choice, both under the
+	// page's ink. The outlines are a scheme's ink on a dark page, as the tints
+	// sit 1.03:1 (`night`) off it, and on a light page the light Base Theme's
+	// none, which leaves an item's own stroke.
+	direct("--pie-choice-hover-bg", "base200"),
+	direct("--pie-choice-hover-color", "baseContent"),
+	mix("--pie-choice-selected-bg", "base300", "base100", 70),
+	direct("--pie-choice-selected-color", "baseContent"),
+	polarityState("--pie-choice-hover-outline"),
+	polarityState("--pie-choice-selected-outline"),
 	direct("--pie-text", "baseContent"),
 	direct("--pie-primary", "primary"),
 	mix("--pie-primary-light", "primary", "base100", 60),
@@ -194,6 +233,10 @@ export const DAISYUI_PIE_TOKEN_MAP: readonly DaisyMappingEntry[] = [
 	legible("--pie-missing-icon", "warning"),
 	direct("--pie-disabled", "base300"),
 	direct("--pie-disabled-secondary", "base200"),
+	// Muted rather than disabled-only: elements also paint ordinary secondary text
+	// with it. The dark Base Theme's #808080 is under 4.5:1 on nine of DaisyUI's
+	// fourteen dark pages (2.73:1 on `aqua`), so the minimum corrects those.
+	basePair("--pie-disabled-text", LEGIBLE_TEXT_MINIMUM),
 	mix("--pie-focus-checked", "primary", "base100", 20),
 	direct("--pie-focus-checked-border", "primary"),
 	direct("--pie-focus-unchecked", "base200"),
@@ -206,9 +249,16 @@ export const DAISYUI_PIE_TOKEN_MAP: readonly DaisyMappingEntry[] = [
 	// The annotation highlights keep base-content too. The light Base Theme's
 	// fills under `dracula`'s light ink measured 1.04:1.
 	...Object.keys(getAnnotationHighlightFills("light")).map(highlightFill),
+	// The underline is the only mark on annotated text, and the toolbar outline
+	// is drawn on the page colour. The light Base Theme's pair measured 1.63:1 and
+	// 2.13:1 on `dracula`; the dark one clears 3:1 on every dark DaisyUI page.
+	basePair("--pie-annotation-underline", LEGIBLE_NON_TEXT_MINIMUM),
+	basePair("--pie-tool-annotation-toolbar-border", LEGIBLE_NON_TEXT_MINIMUM),
 	direct("--pie-blue-grey-600", "base300"),
 	direct("--pie-blue-grey-900", "baseContent"),
-	direct("--pie-black", "neutralContent"),
+	// The ink, as every theme and scheme sets it. `neutral-content` is light on a light
+	// DaisyUI page, so shadows mixed from --pie-black rendered light there.
+	direct("--pie-black", "baseContent"),
 	direct("--pie-white", "base100"),
 	direct("--pie-button-bg", "base100"),
 	boundary("--pie-button-border", "base300"),
@@ -261,6 +311,15 @@ export function resolveDaisyPieVariables(args: {
 			const measured = measure?.(from);
 			const polarity = measured ? polarityOf(measured) : null;
 			value = polarity ? entry[polarity] : undefined;
+			if (value && entry.minimum !== undefined) {
+				value = legibleColorAgainst({
+					hue: value,
+					text: read("baseContent"),
+					background: read("base100"),
+					measure,
+					minimum: entry.minimum,
+				});
+			}
 		} else if (entry.kind === "state-fill") {
 			value = legibleStateFillAgainst({
 				fill: from,

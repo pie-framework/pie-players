@@ -85,6 +85,7 @@ const hmn = {
 		itemsRegionA11y: "Cov kev nug",
 		sectionToolsA11y: "Cov khoom siv ntawm feem",
 		scrollDownA11y: "Scroll mus qab",
+		scrollableContentA11y: "Cov ntsiab lus uas scroll tau",
 		resizePanels: "Hloov qhov loj ntawm cov panel",
 		resizePassagesAndItemsA11y: "Hloov qhov loj ntawm cov panel tsab xovntawv thiab kev nug",
 		resizeMediaRegion: "Hloov qhov loj ntawm qhov chaw media",
@@ -474,6 +475,9 @@ const hmn = {
 				pauseA11y: "Nres kev nyeem",
 				resumeA11y: "Rov nyeem",
 			},
+			spoken: {
+				answerBlank: "qhov khoob",
+			},
 		},
 		signLanguage: {
 			name: "Lus Tes",
@@ -610,6 +614,9 @@ const hmn = {
 			inlineSpeedButtons: "Cov pob kev ceev nyob hauv kab",
 			resetToDefaults: "Rov teeb dua li qub",
 			mathHighlighting: "Kev ua xim xam zauv",
+			answerBlanks: "Qhov khoob teb",
+			answerBlanksSay: "Hais “qhov khoob”",
+			answerBlanksPause: "Nres xwb",
 			checkingAvailability: "Tab tom kuaj muaj…",
 			recheck: "Kuaj dua",
 			voice: "Suab Hais",

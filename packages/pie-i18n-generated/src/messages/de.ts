@@ -83,6 +83,7 @@ const de = {
 		itemsRegionA11y: "Aufgaben",
 		sectionToolsA11y: "Hilfsmittel für diesen Abschnitt",
 		scrollDownA11y: "Nach unten scrollen",
+		scrollableContentA11y: "Scrollbarer Inhalt",
 		resizePanels: "Größe der Bereiche ändern",
 		resizePassagesAndItemsA11y:
 			"Größe der Bereiche für Texte und Aufgaben ändern",
@@ -511,6 +512,9 @@ const de = {
 				pauseA11y: "Vorlesen pausieren",
 				resumeA11y: "Vorlesen fortsetzen",
 			},
+			spoken: {
+				answerBlank: "Lücke",
+			},
 		},
 		signLanguage: {
 			name: "Gebärdensprache",
@@ -656,6 +660,9 @@ const de = {
 			inlineSpeedButtons: "Geschwindigkeitsschaltflächen inline",
 			resetToDefaults: "Auf Standardwerte zurücksetzen",
 			mathHighlighting: "Formelhervorhebung",
+			answerBlanks: "Antwortlücken",
+			answerBlanksSay: "„Lücke“ sagen",
+			answerBlanksPause: "Nur Pause",
 			checkingAvailability: "Verfügbarkeit wird geprüft…",
 			recheck: "Erneut prüfen",
 			voice: "Stimme",

@@ -1,7 +1,7 @@
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { compile } from "svelte/compiler";
@@ -56,8 +56,22 @@ beforeAll(async () => {
 		<span data-flag={String(flag)} data-fallback-on={String(fallbackOn)} data-label={label}></span>`,
 		{ customElement: true, filename: "Sample.svelte" },
 	);
-	const resolved = (specifier: string) =>
-		pathToFileURL(Bun.resolveSync(specifier, import.meta.dir)).href;
+	// Resolve through the `browser` export condition, as a browser bundler
+	// would: since 5.60 `svelte/internal/init-operations` maps to a server
+	// no-op by default, and the component then never renders.
+	const sveltePackageJson = Bun.resolveSync(
+		"svelte/package.json",
+		import.meta.dir,
+	);
+	const svelteExports: Record<string, string | Record<string, string>> =
+		JSON.parse(readFileSync(sveltePackageJson, "utf8")).exports;
+	const resolved = (specifier: string) => {
+		const entry = svelteExports[`./${specifier.slice("svelte/".length)}`];
+		const target =
+			typeof entry === "string" ? entry : (entry?.browser ?? entry?.default);
+		if (!target) throw new Error(`svelte does not export ${specifier}`);
+		return pathToFileURL(join(dirname(sveltePackageJson), target)).href;
+	};
 	const code = js.code
 		.replace(
 			/(["'])@pie-players\/pie-players-shared\/ui\/attribute-coercion\1/,
@@ -66,8 +80,9 @@ beforeAll(async () => {
 					.href,
 			),
 		)
-		.replace(/(["'])(svelte\/internal\/[\w-]+)\1/g, (_match, _quote, specifier) =>
-			JSON.stringify(resolved(specifier)),
+		.replace(
+			/(["'])(svelte\/internal\/[\w-]+)\1/g,
+			(_match, _quote, specifier) => JSON.stringify(resolved(specifier)),
 		);
 	const modulePath = join(moduleDir, "sample.js");
 	writeFileSync(modulePath, code);
@@ -102,9 +117,7 @@ describe("coerceBooleanAttributes", () => {
 	});
 
 	test("turns off a prop that defaults to true", async () => {
-		const { span, host } = await mount(
-			`<${TAG} fallback-on="false"></${TAG}>`,
-		);
+		const { span, host } = await mount(`<${TAG} fallback-on="false"></${TAG}>`);
 		expect(span.dataset.fallbackOn).toBe("false");
 		host.remove();
 	});

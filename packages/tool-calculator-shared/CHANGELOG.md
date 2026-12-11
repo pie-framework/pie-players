@@ -1,5 +1,42 @@
 # @pie-players/pie-tool-calculator-shared
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 43397dd: Surfaces that mean "page" read `--pie-background` in place of `--pie-white`: the section split-divider grip, the spinner and content loading scrims, the legacy table cell borders and the calculator backing, so a host that sets only `--pie-background` gets its page colour on them. The section scroll-hint fade ends in `--pie-background-dark`, the pane it sits over, and its fallback button takes the `--pie-button-*` pair. The graph tool's toolbar sits on `--pie-surface` with its labels in `--pie-text`, and the pressed tool is `--pie-background` on `--pie-text`, which holds 4.5:1 in every theme. The DaisyUI mapping takes `--pie-black` from `base-content`, so shadows mixed from it darken on a light DaisyUI page (PIE-1570).
+- 3081d90: `--pie-tool-trigger-background` sets the resting fill of every tool button: the section, passage and item toolbars, the inline read-aloud, calculator and answer-eliminator triggers, and the NDS icon buttons the players render under `nds-icons`. It inherits, so one declaration on the player element reaches the section toolbar, which the player renders inside its own shadow root where no host selector reaches. Until now an NDS button's fill followed only `--pie-background-dark`, the token the section player also paints its backdrop from, so a host clearing that backdrop cleared the section toolbar's button fills with it. Unset, every button keeps the fill it has today.
+- Updated dependencies [268468c]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [44b7249]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [801fb61]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [2c47ede]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/pie-calculator@1.0.0-beta.14
+
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- Updated dependencies [effc992]
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [7a1a629]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.13
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+  - @pie-players/pie-calculator@1.0.0-beta.13
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
@@ -33,7 +70,7 @@
   unselectable when the element re-renders its inputs. The NDS eliminator toggle
   and the NDS inline TTS trigger keep their accent when pressed, so
   `--pie-tool-trigger-active-color` no longer recolours either.
-  
+
   Strikethrough and cross draw SVG marks in the choice's container, over the
   content and outside its dim, so a strike keeps its full colour and reaches
   images and MathJax output, and the content's markup stays as the element
@@ -49,7 +86,6 @@
   button background, and the calculator's and the eliminator's pressed glyphs
   default to `--pie-white`.
 - 66477a7: Toolbar buttons follow one appearance contract (PIE-986).
-  
   - Under `ndsIcons`, every packaged tool's toolbar button now renders as `<pie-nds-icon-button>`, not only the calculator's: `pie-default-tool-loaders` gives each built-in icon name a FontAwesome glyph, so the toolbar is no longer a mix of circular NDS buttons and square framework buttons. The protractor takes `compass-drafting`, since FontAwesome draws no protractor.
   - An open tool's NDS toolbar button is now visibly on. The `tertiary` variant painted on and off alike, so the open state reached assistive tech only (WCAG 1.4.1, 1.4.11); it now takes the fill and glyph the plain button's on state paints.
   - The toolbar's on state, plain and NDS, honours `--pie-tool-trigger-active-background`, `-color` and `-border-color`, the hooks the inline TTS and calculator triggers already honour, so a host styles every open tool with one set. Unset, it paints what it painted before. Hovering an open plain button no longer swaps its glyph to the off-state hover colour.
@@ -72,9 +108,9 @@
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 - Updated dependencies [e566569]
 - Updated dependencies [022bb44]
@@ -133,7 +169,7 @@
   and debugger custom elements, sharing their inputs with the current Svelte components.
   Properties remain optional until mount. The calculator wrapper re-exports the
   provider-neutral calculator element interface.
-  
+
   Existing tags, inputs, runtime exports and filenames stay the same. Hosts can import
   the native types and use document.createElement/querySelector without requiring
   Svelte declarations or casting to copied interfaces.
@@ -330,9 +366,9 @@
 ### Patch Changes
 
 - c6b509c: Each section-player input has one tier: `nds-icons`, `locale` and `tool-config-strictness` are layout attributes only, and `assessmentId`, `onFrameworkError`, `onStageChange`, `onLoadingComplete` and tool config are `runtime` keys only, so a host that sets `assessment-id` or a callback property on a layout element moves it into `runtime`. The toolkit's `pnp-enforcement` attribute is gone; set `tools.pnpEnforcement`. Layout elements drop `selectComposition`, `selectNavigation`, `selectReadiness` and the readiness-phase types; read `getSnapshot()` and listen for `pie-stage-change`. The section player's entries are the root, `./browser`, the splitpane component subpath, `./contracts/runtime-host-contract`, `./contracts/host-hooks`, `./policies` and `./item-section`; a host importing another component subpath imports the root. The layout-contract constants, `SECTION_PLAYER_PUBLIC_EVENTS`, `isPreloadEnabled` and `isTelemetryEnabled` are removed; read `resolveSectionPlayerPolicies(policies)`. The toolkit's `./runtime/engine` no longer exports `createReadinessDetail`, `resolveOnFrameworkError`, `DEFAULT_ASSESSMENT_ID` or `EffectiveRuntime`.
-  
+
   `ToolkitCoordinatorApi` drops `getServiceBundle`, `getInitStatus`, `isToolEnabled`, `registerToolContextResolver` and `setToolContextResolvers`, and the toolkit element drops `getServiceBundle()`; read the coordinator's service properties, `isReady()` and `getToolConfig()`, and pass resolvers as `runtime.toolContextResolvers`. A host-supplied coordinator must implement `onReadyChange`. `ToolkitInitStatus` and `ToolkitServiceBundle` are removed. `createEmptyPersonalNeedsProfile` moves to `@pie-players/pie-default-tool-loaders`, which drops `registerPackagedTools`, `registerDefaultToolModuleLoaders`, `PACKAGED_TOOL_ORDER`, `PACKAGED_TOOL_PLACEMENT`, `UNIVERSAL_SUPPORTS_PRESET` and the re-exported `ToolModuleLoader`. The policy source-tag types, `ToolPolicyEntry.sources` and `ToolPolicyDiagnostic.source` are removed; a decision's `rule` and a diagnostic's `details` carry attribution, and `"tts"` is no longer special-cased as a tool id. A profile's `prohibitedSupports` now outranks item and district requirements, so PNP precedence is one order: district block, `false` override, item restriction, prohibition, `true` override, item requirement, district requirement, profile support. `stimulusRefs` is removed from the shared types, and `toolConfigs` and `toolParameters` are object-valued records. `@pie-players/pie-tool-calculator-shared` drops its root entry; import `/calculator-element`. The PNP debugger and TTS settings panels dispatch `close` from the host element, without bubbling.
-  
+
   Text-to-speech names a server provider one way: `backend: "server"` with `serverProvider: "polly" | "google" | "custom"`, so a host setting `backend: "polly"` or `"google"` moves the name to `serverProvider`, and a string `provider` is rejected. Keys nested under `settings` are no longer read; move them, `mathSpeech` included, to the top level. `TextToSpeechToolProviderConfig` is closed and exported in place of `ToolConfig` and `TTSToolConfig`. `TTSFeature` and `ITTSProvider.supportsFeature` are removed; a custom provider deletes the method. `DEFAULT_TTS_SPEED_OPTIONS`, `normalizeTTSSpeedOptions`, `resolveRuntimeProvider`, `resolveTTSBackend`, `resolveTransportMode` and `BrowserVoiceTraits` leave `./tools/registration`. `TtsServiceApi.onStateChange(callback)` returns its unsubscribe function and `offStateChange` is removed, and `bindTtsAudioHandoff` drops `listenerId`. A custom highlight coordinator implements `highlightTTSWordElement` and `highlightTTSSentenceElements`; `clearAll` leaves the interface. `TTSService.initialize` rejects when its provider fails to start, and the coordinator owns the browser fallback, reported as `pie-tool-init-fallback`. `<pie-tool-tts-inline>` defaults `layoutMode` to `left-aligned`, and reads `--pie-button-border` and `--pie-button-hover-bg` in place of `--pie-button-border-color` and `--pie-button-hover-background-color`. The annotation toolbar offers read-aloud only when a toolbar hosts `textToSpeech`. `--pie-background-light` leaves the theme token registry, the assessment player's navigation reads `--pie-background` in its place, and the dictionary and picture-dictionary panels read `--pie-secondary-background`. `PieThemeTokenScope` drops `"unsupported"` and `PieThemeTokenStatus` drops `"intentional-gap"`, which no entry uses.
 - 240f300: `<pie-item-shell>` is removed. Section-player item cards render `<pie-item-scope>`, the toolkit's item element, which now takes `region-policy`; `data-pie-shell-root="item"` and the card's classes are unchanged, so a host selecting the tag selects `pie-item-scope` instead. The theme's font-size rules scale `pie-item-scope`, around a host's own item player too.
 - 57a8d50: `updateToolConfig` replaces the tool's provider even when the provider id stays the same, so a new `provider.init` or `provider.runtime.authFetcher` takes effect; an open calculator remounts on the new provider. After a text-to-speech reconfigure the next speak starts the reconfigured provider, also under `lazyInit`. Registering a provider under an id that is already registered now replaces it.
@@ -419,7 +455,7 @@
   `@pie-players/pie-item-player`, so a page with both players defines one
   `pie-item-player` and fetches one MathJax module. The toolkit's `sideEffects`
   lists only its custom elements.
-  
+
   The section player's `./contracts/*` and `./policies` subpaths register no
   element and import in Node. Each exports only its own module's names, so import
   anything else from the package root. `pie-players-shared` drops
@@ -435,7 +471,7 @@
 - 598ac56: Published type declarations no longer import `svelte`, which a host without
   Svelte cannot resolve: under `skipLibCheck: false` its type-check failed with
   TS2307.
-  
+
   The section-player debugger and TTS settings panels, `tool-answer-eliminator`,
   the inline calculators and `tool-tts-inline` now declare nothing from their root
   entry, because importing one only registers its element. A TypeScript import of
@@ -576,18 +612,18 @@
 ### Patch Changes
 
 - 3017425: Fill the inline calculator trigger from the button tokens, so it is opaque under the base light theme.
-  
+
   `--pie-background` is the page token, which a host may point at its own backdrop, and the base light theme shipped it as `rgba(255,255,255,0)` until the change described in `theme-light-base-background-opaque`. The trigger filled itself from that token, so it rendered transparent with `--pie-text` ink over whatever the host had painted, and the package could make no contrast guarantee. All three inline calculator packages render this shared component, so the transparent trigger shipped in `pie-tool-calculator-inline-cortex`, `-desmos` and `-geogebra` alike.
-  
+
   The resting fill now resolves `--pie-button-background-color` then `--pie-button-bg` then `--pie-white`; hover resolves `--pie-button-hover-background-color` then `--pie-button-hover-bg` then `--pie-secondary-background`. Both canonical tokens are required in each base theme and in all ten colour schemes, so nothing behind them fires under a theme. Every scheme sets `--pie-button-bg` and `--pie-background` to the same page colour, so only the two base themes change: the light base gains an opaque fill, and the dark base gains a visible hover step where the previous pairing was near-flat.
-  
+
   Hosts that set `--pie-background` to give this trigger a fill, including as a workaround for the transparent button, will find that override no longer reaches it. Set `--pie-button-bg`, or `--pie-button-background-color` for this control alone. A host that wants a transparent trigger must now say so explicitly.
-  
+
   One recorded consumer maps `--pie-background` onto its own palette; that mapping no longer reaches this button's fill. The same host already sets `--pie-button-bg` and `--pie-button-background-color` in the same rule, so its rendered result is unchanged.
 - f24e425: Make the Cortex calculator read and behave like a calculator: a display with a
   running tape, a keypad this package owns, and a layout that responds to its tool
   panel rather than to the window.
-  
+
   The layout is now the calculator's own container, not the viewport. The package's
   only size rules were `@media (max-width: 48rem)` and `@media (max-width: 20rem)`,
   and the shipped tool panel is 380px wide inside a viewport that is typically
@@ -596,7 +632,7 @@
   which sets `overflow-x: hidden`, clipped the right 229px including most of the
   plot, while the view stacked 1032px of content into 372px. Both are container
   queries now, and an e2e test asserts every mode fits its panel in both axes.
-  
+
   Basic and scientific gain a keypad; scientific had shipped with no scientific keys
   reachable without typing LaTeX. It is this package's keypad — real buttons with
   localized names, one tab stop with arrow-key movement, keys gated on
@@ -607,7 +643,7 @@
   and cannot be opened or operated by keyboard or switch access at all; under the
   previous `"auto"` policy it also auto-showed on any touch-capable device, landing
   across the bottom of the assessment instead of inside the tool panel.
-  
+
   Host theming now reaches the tool. Every colour resolves as
   `var(--pie-x, var(--cortex-x))` instead of being declared on the calculator
   element, where it overrode whatever an ancestor set — which silently defeated all
@@ -617,16 +653,15 @@
   and take `--pie-white` and `--pie-background-dark` with
   `--pie-calculator-surface{,-raised}` as host hooks. Controls gain hover and active
   states, which the package had none of.
-  
+
   Fixes a dark-theme contrast failure in the plot: JSXGraph was initialised with bare
   `axis: true` / `grid: true`, so it used its light defaults in every theme and put
   black tick labels on a `#1f2937` surface at 1.43:1 with axes at about 2.2:1. Axes,
   tick labels and grid are themed from the resolved tokens and re-applied when
   `theme: "auto"` follows the OS. The plot div is `aria-hidden`, so axe cannot see
   inside it and the contrast is asserted directly.
-  
+
   Also fixed, each found while restructuring:
-  
   - Backspace string-sliced LaTeX, turning `\pi` into `\p` and `\sqrt{2}` into
     `\sqrt{2}` before handing it back to MathLive. It now deletes a token.
   - A failed calculation left the previous answer on screen next to the `role="alert"`
@@ -652,7 +687,7 @@
   - The e2e contrast helper discarded alpha, so it would have scored a transparent
     surface as passing. It now rejects one, and the axe scan runs both themes rather
     than light only.
-  
+
   The tool shell grows to fit a keypad — 420px of height was chosen when this
   calculator was a text field and three buttons — and graphing gets the width its
   rail and plot both want. `tool-calculator-shared` stops painting a hardcoded white
@@ -661,7 +696,7 @@
   inline trigger, tests, documentation, and a section-player demo. Basic requests
   map to GeoGebra Scientific, while scientific and graphing use their matching
   embedded apps.
-  
+
   Move calculator lifecycle and UI into a provider-neutral shared package, keep
   vendor settings in their implementation packages, and select implementations
   through the same `provider.init`, `provider.runtime`, and `settings` schema.
@@ -669,7 +704,7 @@
   load and runtime `proxyEndpoint` initialization for existing clients. The
   packaged composition selects the GeoGebra element and lazy bundle from the same
   provider config used by the toolkit.
-  
+
   Document that PIE bundles only MIT-licensed adapter code, not either vendor
   application. Clarify the separate Desmos and GeoGebra license obligations,
   runtime credential boundary, attribution, and self-hosting restrictions.
@@ -679,7 +714,7 @@
   wrappers, package-owned isolated mode demos, typed English/Dutch localization
   with host message overrides and RTL support, canonical theme-token consumption,
   themeable graph series, and opt-in default-tool-loader composition.
-  
+
   Move registration of the generic `pie-tool-calculator` element into the shared,
   provider-neutral package while retaining the Desmos compatibility entry and
   Desmos as the default provider.

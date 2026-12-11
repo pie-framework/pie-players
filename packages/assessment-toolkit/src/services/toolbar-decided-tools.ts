@@ -1,5 +1,5 @@
 import type { ToolPolicyDecision } from "../policy/core/decision-types.js";
-import { structurallyEqual } from "../utils/structural-equality.js";
+import { structurallyEqual } from "@pie-players/pie-players-shared/object";
 
 /** What a toolbar renders from in a policy decision, per visible tool. */
 export interface DecidedToolbarTool {

@@ -79,6 +79,7 @@ const uk = {
 		itemsRegionA11y: "Завдання",
 		sectionToolsA11y: "Інструменти розділу",
 		scrollDownA11y: "Прокрутіть вниз",
+		scrollableContentA11y: "Прокручуваний вміст",
 		resizePanels: "Змінити розмір панелей",
 		resizePassagesAndItemsA11y: "Змінити розмір панелей текстів і завдань",
 		resizeMediaRegion: "Змінити розмір області медіа",
@@ -484,6 +485,9 @@ const uk = {
 				pauseA11y: "Призупинити читання",
 				resumeA11y: "Відновити читання",
 			},
+			spoken: {
+				answerBlank: "пропуск",
+			},
 		},
 		signLanguage: {
 			name: "Жестова мова",
@@ -620,6 +624,9 @@ const uk = {
 			inlineSpeedButtons: "Вбудовані кнопки швидкості",
 			resetToDefaults: "Скинути до типових значень",
 			mathHighlighting: "Виділення формул",
+			answerBlanks: "Пропуски для відповіді",
+			answerBlanksSay: "Казати «пропуск»",
+			answerBlanksPause: "Лише пауза",
 			checkingAvailability: "Перевірка доступності…",
 			recheck: "Перевірити ще раз",
 			voice: "Голос",

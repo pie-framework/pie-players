@@ -84,6 +84,7 @@ const lo = {
 		itemsRegionA11y: "ຄຳຖາມ",
 		sectionToolsA11y: "ເຄື່ອງມືຂອງພາກ",
 		scrollDownA11y: "ເລື່ອນລົງ",
+		scrollableContentA11y: "ເນື້ອໃນທີ່ເລື່ອນໄດ້",
 		resizePanels: "ປັບຂະໜາດແຜງ",
 		resizePassagesAndItemsA11y: "ປັບຂະໜາດແຜງບົດອ່ານ ແລະ ຄຳຖາມ",
 		resizeMediaRegion: "ປັບຂະໜາດພື້ນທີ່ສື່",
@@ -473,6 +474,9 @@ const lo = {
 				pauseA11y: "ຢຸດຊົ່ວຄາວ",
 				resumeA11y: "ອ່ານຕໍ່",
 			},
+			spoken: {
+				answerBlank: "ບ່ອນຫວ່າງ",
+			},
 		},
 		signLanguage: {
 			name: "ພາສາມື",
@@ -609,6 +613,9 @@ const lo = {
 			inlineSpeedButtons: "ປຸ່ມຄວາມໄວໃນແຖວ",
 			resetToDefaults: "ຕັ້ງໃໝ່ຕາມຄ່າເລີ່ມຕົ້ນ",
 			mathHighlighting: "ການເນັ້ນສີສູດ",
+			answerBlanks: "ບ່ອນຫວ່າງຄຳຕອບ",
+			answerBlanksSay: "ເວົ້າ “ບ່ອນຫວ່າງ”",
+			answerBlanksPause: "ຢຸດຊົ່ວຄາວເທົ່ານັ້ນ",
 			checkingAvailability: "ກຳລັງກວດກາຄວາມສາມາດໃຊ້…",
 			recheck: "ກວດກາໃໝ່",
 			voice: "ສຽງເວົ້າ",

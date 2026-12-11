@@ -6,7 +6,10 @@ import {
 	registerPieColorSchemes,
 	resolvePieTheme,
 } from "../src/color-schemes.js";
-import { getBaseThemeVariables } from "../src/theme-definitions.js";
+import {
+	diagnoseThemeContrast,
+	getBaseThemeVariables,
+} from "../src/theme-definitions.js";
 
 const activeReceipts: Array<{ unregister(): void }> = [];
 
@@ -69,6 +72,230 @@ describe("resolvePieTheme", () => {
 		expect(resolved.variables["--pie-primary"]).toBe("#123456");
 		expect(resolved.variables["--pie-background"]).toBe("#f6f7f8");
 		expect(resolved.diagnostics).toEqual([]);
+	});
+
+	test("fills a light custom scheme from the light Base Theme under either", () => {
+		// Filled from the dark Base Theme, this scheme's white page took dark
+		// buttons, white borders and a yellow primary, though its receipt was clean.
+		const receipt = register([
+			{
+				id: "district-blue-on-white",
+				variables: {
+					"--pie-text": "#0028a1",
+					"--pie-background": "#ffffff",
+					"--pie-blue-grey-300": "#75a2ff",
+				},
+			},
+		]);
+		const light = resolvePieTheme({ requestedScheme: "district-blue-on-white" });
+		const dark = resolvePieTheme({
+			baseTheme: "dark",
+			requestedScheme: "district-blue-on-white",
+		});
+
+		expect(receipt.diagnostics).toEqual([]);
+		expect(dark.variables).toEqual(light.variables);
+		expect(dark.diagnostics).toEqual([]);
+		expect(dark.colorScheme).toBe("light");
+		expect(dark.variables["--pie-annotation-underline-dark"]).toBe(
+			getBaseThemeVariables("light")["--pie-annotation-underline"],
+		);
+	});
+
+	test.each([
+		"oklch(100% 0 0)",
+		"hsl(0 0% 100%)",
+		"rgb(255 255 255)",
+		"ivory",
+		"lab(100 0 0)",
+		"color(display-p3 1 1 1)",
+		"white",
+		"WHITE",
+		"rgba(255, 255, 255)",
+		"rgba(255, 255, 255, 1)",
+		"rgb(255, 255, 255, 1)",
+		"rgb(255 255 255 / 100%)",
+		"hsla(0deg, 0%, 100%, 1)",
+		"#ffffffff",
+		"#ffff",
+	])(
+		"fills a light custom scheme written as %s from the light Base Theme",
+		(background) => {
+			const id = `district-page-${background.replace(/\W+/g, "-")}`;
+			const receipt = register([
+				{
+					id,
+					variables: {
+						"--pie-text": "#0028a1",
+						"--pie-background": background,
+						"--pie-blue-grey-300": "#75a2ff",
+					},
+				},
+			]);
+			const light = resolvePieTheme({ requestedScheme: id });
+			const dark = resolvePieTheme({ baseTheme: "dark", requestedScheme: id });
+
+			expect(receipt.diagnostics).toEqual([]);
+			expect(dark.variables).toEqual(light.variables);
+			expect(dark.colorScheme).toBe("light");
+		},
+	);
+
+	// Each authored form must measure exactly like its hex equivalent: the same
+	// receipt, the same polarity, and the same fill under either Base Theme.
+	test.each([
+		["rgba(241, 241, 241)", "#f1f1f1", "#0028a1", "#0028a1", "light"],
+		["rgba(241,241,241,1)", "#f1f1f1", "#0028a1", "#0028a1", "light"],
+		["whitesmoke", "#f5f5f5", "#0028a1", "#0028a1", "light"],
+		["yellow", "#ffff00", "#0028a1", "#0028a1", "light"],
+		["wheat", "#f5deb3", "tomato", "#ff6347", "light"],
+		["rgba(20, 20, 20)", "#141414", "#ffffff", "#ffffff", "dark"],
+		["rgb(17, 17, 17, 1)", "#111111", "rgba(255, 255, 255)", "#ffffff", "dark"],
+		["#000000", "#000000", "yellow", "#ffff00", "dark"],
+		["#000000", "#000000", "white", "#ffffff", "dark"],
+		["navy", "#000080", "rgba(255, 255, 255, 1)", "#ffffff", "dark"],
+	] as const)(
+		"measures a page of %s like %s (text %s)",
+		(background, backgroundHex, text, textHex, polarity) => {
+			const id = `authored-${background}-${text}`.replace(/\W+/g, "-");
+			const authored = register([
+				{
+					id,
+					variables: { "--pie-background": background, "--pie-text": text },
+				},
+			]);
+			const hex = register([
+				{
+					id: `${id}-hex`,
+					variables: {
+						"--pie-background": backgroundHex,
+						"--pie-text": textHex,
+					},
+				},
+			]);
+			const summary = (diagnostics: readonly { code: string }[]) =>
+				diagnostics.map(({ code, ...rest }) => ({
+					code,
+					message: (rest as { message?: string }).message,
+					token: (rest as { token?: string }).token,
+				}));
+
+			expect(summary(authored.diagnostics)).toEqual(summary(hex.diagnostics));
+			expect(authored.diagnostics.map((item) => item.code)).not.toContain(
+				"contrast-unmeasurable",
+			);
+			for (const baseTheme of ["light", "dark"] as const) {
+				const a = resolvePieTheme({ baseTheme, requestedScheme: id });
+				const b = resolvePieTheme({ baseTheme, requestedScheme: `${id}-hex` });
+				expect(a.colorScheme).toBe(polarity);
+				expect(b.colorScheme).toBe(polarity);
+				const {
+					"--pie-background": _a,
+					"--pie-text": _b,
+					...aRest
+				} = a.variables;
+				const {
+					"--pie-background": _c,
+					"--pie-text": _d,
+					...bRest
+				} = b.variables;
+				expect(aRest).toEqual(bRest);
+			}
+			const light = resolvePieTheme({ requestedScheme: id }).variables;
+			const dark = resolvePieTheme({
+				baseTheme: "dark",
+				requestedScheme: id,
+			}).variables;
+			if (polarity === "light") expect(dark).toEqual(light);
+		},
+	);
+
+	test.each([
+		["light", "rgba(17, 17, 17)", "#111111", "#ffffff"],
+		["light", "rgb(17, 17, 17, 1)", "#111111", "#ffffff"],
+		["light", "#000000", "#000000", "white"],
+		["dark", "white", "#ffffff", "#111111"],
+		["dark", "rgba(255, 255, 255)", "#ffffff", "#111111"],
+	] as const)(
+		"measures explicit host variables under the %s base: %s page like %s",
+		(baseTheme, background, backgroundHex, text) => {
+			const authored = resolvePieTheme({
+				baseTheme,
+				variables: { "--pie-background": background, "--pie-text": text },
+			});
+			const hex = resolvePieTheme({
+				baseTheme,
+				variables: { "--pie-background": backgroundHex, "--pie-text": text },
+			});
+			expect(authored.colorScheme).toBe(hex.colorScheme);
+			expect(authored.diagnostics).toEqual(hex.diagnostics);
+			expect(authored.diagnostics.map((item) => item.code)).not.toContain(
+				"contrast-unmeasurable",
+			);
+			expect(authored.variables["--pie-annotation-yellow-highlight"]).toBe(
+				hex.variables["--pie-annotation-yellow-highlight"],
+			);
+			const { "--pie-background": _a, ...aRest } = authored.variables;
+			const { "--pie-background": _b, ...bRest } = hex.variables;
+			expect(aRest).toEqual(bRest);
+		},
+	);
+
+	test.each([
+		"__proto__",
+		"constructor",
+		"toString",
+		"valueOf",
+		"hasOwnProperty",
+	])(
+		"rejects the unknown color() space %s without breaking the registry",
+		(space) => {
+			const id = `unknown-space-${space.replace(/\W+/g, "-")}`;
+			let receipt: ReturnType<typeof register> | undefined;
+			expect(() => {
+				receipt = register([
+					{
+						id,
+						variables: {
+							"--pie-background": `color(${space} 1 1 1)`,
+							"--pie-text": "#000000",
+						},
+					},
+				]);
+			}).not.toThrow();
+			expect(receipt?.acceptedSchemeIds).toEqual([id]);
+			expect(receipt?.diagnostics.map((item) => item.code)).toContain(
+				"contrast-unmeasurable",
+			);
+			expect(
+				listPieColorSchemes().schemes.find((scheme) => scheme.id === id)
+					?.preview.bg,
+			).toBe("#ffffff");
+			expect(resolvePieTheme({ requestedScheme: id }).status).toBe("custom");
+			expect(resolvePieTheme({ requestedScheme: id }).colorScheme).toBeNull();
+
+			const later = register([
+				{
+					id: `${id}-later`,
+					variables: { "--pie-background": "#ffffff", "--pie-text": "#000000" },
+				},
+			]);
+			expect(later.acceptedSchemeIds).toEqual([`${id}-later`]);
+			expect(
+				resolvePieTheme({ requestedScheme: "black-on-white" }).status,
+			).toBe("built-in");
+		},
+	);
+
+	test("fills a custom scheme without a measurable page from the selected Base Theme", () => {
+		register([{ id: "district-ink", variables: { "--pie-text": "#ffffff" } }]);
+		const dark = resolvePieTheme({
+			baseTheme: "dark",
+			requestedScheme: "district-ink",
+		});
+		expect(dark.variables["--pie-background"]).toBe(
+			getBaseThemeVariables("dark")["--pie-background"],
+		);
 	});
 
 	test("collapses fixed component hues under any scheme, built-in or custom", () => {
@@ -333,6 +560,37 @@ describe("annotation highlight fills", () => {
 		}
 	});
 
+	test("replace a palette's fills under a registered scheme, as a provider's", () => {
+		register([
+			{
+				id: "navy-without-fills",
+				variables: { "--pie-background": "#000033", "--pie-text": "#ffffff" },
+			},
+		]);
+		const yellow = "--pie-annotation-yellow-highlight";
+		const viaPalette = resolvePieTheme({
+			baseTheme: "light",
+			requestedScheme: "navy-without-fills",
+			palette: { [yellow]: "#fef4ca" },
+		});
+		const viaProvider = resolvePieTheme({
+			baseTheme: "light",
+			requestedScheme: "navy-without-fills",
+			providerVariables: { [yellow]: "#fef4ca" },
+		});
+		expect(viaPalette.variables[yellow]).toBe(dark[yellow]);
+		expect(viaPalette.variables[yellow]).toBe(viaProvider.variables[yellow]);
+		expect(
+			viaPalette.diagnostics.filter((item) => item.token === yellow),
+		).toEqual([]);
+
+		// The default scheme keeps the palette's fill, as it keeps a provider's.
+		expect(
+			resolvePieTheme({ baseTheme: "light", palette: { [yellow]: "#fef4ca" } })
+				.variables[yellow],
+		).toBe("#fef4ca");
+	});
+
 	test("keep fills an explicit variable or the provider sets", () => {
 		const resolved = resolvePieTheme({
 			baseTheme: "light",
@@ -350,6 +608,308 @@ describe("annotation highlight fills", () => {
 		);
 		expect(resolved.variables["--pie-annotation-yellow-highlight"]).toBe(
 			dark["--pie-annotation-yellow-highlight"],
+		);
+	});
+});
+
+describe("choice states", () => {
+	const HOVER = [
+		"--pie-choice-hover-bg",
+		"--pie-choice-hover-color",
+		"--pie-choice-hover-outline",
+	];
+	const SELECTED = [
+		"--pie-choice-selected-bg",
+		"--pie-choice-selected-color",
+		"--pie-choice-selected-outline",
+	];
+	const STATES = [...HOVER, ...SELECTED];
+	const INVERTED = {
+		"--pie-choice-hover-bg": "var(--pie-background)",
+		"--pie-choice-hover-color": "var(--pie-text)",
+		"--pie-choice-hover-outline": "var(--pie-text)",
+		"--pie-choice-selected-bg": "var(--pie-text)",
+		"--pie-choice-selected-color": "var(--pie-background)",
+		"--pie-choice-selected-outline": "var(--pie-text)",
+	};
+	const states = (variables: Readonly<Record<string, string>>) =>
+		Object.fromEntries(STATES.map((token) => [token, variables[token]]));
+	const choiceDiagnostics = (
+		diagnostics: readonly { token?: string }[],
+	) => diagnostics.filter((item) => item.token?.startsWith("--pie-choice-"));
+
+	test("are unset in the light Base Theme, leaving them to the host, the item and the element", () => {
+		const resolved = resolvePieTheme({ baseTheme: "light" });
+		for (const variables of [getBaseThemeVariables("light"), resolved.variables]) {
+			expect(STATES.filter((token) => token in variables)).toEqual([]);
+		}
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([]);
+	});
+
+	test("take the host's palette in the default scheme, and the scheme's own under any other", () => {
+		const palette = {
+			"--pie-choice-hover-bg": "#f2f2f2",
+			"--pie-choice-selected-bg": "#fcfcd3",
+		};
+		const plain = resolvePieTheme({ baseTheme: "light", palette });
+		expect(plain.variables["--pie-choice-hover-bg"]).toBe("#f2f2f2");
+		expect(plain.variables["--pie-choice-selected-bg"]).toBe("#fcfcd3");
+		expect(choiceDiagnostics(plain.diagnostics)).toEqual([]);
+
+		register([
+			{
+				id: "palette-custom",
+				variables: { "--pie-background": "#000000", "--pie-text": "#ffff00" },
+			},
+		]);
+		for (const requestedScheme of ["yellow-on-blue", "palette-custom"]) {
+			const resolved = resolvePieTheme({
+				baseTheme: "light",
+				palette,
+				requestedScheme,
+			});
+			expect(states(resolved.variables), requestedScheme).toEqual(INVERTED);
+		}
+	});
+
+	test("rank the palette above the provider and below explicit variables", () => {
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			providerVariables: {
+				"--pie-choice-hover-bg": "#e5e6e6",
+				"--pie-choice-selected-bg": "#d4d6d6",
+			},
+			palette: { "--pie-choice-hover-bg": "#f2f2f2" },
+			variables: { "--pie-choice-selected-bg": "#fcfcd3" },
+		});
+		expect(resolved.variables["--pie-choice-hover-bg"]).toBe("#f2f2f2");
+		expect(resolved.variables["--pie-choice-selected-bg"]).toBe("#fcfcd3");
+	});
+
+	test("measure a host's fill against the text the element paints when the palette sets no colour", () => {
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			palette: { "--pie-choice-selected-bg": "#333333" },
+		});
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([
+			expect.objectContaining({
+				code: "contrast-too-low",
+				token: "--pie-choice-selected-color",
+			}),
+		]);
+	});
+
+	// PIE-1664 AC3: under a Base Theme an item's authored state colours render as
+	// authored, and the elements read a set token ahead of them.
+	test("are unset in the dark Base Theme too, under its own polarity's palette as well", () => {
+		const dark = getBaseThemeVariables("dark");
+		const resolved = resolvePieTheme({ baseTheme: "dark" });
+		const darkProvider = resolvePieTheme({
+			baseTheme: "dark",
+			providerVariables: {
+				"--pie-background": "#282a36",
+				"--pie-text": "#f8f8f2",
+			},
+		});
+		for (const variables of [dark, resolved.variables, darkProvider.variables]) {
+			expect(STATES.filter((token) => token in variables)).toEqual([]);
+		}
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([]);
+
+		const palette = { "--pie-choice-selected-bg": "#fcfcd3" };
+		expect(
+			resolvePieTheme({ baseTheme: "dark", palette }).variables[
+				"--pie-choice-selected-bg"
+			],
+		).toBe("#fcfcd3");
+	});
+
+	test("invert in every built-in scheme, and hold there", () => {
+		for (const { id } of listPieColorSchemes().schemes) {
+			if (id === "default") continue;
+			const resolved = resolvePieTheme({ requestedScheme: id });
+			expect(states(resolved.variables), id).toEqual(INVERTED);
+			expect(choiceDiagnostics(resolved.diagnostics), id).toEqual([]);
+		}
+	});
+
+	test("follow a dark provider palette over the light Base Theme", () => {
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			providerVariables: {
+				"--pie-background": "#282a36",
+				"--pie-text": "#f8f8f2",
+			},
+		});
+		expect(states(resolved.variables)).toEqual(INVERTED);
+	});
+
+	// The dark Base Theme's recessed surface, which elements fill a hover with,
+	// would sit under a light palette's dark ink, so the states invert there.
+	test("invert under a light provider palette over the dark Base Theme", () => {
+		const resolved = resolvePieTheme({
+			baseTheme: "dark",
+			providerVariables: {
+				"--pie-background": "#ffffff",
+				"--pie-text": "#111111",
+			},
+		});
+		expect(states(resolved.variables)).toEqual(INVERTED);
+		expect(
+			choiceDiagnostics(diagnoseThemeContrast(resolved.variables)),
+		).toEqual([]);
+	});
+
+	test("invert in a registered scheme that sets none, over a provider's own", () => {
+		const receipt = register([
+			{
+				id: "light-without-choice-states",
+				variables: { "--pie-background": "#ffffff", "--pie-text": "#0028a1" },
+			},
+		]);
+		expect(choiceDiagnostics(receipt.diagnostics)).toEqual([]);
+
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			providerVariables: {
+				"--pie-choice-hover-bg": "#e5e6e6",
+				"--pie-choice-selected-bg": "#d4d6d6",
+			},
+			requestedScheme: "light-without-choice-states",
+		});
+		expect(states(resolved.variables)).toEqual(INVERTED);
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([]);
+	});
+
+	test("keep the states a registered scheme or a provider sets", () => {
+		register([
+			{
+				id: "outline-set",
+				variables: {
+					"--pie-text": "#ffff00",
+					"--pie-background": "#000000",
+					"--pie-choice-selected-outline": "#00ffff",
+				},
+			},
+		]);
+		expect(
+			resolvePieTheme({ requestedScheme: "outline-set" }).variables[
+				"--pie-choice-selected-outline"
+			],
+		).toBe("#00ffff");
+
+		const resolved = resolvePieTheme({
+			baseTheme: "light",
+			providerVariables: {
+				"--pie-background": "#282a36",
+				"--pie-text": "#f8f8f2",
+				"--pie-choice-selected-bg": "#44475a",
+				"--pie-choice-selected-color": "#f8f8f2",
+			},
+		});
+		expect(resolved.variables["--pie-choice-selected-bg"]).toBe("#44475a");
+		expect(resolved.variables["--pie-choice-selected-color"]).toBe("#f8f8f2");
+	});
+
+	test("let a host invert the hover through variables, under a scheme too", () => {
+		const invertedHover: Record<string, string> = {
+			"--pie-choice-hover-bg": "var(--pie-text)",
+			"--pie-choice-hover-color": "var(--pie-background)",
+			"--pie-choice-hover-outline": "transparent",
+		};
+		for (const requestedScheme of ["default", "yellow-on-blue"]) {
+			const resolved = resolvePieTheme({
+				requestedScheme,
+				variables: invertedHover,
+			});
+			for (const token of HOVER) {
+				expect(resolved.variables[token], token).toBe(invertedHover[token]);
+			}
+			expect(choiceDiagnostics(resolved.diagnostics), requestedScheme).toEqual(
+				[],
+			);
+		}
+	});
+
+	test("report a state whose fill does not hold its text", () => {
+		const resolved = resolvePieTheme({
+			variables: { "--pie-choice-selected-bg": "#333333" },
+		});
+		expect(choiceDiagnostics(resolved.diagnostics)).toEqual([
+			expect.objectContaining({
+				code: "contrast-too-low",
+				token: "--pie-choice-selected-color",
+			}),
+		]);
+	});
+
+	test("measure a new ink against the tints it takes by reference", () => {
+		const resolved = resolvePieTheme({
+			palette: {
+				"--pie-choice-hover-bg": "var(--pie-background-dark)",
+				"--pie-choice-selected-bg": "#e0e1e6",
+			},
+			variables: { "--pie-text": "#767676" },
+		});
+		expect(
+			choiceDiagnostics(resolved.diagnostics).map((item) => item.token),
+		).toEqual(["--pie-choice-hover-color", "--pie-choice-selected-color"]);
+	});
+
+	test("measure an outline against the page unless transparent", () => {
+		const base = getBaseThemeVariables("light");
+		for (const outline of [
+			"--pie-choice-hover-outline",
+			"--pie-choice-selected-outline",
+		]) {
+			const warnings = (value: string) =>
+				diagnoseThemeContrast({ ...base, [outline]: value }).filter(
+					(item) => item.token === outline,
+				);
+			expect(warnings("transparent"), outline).toEqual([]);
+			expect(warnings("#000000"), outline).toEqual([]);
+			expect(warnings("#eeeeee").map((item) => item.code), outline).toEqual([
+				"contrast-too-low",
+			]);
+		}
+
+		// An outline that takes the ink is measured with it, as the choice text is.
+		register([
+			{
+				id: "faint-ink",
+				variables: { "--pie-background": "#ffffff", "--pie-text": "#aaaaaa" },
+			},
+		]);
+		const faint = resolvePieTheme({ requestedScheme: "faint-ink" });
+		expect(faint.diagnostics.map((item) => item.token)).toEqual(
+			expect.arrayContaining([
+				"--pie-text",
+				"--pie-choice-hover-outline",
+				"--pie-choice-selected-outline",
+			]),
+		);
+
+		// A page one layer sets is measured against the outline another set.
+		register([
+			{
+				id: "outlined",
+				variables: {
+					"--pie-background": "#ffffff",
+					"--pie-text": "#000000",
+					"--pie-choice-hover-outline": "#000000",
+					"--pie-choice-selected-outline": "#000000",
+				},
+			},
+		]);
+		const repainted = resolvePieTheme({
+			requestedScheme: "outlined",
+			variables: { "--pie-background": "#111111", "--pie-text": "#ffffff" },
+		});
+		expect(repainted.diagnostics.map((item) => item.token)).toEqual(
+			expect.arrayContaining([
+				"--pie-choice-hover-outline",
+				"--pie-choice-selected-outline",
+			]),
 		);
 	});
 });

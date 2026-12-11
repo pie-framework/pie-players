@@ -1,16 +1,14 @@
 import type { ItemFeatureDecision } from "@pie-players/pie-context";
+import { isPlainRecord } from "@pie-players/pie-players-shared/object";
 import type { ConfigWithModels, ItemFeatureApplier } from "./item-features.js";
 
 type Model = Record<string, unknown>;
-
-const isPlainObject = (value: unknown): value is Model =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** A model's direct children that declare their own autoplay, as EBSR's parts do. */
 const declaringChildKeys = (model: Model): string[] =>
 	Object.keys(model).filter(
 		(key) =>
-			isPlainObject(model[key]) &&
+			isPlainRecord(model[key]) &&
 			Object.hasOwn(model[key] as Model, "autoplayAudioEnabled"),
 	);
 

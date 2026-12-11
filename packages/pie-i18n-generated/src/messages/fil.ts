@@ -83,6 +83,7 @@ const fil = {
 		itemsRegionA11y: "Mga Tanong",
 		sectionToolsA11y: "Mga kagamitan ng bahagi",
 		scrollDownA11y: "Mag-scroll pababa",
+		scrollableContentA11y: "Nilalamang maaaring i-scroll",
 		resizePanels: "Baguhin ang laki ng mga panel",
 		resizePassagesAndItemsA11y:
 			"Baguhin ang laki ng mga panel ng akda at tanong",
@@ -506,6 +507,9 @@ const fil = {
 				pauseA11y: "I-pause ang pagbasa",
 				resumeA11y: "Ipagpatuloy ang pagbasa",
 			},
+			spoken: {
+				answerBlank: "patlang",
+			},
 		},
 		signLanguage: {
 			name: "Wikang Senyas",
@@ -650,6 +654,9 @@ const fil = {
 			inlineSpeedButtons: "Inline na mga button ng bilis",
 			resetToDefaults: "I-reset sa mga default",
 			mathHighlighting: "Pag-highlight ng matematika",
+			answerBlanks: "Mga patlang ng sagot",
+			answerBlanksSay: "Sabihin ang “patlang”",
+			answerBlanksPause: "Huminto lamang",
 			checkingAvailability: "Sinusuri ang availability…",
 			recheck: "Suriin muli",
 			voice: "Boses",

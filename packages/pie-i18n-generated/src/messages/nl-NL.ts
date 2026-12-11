@@ -86,6 +86,7 @@ const nlNL = {
 		itemsRegionA11y: "Vragen",
 		sectionToolsA11y: "Hulpmiddelen voor dit onderdeel",
 		scrollDownA11y: "Omlaag scrollen",
+		scrollableContentA11y: "Scrollbare inhoud",
 		resizePanels: "Panelen verkleinen of vergroten",
 		resizePassagesAndItemsA11y:
 			"Panelen met teksten en vragen verkleinen of vergroten",
@@ -482,6 +483,9 @@ const nlNL = {
 				pauseA11y: "Voorlezen pauzeren",
 				resumeA11y: "Voorlezen hervatten",
 			},
+			spoken: {
+				answerBlank: "lege plek",
+			},
 		},
 		signLanguage: {
 			name: "Gebarentaal",
@@ -615,6 +619,9 @@ const nlNL = {
 			inlineSpeedButtons: "Snelheidsknoppen in de balk",
 			resetToDefaults: "Standaardwaarden herstellen",
 			mathHighlighting: "Formules markeren",
+			answerBlanks: "Invulplekken",
+			answerBlanksSay: "„lege plek” zeggen",
+			answerBlanksPause: "Alleen pauzeren",
 			checkingAvailability: "Beschikbaarheid controleren…",
 			recheck: "Opnieuw controleren",
 			voice: "Stem",

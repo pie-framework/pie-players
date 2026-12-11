@@ -94,6 +94,7 @@ const sv = {
 		itemsRegionA11y: "Uppgifter",
 		sectionToolsA11y: "Avsnittsverktyg",
 		scrollDownA11y: "Bläddra nedåt",
+		scrollableContentA11y: "Rullningsbart innehåll",
 		resizePanels: "Ändra storlek på panelerna",
 		resizePassagesAndItemsA11y:
 			"Ändra storlek på panelerna för texter och uppgifter",
@@ -474,6 +475,9 @@ const sv = {
 				pauseA11y: "Pausa uppläsningen",
 				resumeA11y: "Återuppta uppläsningen",
 			},
+			spoken: {
+				answerBlank: "lucka",
+			},
 		},
 		signLanguage: {
 			name: "Teckenspråk",
@@ -609,6 +613,9 @@ const sv = {
 			inlineSpeedButtons: "Infällda hastighetsknappar",
 			resetToDefaults: "Återställ till standardvärden",
 			mathHighlighting: "Matematikmarkering",
+			answerBlanks: "Svarsluckor",
+			answerBlanksSay: "Säg ”lucka”",
+			answerBlanksPause: "Bara paus",
 			checkingAvailability: "Kontrollerar tillgänglighet…",
 			recheck: "Kontrollera igen",
 			voice: "Röst",

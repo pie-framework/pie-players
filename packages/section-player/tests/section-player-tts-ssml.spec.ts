@@ -1,8 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { DAISYUI_THEME_CATALOG, listPieColorSchemes } from "@pie-players/pie-theme";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
+import { contrastRatio, resolveColors } from "../../../test-support/contrast";
 import { expectUsableTarget } from "../../../test-support/control-sizing";
+import {
+	forceBrowserTtsRuntime,
+	installFakeSpeech,
+	spokenTexts,
+	spokenUtterances,
+} from "../../../test-support/browser-speech";
 import { withBrowserZoom } from "../../../test-support/browser-zoom";
 import {
 	expectDemoChromeReady,
@@ -92,125 +99,12 @@ async function readSessionSnapshot(
 	return snapshot || {};
 }
 
-async function forceBrowserTtsRuntime(page: Page): Promise<void> {
-	const updatedViaDemoHandle = await page.evaluate(async () => {
-		const coordinator = (
-			window as unknown as { __pieDemoToolkitCoordinator?: any }
-		).__pieDemoToolkitCoordinator;
-		if (!coordinator?.updateToolConfig) return false;
-		coordinator.updateToolConfig("textToSpeech", {
-			enabled: true,
-			backend: "browser",
-			transportMode: "pie",
-			defaultVoice: undefined,
-		});
-		await coordinator?.ensureTTSReady?.();
-		return true;
-	});
-	if (updatedViaDemoHandle) return;
-
-	await page
-		.locator("pie-section-player-tools-session-debugger")
-		.evaluate(async (element) => {
-			const coordinator = (element as any).toolkitCoordinator;
-			if (!coordinator?.updateToolConfig) return;
-			coordinator.updateToolConfig("textToSpeech", {
-				enabled: true,
-				backend: "browser",
-				transportMode: "pie",
-			});
-			await coordinator?.ensureTTSReady?.();
-		});
-}
-
-// `utteranceMs` is how long each utterance "plays" before its onend fires. The
-// 4s default keeps playback running long enough for control assertions; pass a
-// small value when a test needs the whole (chunked) read to run to completion.
-async function suppressAudibleBrowserTts(
-	page: Page,
-	utteranceMs = 4000,
-): Promise<void> {
-	await page.addInitScript((playbackMs: number) => {
-		if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-		(
-			window as unknown as {
-				__pieTtsSpeaks: Array<{ text: string; rate: number }>;
-			}
-		).__pieTtsSpeaks = [];
-		const originalSynth = window.speechSynthesis;
-		let activeUtterance: SpeechSynthesisUtterance | null = null;
-		let playbackTimer: number | null = null;
-		let speaking = false;
-		let paused = false;
-		const clearPlayback = () => {
-			if (playbackTimer !== null) {
-				window.clearTimeout(playbackTimer);
-				playbackTimer = null;
-			}
-			activeUtterance = null;
-			speaking = false;
-			paused = false;
-		};
-		const dispatchSafe = (
-			callback: ((event: SpeechSynthesisEvent) => void) | null | undefined,
-		) => {
-			if (!callback) return;
-			callback(new Event("speech") as SpeechSynthesisEvent);
-		};
-		const fakeSynth: SpeechSynthesis = {
-			...originalSynth,
-			getVoices: () => originalSynth.getVoices(),
-			speak: (utterance: SpeechSynthesisUtterance) => {
-				clearPlayback();
-				activeUtterance = utterance;
-				(
-					window as unknown as {
-						__pieTtsSpeaks: Array<{ text: string; rate: number }>;
-					}
-				).__pieTtsSpeaks.push({
-					text: String(utterance.text || ""),
-					rate: Number(utterance.rate || 1),
-				});
-				speaking = true;
-				paused = false;
-				dispatchSafe(utterance.onstart);
-				// Keep "playing" long enough for control assertions, but remain silent.
-				playbackTimer = window.setTimeout(() => {
-					if (!activeUtterance) return;
-					dispatchSafe(activeUtterance.onend);
-					clearPlayback();
-				}, playbackMs);
-			},
-			cancel: () => {
-				if (activeUtterance) {
-					dispatchSafe(activeUtterance.onend);
-				}
-				clearPlayback();
-			},
-			pause: () => {
-				if (!speaking) return;
-				paused = true;
-			},
-			resume: () => {
-				if (!speaking) return;
-				paused = false;
-			},
-			get speaking() {
-				return speaking;
-			},
-			get paused() {
-				return paused;
-			},
-			get pending() {
-				return false;
-			},
-		};
-		Object.defineProperty(window, "speechSynthesis", {
-			configurable: true,
-			value: fakeSynth,
-		});
-	}, utteranceMs);
-}
+/**
+ * How long each fake utterance plays: long enough for control assertions while a
+ * read is under way. A test that needs the whole chunked read to finish passes a
+ * shorter one.
+ */
+const CONTROL_UTTERANCE_MS = 4_000;
 
 async function installHoldingServerAudio(page: Page): Promise<void> {
 	await page.addInitScript(() => {
@@ -256,19 +150,6 @@ async function installHoldingServerAudio(page: Page): Promise<void> {
 			value: FakeAudio,
 		});
 	});
-}
-
-async function readBrowserTtsSpeaks(
-	page: Page,
-): Promise<Array<{ text: string; rate: number }>> {
-	return await page.evaluate(
-		() =>
-			(
-				window as unknown as {
-					__pieTtsSpeaks?: Array<{ text: string; rate: number }>;
-				}
-			).__pieTtsSpeaks || [],
-	);
 }
 
 async function mockPollyVoicesAvailability(page: Page): Promise<void> {
@@ -364,7 +245,7 @@ test.describe("section player demo tts-ssml", () => {
 	for (const factor of [2, 4]) {
 		test(`keeps reading controls usable at ${factor * 100}% browser zoom`, async ({ baseURL }, testInfo) => {
 			await withBrowserZoom(baseURL!, testInfo, async (page, setZoom, capture) => {
-				await suppressAudibleBrowserTts(page, 30_000);
+				await installFakeSpeech(page, { utteranceMs: 30_000 });
 				await gotoDemo(page);
 				await forceBrowserTtsRuntime(page);
 				await setZoom(factor);
@@ -412,7 +293,7 @@ test.describe("section player demo tts-ssml", () => {
 			await page.addInitScript(() => {
 				Object.defineProperty(window, "outerWidth", { get: () => 1768 });
 			});
-			await suppressAudibleBrowserTts(page, 30_000);
+			await installFakeSpeech(page, { utteranceMs: 30_000 });
 			await page.setViewportSize({ width: 320, height: 800 });
 			await gotoDemo(page);
 			await forceBrowserTtsRuntime(page);
@@ -452,10 +333,8 @@ test.describe("section player demo tts-ssml", () => {
 			await expect(fast).toBeFocused();
 			await expect(fast).toHaveAttribute("aria-checked", "true");
 			await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-			const results = await new AxeBuilder({ page })
+			const results = await axeBuilder(page)
 				.include("pie-section-player-splitpane")
-				.withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-				.disableRules(mediaDisabledAxeRules())
 				.analyze();
 			await checkMedia(page, "pie-section-player-splitpane");
 			expect(results.violations.filter(v => !isKnownA11yBaselineDebt(v))).toEqual([]);
@@ -469,7 +348,7 @@ test.describe("section player demo tts-ssml", () => {
 	test("uses a region-scope TTS highlight resolver from inline TTS", async ({
 		page,
 	}) => {
-		await suppressAudibleBrowserTts(page);
+		await installFakeSpeech(page, { utteranceMs: CONTROL_UTTERANCE_MS });
 		await gotoDemo(page);
 		await openSessionPanel(page);
 		await forceBrowserTtsRuntime(page);
@@ -525,7 +404,7 @@ test.describe("section player demo tts-ssml", () => {
 	});
 
 	test("covers all four TTS layout modes end-to-end", async ({ page }) => {
-		await suppressAudibleBrowserTts(page);
+		await installFakeSpeech(page, { utteranceMs: CONTROL_UTTERANCE_MS });
 		await gotoDemo(page);
 		await openSessionPanel(page);
 		await forceBrowserTtsRuntime(page);
@@ -733,14 +612,14 @@ test.describe("section player demo tts-ssml", () => {
 				);
 			}
 			if (layout.mode === "expanding-row") {
-				const beforeSpeedSpeaks = await readBrowserTtsSpeaks(page);
+				const beforeSpeedSpeaks = await spokenUtterances(page);
 				await panel
 					.getByRole("radio", { name: /^(Fast speed|Speed 1\.25x)$/ })
 					.click();
 				await expect
-					.poll(async () => (await readBrowserTtsSpeaks(page)).length)
+					.poll(async () => (await spokenUtterances(page)).length)
 					.toBeGreaterThan(beforeSpeedSpeaks.length);
-				const afterSpeedSpeaks = await readBrowserTtsSpeaks(page);
+				const afterSpeedSpeaks = await spokenUtterances(page);
 				expect(afterSpeedSpeaks.at(-1)?.rate).toBe(1.25);
 			}
 			const triggerA11y = await firstInlineTts.evaluate((host) => {
@@ -787,7 +666,7 @@ test.describe("section player demo tts-ssml", () => {
 		page,
 	}) => {
 		test.setTimeout(120_000);
-		await suppressAudibleBrowserTts(page, 120_000);
+		await installFakeSpeech(page, { utteranceMs: 120_000 });
 		await page.setViewportSize({ width: 1320, height: 900 });
 		await gotoDemo(page);
 		await openSessionPanel(page);
@@ -853,73 +732,74 @@ test.describe("section player demo tts-ssml", () => {
 					requestAnimationFrame(() => requestAnimationFrame(resolve)),
 				);
 			}, palette);
-			const result = await panel.evaluate(async (element) => {
+			const painted = await panel.evaluate(async (element) => {
 				await Promise.all(
 					element
 						.getAnimations({ subtree: true })
 						.map((animation) => animation.finished.catch(() => undefined)),
 				);
-				const canvas = document.createElement("canvas");
-				canvas.width = canvas.height = 1;
-				const context = canvas.getContext("2d", { willReadFrequently: true });
-				if (!context) throw new Error("Canvas color parser unavailable");
-				const parse = (value: string) => {
-					context.clearRect(0, 0, 1, 1);
-					context.fillStyle = value;
-					context.fillRect(0, 0, 1, 1);
-					return [...context.getImageData(0, 0, 1, 1).data];
-				};
-				const ratio = (foreground: string, background: string) => {
-					const luminance = (value: string) => {
-						const [r, g, b] = parse(value)
-							.slice(0, 3)
-							.map((channel) => {
-								const v = channel / 255;
-								return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-							});
-						return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-					};
-					const a = luminance(foreground),
-						b = luminance(background);
-					return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-				};
-				const background = getComputedStyle(element).backgroundColor;
-				const pageBackground = getComputedStyle(element)
-					.getPropertyValue("--pie-background")
-					.trim();
-				const surface = getComputedStyle(element)
-					.getPropertyValue("--pie-surface")
-					.trim();
-				const controls = [
-					...element.querySelectorAll<HTMLElement>("button:not(:disabled)"),
-				].map((control) => {
-					const style = getComputedStyle(control);
-					const fill =
-						parse(style.backgroundColor)[3] === 0
-							? background
-							: style.backgroundColor;
-					const focused = control.matches(":focus-visible");
-					return {
-						name: control.getAttribute("aria-label"),
-						minimum: control.getAttribute("role") === "radio" ? 4.5 : 3,
-						ratio: ratio(style.color, fill),
-						focused,
-						outlineStyle: style.outlineStyle,
-						focusRatio: focused ? ratio(style.outlineColor, background) : null,
-						pageFocusRatio: focused ? ratio(style.outlineColor, pageBackground) : null,
-					};
-				});
+				const style = getComputedStyle(element);
 				return {
-					background,
-					surface,
-					followsSurface:
-						JSON.stringify(parse(background)) ===
-						JSON.stringify(parse(surface)),
-					controls,
+					background: style.backgroundColor,
+					pageBackground: style.getPropertyValue("--pie-background").trim(),
+					surface: style.getPropertyValue("--pie-surface").trim(),
+					controls: [
+						...element.querySelectorAll<HTMLElement>("button:not(:disabled)"),
+					].map((control) => {
+						const controlStyle = getComputedStyle(control);
+						return {
+							name: control.getAttribute("aria-label"),
+							minimum: control.getAttribute("role") === "radio" ? 4.5 : 3,
+							color: controlStyle.color,
+							fill: controlStyle.backgroundColor,
+							outline: controlStyle.outlineColor,
+							focused: control.matches(":focus-visible"),
+							outlineStyle: controlStyle.outlineStyle,
+						};
+					}),
 				};
 			});
+			expect(painted.surface, palette.id).not.toBe("");
+			const [background, pageBackground, surface] = await resolveColors(page, [
+				painted.background,
+				painted.pageBackground,
+				painted.surface,
+			]);
+			const controlColors = await resolveColors(
+				page,
+				painted.controls.flatMap((control) => [
+					control.color,
+					control.fill,
+					control.outline,
+				]),
+			);
+			const result = {
+				background: painted.background,
+				surface: painted.surface,
+				followsSurface: JSON.stringify(background) === JSON.stringify(surface),
+				controls: painted.controls.map((control, index) => {
+					const [ink, ownFill, outline] = controlColors.slice(
+						index * 3,
+						index * 3 + 3,
+					);
+					// A control with no fill of its own shows the panel through it.
+					const fill = ownFill.a === 0 ? background : ownFill;
+					return {
+						name: control.name,
+						minimum: control.minimum,
+						ratio: contrastRatio(ink, fill),
+						focused: control.focused,
+						outlineStyle: control.outlineStyle,
+						focusRatio: control.focused
+							? contrastRatio(outline, background)
+							: null,
+						pageFocusRatio: control.focused
+							? contrastRatio(outline, pageBackground)
+							: null,
+					};
+				}),
+			};
 			evidence.push({ id: palette.id, ...result });
-			expect(result.surface, palette.id).not.toBe("");
 			expect(result.followsSurface, palette.id).toBe(true);
 			expect(result.controls.length, palette.id).toBeGreaterThanOrEqual(4);
 			for (const control of result.controls) {
@@ -961,7 +841,7 @@ test.describe("section player demo tts-ssml", () => {
 	test("overlays left-aligned TTS controls over the header label with inline speed radios", async ({
 		page,
 	}) => {
-		await suppressAudibleBrowserTts(page);
+		await installFakeSpeech(page, { utteranceMs: CONTROL_UTTERANCE_MS });
 		await page.setViewportSize({ width: 1320, height: 900 });
 		await gotoDemo(page);
 		await openSessionPanel(page);
@@ -1125,7 +1005,7 @@ test.describe("section player demo tts-ssml", () => {
 	}) => {
 		// A short per-utterance duration lets the whole chunked read run out inside
 		// the test, driving the TTS service to IDLE exactly as a completed read does.
-		await suppressAudibleBrowserTts(page, 15);
+		await installFakeSpeech(page, { utteranceMs: 15 });
 		await page.setViewportSize({ width: 1320, height: 900 });
 		await gotoDemo(page);
 		await openSessionPanel(page);
@@ -1182,7 +1062,7 @@ test.describe("section player demo tts-ssml", () => {
 		page,
 	}) => {
 		// A long utterance keeps the read going while the seek controls are pressed.
-		await suppressAudibleBrowserTts(page, 30_000);
+		await installFakeSpeech(page, { utteranceMs: 30_000 });
 		await page.setViewportSize({ width: 1320, height: 900 });
 		await gotoDemo(page);
 		await openSessionPanel(page);
@@ -1204,12 +1084,7 @@ test.describe("section player demo tts-ssml", () => {
 
 		// Each seek restarts the read; the pressed control must stay enabled and
 		// focused through that restart so it can be pressed again.
-		const spokenCount = () =>
-			page.evaluate(
-				() =>
-					(window as unknown as { __pieTtsSpeaks: unknown[] }).__pieTtsSpeaks
-						.length,
-			);
+		const spokenCount = async () => (await spokenTexts(page)).length;
 		for (const [control, key] of [
 			[fastForward, "Enter"],
 			[fastForward, "Space"],
@@ -1233,7 +1108,7 @@ test.describe("section player demo tts-ssml", () => {
 		// and the card/boundary LEFT edge can no longer fit its natural width.
 		// This test forces that at a wide viewport (well above the fallback 839px
 		// media query) by narrowing the overlay boundary so that space is small.
-		await suppressAudibleBrowserTts(page);
+		await installFakeSpeech(page, { utteranceMs: CONTROL_UTTERANCE_MS });
 		await page.setViewportSize({ width: 1320, height: 900 });
 		await gotoDemo(page);
 		await openSessionPanel(page);
@@ -1395,7 +1270,7 @@ test.describe("section player demo tts-ssml", () => {
 		page,
 	}) => {
 		test.setTimeout(180_000);
-		await suppressAudibleBrowserTts(page);
+		await installFakeSpeech(page, { utteranceMs: CONTROL_UTTERANCE_MS });
 		await mockDesmosCalculatorScript(page);
 		await mockPollyVoicesAvailability(page);
 
@@ -1587,12 +1462,12 @@ test.describe("section player demo tts-ssml", () => {
 			await expect(labeledNormal).toHaveText("Normal");
 			await expect(labeledFast).toHaveText("Fast");
 			await expect(labeledNormal).toHaveAttribute("aria-checked", "true");
-			const beforeLabeledSpeedSpeaks = await readBrowserTtsSpeaks(page);
+			const beforeLabeledSpeedSpeaks = await spokenUtterances(page);
 			await labeledFast.click();
 			await expect
-				.poll(async () => (await readBrowserTtsSpeaks(page)).length)
+				.poll(async () => (await spokenUtterances(page)).length)
 				.toBeGreaterThan(beforeLabeledSpeedSpeaks.length);
-			const afterLabeledSpeedSpeaks = await readBrowserTtsSpeaks(page);
+			const afterLabeledSpeedSpeaks = await spokenUtterances(page);
 			expect(afterLabeledSpeedSpeaks.at(-1)?.rate).toBe(1.5);
 			await expect(labeledSlow).toHaveAttribute("aria-checked", "false");
 			await expect(labeledNormal).toHaveAttribute("aria-checked", "false");
@@ -2059,7 +1934,7 @@ test.describe("section player demo tts-ssml", () => {
 	test("applies ordered inline speed options and supports no speed buttons", async ({
 		page,
 	}) => {
-		await suppressAudibleBrowserTts(page);
+		await installFakeSpeech(page, { utteranceMs: CONTROL_UTTERANCE_MS });
 		await installHoldingServerAudio(page);
 		await gotoDemo(page);
 		await openSessionPanel(page);
@@ -2129,7 +2004,7 @@ test.describe("section player demo tts-ssml", () => {
 			.click();
 		await expect(passagePanel).toBeVisible();
 		await expect
-			.poll(async () => (await readBrowserTtsSpeaks(page)).at(-1)?.rate)
+			.poll(async () => (await spokenUtterances(page)).at(-1)?.rate)
 			.toBe(1);
 		await expect(
 			passagePanel.locator(".pie-tool-tts-inline__control--speed"),
@@ -2213,36 +2088,19 @@ test.describe("section player demo tts-ssml", () => {
 	test("clears preview word highlight after browser preview ends", async ({
 		page,
 	}) => {
-		await page.addInitScript(() => {
-			const synth: SpeechSynthesis = {
-				...window.speechSynthesis,
-				getVoices: () =>
-					[
-						{
-							name: "Preview Voice",
-							lang: "en-US",
-							default: true,
-							localService: true,
-							voiceURI: "preview-voice",
-						},
-					] as unknown as SpeechSynthesisVoice[],
-				speak: (utterance: SpeechSynthesisUtterance) => {
-					utterance.onstart?.(new Event("start") as SpeechSynthesisEvent);
-					window.setTimeout(() => {
-						const boundary = { name: "word", charIndex: 0 } as Event;
-						utterance.onboundary?.(boundary as SpeechSynthesisEvent);
-					}, 80);
-					window.setTimeout(() => {
-						const endEvent = new Event("end");
-						utterance.onend?.(endEvent as SpeechSynthesisEvent);
-					}, 220);
+		// One word boundary while the preview plays, then its end.
+		await installFakeSpeech(page, {
+			utteranceMs: 220,
+			wordBoundaryMs: 80,
+			voices: [
+				{
+					name: "Preview Voice",
+					lang: "en-US",
+					default: true,
+					localService: true,
+					voiceURI: "preview-voice",
 				},
-				cancel: () => {},
-			};
-			Object.defineProperty(window, "speechSynthesis", {
-				configurable: true,
-				value: synth,
-			});
+			],
 		});
 
 		await gotoDemo(page);
@@ -2275,8 +2133,7 @@ test.describe("section player demo tts-ssml", () => {
 		await gotoDemo(page);
 
 		// Baseline automated a11y scan (fail on serious / critical issues).
-		const axeResults = await new AxeBuilder({ page })
-			.disableRules(["region", ...mediaDisabledAxeRules()])
+		const axeResults = await axeBuilder(page, { disableRules: ["region"] })
 			// vite-error-overlay is the dev-server crash overlay — not product surface.
 			.exclude("vite-error-overlay")
 			.analyze();
@@ -2304,7 +2161,7 @@ test.describe("section player demo tts-ssml", () => {
 	test("keeps old toggle speed behavior scoped to the customization demo", async ({
 		page,
 	}) => {
-		await suppressAudibleBrowserTts(page);
+		await installFakeSpeech(page, { utteranceMs: CONTROL_UTTERANCE_MS });
 		await page.goto("/tts-toggle-speed?mode=candidate&layout=splitpane", {
 			waitUntil: "networkidle",
 		});
@@ -2342,21 +2199,21 @@ test.describe("section player demo tts-ssml", () => {
 		await expect(slow).toHaveAttribute("aria-pressed", "false");
 		await expect(fast).toHaveAttribute("aria-pressed", "false");
 
-		const beforeSlow = await readBrowserTtsSpeaks(page);
+		const beforeSlow = await spokenUtterances(page);
 		await slow.click();
 		await expect
-			.poll(async () => (await readBrowserTtsSpeaks(page)).length)
+			.poll(async () => (await spokenUtterances(page)).length)
 			.toBeGreaterThan(beforeSlow.length);
-		expect((await readBrowserTtsSpeaks(page)).at(-1)?.rate).toBeCloseTo(0.8, 2);
+		expect((await spokenUtterances(page)).at(-1)?.rate).toBeCloseTo(0.8, 2);
 		await expect(slow).toHaveAttribute("aria-pressed", "true");
 		await expect(fast).toHaveAttribute("aria-pressed", "false");
 
-		const beforeReset = await readBrowserTtsSpeaks(page);
+		const beforeReset = await spokenUtterances(page);
 		await slow.click();
 		await expect
-			.poll(async () => (await readBrowserTtsSpeaks(page)).length)
+			.poll(async () => (await spokenUtterances(page)).length)
 			.toBeGreaterThan(beforeReset.length);
-		expect((await readBrowserTtsSpeaks(page)).at(-1)?.rate).toBeCloseTo(1, 2);
+		expect((await spokenUtterances(page)).at(-1)?.rate).toBeCloseTo(1, 2);
 		await expect(slow).toHaveAttribute("aria-pressed", "false");
 		await expect(fast).toHaveAttribute("aria-pressed", "false");
 	});

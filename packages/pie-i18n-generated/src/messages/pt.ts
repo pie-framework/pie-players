@@ -92,6 +92,7 @@ const pt = {
 		itemsRegionA11y: "Perguntas",
 		sectionToolsA11y: "Ferramentas da seção",
 		scrollDownA11y: "Rolar para baixo",
+		scrollableContentA11y: "Conteúdo rolável",
 		resizePanels: "Redimensionar painéis",
 		resizePassagesAndItemsA11y:
 			"Redimensionar os painéis de textos e perguntas",
@@ -485,6 +486,9 @@ const pt = {
 				pauseA11y: "Pausar a leitura",
 				resumeA11y: "Retomar a leitura",
 			},
+			spoken: {
+				answerBlank: "lacuna",
+			},
 		},
 		signLanguage: {
 			name: "Língua de sinais",
@@ -625,6 +629,9 @@ const pt = {
 			inlineSpeedButtons: "Botões de velocidade embutidos",
 			resetToDefaults: "Restaurar os padrões",
 			mathHighlighting: "Realce de fórmulas",
+			answerBlanks: "Lacunas de resposta",
+			answerBlanksSay: "Dizer “lacuna”",
+			answerBlanksPause: "Apenas pausar",
 			checkingAvailability: "Verificando a disponibilidade…",
 			recheck: "Verificar novamente",
 			voice: "Voz",

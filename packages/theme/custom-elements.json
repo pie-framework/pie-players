@@ -7,7 +7,7 @@
 			"declarations": [
 				{
 					"kind": "class",
-					"description": "Themes PIE content by resolving the `--pie-*` tokens and writing them inline, with `data-theme`, `data-color-scheme` and `color-scheme`, on its target: itself under `scope=\"self\"`, `documentElement` under `scope=\"document\"`. Layers apply in order base theme, provider adapter output, registered color scheme, `variables`, then, while forced colours are active, the state tokens' system colours. The element re-resolves when forced colours turn on or off, when the OS color scheme changes under `theme=\"auto\"`, and when the provider registry or the scheme catalog changes. It renders nothing of its own and defaults to `display: contents`.",
+					"description": "Themes PIE content by resolving the `--pie-*` tokens and writing them inline, with `data-theme`, `data-color-scheme` and `color-scheme`, on its target: itself under `scope=\"self\"`, `documentElement` under `scope=\"document\"`. Layers apply in order base theme, provider adapter output, `palette`, registered color scheme, `variables`, then, while forced colours are active, the state tokens' system colours. The element re-resolves when forced colours turn on or off, when the OS color scheme changes under `theme=\"auto\"`, and when the provider registry or the scheme catalog changes. It renders nothing of its own and defaults to `display: contents`.",
 					"name": "PieThemeElement",
 					"tagName": "pie-theme",
 					"customElement": true,
@@ -32,11 +32,20 @@
 						},
 						{
 							"kind": "field",
+							"name": "palette",
+							"type": {
+								"text": "ThemeVariables"
+							},
+							"description": "The host's own palette, between the provider and the color scheme: a scheme replaces what it sets. `--*` keys with string or finite-number values, mirrored to the `palette` attribute as JSON.",
+							"attribute": "palette"
+						},
+						{
+							"kind": "field",
 							"name": "variables",
 							"type": {
 								"text": "ThemeVariables"
 							},
-							"description": "Explicit overrides, the last layer: `--*` keys with string or finite-number values, mirrored to the `variables` attribute as JSON.",
+							"description": "Explicit overrides, the last layer, above a color scheme too: `--*` keys with string or finite-number values, mirrored to the `variables` attribute as JSON.",
 							"attribute": "variables"
 						},
 						{
@@ -84,6 +93,14 @@
 							"fieldName": "provider"
 						},
 						{
+							"name": "palette",
+							"type": {
+								"text": "ThemeVariables"
+							},
+							"description": "The host's own palette, between the provider and the color scheme: a scheme replaces what it sets. `--*` keys with string or finite-number values, mirrored to the `palette` attribute as JSON.",
+							"fieldName": "palette"
+						},
+						{
 							"name": "scheme",
 							"type": {
 								"text": "string"
@@ -96,7 +113,7 @@
 							"type": {
 								"text": "ThemeVariables"
 							},
-							"description": "Explicit overrides, the last layer: `--*` keys with string or finite-number values, mirrored to the `variables` attribute as JSON.",
+							"description": "Explicit overrides, the last layer, above a color scheme too: `--*` keys with string or finite-number values, mirrored to the `variables` attribute as JSON.",
 							"fieldName": "variables"
 						}
 					],
@@ -178,6 +195,30 @@
 							"description": "Canonical ordinary button hover foreground token."
 						},
 						{
+							"name": "--pie-choice-hover-bg",
+							"description": "Fill of an answer choice under the pointer. Unset in both Base Themes, so a host's value or palette wins, then the item's authored hover colour, then the element's --pie-background-dark. var(--pie-background) in every built-in or registered color scheme, where the hover is shown by its outline."
+						},
+						{
+							"name": "--pie-choice-hover-color",
+							"description": "Text colour of an answer choice under the pointer, measured at 4.5:1 against --pie-choice-hover-bg. Unset in both Base Themes, where elements use --pie-text; var(--pie-text) in every scheme, and baseContent under the DaisyUI mapping. Inside the answer, elements draw the keyboard focus ring with a band in this colour."
+						},
+						{
+							"name": "--pie-choice-hover-outline",
+							"description": "Outline of an answer choice under the pointer, which elements draw 2px dashed. Unset in both Base Themes, where elements draw none; var(--pie-text) in every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent."
+						},
+						{
+							"name": "--pie-choice-selected-bg",
+							"description": "Fill of a selected answer choice. Unset in both Base Themes, so a host's value or palette wins, then the item's authored selected colour, then the element's --pie-text mixed 12% into --pie-background. var(--pie-text) in every built-in or registered color scheme, which invert the selected answer."
+						},
+						{
+							"name": "--pie-choice-selected-color",
+							"description": "Text colour of a selected answer choice, measured at 4.5:1 against --pie-choice-selected-bg. Unset in both Base Themes, where elements use --pie-text; var(--pie-background) where the selected answer inverts. Inside the answer, elements draw the keyboard focus ring with a band in this colour."
+						},
+						{
+							"name": "--pie-choice-selected-outline",
+							"description": "Outline of a selected answer choice, which elements draw solid and at least 2px wide. Unset in both Base Themes, where elements draw none; var(--pie-text) in every built-in or registered color scheme. Measured at 3:1 against --pie-background unless the keyword transparent."
+						},
+						{
 							"name": "--pie-content-emphasis",
 							"description": "Red emphasis inside authored content (.content-emphasis). Mapped from the DaisyUI error slot through the legible correction, so it clears 4.5:1 against the page on every shipped theme; a bare red does not."
 						},
@@ -219,7 +260,7 @@
 						},
 						{
 							"name": "--pie-fixed-hue-collapse",
-							"description": "Share, as a percentage, by which a component's own fixed hues collapse into the palette's surface and ink. Not a colour: a component mixes its fixed value towards --pie-background-dark and --pie-text by this share, so 0% keeps the hue exactly as authored and 100% removes it. Base Themes set 0%; every colour scheme sets 100%, because a two-colour palette is a promise a fixed hue breaks -- the periodic table's category fills are the first consumer. A palette that keeps hue encodings must set 0% explicitly; a registered custom scheme that says nothing collapses them."
+							"description": "Share, as a percentage, by which a component's own fixed hues collapse into the palette's surface and ink. Not a colour: a component mixes its fixed value by this share towards the palette token in the same role, such as --pie-background-dark, --pie-text or a --pie-choice-* token, and a stroke with no palette counterpart towards transparent, so 0% keeps the hue exactly as authored and 100% removes it. Base Themes set 0%; every colour scheme sets 100%, because a two-colour palette is a promise a fixed hue breaks -- the periodic table's category fills are the first consumer. A palette that keeps hue encodings must set 0% explicitly; a registered custom scheme that says nothing collapses them."
 						},
 						{
 							"name": "--pie-focus-checked",
@@ -248,6 +289,10 @@
 						{
 							"name": "--pie-font-scale",
 							"description": "Canonical font scaling token used by PIE theme font-size utilities."
+						},
+						{
+							"name": "--pie-highlight",
+							"description": "Canonical fill behind marked text that keeps the page's own ink, such as select-text's predefined tokens in authoring. Base Themes and color schemes set it to var(--pie-annotation-yellow-highlight), so it follows the yellow annotation fill, including a host palette's own and the fill a palette takes from its polarity. Hosts overriding it must keep it opaque and keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
 						},
 						{
 							"name": "--pie-incorrect",

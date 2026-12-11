@@ -1,5 +1,25 @@
 # @pie-players/pie-players-cli
 
+## 0.3.9-beta.14
+
+### Patch Changes
+
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+
+## 0.3.9-beta.13
+
+### Patch Changes
+
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+
 ## 0.3.9-beta.12
 
 ### Patch Changes
@@ -196,7 +216,7 @@
 - 69f0b76: Load a generated `@pie-players/pie-preloaded-player` build into a page that
   already registered `pie-item-player`, which is what a host running the section
   player presents (PIE-1070).
-  
+
   The build's own copy of the item player redefined the tag, threw
   `NotSupportedError` and rejected the build's initialization. The item player
   now registers only through `definePieItemPlayer`, which leaves a registered tag
@@ -237,7 +257,7 @@
   hosted warns about each preloaded tag registered without a controller.
   `ElementAssertionError` names the tags each missing tag's package is registered
   as.
-  
+
   Generated preloaded builds register through that entry and install the item
   player's own math renderer, keeping one the page already has, so a build's
   `dist/` tree carries `preloaded.js` in place of `math-rendering.js`. The

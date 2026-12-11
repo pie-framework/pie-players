@@ -134,6 +134,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 	let preservedObjectSpeedOptions = $state<TTSSpeedOption[] | undefined>(undefined);
 	let preservedObjectSpeedOptionsText = $state("");
 	let mathTokenHighlighting = $state(true);
+	let answerBlanks = $state<"say" | "pause">("say");
 
 	let pollyApiEndpoint = $state("");
 	let pollyLanguage = $state("en-US");
@@ -474,6 +475,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 		const defaultEngine = source?.engine === "standard" ? "standard" : "neural";
 		const sourceProviderOptions = (source?.providerOptions || {}) as Record<string, unknown>;
 		mathTokenHighlighting = source?.mathTokenHighlighting !== false;
+		answerBlanks = source?.answerBlanks === "pause" ? "pause" : "say";
 		const runtimeForSpeed = resolveTTSRuntimeSettings(
 			source && typeof source === "object" ? (source as Record<string, unknown>) : undefined,
 		);
@@ -1442,6 +1444,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 			layoutMode,
 			speedOptions: resolveAppliedSpeedOptions(),
 			mathTokenHighlighting,
+			answerBlanks,
 		};
 		const applied = {
 			enabled: true,
@@ -1635,6 +1638,13 @@ Developer dialog for the section player demos that configures the toolkit's text
 							: interfaceI18n.t("debug.tts.mathHighlightBlock")}
 					</span>
 				</div>
+			</div>
+			<div class="pie-tts-field">
+				<label class="pie-tts-label" for="tts-answer-blanks">{interfaceI18n.t("debug.tts.answerBlanks")}</label>
+				<select id="tts-answer-blanks" class="pie-tts-select" bind:value={answerBlanks}>
+					<option value="say">{interfaceI18n.t("debug.tts.answerBlanksSay")}</option>
+					<option value="pause">{interfaceI18n.t("debug.tts.answerBlanksPause")}</option>
+				</select>
 			</div>
 		</div>
 
@@ -2281,12 +2291,16 @@ Developer dialog for the section player demos that configures the toolkit's text
 	}
 
 	/*
-	 * The spoken-word highlight. `--pie-missing` is the warning colour in this
-	 * contract, and the share stays a mix so the ink underneath still shows through
-	 * -- the highlight marks position, it does not carry the text.
+	 * The spoken-word highlight, in the colour the reader paints: the highlight
+	 * coordinator writes it on the document, chosen against the page and its ink.
+	 * Until it has, the read-along accent as a mix, so the ink underneath still
+	 * shows through -- the highlight marks position, it does not carry the text.
 	 */
 	.pie-tts-preview-active {
-		background: color-mix(in srgb, var(--pie-missing, #d32f2f) 40%, transparent);
+		background: var(
+			--pie-tts-word-highlight,
+			color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 40%, transparent)
+		);
 		border-radius: 0.15rem;
 	}
 </style>

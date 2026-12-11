@@ -7,7 +7,11 @@
 
 import { runtimeElementTags } from "@pie-players/pie-players-shared/pie";
 import { parseVersionedTagName } from "@pie-players/pie-players-shared/pie/tag-names";
-import { hiddenTextCounterpartOf } from "./tts/text-processing.js";
+import {
+	hiddenTextCounterpartOf,
+	isShownInPlaceOfLabel,
+	withoutDrawnGaps,
+} from "./tts/text-processing.js";
 import type {
 	AssessmentEntity,
 	AssessmentItemRef,
@@ -190,16 +194,22 @@ const VISUALLY_HIDDEN_CLASSES = ["sr-only", "pie-sr-only", "visually-hidden"];
 
 /**
  * Markup read-aloud leaves out, as far as the markup alone tells: hidden from
- * sight and assistive technology, or hidden from sight only without being a
- * screen-reader alternate. What only a stylesheet hides is known once the
- * content renders, which is when read-aloud reads it.
+ * sight, or from assistive technology without a label speaking for it, or
+ * hidden from sight only without being a screen-reader alternate. What only a
+ * stylesheet hides is known once the content renders, which is when read-aloud
+ * reads it.
  */
 const isUnspokenMarkup = (element: Element): boolean => {
 	if (UNSPOKEN_TAGS.has(element.localName)) return true;
 	if (element.hasAttribute("hidden") || element.hasAttribute("inert")) {
 		return true;
 	}
-	if (element.getAttribute("aria-hidden") === "true") return true;
+	if (
+		element.getAttribute("aria-hidden") === "true" &&
+		!isShownInPlaceOfLabel(element, { beforeTypesetting: true })
+	) {
+		return true;
+	}
 	const style = (element as HTMLElement).style;
 	if (style?.display === "none" || style?.visibility === "hidden") return true;
 	return (
@@ -237,7 +247,7 @@ const spokenTextOf = (value: string, field?: string): string => {
 		return "";
 	}
 	if (!trimmed.includes("<") || typeof document === "undefined") {
-		return stripHtml(trimmed);
+		return spokenOf(stripHtml(trimmed));
 	}
 	const template = document.createElement("template");
 	template.innerHTML = trimmed;
@@ -251,7 +261,16 @@ const spokenTextOf = (value: string, field?: string): string => {
 		for (const child of Array.from(node.childNodes)) visit(child);
 	};
 	for (const child of Array.from(template.content.childNodes)) visit(child);
-	return parts.join(" ").replace(/\s+/g, " ").trim();
+	return spokenOf(parts.join(" "));
+};
+
+/**
+ * `text` as a voice says it: nothing for drawn gaps, where read-aloud pauses,
+ * or for punctuation left alone, as in `_____.`.
+ */
+const spokenOf = (text: string): string => {
+	const spoken = withoutDrawnGaps(text).replace(/\s+/g, " ").trim();
+	return /[^\s\p{P}]/u.test(spoken) ? spoken : "";
 };
 
 // The digit fold mirrors pie-elements-ng's response normalizer

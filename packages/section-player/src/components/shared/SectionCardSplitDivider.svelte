@@ -2,20 +2,15 @@
 	/**
 	 * Resize handle between an item card's content and its media region.
 	 *
-	 * Follows `SectionSplitDivider.svelte`'s shape — pointer drag, keyboard
-	 * accessible, `role="separator"`, percentage-bounded — rather than reusing
-	 * it: that component is wired to the passage/items grid, hardcoded to one
-	 * orientation, and converts a drag with a fixed 0.1%-per-pixel factor.
-	 * Inside a card, the same drag has to mean the same thing whether the card
-	 * is wide or narrow, so the math here is container-relative.
+	 * `value` is the *media region's* share of the card width, and the region is
+	 * the pane after the divider, so a drag or arrow key toward the inline start
+	 * grows it, and Home and End move the handle to the inline start and end.
 	 *
-	 * `value` is the *media region's* share of the card width, and the region
-	 * sits on the right, so left grows it — for both pointer and keyboard.
+	 * The drag, keyboard and Escape behaviour are `useSplitDivider`'s, shared with
+	 * the passage/items divider and the item player's. The markup and styles are
+	 * the card's.
 	 */
-	import {
-		clampMediaRegionPercent,
-		mediaRegionPercentFromDrag,
-	} from "./card-media-region.js";
+	import { useSplitDivider } from "@pie-players/pie-players-shared/components/split-divider";
 
 	let {
 		value = 34,
@@ -26,7 +21,7 @@
 		ariaLabel = "Resize media region",
 		ariaControls = "",
 		ariaValueText = "",
-		onresize = (_value: number, _input: "pointer" | "keyboard") => {},
+		onresize = (_value: number) => {},
 	}: {
 		value?: number;
 		min?: number;
@@ -36,98 +31,24 @@
 		ariaLabel?: string;
 		ariaControls?: string;
 		ariaValueText?: string;
-		onresize?: (value: number, input: "pointer" | "keyboard") => void;
+		onresize?: (value: number) => void;
 	} = $props();
 
-	let dragging = $state(false);
-	let startX = 0;
-	let startValue = 0;
-	let startWidth = 0;
-	let valueBeforeDrag = 0;
-
-	function beginDrag(event: PointerEvent) {
-		if (event.button !== 0 && event.pointerType === "mouse") return;
-		event.preventDefault();
-		dragging = true;
-		startX = event.clientX;
-		startValue = value;
-		valueBeforeDrag = value;
-		startWidth = container?.getBoundingClientRect().width ?? 0;
-		(event.currentTarget as HTMLElement)?.setPointerCapture?.(event.pointerId);
-	}
-
-	function onPointerMove(event: PointerEvent) {
-		if (!dragging) return;
-		onresize(
-			mediaRegionPercentFromDrag({
-				startPercent: startValue,
-				deltaX: event.clientX - startX,
-				containerWidthPx: startWidth,
-				min,
-				max,
-			}),
-			"pointer",
-		);
-	}
-
-	function endDrag() {
-		if (!dragging) return;
-		dragging = false;
-	}
-
-	function cancelDrag() {
-		if (!dragging) return;
-		dragging = false;
-		onresize(clampMediaRegionPercent(valueBeforeDrag, min, max), "pointer");
-	}
-
-	function onKeyDown(event: KeyboardEvent) {
-		if (
-			event.key !== "ArrowLeft" &&
-			event.key !== "ArrowRight" &&
-			event.key !== "Home" &&
-			event.key !== "End" &&
-			event.key !== "Escape"
-		) {
-			return;
-		}
-		event.preventDefault();
-		if (event.key === "Escape") {
-			cancelDrag();
-			return;
-		}
-		let next = value;
-		// Home/End follow the visual extremes of the handle, not of `value`:
-		// dragging the handle to the far left is the widest media region.
-		if (event.key === "Home") next = max;
-		else if (event.key === "End") next = min;
-		else {
-			next = clampMediaRegionPercent(
-				value + (event.key === "ArrowLeft" ? step : -step),
-				min,
-				max,
-			);
-		}
-		onresize(next, "keyboard");
-	}
-
-	$effect(() => {
-		if (!dragging || typeof window === "undefined") return;
-		window.addEventListener("pointermove", onPointerMove);
-		window.addEventListener("pointerup", endDrag);
-		window.addEventListener("pointercancel", cancelDrag);
-		return () => {
-			window.removeEventListener("pointermove", onPointerMove);
-			window.removeEventListener("pointerup", endDrag);
-			window.removeEventListener("pointercancel", cancelDrag);
-		};
+	const divider = useSplitDivider({
+		value: () => value,
+		min: () => min,
+		max: () => max,
+		step: () => step,
+		container: () => container,
+		pane: "end",
+		onresize: (next) => onresize(next),
 	});
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-	class={`pie-section-player-card-split-divider ${dragging ? "pie-section-player-card-split-divider--dragging" : ""}`}
+	class={`pie-section-player-card-split-divider ${divider.dragging ? "pie-section-player-card-split-divider--dragging" : ""}`}
 	role="separator"
 	aria-orientation="vertical"
 	aria-label={ariaLabel}
@@ -137,8 +58,8 @@
 	aria-valuenow={Math.round(value)}
 	aria-valuetext={ariaValueText || undefined}
 	tabindex="0"
-	onpointerdown={beginDrag}
-	onkeydown={onKeyDown}
+	onpointerdown={divider.pointerdown}
+	onkeydown={divider.keydown}
 >
 	<span class="pie-section-player-card-split-divider__handle"></span>
 </div>

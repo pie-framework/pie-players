@@ -22,6 +22,7 @@
 import { observePieThemeChanges } from "@pie-players/pie-theme/theme-observer";
 import type { HighlightCoordinatorApi } from "./interfaces.js";
 import { RangeSerializer, type SerializedRange } from "./RangeSerializer.js";
+import { anonymousBoxOwner } from "./anonymous-box.js";
 import {
 	composedContains,
 	composedParentElement,
@@ -77,7 +78,7 @@ const HIGHLIGHT_STYLE_ELEMENT_ID = "pie-highlight-styles-v2";
 const HIGHLIGHT_STYLES = `
       /* TTS highlights - temporary */
       ::highlight(pie-tts-word) {
-        background-color: var(--pie-tts-word-highlight, color-mix(in srgb, var(--pie-missing, #ffeb3b) 68%, transparent));
+        background-color: var(--pie-tts-word-highlight, color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 68%, transparent));
         text-decoration: underline 2px solid var(--pie-tts-word-underline, color-mix(in srgb, var(--pie-text, #111827) 70%, transparent));
         text-underline-offset: 2px;
         text-shadow: 0 0 1px var(--pie-tts-word-shadow, color-mix(in srgb, var(--pie-text, #111827) 35%, transparent));
@@ -86,19 +87,19 @@ const HIGHLIGHT_STYLES = `
 
       /* pie-tts-sentence registry id: coarse read-along band (visual line boxes in layout) */
       ::highlight(pie-tts-sentence) {
-        background-color: var(--pie-tts-line-highlight, var(--pie-tts-sentence-highlight, color-mix(in srgb, var(--pie-missing, #ffeb3b) 38%, transparent)));
+        background-color: var(--pie-tts-line-highlight, var(--pie-tts-sentence-highlight, color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 38%, transparent)));
         color: inherit;
       }
 
       [data-pie-tts-sentence-element="true"] {
-        background-color: var(--pie-tts-line-highlight, var(--pie-tts-sentence-highlight, color-mix(in srgb, var(--pie-missing, #ffeb3b) 38%, transparent)));
+        background-color: var(--pie-tts-line-highlight, var(--pie-tts-sentence-highlight, color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 38%, transparent)));
         border-radius: 0.12em;
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
       }
 
       [data-pie-tts-word-element="true"] {
-        background-color: var(--pie-tts-word-highlight, color-mix(in srgb, var(--pie-missing, #ffeb3b) 68%, transparent));
+        background-color: var(--pie-tts-word-highlight, color-mix(in srgb, var(--pie-tts-highlight-accent, #ffa000) 68%, transparent));
         text-decoration: underline 2px solid var(--pie-tts-word-underline, color-mix(in srgb, var(--pie-text, #111827) 70%, transparent));
         text-underline-offset: 2px;
         text-shadow: 0 0 1px var(--pie-tts-word-shadow, color-mix(in srgb, var(--pie-text, #111827) 35%, transparent));
@@ -113,30 +114,93 @@ const HIGHLIGHT_STYLES = `
       /* Each fill is a theme token that every Base Theme and color scheme sets
          by the palette's polarity, so it follows the active scheme whatever the
          OS prefers. The fallback is the light value, for a page with no theme;
-         the annotation toolbar's swatches read the same tokens. */
+         the annotation toolbar's swatches read the same tokens. The text
+         inherits, except where a region swaps the ink: an inverted answer or
+         fill sets --pie-annotation-highlight-color to the page's ink, which the
+         fill is chosen against. */
       ::highlight(pie-annotation-yellow) {
         background-color: var(--pie-annotation-yellow-highlight, #fef4ca);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       ::highlight(pie-annotation-green) {
         background-color: var(--pie-annotation-green-highlight, #d3f0e2);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       ::highlight(pie-annotation-blue) {
         background-color: var(--pie-annotation-blue-highlight, #d3f0fb);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       ::highlight(pie-annotation-pink) {
         background-color: var(--pie-annotation-pink-highlight, #ffcfd7);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
       }
 
       ::highlight(pie-annotation-orange) {
         background-color: var(--pie-annotation-orange-highlight, #ffd280);
-        color: inherit;
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      /* An annotation over all the text of an element whose text sits in an
+         anonymous box marks the element as well, since Safari 26 and older
+         paint no highlight on that text (see anonymous-box.ts). The fills are
+         opaque, so where the range paints too, the two coincide. */
+      [data-pie-annotation-element="yellow"] {
+        background-color: var(--pie-annotation-yellow-highlight, #fef4ca);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      [data-pie-annotation-element="green"] {
+        background-color: var(--pie-annotation-green-highlight, #d3f0e2);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      [data-pie-annotation-element="blue"] {
+        background-color: var(--pie-annotation-blue-highlight, #d3f0fb);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      [data-pie-annotation-element="pink"] {
+        background-color: var(--pie-annotation-pink-highlight, #ffcfd7);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      [data-pie-annotation-element="orange"] {
+        background-color: var(--pie-annotation-orange-highlight, #ffd280);
+        color: var(--pie-annotation-highlight-color, inherit);
+      }
+
+      /* An image inside an annotation takes 35% of the fill, not all of it.
+         Chromium and WebKit paint a highlight's background over a replaced
+         element in its range (img in both, iframe, object and embed in
+         Chromium, canvas and video in WebKit), so the opaque fills above hid
+         it behind a block of the colour; Firefox paints half of an opaque fill
+         there, which washed it out. 35% still shows the highlight and keeps
+         black on white inside the image at 7:1 or more, and at one half or
+         less all three engines paint the same tint. Inline SVG is not painted
+         over. Print sets the fills aside below, so this is for the screen. */
+      @media not print {
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-yellow) {
+          background-color: color-mix(in srgb, var(--pie-annotation-yellow-highlight, #fef4ca) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-green) {
+          background-color: color-mix(in srgb, var(--pie-annotation-green-highlight, #d3f0e2) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-blue) {
+          background-color: color-mix(in srgb, var(--pie-annotation-blue-highlight, #d3f0fb) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-pink) {
+          background-color: color-mix(in srgb, var(--pie-annotation-pink-highlight, #ffcfd7) 35%, transparent);
+        }
+
+        :is(img, video, canvas, iframe, object, embed)::highlight(pie-annotation-orange) {
+          background-color: color-mix(in srgb, var(--pie-annotation-orange-highlight, #ffd280) 35%, transparent);
+        }
       }
 
       /* The base light/dark pair is fixed: #4221d5 on light, #9c89ec on dark.
@@ -147,7 +211,8 @@ const HIGHLIGHT_STYLES = `
          Each state has its own token so overriding one never silently moves the
          other, and so either can beat a host-set pie-primary: a var() fallback
          can never override a value the host actually set. */
-      ::highlight(pie-annotation-underline) {
+      ::highlight(pie-annotation-underline),
+      [data-pie-annotation-element="underline"] {
         background-color: transparent;
         text-decoration: underline 2px solid var(--pie-annotation-underline, #4221d5);
         text-underline-offset: 2px;
@@ -168,7 +233,8 @@ const HIGHLIGHT_STYLES = `
          check. Spell property names in full, or omit the dashes. */
 
       @media (prefers-color-scheme: dark) {
-        ::highlight(pie-annotation-underline) {
+        ::highlight(pie-annotation-underline),
+        [data-pie-annotation-element="underline"] {
           text-decoration-color: var(--pie-annotation-underline-dark, #9c89ec);
         }
       }
@@ -184,17 +250,20 @@ const HIGHLIGHT_STYLES = `
          All carry attribute selectors, which outrank the bare ::highlight() rules
          above -- including the one inside the media query, since a media query
          adds no specificity -- whatever the source order. */
-      [data-theme="light"] ::highlight(pie-annotation-underline) {
+      [data-theme="light"] ::highlight(pie-annotation-underline),
+      [data-theme="light"] [data-pie-annotation-element="underline"] {
         text-decoration-color: var(--pie-annotation-underline, #4221d5);
       }
 
-      [data-theme="dark"] ::highlight(pie-annotation-underline) {
+      [data-theme="dark"] ::highlight(pie-annotation-underline),
+      [data-theme="dark"] [data-pie-annotation-element="underline"] {
         text-decoration-color: var(--pie-annotation-underline-dark, #9c89ec);
       }
 
       /* A host or DaisyUI palette: follow its accent so the mark belongs to that
          theme, falling back to the light default when it declares none. */
-      [data-theme]:not([data-theme="light"]):not([data-theme="dark"]) ::highlight(pie-annotation-underline) {
+      [data-theme]:not([data-theme="light"]):not([data-theme="dark"]) ::highlight(pie-annotation-underline),
+      [data-theme]:not([data-theme="light"]):not([data-theme="dark"]) [data-pie-annotation-element="underline"] {
         text-decoration-color: var(--pie-annotation-underline, var(--pie-primary, #4221d5));
       }
 
@@ -210,7 +279,8 @@ const HIGHLIGHT_STYLES = `
          browser even had the file been loaded. Verified with matchMedia under
          emulation: "high" stays false where "more" flips true. */
       @media (prefers-contrast: more) {
-        ::highlight(pie-annotation-underline) {
+        ::highlight(pie-annotation-underline),
+        [data-pie-annotation-element="underline"] {
           text-decoration-thickness: 3px;
         }
       }
@@ -229,21 +299,30 @@ const HIGHLIGHT_STYLES = `
 
         /* Annotations are student work and must survive printing, but a fill
            that reads fine on screen can print as an illegible wash, so each
-           becomes an underline that keeps its colour coding. */
+           becomes an underline that keeps its colour coding. The text keeps
+           its region's colour, as the ink it took was chosen against the fill. */
         ::highlight(pie-annotation-yellow),
         ::highlight(pie-annotation-green),
         ::highlight(pie-annotation-blue),
         ::highlight(pie-annotation-pink),
-        ::highlight(pie-annotation-orange) {
+        ::highlight(pie-annotation-orange),
+        [data-pie-annotation-element]:not([data-pie-annotation-element="underline"]) {
+          color: inherit;
           background-color: transparent;
           border-bottom: 2px solid currentColor;
         }
-        ::highlight(pie-annotation-yellow) { border-bottom-color: #ffeb3b; }
-        ::highlight(pie-annotation-green) { border-bottom-color: #a6e1c5; }
-        ::highlight(pie-annotation-blue) { border-bottom-color: #a7e0f6; }
-        ::highlight(pie-annotation-pink) { border-bottom-color: #ff9fae; }
-        ::highlight(pie-annotation-orange) { border-bottom-color: #ffa500; }
-        ::highlight(pie-annotation-underline) {
+        ::highlight(pie-annotation-yellow),
+        [data-pie-annotation-element="yellow"] { border-bottom-color: #ffeb3b; }
+        ::highlight(pie-annotation-green),
+        [data-pie-annotation-element="green"] { border-bottom-color: #a6e1c5; }
+        ::highlight(pie-annotation-blue),
+        [data-pie-annotation-element="blue"] { border-bottom-color: #a7e0f6; }
+        ::highlight(pie-annotation-pink),
+        [data-pie-annotation-element="pink"] { border-bottom-color: #ff9fae; }
+        ::highlight(pie-annotation-orange),
+        [data-pie-annotation-element="orange"] { border-bottom-color: #ffa500; }
+        ::highlight(pie-annotation-underline),
+        [data-pie-annotation-element="underline"] {
           text-decoration-color: #000;
           border-bottom: none;
         }
@@ -335,6 +414,16 @@ const HIGHLIGHT_PRIORITY: Readonly<Record<string, number>> = {
 	[TTS_WORD_HIGHLIGHT]: 2,
 };
 
+/** WCAG 2.2 SC 1.4.3: the text being read keeps its ink over either fill. */
+const TTS_TEXT_CONTRAST_MINIMUM = 4.5;
+/** The least a read-along fill holds against the page, so it shows at all. */
+const TTS_PAGE_CONTRAST_MINIMUM = 1.25;
+/** The word's opacity where the page allows it, and the band's share of it. */
+const TTS_PREFERRED_WORD_OPACITY = 0.8;
+const TTS_SENTENCE_SHARE = 0.55;
+/** `--pie-tts-highlight-accent` of the Base Themes, for a page with no theme. */
+const TTS_FALLBACK_ACCENT: [number, number, number] = [255, 160, 0];
+
 /**
  * The page's highlight registered under `name`. Every coordinator on a page
  * paints into the same one, because the page-wide `::highlight()` rules select
@@ -393,6 +482,9 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 	private ttsWordElementHighlights = new Set<Element>();
 	private ttsSentenceElementHighlights = new Set<Element>();
 	private annotations = new Map<string, Annotation>();
+	// The element each annotation marks, for one over all the text of an
+	// element whose text sits in an anonymous box.
+	private annotationElements = new Map<string, Element>();
 	// The element this coordinator last adapted the TTS colors to.
 	private ttsStyleSource: Element | null = null;
 	private nextAnnotationId = 1;
@@ -513,16 +605,98 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		return (lighter + 0.05) / (darker + 0.05);
 	}
 
+	/**
+	 * `fg` at `alpha` over `bg`, as the browser paints it: the alpha is stored in
+	 * 8 bits, so the colour measured is the one on screen.
+	 */
 	private blend(
 		fg: [number, number, number],
 		bg: [number, number, number],
 		alpha: number,
 	): [number, number, number] {
+		const a = Math.round(alpha * 255);
 		return [
-			Math.round(fg[0] * alpha + bg[0] * (1 - alpha)),
-			Math.round(fg[1] * alpha + bg[1] * (1 - alpha)),
-			Math.round(fg[2] * alpha + bg[2] * (1 - alpha)),
+			Math.round((fg[0] * a + bg[0] * (255 - a)) / 255),
+			Math.round((fg[1] * a + bg[1] * (255 - a)) / 255),
+			Math.round((fg[2] * a + bg[2] * (255 - a)) / 255),
 		];
+	}
+
+	/**
+	 * `fill` with every channel one step nearer `other` in luminance. The
+	 * browser paints a fill stacked on another within a step of the exact
+	 * composite, either way, so a floor measured on this one holds on screen.
+	 */
+	private stepNearer(
+		fill: [number, number, number],
+		other: [number, number, number],
+	): [number, number, number] {
+		const step =
+			this.relativeLuminance(fill) > this.relativeLuminance(other) ? -1 : 1;
+		return [
+			Math.min(255, Math.max(0, fill[0] + step)),
+			Math.min(255, Math.max(0, fill[1] + step)),
+			Math.min(255, Math.max(0, fill[2] + step)),
+		];
+	}
+
+	/**
+	 * The band's and the word's opacities, in hundredths. Every word boundary
+	 * repaints the sentence band before the word, so the word shows over the
+	 * band: the text keeps 4.5:1 against both, and the band shows against the
+	 * page. The band takes at most the lower half of the opacities that allow
+	 * both, so the word has room above it. Where no opacity allows both, the
+	 * text wins; where the page itself misses 4.5:1, there is nothing to keep
+	 * and the preferred opacities stand.
+	 */
+	private resolveTTSOpacities(
+		accent: [number, number, number],
+		background: [number, number, number],
+		text: [number, number, number],
+		preferred: number,
+	): { sentence: number; word: number } {
+		const keepsText = (fill: [number, number, number]) =>
+			this.contrastRatio(this.stepNearer(fill, text), text) >=
+			TTS_TEXT_CONTRAST_MINIMUM;
+		const onPage = (hundredths: number) =>
+			this.blend(accent, background, hundredths / 100);
+		const preferredSentence = Math.round(preferred * TTS_SENTENCE_SHARE);
+		if (this.contrastRatio(background, text) < TTS_TEXT_CONTRAST_MINIMUM) {
+			return { sentence: preferredSentence, word: preferred };
+		}
+
+		// The most opacity before the text first drops below the floor, and the
+		// least at which the band stands apart from the page.
+		let mostLegible = 0;
+		while (mostLegible < 100 && keepsText(onPage(mostLegible + 1))) {
+			mostLegible++;
+		}
+		let leastVisible: number | null = null;
+		for (let hundredths = 0; hundredths <= mostLegible; hundredths++) {
+			const fill = onPage(hundredths);
+			const ratio = this.contrastRatio(this.stepNearer(fill, background), background);
+			if (ratio >= TTS_PAGE_CONTRAST_MINIMUM) {
+				leastVisible = hundredths;
+				break;
+			}
+		}
+
+		const sentence =
+			leastVisible === null
+				? Math.min(preferredSentence, mostLegible)
+				: Math.min(
+						Math.max(preferredSentence, leastVisible),
+						Math.floor((leastVisible + mostLegible) / 2),
+					);
+		const band = onPage(sentence);
+		let word = Math.min(preferred, 100);
+		while (
+			word > 0 &&
+			!(keepsText(this.blend(accent, band, word / 100)) && keepsText(onPage(word)))
+		) {
+			word--;
+		}
+		return { sentence, word };
 	}
 
 	private resolveAdaptiveTTSStyle(sourceEl?: Element | null): {
@@ -531,7 +705,6 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		wordUnderline: string;
 		wordShadow: string;
 	} {
-		const fallbackMissing: [number, number, number] = [255, 235, 59];
 		const fallbackText: [number, number, number] = [17, 24, 39];
 		const fallbackBackground: [number, number, number] = [255, 255, 255];
 
@@ -552,38 +725,18 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 			this.parseColor(computed?.getPropertyValue("--pie-text")) || fallbackText;
 		const override = ttsStyleInputs.override;
 		const accent = override
-			? this.parseColor(override.color) || fallbackMissing
-			: this.parseColor(computed?.getPropertyValue("--pie-missing")) ||
-				fallbackMissing;
+			? this.parseColor(override.color) || TTS_FALLBACK_ACCENT
+			: this.parseColor(computed?.getPropertyValue("--pie-tts-highlight-accent")) ||
+				TTS_FALLBACK_ACCENT;
 
-		const opacityCandidates = override
-			? [Math.max(0.3, Math.min(0.95, override.opacity))]
-			: [0.8, 0.72, 0.68, 0.62, 0.56, 0.5];
-
-		let selectedOpacity = opacityCandidates[opacityCandidates.length - 1];
-		let bestScore = -Infinity;
-
-		// The first opacity whose blend clears 1.25:1 against the background and
-		// 2.4:1 against the text wins; otherwise the best weighted score.
-		for (const opacity of opacityCandidates) {
-			const blended = this.blend(accent, background, opacity);
-			const backgroundDelta = this.contrastRatio(blended, background);
-			const textContrast = this.contrastRatio(blended, text);
-			const score = backgroundDelta * 1.2 + textContrast * 0.8;
-			if (backgroundDelta >= 1.25 && textContrast >= 2.4) {
-				selectedOpacity = opacity;
-				break;
-			}
-			if (score > bestScore) {
-				bestScore = score;
-				selectedOpacity = opacity;
-			}
-		}
-
-		const sentenceOpacity = Math.max(
-			0.24,
-			Math.min(0.85, selectedOpacity * 0.55),
+		const opacities = this.resolveTTSOpacities(
+			accent,
+			background,
+			text,
+			Math.round((override ? override.opacity : TTS_PREFERRED_WORD_OPACITY) * 100),
 		);
+		const selectedOpacity = opacities.word / 100;
+		const sentenceOpacity = opacities.sentence / 100;
 		const underlineOpacity = Math.max(
 			0.55,
 			Math.min(0.95, selectedOpacity + 0.2),
@@ -675,7 +828,9 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 	 * Highlight the word being read (temporary), replacing the previous one.
 	 * Every range paints, so a word split across inline elements highlights
 	 * whole. A range that covers elements also marks the replaced elements in it
-	 * (svg, img, canvas), which a CSS range cannot paint.
+	 * (svg, img, canvas), which a CSS range cannot paint. A range over all the
+	 * text of an element whose text sits in an anonymous box marks the element
+	 * instead, as Safari 26 and older paint no range there (see anonymous-box.ts).
 	 *
 	 * @param ranges The word's ranges: one per tree it spans
 	 */
@@ -687,6 +842,13 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 
 		const highlight = sharedHighlight(TTS_WORD_HIGHLIGHT);
 		for (const range of ranges) {
+			const owner = anonymousBoxOwner(range);
+			if (owner) {
+				adoptHighlightStylesFor(owner);
+				owner.setAttribute("data-pie-tts-word-element", "true");
+				this.ttsWordElementHighlights.add(owner);
+				continue;
+			}
 			adoptHighlightStylesFor(range.startContainer);
 			highlight.add(range);
 			this.ttsWordRanges.add(range);
@@ -730,6 +892,8 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 	/**
 	 * Highlight the coarse TTS read-along band (temporary).
 	 * Usually one Range per visual line; CSS layer `tts-sentence` for compatibility.
+	 * A range over all the text of an element whose text sits in an anonymous
+	 * box marks the element instead, as the word does.
 	 *
 	 * @param ranges Line (or sentence) ranges to paint with `--pie-tts-line-highlight`
 	 */
@@ -741,6 +905,13 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 
 		const highlight = sharedHighlight(TTS_SENTENCE_HIGHLIGHT);
 		for (const range of ranges) {
+			const owner = anonymousBoxOwner(range);
+			if (owner) {
+				adoptHighlightStylesFor(owner);
+				owner.setAttribute("data-pie-tts-sentence-element", "true");
+				this.ttsSentenceElementHighlights.add(owner);
+				continue;
+			}
 			adoptHighlightStylesFor(range.startContainer);
 			highlight.add(range);
 			this.ttsSentenceRanges.add(range);
@@ -915,6 +1086,11 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		// The same range object, so it can later be deleted by reference.
 		if (this.supported) {
 			sharedHighlight(annotationHighlightName(color)).add(clonedRange);
+			const owner = anonymousBoxOwner(clonedRange);
+			if (owner) {
+				this.annotationElements.set(id, owner);
+				this.syncAnnotationElement(owner);
+			}
 		}
 
 		return id;
@@ -939,6 +1115,27 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 		}
 
 		this.annotations.delete(id);
+		const owner = this.annotationElements.get(id);
+		this.annotationElements.delete(id);
+		if (owner) this.syncAnnotationElement(owner);
+	}
+
+	/**
+	 * Mark `element` with the color of the latest annotation that marks it, or
+	 * unmark it when none does.
+	 */
+	private syncAnnotationElement(element: Element): void {
+		let color: HighlightColor | null = null;
+		for (const [id, owner] of this.annotationElements) {
+			if (owner !== element) continue;
+			color = this.annotations.get(id)?.color ?? color;
+		}
+		if (color) {
+			adoptHighlightStylesFor(element);
+			element.setAttribute("data-pie-annotation-element", color);
+		} else {
+			element.removeAttribute("data-pie-annotation-element");
+		}
 	}
 
 	/**
@@ -953,6 +1150,9 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 			}
 		}
 		this.annotations.clear();
+		const owners = new Set(this.annotationElements.values());
+		this.annotationElements.clear();
+		for (const owner of owners) this.syncAnnotationElement(owner);
 	}
 
 	/**
@@ -987,6 +1187,8 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 			removeRanges(annotationHighlightName(oldColor), [annotation.range]);
 			sharedHighlight(annotationHighlightName(newColor)).add(annotation.range);
 		}
+		const owner = this.annotationElements.get(id);
+		if (owner) this.syncAnnotationElement(owner);
 	}
 
 	/**
@@ -1054,10 +1256,12 @@ export class HighlightCoordinator implements HighlightCoordinatorApi {
 	}
 
 	/**
-	 * Update TTS highlight style dynamically
+	 * Paint the read-along highlights in `color` in place of the theme's accent.
+	 * The opacities hold the same floors as the theme's: `opacity` is the word's
+	 * where its text keeps 4.5:1, and less where it would not.
 	 *
-	 * @param color CSS color value (e.g., '#ffeb3b')
-	 * @param opacity Opacity value (0.0 to 1.0)
+	 * @param color Six-digit hex colour (e.g. '#ffeb3b')
+	 * @param opacity The word's preferred opacity, 0.2 to 0.95
 	 */
 	updateTTSHighlightStyle(color: string, opacity: number): void {
 		if (!this.supported) return;

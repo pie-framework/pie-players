@@ -364,7 +364,7 @@ test.describe("section player controller event panel", () => {
 		const panel = await openEventPanel(page);
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -378,6 +378,59 @@ test.describe("section player controller event panel", () => {
 				.first(),
 		).toBeVisible({ timeout: 30_000 });
 		await expect(panelRows.first()).toBeVisible();
+	});
+
+	test("keeps ten records per level when max-events is set lower", async ({
+		page,
+	}) => {
+		// The README's range for `max-events` is 10–2000: a lower cap keeps ten.
+		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
+		const panel = await openEventPanel(page);
+		const rows = panel.locator(".pie-section-player-tools-event-debugger__row");
+		await page.evaluate(() => {
+			const eventPanel = document.querySelector(
+				"pie-section-player-tools-event-debugger",
+			) as
+				| (HTMLElement & {
+						maxEvents?: number;
+						sectionId?: string;
+						attemptId?: string;
+						toolkitCoordinator?: {
+							getSectionController?: (args: {
+								sectionId: string;
+								attemptId?: string;
+							}) => {
+								getRuntimeState?: () => { itemIdentifiers?: string[] } | null;
+								updateItemSession?: (
+									itemId: string,
+									detail: unknown,
+								) => unknown;
+							} | null;
+						};
+				  })
+				| null;
+			if (!eventPanel) throw new Error("the event panel is not on the page");
+			eventPanel.maxEvents = 3;
+			const controller = eventPanel.toolkitCoordinator?.getSectionController?.({
+				sectionId: eventPanel.sectionId || "",
+				attemptId: eventPanel.attemptId,
+			});
+			const itemId = controller?.getRuntimeState?.()?.itemIdentifiers?.[0];
+			if (!controller?.updateItemSession || !itemId) {
+				throw new Error("the section controller is not ready");
+			}
+			// Each session differs from the one before, so no two events collapse
+			// into one row.
+			for (let index = 0; index < 25; index += 1) {
+				controller.updateItemSession(itemId, {
+					session: {
+						id: itemId,
+						data: [{ id: "cap-probe", value: [String(index)] }],
+					},
+				});
+			}
+		});
+		await expect(rows).toHaveCount(10);
 	});
 
 	test("restores event panel position after page refresh", async ({ page }) => {
@@ -539,7 +592,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -551,7 +604,7 @@ test.describe("section player controller event panel", () => {
 			}),
 		).toHaveCount(0);
 		const secondSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.nth(1);
 		await secondSelectable.click();
@@ -571,7 +624,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 		await assertChoiceSelectionKeepsPaneScroll({
 			page,
-			paneSelector: "main.pie-section-player-items-pane",
+			paneSelector: ".pie-section-player-items-pane[role='main']",
 		});
 	});
 
@@ -592,7 +645,7 @@ test.describe("section player controller event panel", () => {
 		const beforeTokens = await getItemShellIdentityTokens(page);
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -631,7 +684,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -668,7 +721,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 		const panel = await openInstrumentationPanel(page);
 		const firstSelectable = page
-			.locator("main.pie-section-player-items-pane")
+			.locator(".pie-section-player-items-pane[role='main']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();

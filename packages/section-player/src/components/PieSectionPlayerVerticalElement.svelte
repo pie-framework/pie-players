@@ -29,6 +29,11 @@
 			baseHeadingLevel: { attribute: "base-heading-level", type: "Number" },
 			showToolbar: { attribute: "show-toolbar", type: "String" },
 			toolbarPosition: { attribute: "toolbar-position", type: "String" },
+			// Composition context: where item and passage cards lay out their own
+			// toolbars: `top`, a bar in the card's header row (the default), or
+			// `right`, a rail along the card's trailing edge that flips under a
+			// right-to-left direction. Other values read as `top`.
+			cardToolbarPosition: { attribute: "card-toolbar-position", type: "String" },
 			toolRegistry: { type: "Object", reflect: false },
 			sectionHostButtons: { type: "Object", reflect: false },
 			itemHostButtons: { type: "Object", reflect: false },
@@ -90,7 +95,7 @@ Section player layout that renders a section's passages above its items in one c
 	import { isOwnSectionPlayerEvent } from "./shared/section-player-own-event.js";
 	import SectionPlayerLayoutKernel from "./shared/SectionPlayerLayoutKernel.svelte";
 	import { withHostMethods } from "./shared/layout-host-methods.js";
-	import SectionPlayerVerticalContent from "./shared/SectionPlayerVerticalContent.svelte";
+	import SectionPlayerPanesContent from "./shared/SectionPlayerPanesContent.svelte";
 	import { resolveSectionId } from "@pie-players/pie-assessment-toolkit/runtime/engine";
 	import type {
 		SectionPlayerRuntimeHostContract,
@@ -120,6 +125,7 @@ Section player layout that renders a section's passages above its items in one c
 		baseHeadingLevel = undefined,
 		showToolbar = "false",
 		toolbarPosition = "right",
+		cardToolbarPosition = "top",
 		toolRegistry = null,
 		sectionHostButtons = [],
 		itemHostButtons = [],
@@ -148,7 +154,6 @@ Section player layout that renders a section's passages above its items in one c
 	const narrowLayout = createNarrowLayoutWatch(() => clampedBreakpoint);
 
 
-	const effectiveToolbarPosition = $derived(narrowLayout.isNarrow ? "top" : toolbarPosition);
 	const contentMaxWidths = $derived(
 		resolveContentMaxWidths(contentMaxWidthNoPassage, contentMaxWidthWithPassage),
 	);
@@ -223,7 +228,9 @@ Section player layout that renders a section's passages above its items in one c
 	{debug}
 	{baseHeadingLevel}
 	{showToolbar}
-	toolbarPosition={effectiveToolbarPosition}
+	{toolbarPosition}
+	{cardToolbarPosition}
+	toolbarCollapsed={narrowLayout.isNarrow}
 	{toolRegistry}
 	{sectionHostButtons}
 	{itemHostButtons}
@@ -239,8 +246,9 @@ Section player layout that renders a section's passages above its items in one c
 	}}
 	let:layoutModel
 >
-	<SectionPlayerVerticalContent
+	<SectionPlayerPanesContent
 		{layoutModel}
+		mode="vertical"
 		contentMaxWidthNoPassagePx={configuredContentMaxWidthNoPassagePx}
 		contentMaxWidthWithPassagePx={configuredContentMaxWidthWithPassagePx}
 	/>

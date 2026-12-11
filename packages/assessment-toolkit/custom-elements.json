@@ -514,6 +514,10 @@
 						{
 							"name": "--pie-tool-trigger-active-color",
 							"description": "Component trigger active/open foreground hook; hosts are responsible for preserving contrast with the active trigger background."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {
@@ -1137,6 +1141,10 @@
 							"description": "Fill behind text a student highlighted in green, and the annotation toolbar's green swatch, so the swatch shows the fill it applies. Opaque, so its contrast is measurable: Base Themes and color schemes set #d3f0e2 on a light palette and #1b3726 on a dark one, and HighlightCoordinator falls back to #d3f0e2. Hosts overriding it must keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
 						},
 						{
+							"name": "--pie-annotation-highlight-color",
+							"description": "Text colour of an annotation highlight inside a region that swaps the ink, such as an inverted answer or an authored shade fill under a color scheme. The region sets it to the page's ink, which the highlight fills are chosen against. Unset elsewhere, so highlighted text keeps its own colour."
+						},
+						{
 							"name": "--pie-annotation-orange-highlight",
 							"description": "Fill behind text a student highlighted in orange. Opaque, so its contrast is measurable: Base Themes and color schemes set #ffd280 on a light palette and #5c3b00 on a dark one, and HighlightCoordinator falls back to #ffd280. Hosts overriding it must keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
 						},
@@ -1146,7 +1154,7 @@
 						},
 						{
 							"name": "--pie-annotation-underline",
-							"description": "Colour of the student annotation underline on a light page, default #4221d5. Deliberately does not fall through --pie-primary: a theme accent is chosen against one background and is illegible on the other, and a var() fallback could never override a host-set --pie-primary anyway. Paired with --pie-annotation-underline-dark, which HighlightCoordinator selects via [data-theme] rather than prefers-color-scheme. The data-color-scheme accessibility palettes set both to their own --pie-primary, because [data-theme] reports what the page declares rather than which scheme is active. Hosts overriding it must keep 3:1 against the content background (WCAG 2.2 SC 1.4.11)."
+							"description": "Colour of the student annotation underline on a light page, default #4221d5. Deliberately does not fall through --pie-primary: a theme accent is chosen against one background and is illegible on the other, and a var() fallback could never override a host-set --pie-primary anyway. Paired with --pie-annotation-underline-dark, which HighlightCoordinator selects via [data-theme] rather than prefers-color-scheme. The data-color-scheme accessibility palettes set both to their own --pie-primary, because [data-theme] reports what the page declares rather than which scheme is active. A DaisyUI theme stamps its own [data-theme], so HighlightCoordinator reads this token there and the DaisyUI adapter sets it from the Base Theme matching the page's polarity. Hosts overriding it must keep 3:1 against the content background (WCAG 2.2 SC 1.4.11)."
 						},
 						{
 							"name": "--pie-annotation-underline-dark",
@@ -1157,16 +1165,20 @@
 							"description": "Fill behind text a student highlighted in yellow, and the annotation toolbar's yellow swatch, so the swatch shows the fill it applies. Opaque, so its contrast is measurable: Base Themes and color schemes set #fef4ca on a light palette and #534600 on a dark one, and HighlightCoordinator falls back to #fef4ca. Hosts overriding it must keep 4.5:1 for --pie-text against it (WCAG 2.2 SC 1.4.3)."
 						},
 						{
+							"name": "--pie-tts-highlight-accent",
+							"description": "Accent of the read-along highlights, kept apart from the feedback colours. Base Themes and color schemes set #ffa000, and Black on rose and Black on violet #a35f00, against which amber barely shows. HighlightCoordinator paints it at the opacities that hold 4.5:1 for --pie-text against the sentence band and the word on it (WCAG 2.2 SC 1.4.3) and 1.25:1 against --pie-background, and falls back to #ffa000. A host that sets it gets the same opacity search."
+						},
+						{
 							"name": "--pie-tts-line-highlight",
-							"description": "Line-granularity reading highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back through --pie-tts-sentence-highlight, then --pie-missing at 38%."
+							"description": "Line-granularity reading highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back through --pie-tts-sentence-highlight, then --pie-tts-highlight-accent at 38%."
 						},
 						{
 							"name": "--pie-tts-sentence-highlight",
-							"description": "Sentence-granularity reading highlight, and the fallback for --pie-tts-line-highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back to --pie-missing at 38%."
+							"description": "Sentence-granularity reading highlight, and the fallback for --pie-tts-line-highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back to --pie-tts-highlight-accent at 38%."
 						},
 						{
 							"name": "--pie-tts-word-highlight",
-							"description": "Current-word reading highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back to --pie-missing at 68%."
+							"description": "Current-word reading highlight. HighlightCoordinator derives a value from the resolved theme and writes it inline on the document element, so a host declaration wins only with !important. Falls back to --pie-tts-highlight-accent at 68%."
 						},
 						{
 							"name": "--pie-tts-word-shadow",
@@ -1358,6 +1370,10 @@
 						{
 							"name": "--pie-tool-trigger-active-color",
 							"description": "Component trigger active/open foreground hook; hosts are responsible for preserving contrast with the active trigger background."
+						},
+						{
+							"name": "--pie-tool-trigger-background",
+							"description": "Component trigger rest background hook, read by every toolbar and inline tool trigger at every level and by the NDS icon buttons the players render; falls back to the fill each trigger already paints, --pie-background-dark under NDS icons and the button tokens otherwise. A host that sets it owns the glyph's contrast against it."
 						}
 					],
 					"x-pie": {

@@ -77,6 +77,7 @@ const thTH = {
 		itemsRegionA11y: "ข้อสอบ",
 		sectionToolsA11y: "เครื่องมือของตอน",
 		scrollDownA11y: "เลื่อนลง",
+		scrollableContentA11y: "เนื้อหาที่เลื่อนได้",
 		resizePanels: "ปรับขนาดแผง",
 		resizePassagesAndItemsA11y: "ปรับขนาดแผงบทอ่านและแผงข้อสอบ",
 		resizeMediaRegion: "ปรับขนาดพื้นที่สื่อ",
@@ -455,6 +456,9 @@ const thTH = {
 				pauseA11y: "หยุดการอ่านชั่วคราว",
 				resumeA11y: "อ่านต่อ",
 			},
+			spoken: {
+				answerBlank: "ช่องว่าง",
+			},
 		},
 		signLanguage: {
 			name: "ภาษามือ",
@@ -585,6 +589,9 @@ const thTH = {
 			inlineSpeedButtons: "ปุ่มความเร็วในบรรทัด",
 			resetToDefaults: "รีเซ็ตเป็นค่าเริ่มต้น",
 			mathHighlighting: "การเน้นคณิตศาสตร์",
+			answerBlanks: "ช่องว่างคำตอบ",
+			answerBlanksSay: "พูดว่า “ช่องว่าง”",
+			answerBlanksPause: "หยุดเท่านั้น",
 			checkingAvailability: "กำลังตรวจสอบความพร้อมใช้งาน…",
 			recheck: "ตรวจสอบอีกครั้ง",
 			voice: "เสียง",

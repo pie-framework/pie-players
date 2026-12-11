@@ -83,6 +83,7 @@ const km = {
 		itemsRegionA11y: "សំណួរ",
 		sectionToolsA11y: "ឧបករណ៍ផ្នែក",
 		scrollDownA11y: "រំកិលចុះក្រោម",
+		scrollableContentA11y: "ខ្លឹមសារដែលរំកិលបាន",
 		resizePanels: "កែទំហំបន្ទះ",
 		resizePassagesAndItemsA11y: "កែទំហំបន្ទះអត្ថបទ និង សំណួរ",
 		resizeMediaRegion: "កែទំហំតំបន់មេឌៀ",
@@ -472,6 +473,9 @@ const km = {
 				pauseA11y: "ផ្អាកការអាន",
 				resumeA11y: "បន្តការអាន",
 			},
+			spoken: {
+				answerBlank: "កន្លែងទំនេរ",
+			},
 		},
 		signLanguage: {
 			name: "ភាសាសញ្ញា",
@@ -608,6 +612,9 @@ const km = {
 			inlineSpeedButtons: "គ្រាប់ចុចល្បឿននៅក្នុងជួរ",
 			resetToDefaults: "កំណត់ដូចដើមវិញ",
 			mathHighlighting: "ការបន្លិចរូបមន្ត",
+			answerBlanks: "កន្លែងទំនេរសម្រាប់ចម្លើយ",
+			answerBlanksSay: "និយាយ “កន្លែងទំនេរ”",
+			answerBlanksPause: "ផ្អាកតែប៉ុណ្ណោះ",
 			checkingAvailability: "កំពុងពិនិត្យភាពអាចប្រើបាន…",
 			recheck: "ពិនិត្យម្តងទៀត",
 			voice: "សំឡេង",

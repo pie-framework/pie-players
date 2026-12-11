@@ -1979,7 +1979,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 		color: var(--pie-text, #111827);
 		border: 1px solid var(--pie-border, #8f8f8f);
 		border-radius: 0.75rem;
-		box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
+		box-shadow: 0 24px 48px color-mix(in srgb, var(--pie-shadow, #000) 22%, transparent);
 		padding: 0.75rem;
 		display: flex;
 		flex-direction: column;

@@ -347,6 +347,10 @@
 							"description": "Canonical lighter secondary action token."
 						},
 						{
+							"name": "--pie-shadow",
+							"description": "Canonical colour of elevation shadows: menus, dropdowns, dialogs, floating panels and the lift on hover. A component mixes it to its own strength, as color-mix(in srgb, var(--pie-shadow) 20%, transparent), rather than writing a fixed black. Every built-in sets #000000, since a shadow that follows the text colour glows on a dark page instead of receding."
+						},
+						{
 							"name": "--pie-surface",
 							"description": "Canonical raised-surface token for answer pools and tool panels, with text and focus contrast against the active palette."
 						},

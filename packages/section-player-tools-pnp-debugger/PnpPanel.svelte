@@ -394,7 +394,7 @@ Developer panel for the section player demos that shows how the toolkit coordina
 		   light Base Theme leaves transparent on purpose. */
 		background: var(--pie-background-dark, #ecedf1);
 		border-radius: 0.5rem;
-		box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+		box-shadow: 0 25px 50px -12px color-mix(in srgb, var(--pie-shadow, #000) 25%, transparent);
 		border: 2px solid var(--pie-border, #8f8f8f);
 		color: var(--pie-text, #111827);
 		display: flex;

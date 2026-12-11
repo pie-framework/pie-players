@@ -1596,7 +1596,7 @@ the runtime context supplies a TTS service.
 		   is the opt-out (`transparent` restores the shadow-only card). */
 		border: 1px solid var(--pie-tts-card-border, color-mix(in srgb, var(--pie-text, #000) 15%, transparent));
 		border-radius: 0.5rem; /* Figma: --radius-8 (8px) */
-		box-shadow: var(--pie-tts-menu-shadow, 0 1px 5px 0 rgba(0, 0, 0, 0.3));
+		box-shadow: var(--pie-tts-menu-shadow, 0 1px 5px 0 color-mix(in srgb, var(--pie-shadow, #000) 30%, transparent));
 	}
 
 	/* Compact: the popper card holds the media row (rewind / fast-forward / stop)

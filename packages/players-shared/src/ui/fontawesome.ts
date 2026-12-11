@@ -1,6 +1,7 @@
 /**
- * FontAwesome for `<pie-nds-icon-button>`, which renders its glyph as
- * `<i class="fa-light fa-${name}">` and ships no font of its own.
+ * `<pie-nds-icon-button>` for the controls that render as one: registering it,
+ * and the FontAwesome it renders its glyph with as
+ * `<i class="fa-light fa-${name}">`, since it ships no font of its own.
  *
  * FontAwesome comes from the host page when it links any FA stylesheet.
  * Otherwise `ensureFontAwesome` adds FA Free from the ESM CDN the item player's
@@ -31,6 +32,67 @@ const FA_FREE_HREF_PATTERN = /fontawesome-free/i;
 
 export type NdsGlyphVariant = "fa-light" | "fa-regular" | "fa-solid";
 
+/**
+ * Where FA Free comes from when the page links no FontAwesome: the item
+ * player's `loaderOptions`.
+ */
+export type FontAwesomeLoaderOptions =
+	| { esmCdnUrl?: unknown; esmCdnProvider?: unknown }
+	| null
+	| undefined;
+
+/**
+ * The tag the vendored bundle, `@pie-players/pie-players-shared/nds-icon-button`,
+ * registers. Markup names it literally; code that builds or inspects one
+ * imperatively takes it from here.
+ */
+export const NDS_ICON_BUTTON_TAG = "pie-nds-icon-button";
+
+/** Whether `element` is a `<pie-nds-icon-button>`. */
+export const isNdsIconButton = (element: Element): boolean =>
+	element.localName === NDS_ICON_BUTTON_TAG;
+
+/**
+ * Whether `<pie-nds-icon-button>` is defined on this page, by this copy of
+ * players-shared or any other.
+ */
+export const isNdsIconButtonDefined = (): boolean =>
+	typeof customElements !== "undefined" &&
+	customElements.get(NDS_ICON_BUTTON_TAG) !== undefined;
+
+let ndsIconButtonLoad: Promise<boolean> | null = null;
+
+/**
+ * Registers `<pie-nds-icon-button>`, so a page that never renders one neither
+ * loads the bundle nor takes its tag. Call it when a control is about to render
+ * as one.
+ *
+ * Resolves `true` once the tag is defined. When the bundle fails to load it
+ * warns once and resolves `false`, and so does every later call: like a
+ * FontAwesome stylesheet that fails, it is not requested again. The caller
+ * keeps its plain button then.
+ *
+ * Render the element in markup only after this resolves `true`. Created before
+ * registration, it takes `disabled={false}` as the attribute `disabled="false"`,
+ * which upgrades to `disabled === true`, and the button swallows every click.
+ */
+export function loadNdsIconButton(): Promise<boolean> {
+	if (isNdsIconButtonDefined()) return Promise.resolve(true);
+	ndsIconButtonLoad ??= import(
+		"../components/vendor/nds/nds-icon-button.js"
+	).then(
+		() => true,
+		(error: unknown) => {
+			console.warn(
+				`[pie-players] <${NDS_ICON_BUTTON_TAG}> failed to load, so its controls render as plain buttons:`,
+				error,
+			);
+			return false;
+		},
+	);
+	return ndsIconButtonLoad;
+}
+
 const documentStylesheetLinks = () =>
 	Array.from(
 		document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href]'),
@@ -55,10 +117,7 @@ const pageLinksFontAwesomePro = (): boolean =>
  * copies it.
  */
 export function ensureFontAwesome(
-	loaderOptions:
-		| { esmCdnUrl?: unknown; esmCdnProvider?: unknown }
-		| null
-		| undefined,
+	loaderOptions: FontAwesomeLoaderOptions,
 ): void {
 	if (typeof document === "undefined") return;
 	if (documentFontAwesomeLinks().length > 0) return;
@@ -147,4 +206,20 @@ export function applyNdsGlyphVariant(
 		attributeFilter: ["class"],
 	});
 	return () => observer.disconnect();
+}
+
+/**
+ * Everything a mounted `<pie-nds-icon-button>` needs to draw its glyph:
+ * FontAwesome in `<head>` and in the shadow root it renders in, and its glyphs
+ * in `variant` (Solid on a page without Pro). For a Svelte action's mount;
+ * returns its `destroy`.
+ */
+export function installNdsIconButtonAssets(
+	button: HTMLElement,
+	variant: NdsGlyphVariant,
+	loaderOptions: FontAwesomeLoaderOptions,
+): () => void {
+	ensureFontAwesome(loaderOptions);
+	installFontAwesomeInShadow(button);
+	return applyNdsGlyphVariant(button, variant);
 }

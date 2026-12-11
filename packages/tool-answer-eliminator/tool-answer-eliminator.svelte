@@ -61,7 +61,11 @@ persist in the runtime context's element tool state store, under the key
 	} from "./element-props.js";
 	import { coerceBooleanAttributes } from '@pie-players/pie-players-shared/ui/attribute-coercion';
 	import { resolveInterfaceI18n } from '@pie-players/pie-players-shared/i18n/provider';
-	import { ensureFontAwesome } from '@pie-players/pie-players-shared/ui/fontawesome';
+	import {
+		ensureFontAwesome,
+		isNdsIconButtonDefined,
+		loadNdsIconButton
+	} from '@pie-players/pie-players-shared/ui/fontawesome';
 
 	import {
 		connectToolRuntimeContext,
@@ -96,22 +100,15 @@ persist in the runtime context's element tool state store, under the key
 	// (`ndsIcons === true`), and only once the tag is registered: created
 	// before, the element would take its attributes literally. The bundle loads
 	// the first time it is wanted, so a page that never sets `ndsIcons` neither
-	// loads it nor takes its tag. players-shared is external to this package's
-	// build, so the import stays a bare specifier in the published artifact.
+	// loads it nor takes its tag; `loadNdsIconButton` (players-shared
+	// `ui/fontawesome`) reports a failed load, and the toggles stay plain.
 	const useNdsIcons = $derived(runtimeContext?.ndsIcons === true);
-	let ndsIconButtonReady = $state(
-		typeof customElements !== 'undefined' && !!customElements.get('pie-nds-icon-button')
-	);
+	let ndsIconButtonReady = $state(isNdsIconButtonDefined());
 	$effect(() => {
 		if (!useNdsIcons || ndsIconButtonReady) return;
-		import('@pie-players/pie-players-shared/nds-icon-button').then(
-			() => {
-				ndsIconButtonReady = true;
-			},
-			(error) => {
-				console.warn('[AnswerEliminator] the NDS icon button failed to load; the toggles stay plain buttons', error);
-			}
-		);
+		void loadNdsIconButton().then((ready) => {
+			ndsIconButtonReady = ready;
+		});
 	});
 	// Every NDS glyph is FA Solid, which FA Free carries.
 	$effect(() => {

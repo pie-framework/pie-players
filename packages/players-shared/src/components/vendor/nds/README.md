@@ -3,9 +3,12 @@
 Pre-built bundle of the Renaissance Next Design System (NDS)
 `nds-icon-button` component, registered here as `<pie-nds-icon-button>`. This is
 the **single source of truth** for
-the button across `@pie-players/*`; consumers import it via the package export
-`@pie-players/pie-players-shared/nds-icon-button` rather than vendoring their
-own copy.
+the button across `@pie-players/*`. The packages load it through
+`loadNdsIconButton` in `@pie-players/pie-players-shared/ui/fontawesome`, which
+also names the tag (`NDS_ICON_BUTTON_TAG`) and installs the FontAwesome its
+glyphs need (`installNdsIconButtonAssets`), rather than vendoring their own copy
+or importing it themselves. A host that wants the tag registered up front
+imports the package export `@pie-players/pie-players-shared/nds-icon-button`.
 
 Known consumers:
 
@@ -14,6 +17,7 @@ Known consumers:
 - `@pie-players/pie-tool-tts-inline` — the Text-to-Speech play/pause trigger
   and the "more" overflow control.
 - `@pie-players/pie-section-player` — the items pane's scroll hint.
+- `@pie-players/pie-tool-answer-eliminator` — the per-choice toggles.
 
 It ships as a pre-built single-file bundle (Lit inlined) so consumers get the
 button without taking a runtime dependency on Lit or the rest of NDS: the Lit
@@ -73,14 +77,20 @@ literal `customElements.define(` token, so this file is allow-listed in
 ## One registration per page
 
 The tag is registered at most once per page, by whichever consumer reaches it
-first, and that copy serves every consumer. Consumers load the bundle with a
-dynamic `import()` the first time an NDS control is about to render, which is
-only when the host sets `ndsIcons: true`; a page that never opts in neither
-fetches the bundle nor takes the `pie-nds-icon-button` tag. A second copy of the
-bundle at a different version loads without error and is skipped by the define
-guard, so the first copy to register decides the markup and styles every
-consumer sees. A host that loads its own NDS registers upstream's
-`nds-icon-button`, a different tag, and is unaffected.
+first, and that copy serves every consumer. Consumers load the bundle through
+`loadNdsIconButton`, a dynamic `import()` made the first time an NDS control is
+about to render, which is only when the host sets `ndsIcons: true`; a page that
+never opts in neither fetches the bundle nor takes the `pie-nds-icon-button`
+tag. A second copy of the bundle at a different version loads without error and
+is skipped by the define guard, so the first copy to register decides the markup
+and styles every consumer sees. A host that loads its own NDS registers
+upstream's `nds-icon-button`, a different tag, and is unaffected.
+
+A bundle that fails to load is not requested again by the same copy of
+`players-shared`: `loadNdsIconButton` warns once and resolves `false`, and
+every consumer renders its plain buttons. The calculator window, which builds
+its controls before the tag is defined so they upgrade in place, rebuilds them
+as plain buttons.
 
 ## How this is built and shipped
 
@@ -91,11 +101,14 @@ also sits under `src/components/**`, which `tsconfig.json` excludes from the
 TypeScript program, and is covered by the `!**/src/components/vendor` ignore in
 `biome.json`.
 
-Consuming bundlers treat this module per their own externals config:
+`ui/fontawesome` reaches the bundle by a relative dynamic `import()`, so
+`dist/ui/fontawesome.js` loads the copied `dist/components/vendor/nds` file.
+The consumers import `@pie-players/pie-players-shared/ui/fontawesome`, and
+their builds keep it external:
 
-- `tool-tts-inline` (Vite lib build) externalizes `players-shared` and its
-  subpaths, so its published output imports
-  `@pie-players/pie-players-shared/nds-icon-button` from the host.
+- `tool-tts-inline` and `tool-answer-eliminator` (Vite lib builds) externalize
+  `players-shared` and its subpaths, so their published output imports it from
+  the host.
 - `section-player` externalizes the same specifier for the scroll hint.
 - `assessment-toolkit` builds its CE artifacts with every dependency and peer
   dependency, plus each one's subpaths, as esbuild externals, so this module
@@ -120,14 +133,16 @@ It then applies the patches above, failing if either target is missing or
 duplicated, and rewrites the provenance rows. After a sync:
 
 1. Update `nds-icon-button.d.ts` for any property upstream added or removed.
-2. Rebuild the consumers (`assessment-toolkit`, `tool-tts-inline`,
-   `section-player`) and verify the toolbar buttons, the calculator shell, the
-   TTS trigger and the scroll hint still mount and register.
+2. Rebuild `players-shared` and the consumers (`assessment-toolkit`,
+   `tool-tts-inline`, `section-player`, `tool-answer-eliminator`) and verify the
+   toolbar buttons, the calculator shell, the TTS trigger, the scroll hint and
+   the answer eliminator's toggles still mount and register.
 
 ## Runtime dependencies
 
 The bundle's `connectedCallback` injects a `<link>` for the Renaissance Roboto
 stylesheet, and `render()` emits `fa-light fa-${iconName}` FontAwesome classes.
-Each consumer is responsible for providing Roboto and FontAwesome (see the
-consuming component for how it wires those assets); this bundle only assumes
-they are present.
+Each consumer is responsible for providing Roboto and FontAwesome; this bundle
+only assumes they are present. FontAwesome comes from `ui/fontawesome`
+(`installNdsIconButtonAssets` for a mounted button, or its parts), Roboto from
+the bundle's own link.

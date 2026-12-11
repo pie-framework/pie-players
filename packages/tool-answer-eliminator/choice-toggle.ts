@@ -1,6 +1,7 @@
 import {
 	applyNdsGlyphVariant,
 	installFontAwesomeInShadow,
+	isNdsIconButtonDefined,
 } from "@pie-players/pie-players-shared/ui/fontawesome";
 import { own } from "./owned-nodes.js";
 
@@ -9,7 +10,6 @@ const ACTIVE_CLASS = "pie-answer-eliminator-toggle--active";
 const PLAIN_CLASS = "pie-answer-eliminator-toggle--plain";
 const NDS_CLASS = "pie-answer-eliminator-toggle--nds";
 const ICON_CLASS = "pie-answer-eliminator-toggle-icon";
-const NDS_TAG = "pie-nds-icon-button";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /*
@@ -60,10 +60,6 @@ export interface ChoiceToggle {
 	destroy(): void;
 }
 
-/** Whether `<pie-nds-icon-button>` is registered, so a toggle can be one. */
-export const ndsToggleAvailable = (): boolean =>
-	typeof customElements !== "undefined" && !!customElements.get(NDS_TAG);
-
 /**
  * Creates a toggle, the NDS icon button when asked for and registered. Created
  * before registration, the element would take every attribute literally.
@@ -73,7 +69,7 @@ export function createChoiceToggle(
 	choiceId: string,
 	events: ToggleEvents,
 ): ChoiceToggle {
-	return nds && ndsToggleAvailable()
+	return nds && isNdsIconButtonDefined()
 		? createNdsToggle(choiceId, events)
 		: createPlainToggle(choiceId, events);
 }

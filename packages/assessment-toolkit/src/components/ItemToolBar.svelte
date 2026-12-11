@@ -84,7 +84,10 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	import {
 		applyNdsGlyphVariant,
 		ensureFontAwesome,
-		installFontAwesomeInShadow,
+		installNdsIconButtonAssets,
+		isNdsIconButton,
+		isNdsIconButtonDefined,
+		loadNdsIconButton,
 		type NdsGlyphVariant
 	} from '@pie-players/pie-players-shared/ui/fontawesome';
 	import { sanitizeSvgIcon } from '@pie-players/pie-players-shared/security';
@@ -127,39 +130,26 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		observer.observe(button, { childList: true, subtree: true });
 		return () => observer.disconnect();
 	};
-	// FontAwesome for the NDS glyphs, and where it comes from: see
-	// players-shared `ui/fontawesome`.
-	const ensureNdsAssets = () => {
-		registerNdsIconButton();
-		ensureFontAwesome(runtimeContext?.itemPlayer?.loaderOptions);
-	};
 	// Registers <pie-nds-icon-button> the first time an NDS control is about to
-	// render, so a page that never sets `ndsIcons` does not load the bundle or take
-	// its tag. The vendored source of truth lives in players-shared (Lit inlined,
-	// self-contained); see players-shared/src/components/vendor/nds/README.md. The
-	// CE build externalizes @pie-players/*, so the import stays a bare specifier in
-	// the published artifact like every other players-shared one ItemToolBar emits.
+	// render, and adds the FontAwesome its glyphs need: see players-shared
+	// `ui/fontawesome`, which also reports a bundle that fails to load.
 	//
-	// The toolbar renders its NDS buttons only once the tag is defined. Created
-	// before registration, an element takes `disabled={false}` as the attribute
-	// `disabled="false"`, which upgrades to `disabled === true`, and the button
-	// swallows every click. Until then, and if the load fails, the plain buttons
-	// render.
-	let ndsIconButtonReady = $state(isBrowser && !!customElements.get('pie-nds-icon-button'));
-	const registerNdsIconButton = () => {
-		if (ndsIconButtonReady) return;
-		import('@pie-players/pie-players-shared/nds-icon-button').then(
-			() => {
-				ndsIconButtonReady = true;
-			},
-			(error) => {
-				warnOncePerDocument(
-					typeof document === 'undefined' ? null : document,
-					'nds-icon-button-load',
-					`[pie-item-toolbar] <pie-nds-icon-button> failed to load, so the toolbar keeps its plain buttons: ${String(error)}`
-				);
-			}
-		);
+	// The toolbar renders its NDS buttons only once the tag is defined (see
+	// `loadNdsIconButton`); until then, and if the load fails, the plain buttons
+	// render. A shell builds its controls imperatively, before the tag may be
+	// defined, and they upgrade once it is; when the load fails they would stay
+	// undefined elements that draw no button, so the shell rebuilds with plain
+	// ones (`useNdsShellControls`).
+	let ndsIconButtonReady = $state(isNdsIconButtonDefined());
+	let ndsIconButtonFailed = $state(false);
+	const ensureNdsAssets = () => {
+		if (!ndsIconButtonReady) {
+			void loadNdsIconButton().then((ready) => {
+				ndsIconButtonReady = ready;
+				ndsIconButtonFailed = !ready;
+			});
+		}
+		ensureFontAwesome(runtimeContext?.itemPlayer?.loaderOptions);
 	};
 	// A shell mounts at `document.body`, out of reach of this component's
 	// shadow-root styles, so its focus ring is a document stylesheet the first
@@ -185,11 +175,13 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	// The toolbar's own glyphs render inside <pie-item-toolbar>'s shadow root,
 	// which <head> stylesheets don't reach; the calculator shell's controls mount
 	// on document.body, where they do.
-	const ndsIconButtonAction = (node: HTMLElement) => {
-		ensureNdsAssets();
-		installFontAwesomeInShadow(node);
-		return { destroy: applyNdsGlyphVariant(node, 'fa-light') };
-	};
+	const ndsIconButtonAction = (node: HTMLElement) => ({
+		destroy: installNdsIconButtonAssets(
+			node,
+			'fa-light',
+			runtimeContext?.itemPlayer?.loaderOptions
+		)
+	});
 
 	// <pie-nds-icon-button> renders FontAwesome glyphs via `icon-name` only (no slot).
 	// Which items route through it is declared by whoever owns the capability —
@@ -245,6 +237,9 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	// <pie-nds-icon-button> only when the host explicitly opts in
 	// (`ndsIcons === true`); otherwise they use plain <button> markup.
 	const useNdsIcons = $derived(runtimeContext?.ndsIcons === true);
+	// Whether a shell that asks for design-system chrome builds its controls as
+	// <pie-nds-icon-button>s: under `ndsIcons`, unless the bundle failed to load.
+	const useNdsShellControls = $derived(useNdsIcons && !ndsIconButtonFailed);
 	// Interface locale. Resolved from the runtime context, which republishes when
 	// the locale moves or a lazily loaded catalog lands, so this re-derives and
 	// every string built from it re-renders. Falls back to the English-only
@@ -1616,7 +1611,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				const label = currentArgs.i18n.t(key);
 				// pie-nds-icon-button forwards `button-aria-label` to the <button> it
 				// renders; the plain controls carry aria-label themselves.
-				if (el.tagName === 'NDS-ICON-BUTTON') {
+				if (isNdsIconButton(el)) {
 					el.setAttribute('button-aria-label', label);
 				} else {
 					el.setAttribute('aria-label', label);
@@ -1994,7 +1989,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 			// A shell renders its header controls as <pie-nds-icon-button>s only when its
 			// own config asks for them; gated on the host flag too, so an opted-out
 			// env gets the plain-<button> controls every other shell uses.
-			const useNdsShellIcons = shellDeclaresNdsChrome() && useNdsIcons;
+			const useNdsShellIcons = shellDeclaresNdsChrome() && useNdsShellControls;
 
 			if (useNdsShellIcons) ensureNdsAssets();
 			ensureToolShellStyles();
@@ -2418,10 +2413,9 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				// display; a plain <button> shell control is inline-flex. Read which one
 				// was actually built rather than re-deriving it, so a prop refresh cannot
 				// clobber inline-block back to inline-flex.
-				const closeButtonOpenDisplay =
-					closeButtonEl.tagName.toLowerCase() === 'pie-nds-icon-button'
-						? 'inline-block'
-						: 'inline-flex';
+				const closeButtonOpenDisplay = isNdsIconButton(closeButtonEl)
+					? 'inline-block'
+					: 'inline-flex';
 				closeButtonEl.style.display =
 					currentArgs.mounted.entry.shell?.closeable === false ? 'none' : closeButtonOpenDisplay;
 				applyShellStyle();
@@ -2495,10 +2489,10 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 
 {#snippet mountedToolElement(mounted: MountedToolElement, hostClass: string)}
 	{#if mounted.entry.shell}
-		<!-- Re-key on `useNdsIcons` so the imperatively-built shell (which
-		     reads the flag at build time) is rebuilt if the runtime flag
-		     resolves after the first mount. -->
-		{#key useNdsIcons}
+		<!-- Re-key on `useNdsShellControls` so the imperatively-built shell
+		     (which reads it at build time) is rebuilt if the runtime flag
+		     resolves after the first mount, or the NDS bundle fails to load. -->
+		{#key useNdsShellControls}
 			<span
 				class={hostClass}
 				use:mountElementWithShell={{

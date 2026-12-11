@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { checkMedia } from "../../../test-support/a11y-media";
 import { axeBuilder } from "../../../test-support/axe";
 import { openDemoMenuIfCollapsed } from "../../../test-support/demo-menu";
@@ -848,5 +848,82 @@ test.describe("item-player demo multiple-choice", () => {
 			svelteErrors,
 			`Unexpected Svelte runtime errors: ${JSON.stringify(svelteErrors, null, 2)}`,
 		).toEqual([]);
+	});
+
+	test("brings the item session panel in front of the instrumentation panel when its header is pressed", async ({
+		page,
+	}) => {
+		// The item session panel used to sit at a fixed z-index below the one the
+		// other debug panels claim, so the instrumentation panel always covered it
+		// and pressing its header did not bring it forward.
+		await gotoRoute(page, DELIVERY_PATH);
+		const sessionWindow = (await openSessionPanel(page)).locator(
+			".pie-item-player-session-debugger",
+		);
+		const instrumentationWindow = (
+			await openInstrumentationPanel(page)
+		).locator(".pie-section-player-tools-instrumentation-debugger");
+		const boxOf = async (locator: Locator) => {
+			const box = await locator.boundingBox();
+			if (!box) throw new Error("the panel is not on screen");
+			return box;
+		};
+		const panelAt = (point: { x: number; y: number }) =>
+			page.evaluate(
+				({ x, y }) =>
+					document
+						.elementFromPoint(x, y)
+						?.closest(
+							"pie-item-player-session-debugger, pie-section-player-tools-instrumentation-debugger",
+						)?.localName ?? null,
+				point,
+			);
+
+		// Both panels open at the right edge. Drag the instrumentation panel left
+		// and down, so that it covers the lower half of the session panel and each
+		// header has a part the other panel does not cover.
+		const session = await boxOf(sessionWindow);
+		const start = await boxOf(instrumentationWindow);
+		const grab = { x: start.x + 24, y: start.y + 12 };
+		await page.mouse.move(grab.x, grab.y);
+		await page.mouse.down();
+		await page.mouse.move(
+			grab.x + (session.x - 120 - start.x),
+			grab.y + (session.y + session.height / 2 - start.y),
+			{ steps: 5 },
+		);
+		await page.mouse.up();
+		const moved = await boxOf(instrumentationWindow);
+		const overlap = {
+			left: Math.max(session.x, moved.x),
+			right: Math.min(session.x + session.width, moved.x + moved.width),
+			top: Math.max(session.y, moved.y),
+			bottom: Math.min(session.y + session.height, moved.y + moved.height),
+		};
+		expect(overlap.right - overlap.left).toBeGreaterThan(40);
+		expect(overlap.bottom - overlap.top).toBeGreaterThan(40);
+		const sharedPoint = {
+			x: (overlap.left + overlap.right) / 2,
+			y: (overlap.top + overlap.bottom) / 2,
+		};
+		const sessionHeader = { x: session.x + 24, y: session.y + 12 };
+		const instrumentationHeader = { x: moved.x + 24, y: moved.y + 12 };
+		expect(sessionHeader.y).toBeLessThan(moved.y);
+		expect(instrumentationHeader.x).toBeLessThan(session.x);
+		await expect
+			.poll(() => panelAt(sharedPoint))
+			.toBe("pie-section-player-tools-instrumentation-debugger");
+
+		await page.mouse.click(sessionHeader.x, sessionHeader.y);
+		await expect
+			.poll(() => panelAt(sharedPoint))
+			.toBe("pie-item-player-session-debugger");
+
+		// The instrumentation panel comes back in front the same way: the panels
+		// share one stacking order.
+		await page.mouse.click(instrumentationHeader.x, instrumentationHeader.y);
+		await expect
+			.poll(() => panelAt(sharedPoint))
+			.toBe("pie-section-player-tools-instrumentation-debugger");
 	});
 });

@@ -1754,60 +1754,98 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				wrap: !shellWantsPageTabOrder(),
 				onTabExit: shellWantsPageTabOrder()
 					? (direction, event) => {
-							if (direction === 'backward') {
-								if (openerEl?.isConnected) {
-									event.preventDefault();
-									focusQuietly(openerEl);
-								}
-								return;
-							}
-							const next = findFirstQuestionFocusable();
-							if (next) {
-								event.preventDefault();
-								focusQuietly(next);
-							}
+							const moved = direction === 'backward' ? exitShellBackward() : exitShellForward();
+							if (moved) event.preventDefault();
 						}
 					: undefined
 			});
 		};
 
 		// Walks the scope element's DOM in document order, descending into shadow
-		// roots (PIE elements encapsulate their interaction controls), and returns
-		// the first focusable candidate outside the toolbar and calculator shell.
-		const findFirstQuestionFocusable = (): HTMLElement | null => {
+		// roots (PIE elements encapsulate their interaction controls), and yields
+		// the focusable candidates outside the toolbar and calculator shell.
+		function* questionFocusables(): Generator<HTMLElement> {
 			const scope = toolbarContext.getScopeElement?.() ?? null;
-			if (!scope) return null;
+			if (!scope) return;
 			const isExcluded = (el: HTMLElement): boolean => {
 				if (toolbarRootElement && toolbarRootElement.contains(el)) return true;
 				if (shellEl && shellEl.contains(el)) return true;
 				return false;
 			};
-			const visit = (node: Element): HTMLElement | null => {
+			function* visit(node: Element): Generator<HTMLElement> {
 				if (node instanceof HTMLElement) {
-					if (isExcluded(node)) return null;
-					if (
-						node.matches?.(FOCUSABLE_SELECTOR) &&
-						isProgrammaticFocusTarget(node)
-					) {
-						return node;
+					if (isExcluded(node)) return;
+					if (node.matches?.(FOCUSABLE_SELECTOR) && isProgrammaticFocusTarget(node)) {
+						yield node;
 					}
 				}
-				const shadow = (node as Element & { shadowRoot?: ShadowRoot | null })
-					.shadowRoot;
+				const shadow = (node as Element & { shadowRoot?: ShadowRoot | null }).shadowRoot;
 				if (shadow) {
-					for (let i = 0; i < shadow.children.length; i++) {
-						const found = visit(shadow.children[i]);
-						if (found) return found;
-					}
+					for (const child of Array.from(shadow.children)) yield* visit(child);
 				}
-				for (let i = 0; i < node.children.length; i++) {
-					const found = visit(node.children[i]);
-					if (found) return found;
-				}
-				return null;
-			};
-			return visit(scope);
+				for (const child of Array.from(node.children)) yield* visit(child);
+			}
+			yield* visit(scope);
+		}
+
+		const findFirstQuestionFocusable = (): HTMLElement | null =>
+			questionFocusables().next().value ?? null;
+
+		// Whether `node` is `root` or inside it, crossing shadow boundaries, where
+		// `contains` stops: a hosted tool renders into `shadow: "open"`.
+		const containsComposed = (root: Node, node: Node | null): boolean => {
+			let current: Node | null = node;
+			while (current) {
+				if (current === root) return true;
+				current = current instanceof ShadowRoot ? current.host : current.parentNode;
+			}
+			return false;
 		};
+
+		// Page tab stops after the opener, skipping this shell, which sits at the end
+		// of <body> and so after everything else in document order, and every shell's
+		// guards, since another open shell's start guard would send focus to its opener.
+		function* tabbablesAfterOpener(): Generator<HTMLElement> {
+			const opener = openerEl;
+			if (!opener?.isConnected) return;
+			const order = collectFocusable(opener.ownerDocument.body);
+			const index = order.indexOf(opener);
+			if (index < 0) return;
+			for (const el of order.slice(index + 1)) {
+				if (shellEl && containsComposed(shellEl, el)) continue;
+				if (el.hasAttribute('data-pie-tool-shell-focus-guard')) continue;
+				yield el;
+			}
+		}
+
+		// Focuses the first candidate that takes focus. `focus()` is a no-op on an
+		// element that cannot hold it, so success is read back from the document, as
+		// item-player's first-input focusing does.
+		const focusFirstTaking = (candidates: Iterable<HTMLElement | null | undefined>): boolean => {
+			for (const candidate of candidates) {
+				if (!candidate?.isConnected) continue;
+				focusQuietly(candidate);
+				if (containsComposed(candidate, getDeepActiveElement())) return true;
+			}
+			return false;
+		};
+
+		// Tab out of the shell's end: the item's first control, else the page's next
+		// stop after the opener, else the opener. The shell's first control is the
+		// last resort, so focus never stays on the end guard.
+		const exitShellForward = (): boolean =>
+			focusFirstTaking(
+				(function* () {
+					yield* questionFocusables();
+					yield* tabbablesAfterOpener();
+					yield openerEl;
+					yield getShellFocusables()[0];
+				})()
+			);
+
+		// Shift+Tab out of the shell's start: the opener, else the shell's last control.
+		const exitShellBackward = (): boolean =>
+			focusFirstTaking([openerEl, getShellFocusables().at(-1)]);
 
 		// Real focusable elements inside the shell, in DOM order. The focus
 		// guards at the shell boundaries are filtered out so external entry
@@ -2274,18 +2312,17 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 			contentEl.style.overflowY = getContentOverflowY();
 			contentEl.style.borderRadius = '0 0 12px 12px';
 
-			// Focus guards (calculator shell only). Desmos calculators handle Tab
-			// inside their inputs themselves — the keydown often doesn't bubble to
-			// our focus trap, so we can't intercept boundary tabs that way. Instead,
-			// place tabindex=0 guards at the very start and end of the shell; when
-			// focus lands on either, redirect to the opener (start) or to the first
-			// question focusable (end). This works whether or not the inner keydown
-			// bubbled.
-			if (shellDeclaresNdsChrome()) {
+			// Focus guards for a page-tab-order shell. Desmos calculators handle Tab
+			// inside their inputs themselves and the keydown often does not bubble to
+			// the focus trap, so boundary tabs are caught by tabindex=0 guards at the
+			// shell's start and end instead: focus landing on one moves straight out
+			// of the shell, backward or forward. The guards carry no `aria-hidden`:
+			// focus never rests on them, and a focusable element hidden from
+			// assistive technology fails axe's `aria-hidden-focus`.
+			if (shellWantsPageTabOrder()) {
 				const makeFocusGuard = (label: string): HTMLDivElement => {
 					const el = document.createElement('div');
 					el.tabIndex = 0;
-					el.setAttribute('aria-hidden', 'true');
 					el.setAttribute('data-pie-tool-shell-focus-guard', label);
 					el.style.position = 'absolute';
 					el.style.width = '1px';
@@ -2305,7 +2342,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 					focusGuardRedirecting = true;
 					try {
 						event.stopPropagation();
-						if (openerEl?.isConnected) focusQuietly(openerEl);
+						exitShellBackward();
 					} finally {
 						queueMicrotask(() => {
 							focusGuardRedirecting = false;
@@ -2317,8 +2354,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 					focusGuardRedirecting = true;
 					try {
 						event.stopPropagation();
-						const next = findFirstQuestionFocusable();
-						if (next) focusQuietly(next);
+						exitShellForward();
 					} finally {
 						queueMicrotask(() => {
 							focusGuardRedirecting = false;
@@ -2329,7 +2365,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 			}
 			shellEl.appendChild(headerEl);
 			shellEl.appendChild(contentEl);
-			if (shellDeclaresNdsChrome() && endFocusGuardEl) {
+			if (shellWantsPageTabOrder() && endFocusGuardEl) {
 				shellEl.appendChild(endFocusGuardEl);
 			}
 

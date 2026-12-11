@@ -891,8 +891,8 @@ mjx-c.mjx-c27 {
  * border, their hover fill, the focus ring and the pressed state the calculator
  * and TTS triggers use. em, not px: PNP font scaling raises the surrounding
  * text without touching px boxes. `font: inherit` makes 1em the surrounding
- * text, so the box is 28px at a 16px base and clears SC 2.5.8's 24px for any
- * base at or above 14px.
+ * text, so the box is 28px at a 16px base. The px floor holds SC 2.5.8's 24px
+ * below a 13.7px base, which the `small` font-size preset reaches.
  */
 :where([data-pie-content]) .pie-answer-eliminator-toggle--plain {
 	box-sizing: border-box;
@@ -901,6 +901,8 @@ mjx-c.mjx-c27 {
 	justify-content: center;
 	width: 1.75em;
 	height: 1.75em;
+	min-width: 24px;
+	min-height: 24px;
 	padding: 0;
 	border: 1px solid var(--pie-button-border, var(--pie-border, #c6c6c6));
 	border-radius: 50%;
@@ -1083,11 +1085,28 @@ mjx-c.mjx-c27 {
 	[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched--inline {
 	background-image: repeating-linear-gradient(
 		135deg,
-		rgb(from var(--pie-border, #c6c6c6) r g b / 0.4) 0 1px,
+		var(--pie-border, #c6c6c6) 0 1px,
 		transparent 1px 10px
 	);
 	outline: 1px solid var(--pie-border, #c6c6c6);
 	outline-offset: -1px;
+}
+
+/* Lighter lines where relative colour is supported. Gated, not cascaded: a
+ * declaration holding var() parses everywhere and only fails once computed,
+ * which would leave no hatch at all where the syntax is missing. */
+@supports (color: rgb(from red r g b / 0.4)) {
+	:where([data-pie-content])
+		[data-pie-answer-eliminated="true"]
+		> .pie-answer-eliminator-hatch,
+	:where([data-pie-content])
+		[data-pie-answer-eliminated="true"].pie-answer-eliminator-hatched--inline {
+		background-image: repeating-linear-gradient(
+			135deg,
+			rgb(from var(--pie-border, #c6c6c6) r g b / 0.4) 0 1px,
+			transparent 1px 10px
+		);
+	}
 }
 
 :where([data-pie-content])
@@ -1117,7 +1136,9 @@ mjx-c.mjx-c27 {
  * which is positioned for it, so a click anywhere on the choice eliminates or
  * restores it. Hover outlines the choice; focus rings it.
  */
-:where([data-pie-content]) [data-pie-answer-eliminator-cover="block"] {
+/* No specificity, so a container the element positions itself keeps its own
+ * position, which places the cover as well. */
+:where([data-pie-content]) :where([data-pie-answer-eliminator-cover="block"]) {
 	position: relative;
 }
 

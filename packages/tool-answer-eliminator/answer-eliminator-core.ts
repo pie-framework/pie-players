@@ -66,9 +66,13 @@ const STATE_TOOL_ID = "answerEliminator";
 // toggle's clicks and `inline-off` while the toggle is not live.
 const COVER_HOST_ATTR = "data-pie-answer-eliminator-cover";
 
-const isInlineBox = (element: HTMLElement): boolean =>
-	typeof getComputedStyle === "function" &&
-	getComputedStyle(element).display === "inline";
+// `contents` too, as the hatch strategy reads it: such a container has no box
+// of its own to position a cover over.
+const isInlineBox = (element: HTMLElement): boolean => {
+	if (typeof getComputedStyle !== "function") return false;
+	const { display } = getComputedStyle(element);
+	return display === "inline" || display === "contents";
+};
 
 /**
  * Core engine for answer eliminator tool

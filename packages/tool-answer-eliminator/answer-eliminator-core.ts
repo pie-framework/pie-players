@@ -116,8 +116,8 @@ export class AnswerEliminatorCore {
 	private selectionObserver: MutationObserver | null = null;
 	private selectionRefreshFrame: number | null = null;
 	// Whether the element added or removed markup of its own since the last
-	// refresh, which may have brought new choices.
-	private structureChanged = false;
+	// refresh, which may have brought new choices, or changed what names one.
+	private rescanNeeded = false;
 	// The choice whose toggle has focus, kept when the toggle is removed with
 	// its choice so a retrack can hand focus to the replacement.
 	private focusedKey: string | null = null;
@@ -807,17 +807,17 @@ export class AnswerEliminatorCore {
 	 * cancel-and-reschedule: a burst of mutations coalesces into one pending
 	 * refresh, and mutations in later frames each get their own refresh, so a
 	 * multi-render commit settles instead of being starved by continuous
-	 * churn (e.g. ripple animations). A structural change among them first
-	 * looks for choices the element has rendered since; the strategy then lays
-	 * its marks out again.
+	 * churn (e.g. ripple animations). A structural or naming change among them
+	 * first rescans, finding choices the element has rendered since and names
+	 * that have changed; the strategy then lays its marks out again.
 	 */
 	private scheduleSelectionRefresh(): void {
 		if (this.selectionRefreshFrame !== null) return;
 		this.selectionRefreshFrame = requestAnimationFrame(() => {
 			this.selectionRefreshFrame = null;
 			const questionRoot = this.questionRoot;
-			if (this.structureChanged && questionRoot) {
-				this.structureChanged = false;
+			if (this.rescanNeeded && questionRoot) {
+				this.rescanNeeded = false;
 				this.retrack(questionRoot, "new");
 			}
 			this.refreshSelectionState();
@@ -854,8 +854,8 @@ export class AnswerEliminatorCore {
 					this.retrack(questionRoot, "new");
 					return;
 				}
-				if (relevant.some(changesElementStructure)) {
-					this.structureChanged = true;
+				if (relevant.some(callsForRescan)) {
+					this.rescanNeeded = true;
 				}
 				this.scheduleSelectionRefresh();
 			});
@@ -872,7 +872,7 @@ export class AnswerEliminatorCore {
 			cancelAnimationFrame(this.selectionRefreshFrame);
 			this.selectionRefreshFrame = null;
 		}
-		this.structureChanged = false;
+		this.rescanNeeded = false;
 		if (this.selectionObserver) {
 			this.selectionObserver.disconnect();
 			this.selectionObserver = null;
@@ -960,6 +960,19 @@ function isSameChoice(tracked: TrackedChoice, found: FoundChoice): boolean {
 		tracked.target.container === found.target.container &&
 		tracked.target.content === found.target.content
 	);
+}
+
+/**
+ * Attributes a choice's name is read from. The toolkit labels math inside a
+ * control with its speech once SRE answers, after the toggle is named.
+ */
+const NAMING_ATTRIBUTES = new Set(["aria-label", "data-pie-math-name", "alt"]);
+
+function callsForRescan(record: MutationRecord): boolean {
+	if (record.type === "attributes") {
+		return NAMING_ATTRIBUTES.has(record.attributeName ?? "");
+	}
+	return changesElementStructure(record);
 }
 
 /** Whether a record adds or removes a node that is not the eliminator's. */

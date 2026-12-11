@@ -123,7 +123,7 @@ class MockTTSImpl implements ITTSProviderImplementation {
 }
 
 class PlaybackStartAwareMockTTSImpl extends MockTTSImpl {
-	onPlaybackStart: (() => void) | undefined = undefined;
+	onPlaybackStart: ITTSProviderImplementation["onPlaybackStart"] = undefined;
 	private resolveSpeech: (() => void) | null = null;
 	private rejectSpeech: ((error: Error) => void) | null = null;
 
@@ -1819,8 +1819,8 @@ describe("TTSService structural pauses", () => {
 		impl.speakSegments = async (segments: TTSSpeechSegment[]) => {
 			impl.segmentCalls.push(segments);
 			if (impl.segmentCalls.length === 1) {
-				// The first word of the first chunk sounds, then the plan holds.
-				impl.onWordBoundary?.("Solve", 0, 5);
+				// A word of the second chunk sounds, then the plan holds.
+				impl.onWordBoundary?.("one", 6, 3);
 				firstPlanStarted?.();
 				await new Promise<void>((resolve) => {
 					releaseFirstPlan = resolve;
@@ -1845,10 +1845,101 @@ describe("TTSService structural pauses", () => {
 		expect(impl.segmentCalls.map((plan) => plan.map(({ text }) => text))).toEqual(
 			[
 				["Solve", "one half.", "Now pick one."],
-				["one half.", "Now pick one."],
+				["Now pick one."],
 			],
 		);
-		expect(impl.segmentCalls[1][0].startOffset).toBe(6);
+		expect(impl.segmentCalls[1][0].startOffset).toBe(16);
+	});
+
+	test("keeps a speak per chunk with a provider that highlights sentences", async () => {
+		// No word boundaries follow such a read from chunk to chunk: each chunk's
+		// own start paints it.
+		const impl = new MockTTSImpl(true);
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "browser", false));
+		(service as any).resolveSpeechContent = resolvedMath(mathChunks());
+		(service as any).buildPositionMap = () => {};
+
+		await service.speak(contentWith("Solve 1 2. Now pick one."));
+
+		expect(impl.segmentCalls).toEqual([]);
+		expect(impl.speakCalls).toEqual(["Solve", "one half.", "Now pick one."]);
+	});
+
+	// The chunk texts each paint of a chunk region shows, in order.
+	const paintsOf = (service: TTSService): string[][] => {
+		const paints: string[][] = [];
+		(service as any).paintChunkRegions = (chunks: Array<{ speechText: string }>) =>
+			paints.push(chunks.map((chunk) => chunk.speechText));
+		return paints;
+	};
+
+	test("paints each chunk of a plan as its word boundaries reach it", async () => {
+		const impl = new MockTTSImpl(true);
+		impl.speakSegments = async (segments: TTSSpeechSegment[]) => {
+			impl.segmentCalls.push(segments);
+			impl.onWordBoundary?.("Solve", 0, 5);
+			impl.onWordBoundary?.("one", 6, 3);
+			impl.onWordBoundary?.("half", 10, 4);
+			impl.onWordBoundary?.("Now", 16, 3);
+		};
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "server-tts", true));
+		(service as any).resolveSpeechContent = resolvedMath(mathChunks());
+		(service as any).buildPositionMap = () => {};
+		const paints = paintsOf(service);
+
+		await service.speak(contentWith("Solve 1 2. Now pick one."));
+
+		expect(paints).toEqual([["Solve"], ["one half."], ["Now pick one."]]);
+	});
+
+	test("paints every chunk a playback without word boundaries voices", async () => {
+		// A server response without speech marks: one clip for the whole plan.
+		const impl = new PlaybackStartAwareMockTTSImpl();
+		impl.speakSegments = async (segments: TTSSpeechSegment[]) => {
+			impl.segmentCalls.push(segments);
+			impl.onPlaybackStart?.({
+				wordBoundaries: false,
+				planRange: { start: 0, end: 29 },
+			});
+		};
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "server-tts", true));
+		(service as any).resolveSpeechContent = resolvedMath(mathChunks());
+		(service as any).buildPositionMap = () => {};
+		const paints = paintsOf(service);
+
+		await service.speak(contentWith("Solve 1 2. Now pick one."));
+
+		expect(impl.segmentCalls).toHaveLength(1);
+		expect(paints.at(-1)).toEqual(["Solve", "one half.", "Now pick one."]);
+	});
+
+	test("paints the chunk of each wordless clip a plan is voiced in", async () => {
+		// One clip per segment, as the pie transport plays a plan.
+		const impl = new PlaybackStartAwareMockTTSImpl();
+		impl.speakSegments = async (segments: TTSSpeechSegment[]) => {
+			impl.segmentCalls.push(segments);
+			for (const segment of segments) {
+				impl.onPlaybackStart?.({
+					wordBoundaries: false,
+					planRange: {
+						start: segment.startOffset,
+						end: segment.startOffset + segment.text.length,
+					},
+				});
+			}
+		};
+		const service = new TTSService();
+		await service.initialize(new MockTTSProvider(impl, "server-tts", true));
+		(service as any).resolveSpeechContent = resolvedMath(mathChunks());
+		(service as any).buildPositionMap = () => {};
+		const paints = paintsOf(service);
+
+		await service.speak(contentWith("Solve 1 2. Now pick one."));
+
+		expect(paints).toEqual([["Solve"], ["one half."], ["Now pick one."]]);
 	});
 
 	test("ignores slow superseded speech resolution before playback starts", async () => {
@@ -1949,5 +2040,154 @@ describe("TTSService structural pauses", () => {
 		expect(impl.speakCalls).toEqual([
 			"<speak>Authored math speech wins.</speak>",
 		]);
+	});
+});
+
+describe("punctuation alone after an equation", () => {
+	test("is read with the equation, never on its own", async () => {
+		expect(
+			await mathChunksOf(
+				"<p>The expanded form of a number is <math><mn>50</mn><mo>+</mo><mn>8</mn></math>. Select the standard form.</p>",
+			),
+		).toEqual([
+			["The expanded form of a number is", 0],
+			["x.", 0],
+			["Select the standard form.", 0],
+		]);
+	});
+
+	test("keeps a closing bracket and the period with the equation", async () => {
+		expect(
+			await mathChunksOf(
+				"<p>The sum (<math><mn>50</mn></math>). Select one.</p>",
+			),
+		).toEqual([
+			["The sum (", 0],
+			["x).", 0],
+			["Select one.", 0],
+		]);
+	});
+
+	test("keeps a block of punctuation alone, as an answer choice, apart", async () => {
+		const chunks = await mathChunksOf(
+			"<ul><li><math><mn>3</mn></math></li><li>?</li><li>None</li></ul>",
+		);
+		expect(chunks.map(([text]) => text)).toEqual(["x", "?", "None"]);
+		expect(chunks[0][1]).toBeGreaterThan(0);
+		expect(chunks[1][1]).toBeGreaterThan(0);
+		expect(
+			(
+				await mathChunksOf(
+					"<table><tr><td><math><mn>5</mn></math></td><td>—</td><td>Yes</td></tr></table>",
+				)
+			).map(([text]) => text),
+		).toEqual(["x", "—", "Yes"]);
+	});
+
+	test("keeps a block of punctuation alone apart, whatever element draws it", async () => {
+		const chunks = await mathChunksOf(
+			'<div><div class="choice"><math><mn>3</mn></math></div><div class="choice">?</div><div>None</div></div>',
+		);
+		expect(chunks.map(([text]) => text)).toEqual(["x", "?", "None"]);
+		expect(chunks[0][1]).toBeGreaterThan(0);
+	});
+
+	test("joins a period to an equation drawn without text, as an SVG", async () => {
+		const mathml = "&lt;math&gt;&lt;mn&gt;5&lt;/mn&gt;&lt;/math&gt;";
+		expect(
+			await mathChunksOf(
+				`<p><span data-mathml="${mathml}"><svg></svg></span>.</p><p>Select one.</p>`,
+			),
+		).toEqual([
+			["x.", expect.any(Number)],
+			["Select one.", 0],
+		]);
+	});
+
+	test("joins a period to an equation displayed as a block", async () => {
+		expect(
+			(
+				await mathChunksOf(
+					'<p>So <math display="block" style="display:block"><mn>5</mn></math>.</p>',
+				)
+			).map(([text]) => text),
+		).toEqual(["So", "x."]);
+	});
+
+	test("joins a period to an equation a block wraps", async () => {
+		expect(
+			(
+				await mathChunksOf(
+					'<p>Solve <span style="display:block"><math><mn>5</mn></math></span>.</p>',
+				)
+			).map(([text]) => text),
+		).toEqual(["Solve", "x."]);
+	});
+
+	test("leaves a dash between equations, which may be an operator, spoken", async () => {
+		expect(
+			(
+				await mathChunksOf(
+					"<p>Find <math><mn>3</mn></math> - <math><mn>5</mn></math>.</p>",
+				)
+			).map(([text]) => text),
+		).toEqual(["Find", "x", "-", "x."]);
+	});
+
+	test("joins sentence-final punctuation of any script", async () => {
+		const service = new TTSService();
+		(service as any).generatedMathSpeechResolver = async () => ({
+			speechText: "五",
+			usedMathSpeech: true,
+			usedFallback: false,
+		});
+		const root = realDocument.createElement("div");
+		root.innerHTML =
+			'<p lang="zh">答案是<math><mn>5</mn></math>。选择正确答案。</p>';
+		realDocument.body.append(root);
+		try {
+			const { speechChunks } = await (
+				service as any
+			).resolveGeneratedSpeechContent(root, "", "zh-CN");
+			expect(
+				speechChunks.map((chunk: { speechText: string }) => chunk.speechText),
+			).toEqual(["答案是", "五。", "选择正确答案。"]);
+		} finally {
+			root.remove();
+		}
+	});
+
+	test("is read before the pause an answer blank after the equation makes", async () => {
+		expect(
+			await mathChunksOf(
+				'<p>Is <math><mn>3</mn></math> <span data-tts-break-ms="600"><span aria-hidden="true">&nbsp;</span></span>. Select one.</p>',
+			),
+		).toEqual([
+			["Is", 0],
+			["x.", 600],
+			["Select one.", 0],
+		]);
+	});
+
+	test("highlights with the prose it joins", async () => {
+		const service = new TTSService();
+		(service as any).generatedMathSpeechResolver = async () => ({
+			speechText: "x",
+			usedMathSpeech: true,
+			usedFallback: false,
+		});
+		const root = realDocument.createElement("div");
+		root.innerHTML = "<p>Is <math><mi>x</mi></math> <label>true</label>?</p>";
+		realDocument.body.append(root);
+		try {
+			const { speechChunks } = await (
+				service as any
+			).resolveGeneratedSpeechContent(root, "", "en-US");
+			const last = speechChunks[speechChunks.length - 1];
+			expect(last.speechText).toBe("true?");
+			expect(last.regionRange?.toString()).toBe("true?");
+		} finally {
+			root.remove();
+		}
 	});
 });

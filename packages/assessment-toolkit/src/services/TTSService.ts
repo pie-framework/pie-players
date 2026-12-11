@@ -437,6 +437,151 @@ const trimSpan = (text: string, start: number, end: number) => {
 };
 
 /**
+ * Text of punctuation alone, which a voice given it by itself reads aloud. A
+ * dash or a mark such as `/` or `%` is read as a word, which may be meant, as
+ * the minus of "3 - 5" written between two equations: it is no closing mark.
+ */
+const isPunctuationOnly = (text: string): boolean =>
+	/^\s*\p{P}[\p{P}\s]*$/u.test(text) && !/[\p{Pd}/&%#*@\\]/u.test(text);
+
+/** `chunk` with `punctuation` said at its end, SSML and fallback included. */
+const withPunctuationAppended = (
+	chunk: SpeechCompositionChunk,
+	punctuation: string,
+): SpeechCompositionChunk => {
+	let { speechText } = chunk;
+	if (isSsmlDocument(speechText)) {
+		const close = speechText.lastIndexOf("</speak>");
+		if (close >= 0) {
+			const escaped = punctuation.replace(/&/g, "&amp;");
+			speechText = `${speechText.slice(0, close)}${escaped}${speechText.slice(close)}`;
+		}
+	} else {
+		speechText += punctuation;
+	}
+	return {
+		...chunk,
+		speechText,
+		plainFallback:
+			chunk.plainFallback &&
+			withPunctuationAppended(chunk.plainFallback, punctuation),
+	};
+};
+
+/** The node a chunk reads first or last: its text, else its element. */
+const chunkEndNode = (
+	chunk: SpeechCompositionChunk,
+	end: "first" | "last",
+): Node | null => {
+	const map = chunk.visibleMap;
+	if (map?.size) {
+		let index: number | undefined;
+		for (const key of map.keys()) {
+			if (index === undefined || (end === "first" ? key < index : key > index)) {
+				index = key;
+			}
+		}
+		return (index !== undefined && map.get(index)?.node) || chunk.sourceElement;
+	}
+	return chunk.sourceElement;
+};
+
+/**
+ * The nearest block box `node` lays out in, above `node` itself, which may be a
+ * block, as an equation displayed as one; `within` when none comes before it.
+ * A screen-reader alternate reads within its counterpart's block.
+ */
+const enclosingBlock = (node: Node, within?: Element): Element | null => {
+	let current = flatTreeParentElement(node);
+	while (current && current !== within) {
+		if (!isScreenReaderAlternate(current) && isBlockDisplay(current)) {
+			return current;
+		}
+		current = flatTreeParentElement(current);
+	}
+	return within ?? null;
+};
+
+/**
+ * Whether punctuation alone in `chunk` closes `previous`: the block it lays out
+ * in holds what `previous` read last, a block wrapping an equation included.
+ * Punctuation that is a block of its own, such as an answer choice `?` or a
+ * table cell `—`, closes nothing, as such a block keeps its segment on the plan
+ * path.
+ */
+const closesPrevious = (
+	previous: SpeechCompositionChunk,
+	chunk: SpeechCompositionChunk,
+): boolean => {
+	const before = chunkEndNode(previous, "last");
+	const after = chunkEndNode(chunk, "first");
+	const block = after && enclosingBlock(after);
+	return !before || !block || composedContains(block, before);
+};
+
+/**
+ * Joins each chunk of punctuation alone to the chunk before it, which it
+ * closes: sentence segmentation leaves the `.` of "is 50 + 8. Select" a chunk of
+ * its own after the equation, which a voice reads as "dot". A prose chunk it
+ * joins highlights it too; with nothing before it, it is dropped. An equation's
+ * alignment indexes its speech from the start, so what is appended leaves it
+ * intact.
+ */
+const joinLonePunctuation = (
+	chunks: SpeechCompositionChunk[],
+): SpeechCompositionChunk[] => {
+	const out: SpeechCompositionChunk[] = [];
+	for (const chunk of chunks) {
+		const punctuation = chunk.speechText.trim();
+		if (chunk.audio || !isPunctuationOnly(chunk.speechText)) {
+			out.push(chunk);
+			continue;
+		}
+		const previous = out[out.length - 1];
+		if (!previous) continue;
+		if (previous.audio || !closesPrevious(previous, chunk)) {
+			out.push(chunk);
+			continue;
+		}
+		const pauseMsAfter = Math.max(
+			previous.pauseMsAfter ?? 0,
+			chunk.pauseMsAfter ?? 0,
+		);
+		const prose =
+			!previous.mathAlignment &&
+			!previous.plainFallback &&
+			!!previous.visibleMap?.size &&
+			chunk.visibleMap &&
+			previous.speechText === previous.visibleText;
+		if (prose && previous.visibleMap && chunk.visibleMap) {
+			const text = `${previous.visibleText}${punctuation}`;
+			const lead = chunk.visibleText.indexOf(punctuation);
+			const visibleMap: NormalizedTextMap = new Map(previous.visibleMap);
+			for (let index = 0; index < punctuation.length; index++) {
+				const mapping = chunk.visibleMap.get(lead + index);
+				if (mapping) {
+					visibleMap.set(previous.visibleText.length + index, mapping);
+				}
+			}
+			out[out.length - 1] = {
+				...buildProseChunk(text, {
+					sourceElement: previous.sourceElement,
+					regionElement: previous.regionElement ?? null,
+					visibleMap,
+				}),
+				pauseMsAfter,
+			};
+			continue;
+		}
+		out[out.length - 1] = {
+			...withPunctuationAppended(previous, punctuation),
+			pauseMsAfter,
+		};
+	}
+	return out;
+};
+
+/**
  * Instantiable service for text-to-speech functionality.
  * Each instance manages its own playback state.
  */
@@ -534,7 +679,10 @@ export class TTSService {
 	private spokenPlanRange: ((range: PlanRange) => PlanRange) | null = null;
 	// What a playback without word boundaries paints for its plan range while
 	// composed chunks are read as segments: the chunk the range starts in.
-	private wordlessChunkHighlight: ((range: PlanRange) => void) | null = null;
+	private wordlessChunkHighlight: {
+		runId: number;
+		paint: (range: PlanRange) => void;
+	} | null = null;
 	private telemetryReporter:
 		| ((
 				eventName: string,
@@ -600,9 +748,12 @@ export class TTSService {
 	private highlightWordlessPlayback(
 		planRange?: TTSPlaybackStart["planRange"],
 	): void {
-		if (planRange && this.wordlessChunkHighlight) {
+		if (
+			planRange &&
+			this.wordlessChunkHighlight?.runId === this.speakRunId
+		) {
 			this.highlightCoordinator?.clearTTSWord();
-			this.wordlessChunkHighlight(planRange);
+			this.wordlessChunkHighlight.paint(planRange);
 			return;
 		}
 		if (this.activeHighlightMode !== "word") return;
@@ -1553,15 +1704,7 @@ export class TTSService {
 			) {
 				continue;
 			}
-			let block: Element = box;
-			let current = flatTreeParentElement(textNode);
-			while (current && current !== box) {
-				if (!isScreenReaderAlternate(current) && isBlockDisplay(current)) {
-					block = current;
-					break;
-				}
-				current = flatTreeParentElement(current);
-			}
+			const block = enclosingBlock(textNode, box);
 			if (only && only !== block) return false;
 			only = block;
 		}
@@ -1864,7 +2007,7 @@ export class TTSService {
 	 * Generated math speech plays chunk by chunk, so it pauses between chunks:
 	 * a prose chunk is cut where the plan path would cut visible text, and a
 	 * pause before a chunk's first text falls after the chunk before it. A math
-	 * chunk is never cut.
+	 * chunk is never cut. Punctuation alone then joins the chunk before it.
 	 */
 	private addStructuralPausesToChunks(
 		chunks: SpeechCompositionChunk[],
@@ -1917,7 +2060,7 @@ export class TTSService {
 			inNode.size === 0 &&
 			!(word && trailingBlanks > 0)
 		) {
-			const planned = chunks.map(withPlannedPause);
+			const planned = joinLonePunctuation(chunks.map(withPlannedPause));
 			const last = planned[planned.length - 1];
 			if (last) last.pauseMsAfter = 0;
 			return planned;
@@ -2027,7 +2170,8 @@ export class TTSService {
 				const nodeBreak = breaks.get(mapping.node);
 				if (nodeBreak) cutAt(index, nodeBreak);
 			}
-			if (cuts.size === 0) {
+			// A chunk whose closing punctuation a named blank took reads on after it.
+			if (cuts.size === 0 && skipTo === 0) {
 				out.push(withPlannedPause(chunk));
 				return;
 			}
@@ -2115,10 +2259,11 @@ export class TTSService {
 			pauseOnly: true,
 			blanks: word ? trailingBlanks : 0,
 		});
+		const joined = joinLonePunctuation(out);
 		// A pause at the end of the text has nothing to separate.
-		const last = out[out.length - 1];
+		const last = joined[joined.length - 1];
 		if (last) last.pauseMsAfter = 0;
-		return out;
+		return joined;
 	}
 
 	private createNodeStartOffsets(
@@ -3416,28 +3561,36 @@ export class TTSService {
 		}
 	}
 
-	private highlightCatalogRegion(chunk: SpeechCompositionChunk): void {
+	/** The ranges a chunk's region highlight paints. */
+	private chunkRegionRanges(chunk: SpeechCompositionChunk): Range[] {
+		if (chunk.regionRange) {
+			const ranges = createRangesFromVisibleMap(
+				chunk.visibleMap,
+				0,
+				chunk.visibleText.length,
+			);
+			return ranges.length > 1 ? ranges : [chunk.regionRange];
+		}
 		const element = chunk.regionElement || chunk.sourceElement;
-		if ((!element && !chunk.regionRange) || !this.highlightCoordinator) return;
+		if (!element) return [];
+		const range = document.createRange();
+		range.selectNodeContents(element);
+		return [range];
+	}
+
+	private highlightCatalogRegion(chunk: SpeechCompositionChunk): void {
+		this.paintChunkRegions([chunk]);
+	}
+
+	/** Paints the regions of `chunks` as one sentence highlight. */
+	private paintChunkRegions(chunks: SpeechCompositionChunk[]): void {
+		if (!this.highlightCoordinator) return;
 		try {
+			const ranges = chunks.flatMap((chunk) => this.chunkRegionRanges(chunk));
+			if (ranges.length === 0) return;
 			this.lastRenderedRegionTarget = null;
-			if (chunk.regionRange) {
-				const ranges = createRangesFromVisibleMap(
-					chunk.visibleMap,
-					0,
-					chunk.visibleText.length,
-				);
-				this.highlightCoordinator.clearTTSWord();
-				this.paintTTSSentenceRanges(
-					ranges.length > 1 ? ranges : [chunk.regionRange],
-				);
-				return;
-			}
-			if (!element) return;
-			const range = document.createRange();
-			range.selectNodeContents(element);
 			this.highlightCoordinator.clearTTSWord();
-			this.paintTTSSentenceRanges([range]);
+			this.paintTTSSentenceRanges(ranges);
 		} catch {
 			// Continue playback even when a detached node cannot be highlighted.
 		}
@@ -3543,13 +3696,40 @@ export class TTSService {
 	}
 
 	/**
+	 * Speak `chunks`, which start at seek segment `firstIndex`: as one plan when
+	 * they qualify for it, else one speak per chunk.
+	 */
+	private async speakChunksFrom(
+		chunks: SpeechCompositionChunk[],
+		firstIndex: number,
+		runId: number,
+	): Promise<void> {
+		if (await this.speakChunksAsSegments(chunks, firstIndex, runId)) return;
+		for (let index = 0; index < chunks.length; index++) {
+			await this.waitWhilePaused(runId);
+			if (runId !== this.speakRunId) return;
+			const segment = this.seekSegments[firstIndex + index];
+			if (segment) {
+				this.currentBoundaryOffset = segment.startOffset;
+			}
+			await this.speakCatalogChunk(chunks[index], runId);
+			await this.waitChunkPause(chunks[index], runId);
+		}
+	}
+
+	/**
 	 * Speak `chunks`, which start at seek segment `firstIndex`, in one
 	 * `speakSegments` call, so a provider that batches a plan reads them in as
 	 * few requests as it can. Each word boundary paints in the chunk it falls
-	 * in, as that chunk does when spoken alone. Only chunks of plain speech
-	 * qualify, whose seek segments are their speech text: a recording, SSML or
-	 * spelled-out letters keep a speak per chunk. Returns false, having spoken
-	 * nothing, when the chunks do not qualify or the provider takes no plan.
+	 * in, as that chunk does when spoken alone; a playback without boundaries
+	 * paints every chunk it voices.
+	 *
+	 * Word boundaries are what follow the read from chunk to chunk, so the
+	 * provider must highlight words: a sentence-mode provider, as the browser's
+	 * voices by default, keeps a speak per chunk, whose start paints it. So does
+	 * a chunk that is no plain speech its seek segment repeats: a recording,
+	 * SSML or spelled-out letters. Returns false, having spoken nothing, when
+	 * the chunks do not qualify or the provider takes no plan.
 	 */
 	private async speakChunksAsSegments(
 		chunks: SpeechCompositionChunk[],
@@ -3557,7 +3737,11 @@ export class TTSService {
 		runId: number,
 	): Promise<boolean> {
 		const provider = this.provider;
-		if (!provider || typeof provider.speakSegments !== "function") {
+		if (
+			!provider ||
+			typeof provider.speakSegments !== "function" ||
+			this.resolveHighlightMode() !== "word"
+		) {
 			return false;
 		}
 		const segments = this.seekSegments.slice(
@@ -3570,20 +3754,24 @@ export class TTSService {
 				(chunk, index) =>
 					!chunk.audio &&
 					!chunk.plainFallback &&
+					!!chunk.speechText.trim() &&
 					!isSsmlDocument(chunk.speechText) &&
 					segments[index].text === chunk.speechText &&
 					!this.spellOut(chunk.speechText, this.chunkTextSource(chunk)),
 			);
 		if (!qualifies) return false;
 
-		const entries = chunks.map((chunk, index) => ({
-			segment: segments[index],
-			highlighting: this.catalogChunkHighlighting(chunk),
-		}));
+		const highlighting: Array<
+			ReturnType<TTSService["catalogChunkHighlighting"]> | undefined
+		> = [];
+		const highlightingOf = (index: number) => {
+			highlighting[index] ??= this.catalogChunkHighlighting(chunks[index]);
+			return highlighting[index];
+		};
 		const ownerOf = (position: number): number => {
 			let owner = 0;
-			for (let index = 0; index < entries.length; index++) {
-				if (entries[index].segment.startOffset > position) break;
+			for (let index = 0; index < segments.length; index++) {
+				if (segments[index].startOffset > position) break;
 				owner = index;
 			}
 			return owner;
@@ -3593,7 +3781,7 @@ export class TTSService {
 			if (index === current) return;
 			current = index;
 			this.lastRenderedRegionTarget = null;
-			entries[index].highlighting.highlightStart();
+			highlightingOf(index).highlightStart();
 		};
 
 		await this.waitWhilePaused(runId);
@@ -3608,14 +3796,30 @@ export class TTSService {
 			const index = ownerOf(position);
 			enter(index);
 			this.currentBoundaryOffset = position;
-			entries[index].highlighting.onBoundary?.(
+			highlightingOf(index).onBoundary?.(
 				word,
-				position - entries[index].segment.startOffset,
+				position - segments[index].startOffset,
 				length,
 			);
 		};
-		const wordlessChunkHighlight = (range: PlanRange) => {
-			if (runId === this.speakRunId) enter(ownerOf(range.start));
+		// A playback without boundaries, such as a server response without speech
+		// marks, voices the chunks its range covers: it paints them all.
+		const wordlessChunkHighlight = {
+			runId,
+			paint: (range: PlanRange) => {
+				const covered = segments.flatMap((segment, index) =>
+					segment.startOffset < range.end &&
+					segment.startOffset + segment.text.length > range.start
+						? [index]
+						: [],
+				);
+				if (covered.length <= 1) {
+					enter(covered[0] ?? ownerOf(range.start));
+					return;
+				}
+				current = -1;
+				this.paintChunkRegions(covered.map((index) => chunks[index]));
+			},
 		};
 		provider.onWordBoundary = installedHandler;
 		this.wordlessChunkHighlight = wordlessChunkHighlight;
@@ -3909,20 +4113,7 @@ export class TTSService {
 		speechChunks?: SpeechCompositionChunk[];
 	}): Promise<void> {
 		if (args.speechChunks?.length && this.provider) {
-			if (await this.speakChunksAsSegments(args.speechChunks, 0, args.runId)) {
-				return;
-			}
-			for (let index = 0; index < args.speechChunks.length; index++) {
-				await this.waitWhilePaused(args.runId);
-				if (args.runId !== this.speakRunId) return;
-				const segment = this.seekSegments[index];
-				if (segment) {
-					this.currentBoundaryOffset = segment.startOffset;
-				}
-				const chunk = args.speechChunks[index];
-				await this.speakCatalogChunk(chunk, args.runId);
-				await this.waitChunkPause(chunk, args.runId);
-			}
+			await this.speakChunksFrom(args.speechChunks, 0, args.runId);
 			return;
 		}
 		if (
@@ -4075,27 +4266,8 @@ export class TTSService {
 				highlightMode: this.activeHighlightMode,
 				wordBoundaryOffset: this.activeWordBoundaryOffset,
 			});
-			if (
-				restartChunks &&
-				(await this.speakChunksAsSegments(
-					restartChunks,
-					safeTargetIndex,
-					runId,
-				))
-			) {
-				// Spoken as segments.
-			} else if (restartChunks) {
-				for (let index = 0; index < restartChunks.length; index++) {
-					await this.waitWhilePaused(runId);
-					if (runId !== this.speakRunId) return;
-					const absoluteIndex = safeTargetIndex + index;
-					const segment = this.seekSegments[absoluteIndex];
-					if (segment) {
-						this.currentBoundaryOffset = segment.startOffset;
-					}
-					await this.speakCatalogChunk(restartChunks[index], runId);
-					await this.waitChunkPause(restartChunks[index], runId);
-				}
+			if (restartChunks) {
+				await this.speakChunksFrom(restartChunks, safeTargetIndex, runId);
 			} else {
 				await this.speakWithPlan(restartSegments, runId, {
 					highlightMode: this.activeHighlightMode,

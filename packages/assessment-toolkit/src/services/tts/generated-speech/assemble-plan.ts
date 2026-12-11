@@ -68,34 +68,6 @@ const shouldPreserveProseChunk = (chunk: MathAwareSpeechChunk): boolean => {
 };
 
 /**
- * A run of punctuation that closes or punctuates what came before it: sentence
- * and clause marks, closing brackets and closing quotes. Sentence segmentation
- * leaves such a run as a sentence of its own after an equation, as the `.` of
- * "is \(50 + 8\). Select", and a voice given it alone reads it aloud ("dot").
- */
-const CLOSING_PUNCTUATION = /^[.,;:!?…\p{Pe}\p{Pf}"']+$/u;
-
-/**
- * Joins a closing-punctuation run to the segment it punctuates, the previous
- * one. With nothing before it, or a pause between, it closes nothing that is
- * spoken and is dropped.
- */
-const attachClosingPunctuation = (
-	segments: AssembledSegment[],
-	punctuation: string,
-): void => {
-	const previous = segments[segments.length - 1]?.segment;
-	if (!previous || previous.pauseMsAfter) return;
-	previous.spokenText += punctuation;
-	if (previous.kind === "math" && previous.ssml) {
-		const close = previous.ssml.lastIndexOf("</speak>");
-		if (close >= 0) {
-			previous.ssml = `${previous.ssml.slice(0, close)}${punctuation}${previous.ssml.slice(close)}`;
-		}
-	}
-};
-
-/**
  * Assemble an anchor-free speech plan from already-collected math-aware chunks.
  *
  * PURE: no DOM walking, no app-service imports. Preserves the spoken-text and
@@ -135,6 +107,8 @@ export const assembleGeneratedSpeech = async (args: {
 		return { start, end };
 	};
 
+	const speechParts: string[] = [];
+
 	for (let index = 0; index < args.chunks.length; index++) {
 		const chunk = args.chunks[index];
 		if (chunk.type === "text") {
@@ -147,10 +121,6 @@ export const assembleGeneratedSpeech = async (args: {
 				const text = normalizeTextForSpeech(prose.text);
 				if (!text) continue;
 				const visibleSpan = nextVisibleSpan(text);
-				if (CLOSING_PUNCTUATION.test(text)) {
-					attachClosingPunctuation(segments, text);
-					continue;
-				}
 				segments.push({
 					sourceChunkIndex: index,
 					segment: {
@@ -160,6 +130,7 @@ export const assembleGeneratedSpeech = async (args: {
 						visibleSpan,
 					},
 				});
+				speechParts.push(text);
 			}
 			continue;
 		}
@@ -227,6 +198,7 @@ export const assembleGeneratedSpeech = async (args: {
 							ssml: generated.ssml,
 						},
 					});
+					speechParts.push(generated.speechText);
 				});
 				continue;
 			}
@@ -246,14 +218,13 @@ export const assembleGeneratedSpeech = async (args: {
 				ssml: generated.ssml,
 			},
 		});
+		speechParts.push(spokenText);
 	}
 
 	return {
 		segments,
 		locale: normalizeLocale(args.language),
 		visibleText,
-		plainSpeechText: normalizeTextForSpeech(
-			segments.map(({ segment }) => segment.spokenText).join(" "),
-		),
+		plainSpeechText: normalizeTextForSpeech(speechParts.join(" ")),
 	};
 };

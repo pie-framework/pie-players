@@ -8,8 +8,8 @@ import { page } from "$app/state";
  * That one demo, not the app: a site-wide switcher wrote the chosen tag into
  * every link it was carried through, so a locale picked to look at one recipe
  * followed the reader into the rest — including the demos whose whole point is
- * the English a host that supplies nothing gets. `SectionDemoRuntimePage` reads
- * this only under its `localeSwitcher` prop.
+ * the English a host that supplies nothing gets. `SectionDemoShell` reads this
+ * only under its `localeSwitcher` prop.
  *
  * The param rather than a store: the demo is then linkable in a second language,
  * which the e2e suite relies on, and a reload cannot lose the choice. Empty means

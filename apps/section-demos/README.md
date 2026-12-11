@@ -119,7 +119,7 @@ Positioning notes:
 ### Adding New Demos
 1. Create content file in `src/lib/content/demoX-*.ts`
 2. Register the demo in `src/lib/content/sections.ts`
-3. Add its route at `src/routes/(demos)/<demo-id>/`: a `+page.ts` that returns `loadDemoRouteDataById("<demo-id>", url)` and a `+page.svelte` host
+3. Add its route at `src/routes/(demos)/<demo-id>/`: a `+page.ts` that returns `loadDemoRouteDataById("<demo-id>", url)` and a `+page.svelte` host. The host renders `SectionDemoRuntimePage` when the demo is only content, or its own player inside `SectionDemoShell` when it shows an integration of its own; `PolicyProfileDemoPage` hosts the tool-policy demos. All three live in `src/lib/demo-runtime/components/`.
 4. Confirm it appears on the landing page (`src/routes/+page.svelte`), which links each registered demo to `/<demo-id>`
 
 ### Session Hydration Demo Notes

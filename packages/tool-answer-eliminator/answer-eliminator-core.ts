@@ -3,6 +3,7 @@ import {
 	stampInterfaceLocale,
 } from "@pie-players/pie-players-shared/i18n/provider";
 import type { I18nProvider } from "@pie-players/pie-players-shared/i18n/types";
+import { NAMING_ATTRIBUTES } from "./accessible-text.js";
 import {
 	type ChoiceTarget,
 	type FoundChoice,
@@ -963,11 +964,10 @@ function isSameChoice(tracked: TrackedChoice, found: FoundChoice): boolean {
 }
 
 /**
- * Attributes a choice's name is read from. The toolkit labels math inside a
- * control with its speech once SRE answers, after the toggle is named.
+ * Whether a record may have brought or replaced a choice, or changed what a
+ * choice is named: the toolkit labels math inside a control with its speech
+ * once SRE answers, after the toggle is named.
  */
-const NAMING_ATTRIBUTES = new Set(["aria-label", "data-pie-math-name", "alt"]);
-
 function callsForRescan(record: MutationRecord): boolean {
 	if (record.type === "attributes") {
 		return NAMING_ATTRIBUTES.has(record.attributeName ?? "");

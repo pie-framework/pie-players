@@ -2,6 +2,15 @@ import { isOwned } from "./owned-nodes.js";
 
 const SKIPPED = new Set(["script", "style", "template", "noscript"]);
 
+/** The attributes `accessibleText` reads: a change to one can change a name. */
+export const NAMING_ATTRIBUTES: ReadonlySet<string> = new Set([
+	"alt",
+	"aria-hidden",
+	"aria-label",
+	"data-pie-math-name",
+	"role",
+]);
+
 /** The name a rendered expression or image is spoken by, or null for neither. */
 function spokenName(element: Element): string | null {
 	const mathName = element.getAttribute("data-pie-math-name");

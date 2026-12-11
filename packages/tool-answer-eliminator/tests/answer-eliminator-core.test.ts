@@ -396,6 +396,24 @@ test("a choice's toggle takes the speech its math is labelled with after the tog
 	expect(root.querySelector("button.pie-answer-eliminator-toggle")).toBe(toggle);
 });
 
+test("a choice's toggle drops text the element hides from assistive technology", async () => {
+	const root = document.createElement("multiple-choice");
+	root.innerHTML = legacyMuiChoice("a", "A", 'Alpha<span class="hint"> (hint)</span>');
+	document.body.append(root);
+	core = new AnswerEliminatorCore();
+	core.disableStateRestoration();
+	core.initializeForQuestion(root);
+	const toggle = root.querySelector<HTMLButtonElement>(
+		"button.pie-answer-eliminator-toggle",
+	);
+	expect(toggle?.getAttribute("aria-label")).toBe("Eliminate Alpha (hint)");
+
+	root.querySelector(".hint")?.setAttribute("aria-hidden", "true");
+	await refreshed();
+
+	expect(toggle?.getAttribute("aria-label")).toBe("Eliminate Alpha");
+});
+
 /** Renders the inputs as legacy multiple choice does on a mode change. */
 const renderMode = (root: HTMLElement, mode: "gather" | "evaluate") => {
 	for (const input of root.querySelectorAll("input")) {

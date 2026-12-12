@@ -695,7 +695,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 			normalizeApiEndpoint(endpoint, getDefaultApiEndpoint()),
 			window.location.origin
 		);
-		url.pathname = `${url.pathname.replace(/\/+$/, "")}/${provider}/voices`;
+		url.pathname = `${trimTrailingSlashes(url.pathname)}/${provider}/voices`;
 		for (const [name, value] of Object.entries(filters)) {
 			if (value) url.searchParams.set(name, value);
 		}
@@ -828,6 +828,13 @@ Developer dialog for the section player demos that configures the toolkit's text
 		if (backend === "browser") return browserVoice || undefined;
 		if (backend === "polly") return knownVoice(pollyVoice, pollyState.voices);
 		return knownVoice(googleVoice, googleState.voices);
+	}
+
+	// A loop, not `/\/+$/`, which backtracks quadratically on long runs of "/".
+	function trimTrailingSlashes(value: string): string {
+		let end = value.length;
+		while (end > 0 && value[end - 1] === "/") end--;
+		return value.slice(0, end);
 	}
 
 	function normalizeApiEndpoint(endpoint: string, fallback = DEFAULT_API_ENDPOINT): string {

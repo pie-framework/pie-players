@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -41,7 +41,7 @@ if (packages.length === 0) {
 }
 
 try {
-	execSync(`git rev-parse -q --verify refs/tags/${label}`, {
+	execFileSync("git", ["rev-parse", "-q", "--verify", `refs/tags/${label}`], {
 		stdio: "ignore",
 	});
 	throw new Error(`Tag "${label}" already exists`);
@@ -70,7 +70,7 @@ const messageFile = path.join(tmpDir, "tag-message.txt");
 writeFileSync(messageFile, tagBody, "utf8");
 
 try {
-	execSync(`git tag -a "${label}" -F "${messageFile}"`, {
+	execFileSync("git", ["tag", "-a", label, "-F", messageFile], {
 		stdio: "inherit",
 		cwd: rootDir,
 	});
@@ -80,7 +80,7 @@ try {
 	);
 
 	if (shouldPush) {
-		execSync(`git push origin "${label}"`, {
+		execFileSync("git", ["push", "origin", label], {
 			stdio: "inherit",
 			cwd: rootDir,
 		});

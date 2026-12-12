@@ -80,7 +80,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * than waited on and reported as a missing release.
  */
 async function fetchVersionEntry(name) {
-	const res = await fetch(`${REGISTRY}/${name.replace("/", "%2F")}`, {
+	const res = await fetch(`${REGISTRY}/${name.replaceAll("/", "%2F")}`, {
 		cache: "no-store",
 		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
 	});

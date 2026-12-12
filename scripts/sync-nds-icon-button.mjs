@@ -188,18 +188,11 @@ async function main() {
 
 	const workDir = mkdtempSync(join(tmpdir(), "pie-nds-sync-"));
 	try {
-		execFileSync(
-			"sh",
-			[
-				"-c",
-				'git -C "$1" archive "$2" web-components | tar -x -C "$3"',
-				"sh",
-				source,
-				ref,
-				workDir,
-			],
-			{ stdio: "inherit" },
-		);
+		const archive = join(workDir, "web-components.tar");
+		git(source, "archive", "-o", archive, ref, "web-components");
+		execFileSync("tar", ["-x", "-f", archive, "-C", workDir], {
+			stdio: "inherit",
+		});
 
 		// lit is a devDependency of players-shared, the package that ships the
 		// bundle, so its version is this repository's choice and in its lockfile.

@@ -75,7 +75,6 @@ const PACKAGE_PRIVATE_SOURCE_TOKENS = new Set([
 	"--pie-section-player-focus-outline",
 	"--pie-selected-button-background",
 	"--pie-selected-button-border",
-	"--pie-shadow",
 	"--pie-text-light",
 	"--pie-tool-line-reader-band-height",
 	"--pie-tool-line-reader-outline-color",

@@ -1086,7 +1086,7 @@ capability's registration supplies `enabled` and `selectionActions`.
 		   backgrounds are mid-tone and defeat both greys. */
 		border: 1px solid
 			var(--pie-tool-annotation-toolbar-border, light-dark(#5c5c5c, #949494));
-		box-shadow: 0 10px 25px -8px rgb(0 0 0 / 0.3);
+		box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--pie-shadow, #000) 30%, transparent);
 		user-select: none;
 	}
 
@@ -1106,7 +1106,7 @@ capability's registration supplies `enabled` and `selectionActions`.
 	.pie-tool-annotation-toolbar__highlight-swatch:hover {
 		transform: scale(1.1);
 		border-color: color-mix(in srgb, var(--pie-border-dark, #111827) 45%, transparent);
-		box-shadow: 0 2px 8px rgb(0 0 0 / 0.15);
+		box-shadow: 0 2px 8px color-mix(in srgb, var(--pie-shadow, #000) 15%, transparent);
 	}
 
 	.pie-tool-annotation-toolbar__highlight-swatch:focus-visible {

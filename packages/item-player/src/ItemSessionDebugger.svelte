@@ -640,7 +640,7 @@ A floating, draggable debug panel for one item player: a host passes it the play
 		color: var(--pie-text, #1f2937);
 		border: 2px solid var(--pie-border, #8f8f8f);
 		border-radius: 8px;
-		box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+		box-shadow: 0 25px 50px -12px color-mix(in srgb, var(--pie-shadow, #000) 25%, transparent);
 		overflow: hidden;
 		font-family: var(--pie-font-family, Inter, system-ui, sans-serif);
 	}

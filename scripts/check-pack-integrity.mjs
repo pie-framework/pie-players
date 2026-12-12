@@ -9,12 +9,12 @@ import {
 	ENTRY_FIELDS,
 	isPackedMatch,
 	mapConcurrent,
-	readJson,
 	readPublishPolicy,
 	runPack,
 	runPackDryRun,
 	toPosix,
 } from "./lib/pack-inspection.mjs";
+import { readJson } from "./lib/read-json.mjs";
 import {
 	collectManifestSurfaceViolations,
 	collectPackedFileSurfaceViolations,

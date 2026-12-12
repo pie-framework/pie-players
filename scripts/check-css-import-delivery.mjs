@@ -21,13 +21,14 @@
  * so their CSS imports resolve normally.
  */
 
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+
+import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
 
 const ROOT = process.cwd();
 const SCAN_ROOT = join(ROOT, "packages");
 const SOURCE_EXTENSIONS = [".ts", ".tsx", ".js", ".mjs", ".svelte"];
-const SKIP_DIRECTORIES = new Set(["node_modules", "dist", "build", ".turbo"]);
 
 /**
  * Matches a side-effect-only CSS import: `import "x.css"` / `import 'x.css'`.
@@ -60,24 +61,12 @@ export function findPlainCssImports(source, filePath) {
 	return findings;
 }
 
-function walk(dir, out = []) {
-	for (const entry of readdirSync(dir)) {
-		if (SKIP_DIRECTORIES.has(entry)) continue;
-		const full = join(dir, entry);
-		const stats = statSync(full);
-		if (stats.isDirectory()) {
-			walk(full, out);
-			continue;
-		}
-		if (SOURCE_EXTENSIONS.some((ext) => entry.endsWith(ext))) out.push(full);
-	}
-	return out;
-}
-
 function main() {
 	let files;
 	try {
-		files = walk(SCAN_ROOT);
+		files = walkFiles(SCAN_ROOT, {
+			includeFile: withExtensions(...SOURCE_EXTENSIONS),
+		});
 	} catch {
 		console.log("[check-css-import-delivery] OK: no packages directory to scan");
 		return;

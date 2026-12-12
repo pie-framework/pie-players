@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 
+
 import { readPublishPolicy } from "./lib/pack-inspection.mjs";
 import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
+
 const policy = readPublishPolicy(ROOT);
 const expectedRuntimeRange = policy.svelteRuntimeDependencyRange;
 const allowedRuntimeDependencies = new Map(

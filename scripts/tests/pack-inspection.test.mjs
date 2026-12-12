@@ -14,7 +14,6 @@ import {
 	parsePackJson,
 	packedFilesFromPackData,
 	readPublishPolicy,
-	splitPackageSpecifier,
 	toPosix,
 } from "../lib/pack-inspection.mjs";
 
@@ -155,25 +154,6 @@ describe("pack inspection helpers", () => {
 
 	test("normalizes platform separators to package paths", () => {
 		expect(toPosix("dist\\nested\\index.js")).toBe("dist/nested/index.js");
-	});
-
-	test("splits a specifier into its package name and exports key", () => {
-		expect(splitPackageSpecifier("@pie-players/pie-section-player")).toEqual({
-			name: "@pie-players/pie-section-player",
-			subpath: ".",
-		});
-		expect(
-			splitPackageSpecifier(
-				"@pie-players/pie-section-player/contracts/host-hooks",
-			),
-		).toEqual({
-			name: "@pie-players/pie-section-player",
-			subpath: "./contracts/host-hooks",
-		});
-		expect(splitPackageSpecifier("semver/functions/parse")).toEqual({
-			name: "semver",
-			subpath: "./functions/parse",
-		});
 	});
 
 	test("resolves the ESM target of the root and of a subpath", () => {

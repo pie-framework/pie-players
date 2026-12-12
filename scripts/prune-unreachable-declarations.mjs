@@ -20,7 +20,6 @@
 import {
 	existsSync,
 	readdirSync,
-	readFileSync,
 	rmdirSync,
 	rmSync,
 	statSync,
@@ -31,6 +30,7 @@ import {
 	collectTypeEntries,
 	walkDeclarationClosure,
 } from "./check-svelte-type-imports.mjs";
+import { readJson } from "./lib/read-json.mjs";
 import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 /**
@@ -74,8 +74,8 @@ export function removeDeclarations(files, stopAt) {
 	return bytes;
 }
 
-const readPackage = (dir) =>
-	JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
+/** The manifest of the package at `dir`. */
+const readPackage = (dir) => readJson(path.join(dir, "package.json"));
 
 function check() {
 	const failures = [];

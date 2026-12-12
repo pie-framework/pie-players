@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
-import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -9,10 +8,12 @@ import {
 	highestTaggedVersion,
 	parseSemver,
 } from "./lib/fixed-versioning.mjs";
+import { npmView } from "./lib/npm-registry.mjs";
+import { readJson } from "./lib/read-json.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const CHANGESET_CONFIG_PATH = path.join(ROOT, ".changeset", "config.json");
-const WORKSPACE_ROOTS = ["packages"];
 const DEP_SECTIONS = [
 	"dependencies",
 	"peerDependencies",
@@ -20,38 +21,6 @@ const DEP_SECTIONS = [
 	"devDependencies",
 ];
 
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
-
-const discoverPublishablePackages = () => {
-	const packages = [];
-
-	for (const workspaceRoot of WORKSPACE_ROOTS) {
-		const absRoot = path.join(ROOT, workspaceRoot);
-		if (!existsSync(absRoot)) continue;
-
-		for (const dirent of readdirSync(absRoot, { withFileTypes: true })) {
-			if (!dirent.isDirectory()) continue;
-			const packageDir = path.join(absRoot, dirent.name);
-			const manifestPath = path.join(packageDir, "package.json");
-			if (!existsSync(manifestPath)) continue;
-
-			const manifest = readJson(manifestPath);
-			if (manifest.private) continue;
-			if (typeof manifest.name !== "string") continue;
-			if (!manifest.name.startsWith("@pie-players/")) continue;
-			if (typeof manifest.version !== "string") continue;
-
-			packages.push({
-				name: manifest.name,
-				version: manifest.version,
-				manifestPath,
-				manifest,
-			});
-		}
-	}
-
-	return packages.sort((a, b) => a.name.localeCompare(b.name));
-};
 
 const fail = (message) => {
 	console.error(`[check-fixed-versioning] ${message}`);
@@ -63,26 +32,19 @@ const UNPUBLISHED = Symbol("unpublished");
 
 /** The version a package's releases continue from: its highest dist-tag (`highestTaggedVersion`). */
 const fetchPublishedVersion = (pkgName) => {
-	try {
-		const out = execSync(`npm view "${pkgName}" dist-tags --json`, {
-			cwd: ROOT,
-			stdio: "pipe",
-		})
-			.toString("utf8")
-			.trim();
-		return highestTaggedVersion(JSON.parse(out));
-	} catch (error) {
-		const detail = error.stderr?.toString()?.trim() || error.message || "";
-		// A package added in this change has nothing on npm yet, which is not a
-		// versioning problem — it is what adding a publishable package looks like
-		// before its first release. Only a 404 is treated this way; a network or
-		// auth failure still stops the gate, because "cannot tell" must not read as
-		// "fine".
-		if (/E404|404 Not Found/.test(detail)) return UNPUBLISHED;
+	const result = npmView(pkgName, ["dist-tags"], { cwd: ROOT });
+	// A package added in this change has nothing on npm yet, which is not a
+	// versioning problem — it is what adding a publishable package looks like
+	// before its first release. Only a 404 is treated this way; a network or
+	// auth failure still stops the gate, because "cannot tell" must not read as
+	// "fine".
+	if (result.status === "unpublished") return UNPUBLISHED;
+	if (result.status === "error") {
 		fail(
-			`Failed to read published version for ${pkgName} from npm: ${detail}`,
+			`Failed to read published version for ${pkgName} from npm: ${result.detail}`,
 		);
 	}
+	return highestTaggedVersion(result.value);
 };
 
 /**
@@ -93,27 +55,33 @@ const fetchPublishedVersion = (pkgName) => {
  * packages would double the registry round trips this gate already makes for no added signal.
  */
 const fetchPublishedVersions = (pkgName) => {
-	try {
-		const out = execSync(`npm view "${pkgName}" versions --json`, {
-			cwd: ROOT,
-			stdio: "pipe",
-		})
-			.toString("utf8")
-			.trim();
-		const parsed = JSON.parse(out);
-		// npm collapses a single-version package to a bare string.
-		if (typeof parsed === "string") return [parsed];
-		if (Array.isArray(parsed)) return parsed.map(String);
-		return null;
-	} catch (error) {
-		const detail = error.stderr?.toString()?.trim() || error.message || "";
-		fail(`Failed to read published versions for ${pkgName} from npm: ${detail}`);
+	const result = npmView(pkgName, ["versions"], { cwd: ROOT });
+	if (result.status !== "found") {
+		fail(
+			`Failed to read published versions for ${pkgName} from npm: ${result.detail}`,
+		);
 	}
+	const { value } = result;
+	// npm collapses a single-version package to a bare string.
+	if (typeof value === "string") return [value];
+	if (Array.isArray(value)) return value.map(String);
+	return null;
 };
 
-const publishablePackages = discoverPublishablePackages();
+const publishablePackages = listPublishablePackages(ROOT)
+	.sort(byName)
+	.map((pkg) => ({ ...pkg, version: pkg.manifest.version }));
 if (publishablePackages.length === 0) {
-	fail("No publishable @pie-players packages found in packages/*.");
+	fail("No publishable workspace packages found.");
+}
+// Changesets skips a package without a version, so it would never publish.
+const unversioned = publishablePackages.filter(
+	(pkg) => typeof pkg.version !== "string",
+);
+if (unversioned.length > 0) {
+	fail(
+		`Publishable package(s) without a version, which changesets would skip: ${unversioned.map((pkg) => pkg.name).join(", ")}`,
+	);
 }
 
 if (!existsSync(CHANGESET_CONFIG_PATH)) {

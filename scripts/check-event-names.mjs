@@ -16,11 +16,12 @@
  * list only shrinks: an entry whose event no manifest declares any more fails.
  */
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { basename, join, relative } from "node:path";
+
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
-const PACKAGES = join(ROOT, "packages");
 
 const CLOSE = ["close"];
 
@@ -144,25 +145,27 @@ export function checkEventNames(packages, allowed = LEGACY_EVENT_NAMES) {
 	return { events, violations, stale };
 }
 
-/** The committed manifest of every package that publishes one. */
+/**
+ * The committed manifest of every package that publishes one. Read under
+ * `packages/` only: `LEGACY_EVENT_NAMES` and the messages name a package by its
+ * directory there, and every package with an element manifest lives there.
+ */
 export function readPackageManifests() {
 	const packages = [];
-	for (const entry of readdirSync(PACKAGES, { withFileTypes: true })) {
-		if (!entry.isDirectory()) continue;
-		const directory = join(PACKAGES, entry.name);
-		const pkgFile = join(directory, "package.json");
-		if (!existsSync(pkgFile)) continue;
-		const { customElements } = JSON.parse(readFileSync(pkgFile, "utf8"));
+	for (const { dir, manifest } of listWorkspacePackages(ROOT, {
+		roots: ["packages"],
+	})) {
+		const { customElements } = manifest;
 		if (typeof customElements !== "string") continue;
-		const manifestFile = join(directory, customElements);
+		const manifestFile = join(dir, customElements);
 		if (!existsSync(manifestFile)) continue;
 		packages.push({
-			directory: entry.name,
+			directory: basename(dir),
 			file: relative(ROOT, manifestFile),
 			manifest: JSON.parse(readFileSync(manifestFile, "utf8")),
 		});
 	}
-	return packages.sort((a, b) => a.directory.localeCompare(b.directory));
+	return packages;
 }
 
 function main() {

@@ -43,8 +43,8 @@ function stripButtons(page: Page): Locator {
  * Chromium does not extend a selection with Shift+Arrow in non-editable content
  * unless caret browsing is switched on, which was verified here — twelve
  * Shift+ArrowRight presses against this passage leave the selection empty. That is a
- * fact about browsers rather than something this component can fix, and it is why a
- * capability reachable *only* through this strip cannot be made keyboard accessible.
+ * fact about browsers, which is why keyboard annotation drives the selection itself:
+ * `section-annotation-keyboard-selection.spec.ts`.
  */
 async function selectPassageText(page: Page): Promise<string> {
 	await page

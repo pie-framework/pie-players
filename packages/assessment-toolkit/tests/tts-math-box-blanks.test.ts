@@ -438,7 +438,21 @@ describe("naming answer blanks math draws", () => {
 				'<p lang="es">Así <math><mn>3</mn><mo>+</mo><mi>□</mi><mo>=</mo><mn>5</mn></math>.</p>',
 				{ ...say, language: "es-ES" },
 			),
-		).toContainEqual(["3 + espacio en blanco = 5", 0]);
+		).toContainEqual(["3 + espacio en blanco = 5.", 0]);
+	});
+
+	test("reads the period after a blank that follows an equation with the word", async () => {
+		expect(
+			await chunksOf(
+				"<p>Is <math><mn>3</mn></math> <span data-tts-blank></span>. Select one.</p>",
+				say,
+			),
+		).toEqual([
+			["Is", 0],
+			["3", 600],
+			["blank.", 600],
+			["Select one.", 0],
+		]);
 	});
 
 	test("highlights the equation while it reads the word", async () => {

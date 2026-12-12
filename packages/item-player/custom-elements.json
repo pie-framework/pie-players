@@ -1078,26 +1078,21 @@
 					"x-pie": {
 						"shadow": "none",
 						"classes": [
-							"pie-item-player-session-debugger",
 							"pie-item-player-session-debugger__alert",
 							"pie-item-player-session-debugger__card",
 							"pie-item-player-session-debugger__card-pre",
 							"pie-item-player-session-debugger__card-region",
 							"pie-item-player-session-debugger__card-title",
 							"pie-item-player-session-debugger__content",
-							"pie-item-player-session-debugger__content-shell",
-							"pie-item-player-session-debugger__header",
-							"pie-item-player-session-debugger__header-actions",
-							"pie-item-player-session-debugger__header-title",
 							"pie-item-player-session-debugger__icon-sm",
-							"pie-item-player-session-debugger__resize-handle",
-							"pie-item-player-session-debugger__resize-icon",
 							"pie-item-player-session-debugger__tab",
 							"pie-item-player-session-debugger__tab--active",
 							"pie-item-player-session-debugger__tabs",
-							"pie-item-player-session-debugger__title",
-							"pie-item-player-session-debugger__window-button",
-							"pie-item-player-session-debugger__window-icon"
+							"pie-shared-floating-panel__header-controls",
+							"pie-shared-floating-panel__header-main",
+							"pie-shared-floating-panel__header-title-wrap",
+							"pie-shared-floating-panel__title",
+							"pie-window-controls__icon"
 						]
 					}
 				}

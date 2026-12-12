@@ -146,6 +146,60 @@ test.describe("section player interface locale", () => {
 		expect(pageErrors).toEqual([]);
 	});
 
+	test("the calculator window's design-system controls follow a live locale change", async ({
+		page,
+	}) => {
+		// Under `ndsIcons` the calculator's window renders its controls as
+		// <pie-nds-icon-button>, which names the <button> it renders from
+		// `button-aria-label`. The relabel matched that element by the design
+		// system's own tag after the vendored copy moved to `pie-nds-icon-button`,
+		// so the buttons kept the first locale's names while their tooltips moved.
+		const pageErrors: string[] = [];
+		page.on("pageerror", (error) => {
+			pageErrors.push(error.message);
+		});
+		// The window needs a calculator to mount; any stub constructor will do.
+		await page.route("https://www.desmos.com/api/**/calculator.js**", (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: "application/javascript",
+				body: `window.Desmos = Object.fromEntries(["GraphingCalculator", "ScientificCalculator", "FourFunctionCalculator"].map((name) => [name, () => ({ destroy() {}, resize() {}, setBlank() {}, getState() { return {}; }, setState() {}, focusFirstExpression() {} })]));`,
+			}),
+		);
+		await page.setViewportSize(WIDE);
+		await page.goto("/interface-locale", { waitUntil: "networkidle" });
+		// The demo leaves `nds-icons` off; a host sets it on the element.
+		await page
+			.locator("pie-section-player-splitpane")
+			.evaluate((player) => player.setAttribute("nds-icons", ""));
+
+		const calculatorButton = page
+			.locator("pie-item-toolbar pie-nds-icon-button")
+			.getByRole("button", { name: "Calculator", exact: true })
+			.first();
+		await expect(calculatorButton).toBeVisible();
+		await calculatorButton.click();
+		const shell = page.locator('[data-pie-tool-shell="calculator"]').first();
+		await expect(shell).toBeVisible();
+		// The window's own controls are design-system buttons, not plain ones.
+		await expect(
+			shell
+				.locator("pie-nds-icon-button")
+				.getByRole("button", { name: "Close tool" }),
+		).toBeVisible();
+
+		await page.getByTestId("demo-locale-select").selectOption("nl-NL");
+
+		await expect(
+			shell.getByRole("button", { name: "Hulpmiddel sluiten" }),
+		).toBeVisible();
+		await expect(
+			shell.getByRole("button", { name: "Hulpmiddel naar links verplaatsen" }),
+		).toBeVisible();
+		await expect(shell.getByRole("button", { name: "Close tool" })).toHaveCount(0);
+		expect(pageErrors).toEqual([]);
+	});
+
 	test("POSIX and bare tags resolve to the same catalog", async ({ page }) => {
 		// `nl_NL` is what the Learnosity transform emits and `nl` is what a browser
 		// sends; both have to reach the `nl-NL` catalog we actually ship.

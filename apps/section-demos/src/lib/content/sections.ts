@@ -11,6 +11,7 @@ import { demoGeoGebraCalculatorSection } from "./demo-geogebra-calculators";
 import { demoCortexCalculatorSection } from "./demo-cortex-calculators";
 import { demoCalculatorPnpSection } from "./demo-calculator-pnp";
 import { demoAnswerEliminatorSection } from "./demo-answer-eliminator";
+import { demoLearnosityToolsSection } from "./demo-learnosity-tools";
 import { demoDesmosCalculatorSection } from "./demo-desmos-calculators";
 import { demo10TtsGeneratedSsmlSection } from "./demo10-tts-generated-ssml";
 import { demo11TtsToggleSpeedSection } from "./demo11-tts-toggle-speed";
@@ -663,6 +664,7 @@ export const sectionDemos: Record<string, SectionDemoInfo> = {
 			"`section.itemSessionControl` sets the default (three Tries, correctness feedback); each `assessmentItemRefs[].itemSessionControl` overrides it field by field.",
 			"A check calls the item player's existing `provideScore()` and reports the outcomes; the section controller derives correctness and owns Try state.",
 			'Only the revealed item\'s `env` becomes `mode: "evaluate"` — its neighbours stay editable, which is the per-item seam the section env never had.',
+			"`isc-q1` keeps correctness feedback, whose reveal projects `revealCorrectResponse: false`: an element that honours it marks the learner's own pick and withholds the correct answer, so the next Try is not a copy.",
 			'`isc-q2` uses `feedback: "solution"`, so its reveal projects `role: "instructor"` and the element shows the authored correct response.',
 			'`isc-q3` uses `revealOn: "on-final-try"`: the first two checks record a Try and reveal nothing.',
 			"`isc-q4` sets `enabled: false`, so one ordinary item sits inside a section with item session control and has no check control at all.",
@@ -870,6 +872,23 @@ export const sectionDemos: Record<string, SectionDemoInfo> = {
 			"Evaluate mode leaves no toggle on a choice that is not eliminated, so none takes a Tab stop.",
 		],
 		section: demoAnswerEliminatorSection,
+	},
+	"learnosity-tools": {
+		id: "learnosity-tools",
+		name: "Learnosity-style tools",
+		description:
+			"PIE's tools set up to look and behave like Learnosity's, with a host-built accessibility panel for colour scheme and font size",
+		integrationLevel: 4,
+		integrationTheme: "Host-composed tools",
+		focus:
+			"Composes `<pie-assessment-toolkit>` around a scope per item and a `<pie-section-toolbar>` on the right, as Learnosity's tool strip sits. Each Learnosity look is an option a host sets; none is a PIE default.",
+		whatMakesItTick: [
+			"Response masking is the answer eliminator with `toolParameters.answerEliminator` set to `interaction: \"masking\"` and `strategy: \"hatch\"`.",
+			"The line reader takes Learnosity's fill from two tokens in the page stylesheet, `--pie-tool-line-reader-frame-color: #1a1a1a` and `--pie-tool-line-reader-frame-opacity: 0.88`.",
+			"The accessibility panel is host code, added through the toolbar's `hostButtons`. It reads the scheme catalog with `listPieColorSchemes`, sets the scheme with `applyPieColorScheme` and the font size with `data-font-size` on the theme host, all on OK.",
+			"PIE ships no such panel: its own colour-scheme tool is `theme`, and the font size presets, Learnosity's 75 to 175%, are the host's to offer.",
+		],
+		section: demoLearnosityToolsSection,
 	},
 	"tts-ssml": {
 		id: "tts-ssml",

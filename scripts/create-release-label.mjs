@@ -1,8 +1,9 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { globSync } from "glob";
+
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const rootDir = process.cwd();
 const rootPackage = JSON.parse(
@@ -31,38 +32,16 @@ for (let i = 0; i < args.length; i++) {
 const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, ".");
 const label = providedLabel ?? `${providedPrefix}-${datePart}`;
 
-const workspacePatterns = Array.isArray(rootPackage.workspaces)
-	? rootPackage.workspaces
-	: [];
-
-const packageJsonPaths = new Set();
-for (const pattern of workspacePatterns) {
-	const matches = globSync(path.join(pattern, "package.json"), {
-		cwd: rootDir,
-		absolute: true,
-		ignore: ["**/node_modules/**"],
-	});
-	for (const match of matches) packageJsonPaths.add(match);
-}
-
-const packages = [...packageJsonPaths]
-	.map((pkgPath) => {
-		const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-		return {
-			name: pkg.name,
-			version: pkg.version,
-			private: pkg.private === true,
-		};
-	})
-	.filter((pkg) => pkg.name && pkg.version && !pkg.private)
-	.sort((a, b) => a.name.localeCompare(b.name));
+const packages = listPublishablePackages(rootDir)
+	.sort(byName)
+	.map(({ name, manifest }) => ({ name, version: manifest.version }));
 
 if (packages.length === 0) {
 	throw new Error("No public workspace packages found");
 }
 
 try {
-	execSync(`git rev-parse -q --verify refs/tags/${label}`, {
+	execFileSync("git", ["rev-parse", "-q", "--verify", `refs/tags/${label}`], {
 		stdio: "ignore",
 	});
 	throw new Error(`Tag "${label}" already exists`);
@@ -91,7 +70,7 @@ const messageFile = path.join(tmpDir, "tag-message.txt");
 writeFileSync(messageFile, tagBody, "utf8");
 
 try {
-	execSync(`git tag -a "${label}" -F "${messageFile}"`, {
+	execFileSync("git", ["tag", "-a", label, "-F", messageFile], {
 		stdio: "inherit",
 		cwd: rootDir,
 	});
@@ -101,7 +80,7 @@ try {
 	);
 
 	if (shouldPush) {
-		execSync(`git push origin "${label}"`, {
+		execFileSync("git", ["push", "origin", label], {
 			stdio: "inherit",
 			cwd: rootDir,
 		});

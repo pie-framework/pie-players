@@ -17,6 +17,9 @@ import {
 import { SOURCE_MAP_COMMENT_TEXT } from "../packages/players-shared/source-map-comment-text.mjs";
 import { readPublishPolicy } from "./lib/pack-inspection.mjs";
 import { scanScriptImports } from "./lib/package-import-graph.mjs";
+import { splitPackageSpecifier } from "./lib/package-specifier.mjs";
+import { readJson } from "./lib/read-json.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const EVAL_REQUIRE_PATTERN = /eval\((["'])require\1\)/;
@@ -166,8 +169,10 @@ const STATIC_BARE_PATTERN = /(?:^|[\s;}])import\s*(["'])([^"'\n]+)\1/g;
 const DYNAMIC_PATTERN = /\bimport\(\s*(["'])([^"'\n]+)\1/g;
 
 /**
- * The module specifiers a bundle imports: `static` ones load with the bundle,
- * `dynamic` ones (`import("m")`) when the code calling them runs.
+ * The module specifiers a bundle's text spells as imports: `static` ones load
+ * with the bundle, `dynamic` ones (`import("m")`) when the code calling them
+ * runs. Matched in the text rather than parsed, so a specifier inside a string
+ * counts too: a browser build may hold module source it evaluates later.
  */
 export function findModuleSpecifiers(content) {
 	const collect = (pattern) =>
@@ -176,6 +181,16 @@ export function findModuleSpecifiers(content) {
 		static: [...collect(STATIC_FROM_PATTERN), ...collect(STATIC_BARE_PATTERN)],
 		dynamic: collect(DYNAMIC_PATTERN),
 	};
+}
+
+/** The specifiers a bundle imports, parsed: `static` and `dynamic` as above. */
+function parsedModuleSpecifiers(content) {
+	const imports = scanScriptImports(content);
+	const ofKind = (kind) =>
+		imports
+			.filter((entry) => entry.kind === kind)
+			.map((entry) => entry.specifier);
+	return { static: ofKind("static"), dynamic: ofKind("dynamic") };
 }
 
 /**
@@ -203,7 +218,7 @@ export function analyzeSpeechRuleEngineBoundary(files) {
 	const issues = [];
 
 	for (const file of files) {
-		const specifiers = findModuleSpecifiers(file.content);
+		const specifiers = parsedModuleSpecifiers(file.content);
 		const resolve = (specifier) => {
 			if (!specifier.startsWith(".")) return undefined;
 			const target = path.posix.join(
@@ -382,7 +397,11 @@ export function findInlinedHostSharedPackages(
 
 const FILE_EXTENSION_PATTERN = /\.(?:[cm]?js|json|css|wasm)$/;
 
-/** The package name and subpath of a bare specifier; null for any other. */
+/**
+ * The package name and subpath of a bare specifier, the subpath without its
+ * leading `./` and empty for the package itself; null for any other specifier,
+ * or one with an empty segment.
+ */
 export function splitBareSpecifier(specifier) {
 	if (/^(?:\.|\/|[a-z][a-z\d+.-]*:)/i.test(specifier)) return null;
 	const parts = specifier.split("/");
@@ -390,10 +409,8 @@ export function splitBareSpecifier(specifier) {
 	if (parts.length < nameLength || parts.some((part) => part === "")) {
 		return null;
 	}
-	return {
-		name: parts.slice(0, nameLength).join("/"),
-		subpath: parts.slice(nameLength).join("/"),
-	};
+	const { name, subpath } = splitPackageSpecifier(specifier);
+	return { name, subpath: subpath === "." ? "" : subpath.slice(2) };
 }
 
 /**
@@ -472,13 +489,13 @@ export function hasSourceMapCommentText(content) {
 	return new RegExp(SOURCE_MAP_COMMENT_TEXT.source).test(content);
 }
 
+/**
+ * The `dist` of every package under `packages/`, built ones only. Not the apps'
+ * or tools' outputs: those are sites and a CLI, which no host loads as a bundle.
+ */
 function listPackageDistDirs() {
-	const absPackages = path.join(ROOT, PACKAGES_DIR);
-	if (!existsSync(absPackages)) return [];
-
-	return readdirSync(absPackages, { withFileTypes: true })
-		.filter((entry) => entry.isDirectory())
-		.map((entry) => path.join(absPackages, entry.name, "dist"))
+	return listWorkspacePackages(ROOT, { roots: [PACKAGES_DIR] })
+		.map(({ dir }) => path.join(dir, "dist"))
 		.filter((dir) => existsSync(dir));
 }
 
@@ -665,12 +682,8 @@ function checkSpeechRuleEngineBoundaries(failures) {
 	const componentsPrefix = `${path.posix.basename(TOOLKIT_CE_DIR)}/`;
 	let packagesChecked = 0;
 
-	for (const entry of readdirSync(path.join(ROOT, PACKAGES_DIR), {
-		withFileTypes: true,
-	})) {
-		const distDir = `${PACKAGES_DIR}/${entry.name}/dist`;
-		const absDist = path.join(ROOT, distDir);
-		if (!entry.isDirectory() || !existsSync(absDist)) continue;
+	for (const absDist of listPackageDistDirs()) {
+		const distDir = path.relative(ROOT, absDist).split(path.sep).join("/");
 
 		const files = collectJsFiles(absDist).map((filePath) => ({
 			path: path.relative(absDist, filePath).split(path.sep).join("/"),
@@ -768,8 +781,8 @@ const readDistFiles = (dir) =>
 		content: readFileSync(filePath, "utf8"),
 	}));
 
-const readManifest = (dir) =>
-	JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
+/** The manifest of the package at `dir`. */
+const readManifest = (dir) => readJson(path.join(dir, "package.json"));
 
 function checkNoIdenticalFiles(failures) {
 	for (const dir of listPackageDistDirs()) {
@@ -866,7 +879,7 @@ function findInstalledManifest(fromDir, name) {
 	for (let dir = fromDir; ; dir = path.dirname(dir)) {
 		const candidate = path.join(dir, "node_modules", name, "package.json");
 		if (existsSync(candidate)) {
-			return JSON.parse(readFileSync(candidate, "utf8"));
+			return readJson(candidate);
 		}
 		if (dir === path.dirname(dir)) return null;
 	}
@@ -878,7 +891,7 @@ function checkFullySpecifiedSubpaths(failures) {
 		if (readManifest(packageDir).private) continue;
 		const manifests = new Map();
 		for (const file of readDistFiles(dir)) {
-			const specifiers = findModuleSpecifiers(file.content);
+			const specifiers = parsedModuleSpecifiers(file.content);
 			for (const specifier of [...specifiers.static, ...specifiers.dynamic]) {
 				const parsed = splitBareSpecifier(specifier);
 				if (!parsed?.subpath) continue;
@@ -959,7 +972,7 @@ function checkPromiseStatics(failures) {
 				readFileSync(filePath, "utf8"),
 			)) {
 				failures.push(
-					`[bundle-safety] ${path.relative(ROOT, filePath)} calls Promise.${member}, which a host's replacement Promise can lack (zone.js 0.9.1 does); use settleAll from @pie-players/pie-players-shared/promise or build on Promise.all`,
+					`[bundle-safety] ${path.relative(ROOT, filePath)} calls Promise.${member}, which a host's replacement Promise can lack (zone.js 0.9.1 does); use settleAll from @pie-players/pie-players-shared/promise or build on Promise.all, or for a bundled library's allSettled list settleAllInOutput() in the package's Vite build`,
 				);
 			}
 		}

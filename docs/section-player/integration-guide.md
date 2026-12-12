@@ -323,8 +323,9 @@ const tools: ToolsConfigInput = {
 A tool in `item` gets a button in each item card, a tool in `passage` one in each
 passage card, and a tool in `section` goes to the section toolbar, which renders
 only when `show-toolbar` is set. A tool in no placement array is not shown, even
-with provider configuration. `annotationToolbar` renders no button: placing it
-admits the highlighter overlay the section mounts.
+with provider configuration. Placing `annotationToolbar` admits the highlighter
+the section mounts, and gives each item or passage card that places it a button
+that starts keyboard annotation in that card's content.
 
 Desmos is the default calculator, and its adapter refuses to load Desmos without
 an API key or a proxy endpoint. A licensed deployment supplies the key through

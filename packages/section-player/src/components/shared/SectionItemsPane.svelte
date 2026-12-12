@@ -28,9 +28,9 @@ Items pane of a section player: renders the item cards of the current compositio
 	import "../section-player-item-card-element.js";
 	import type { ItemEntity } from "@pie-players/pie-players-shared/types";
 	import {
-		applyNdsGlyphVariant,
-		ensureFontAwesome,
-		installFontAwesomeInShadow,
+		installNdsIconButtonAssets,
+		isNdsIconButtonDefined,
+		loadNdsIconButton,
 	} from "@pie-players/pie-players-shared/ui/fontawesome";
 	import { usePromise } from "@pie-players/pie-players-shared/ui/use-promise";
 	import { EMPTY_COMPOSITION } from "./composition.js";
@@ -520,6 +520,7 @@ Items pane of a section player: renders the item cards of the current compositio
 	});
 
 	let scrollHintSentinel = $state<HTMLDivElement | null>(null);
+	let scrollHintBand = $state<HTMLDivElement | null>(null);
 	let isScrollable = $state(false);
 	let scrollContainer = $state<HTMLElement | null>(null);
 
@@ -555,24 +556,27 @@ Items pane of a section player: renders the item cards of the current compositio
 
 	// Registers <pie-nds-icon-button> the first time the scroll hint renders as
 	// one, so the pane does not depend on the toolbar or the inline TTS control
-	// having loaded it. The import is idempotent: the bundle guards its define.
+	// having loaded it. The hint renders as one only once the tag is defined
+	// (see `loadNdsIconButton` in players-shared `ui/fontawesome`); until then,
+	// and if the load fails, it is the plain button, where an undefined tag would
+	// render no button at all.
+	let ndsIconButtonReady = $state(isNdsIconButtonDefined());
 	$effect(() => {
-		if (!useNdsIcons) return;
-		import("@pie-players/pie-players-shared/nds-icon-button").catch((error) => {
-			console.warn(
-				"[pie-section-player] <pie-nds-icon-button> failed to load; the scroll hint stays unstyled",
-				error,
-			);
+		if (!useNdsIcons || ndsIconButtonReady) return;
+		void loadNdsIconButton().then((ready) => {
+			ndsIconButtonReady = ready;
 		});
 	});
 
 	// The NDS glyph needs FontAwesome, in <head> and in whatever shadow root the
 	// pane renders in: see players-shared `ui/fontawesome`.
-	const ndsIconButtonAction = (node: HTMLElement) => {
-		ensureFontAwesome(chromeRuntimeContext?.itemPlayer?.loaderOptions);
-		installFontAwesomeInShadow(node);
-		return { destroy: applyNdsGlyphVariant(node, "fa-light") };
-	};
+	const ndsIconButtonAction = (node: HTMLElement) => ({
+		destroy: installNdsIconButtonAssets(
+			node,
+			"fa-light",
+			chromeRuntimeContext?.itemPlayer?.loaderOptions,
+		),
+	});
 
 	const SCROLL_STEP_PX = 150;
 	const scrollDown = () =>
@@ -717,6 +721,49 @@ Items pane of a section player: renders the item cards of the current compositio
 			});
 		}
 
+		// The hint is a sticky band over the pane's last 56px, and focusing a control
+		// scrolls it only as far as the pane's bottom edge, under the band (WCAG
+		// 2.4.11). Once the browser's own focus scroll has run, the overlap is
+		// scrolled back out. Only for focus that follows a key press: a pointer
+		// focuses on press, and moving the pane under it before release drops the
+		// click. `:focus-visible` cannot tell, since it matches every focused text
+		// field.
+		let focusHandle: ReturnType<typeof setTimeout> | null = null;
+		let lastInputWasKey = false;
+		const noteKey = () => {
+			lastInputWasKey = true;
+		};
+		const notePointer = () => {
+			lastInputWasKey = false;
+		};
+		const keepFocusClearOfHint = (event: FocusEvent) => {
+			const path = event.composedPath();
+			const target = path[0];
+			if (!(target instanceof Element) || !lastInputWasKey) return;
+			// The hint's own button sits in the band.
+			if (scrollHintBand && path.includes(scrollHintBand)) return;
+			if (focusHandle !== null) clearTimeout(focusHandle);
+			focusHandle = setTimeout(() => {
+				focusHandle = null;
+				syncContainer();
+				readScrollable();
+				const band = scrollHintBand;
+				if (!container || !band || !isScrollable || !target.isConnected) return;
+				const bandRect = band.getBoundingClientRect();
+				const paneTop = container.getBoundingClientRect().top;
+				const rect = target.getBoundingClientRect();
+				// Taller than the pane, as a content region focused for keyboard
+				// annotation is: no scroll shows it whole, so the pane stays put.
+				if (rect.height >= container.clientHeight) return;
+				// Never past the element's top, for one taller than the room left.
+				const overlap = Math.min(rect.bottom - bandRect.top, rect.top - paneTop);
+				if (overlap > 0 && rect.top < bandRect.bottom) container.scrollBy({ top: Math.ceil(overlap) });
+			}, 0);
+		};
+		document.addEventListener("keydown", noteKey, true);
+		document.addEventListener("pointerdown", notePointer, true);
+		host.addEventListener("focusin", keepFocusClearOfHint);
+
 		scheduleRead();
 
 		return () => {
@@ -724,6 +771,10 @@ Items pane of a section player: renders the item cards of the current compositio
 				clearTimeout(pendingHandle);
 				pendingHandle = null;
 			}
+			if (focusHandle !== null) clearTimeout(focusHandle);
+			document.removeEventListener("keydown", noteKey, true);
+			document.removeEventListener("pointerdown", notePointer, true);
+			host.removeEventListener("focusin", keepFocusClearOfHint);
 			mutationObserver.disconnect();
 			resizeObserver.disconnect();
 			detachScroll?.();
@@ -804,10 +855,11 @@ Items pane of a section player: renders the item cards of the current compositio
 	{/if}
 
 	<div
+		bind:this={scrollHintBand}
 		class="pie-section-player-scroll-hint"
 		style:visibility={isScrollable ? "visible" : "hidden"}
 	>
-		{#if useNdsIcons}
+		{#if useNdsIcons && ndsIconButtonReady}
 			<!-- The NDS custom element renders the actual labeled <button>; this host only receives its bubbled click. -->
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 			<pie-nds-icon-button

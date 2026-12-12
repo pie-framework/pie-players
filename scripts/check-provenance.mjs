@@ -29,13 +29,16 @@
  *   node scripts/check-provenance.mjs            # defaults to the version in the workspace
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { planRetry, policyFromEnv } from "./lib/registry-propagation.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const REGISTRY = "https://registry.npmjs.org";
+/** How long one registry read may take before it counts as a failed fetch. */
+const FETCH_TIMEOUT_MS = 60_000;
 
 const rootManifestPath = path.join(ROOT, "package.json");
 if (!existsSync(rootManifestPath)) {
@@ -44,28 +47,10 @@ if (!existsSync(rootManifestPath)) {
 	);
 	process.exit(1);
 }
-const rootManifest = JSON.parse(readFileSync(rootManifestPath, "utf8"));
 
-/** Publishable workspace packages, derived rather than hardcoded so it cannot go stale. */
-function publishablePackages() {
-	const out = [];
-	for (const entry of rootManifest.workspaces ?? []) {
-		if (!entry.endsWith("/*")) continue;
-		const base = path.join(ROOT, entry.slice(0, -2));
-		if (!existsSync(base)) continue;
-		for (const dir of readdirSync(base, { withFileTypes: true })) {
-			if (!dir.isDirectory()) continue;
-			const manifestPath = path.join(base, dir.name, "package.json");
-			if (!existsSync(manifestPath)) continue;
-			const pkg = JSON.parse(readFileSync(manifestPath, "utf8"));
-			if (pkg.private || !pkg.name) continue;
-			out.push({ name: pkg.name, version: pkg.version });
-		}
-	}
-	return out.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-const packages = publishablePackages();
+const packages = listPublishablePackages(ROOT)
+	.sort(byName)
+	.map(({ name, manifest }) => ({ name, version: manifest.version }));
 if (packages.length === 0) {
 	console.error("[check-provenance] no publishable packages found.");
 	process.exit(1);
@@ -88,11 +73,20 @@ const propagationPolicy = policyFromEnv(process.env);
 const startedAt = Date.now();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Throws with an E404-shaped message when the version is absent, so planRetry recognises it. */
+/**
+ * Throws with an E404-shaped message when the version is absent, so planRetry recognises it.
+ * A 404 for the whole package counts as absent, because a first publish can lag too. Any other
+ * failed response throws its HTTP status, so it is reported as a failed fetch at once rather
+ * than waited on and reported as a missing release.
+ */
 async function fetchVersionEntry(name) {
-	const res = await fetch(`${REGISTRY}/${name.replace("/", "%2F")}`, {
+	const res = await fetch(`${REGISTRY}/${name.replaceAll("/", "%2F")}`, {
 		cache: "no-store",
+		signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
 	});
+	if (!res.ok && res.status !== 404) {
+		throw new Error(`HTTP ${res.status} ${res.statusText}`.trim());
+	}
 	const doc = await res.json();
 	const entry = doc?.versions?.[version];
 	if (!entry) throw new Error(`E404 no ${version} on the registry for ${name}`);

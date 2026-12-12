@@ -23,6 +23,8 @@ type CardState = {
 	status: string;
 	envMode: string;
 	envRole: string;
+	/** The env's `revealCorrectResponse`, `"absent"` when it carries none. */
+	envRevealCorrectResponse: string;
 };
 
 async function cardStates(
@@ -43,6 +45,10 @@ async function cardStates(
 				).trim(),
 				envMode: String(env.mode || ""),
 				envRole: String(env.role || ""),
+				envRevealCorrectResponse:
+					"revealCorrectResponse" in env
+						? String(env.revealCorrectResponse)
+						: "absent",
 			};
 		}),
 	);
@@ -126,6 +132,8 @@ test.describe("item session control", () => {
 		expect(checked.status).not.toBe("");
 		expect(checked.envMode).toBe("evaluate");
 		expect(checked.envRole).toBe("student");
+		// Correctness asks the element to withhold the correct response.
+		expect(checked.envRevealCorrectResponse).toBe("false");
 
 		// The neighbours are untouched: this is the per-item env seam.
 		const others = (await cardStates(page)).filter((card) => card.id !== "isc-q1");
@@ -142,6 +150,7 @@ test.describe("item session control", () => {
 		await expect(control(page, "isc-q1")).toHaveText("Check answer");
 		const reopened = await cardFor(page, "isc-q1");
 		expect(reopened.envMode).toBe("gather");
+		expect(reopened.envRevealCorrectResponse).toBe("absent");
 	});
 
 	test("a correct answer on a second try reports correct", async ({ page }) => {
@@ -169,6 +178,7 @@ test.describe("item session control", () => {
 		// convention for also revealing the authored correct response.
 		expect(spent.envMode).toBe("evaluate");
 		expect(spent.envRole).toBe("instructor");
+		expect(spent.envRevealCorrectResponse).toBe("true");
 	});
 
 	test("on-final-try records a try and reveals nothing until the last one", async ({

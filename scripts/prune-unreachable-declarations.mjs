@@ -20,7 +20,6 @@
 import {
 	existsSync,
 	readdirSync,
-	readFileSync,
 	rmdirSync,
 	rmSync,
 	statSync,
@@ -29,9 +28,10 @@ import path from "node:path";
 import {
 	collectShippedDeclarations,
 	collectTypeEntries,
-	getPublishableWorkspaceDirs,
 	walkDeclarationClosure,
 } from "./check-svelte-type-imports.mjs";
+import { readJson } from "./lib/read-json.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 /**
  * The declaration files under `dist` that no type entry of the package at `dir`
@@ -74,14 +74,13 @@ export function removeDeclarations(files, stopAt) {
 	return bytes;
 }
 
-const readPackage = (dir) =>
-	JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
+/** The manifest of the package at `dir`. */
+const readPackage = (dir) => readJson(path.join(dir, "package.json"));
 
 function check() {
 	const failures = [];
 	let packages = 0;
-	for (const dir of getPublishableWorkspaceDirs()) {
-		const pkg = readPackage(dir);
+	for (const { dir, manifest: pkg } of listPublishablePackages()) {
 		if (!existsSync(path.join(dir, "dist"))) continue;
 		packages += 1;
 		const unreachable = findUnreachableDeclarations({ dir, pkg });

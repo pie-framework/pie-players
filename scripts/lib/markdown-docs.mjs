@@ -10,20 +10,12 @@
  * (agent worktrees hold whole copies of the repository) are not walked.
  */
 
-import { readdirSync } from "node:fs";
 import path from "node:path";
 
-const SKIP_DIRS = new Set([
-	".claude",
-	".git",
-	".svelte-kit",
-	".turbo",
-	"build",
-	"dist",
-	"node_modules",
-	"coverage",
-	"local-builds",
-]);
+import { walkFiles } from "./walk-files.mjs";
+
+// On top of the walker's defaults: agent worktrees and locally packed builds.
+const SKIP_DIRS = [".claude", "local-builds"];
 
 const DOC_FILE_NAMES = new Set([
 	"README.md",
@@ -46,20 +38,11 @@ export function isMarkdownDoc(relative) {
 
 /** Absolute paths of the documentation under `root`, sorted. */
 export function markdownDocs(root) {
-	const files = [];
-	const walk = (dir) => {
-		for (const entry of readdirSync(dir, { withFileTypes: true })) {
-			const fullPath = path.join(dir, entry.name);
-			if (entry.isDirectory()) {
-				if (!SKIP_DIRS.has(entry.name)) walk(fullPath);
-				continue;
-			}
-			const relative = path.relative(root, fullPath).replaceAll(path.sep, "/");
-			if (isMarkdownDoc(relative)) files.push(fullPath);
-		}
-	};
-	walk(root);
-	return files.sort();
+	return walkFiles(root, {
+		skipDirs: SKIP_DIRS,
+		includeFile: (filePath) =>
+			isMarkdownDoc(path.relative(root, filePath).replaceAll(path.sep, "/")),
+	}).sort();
 }
 
 /**
@@ -74,16 +57,32 @@ export function headingSlug(heading) {
 		.map((part, index) =>
 			index % 2 === 1
 				? part
-				: part
-						.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-						.replace(/!?\[([^\]]*)\]\[[^\]]*\]/g, "$1")
-						.replace(/<[^>]+>/g, ""),
+				: stripTags(
+						part
+							.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+							.replace(/!?\[([^\]]*)\]\[[^\]]*\]/g, "$1"),
+					),
 		)
 		.join("")
 		.trim()
 		.toLowerCase()
 		.replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
 		.replace(/ /g, "-");
+}
+
+/**
+ * Removes tags, repeating until nothing changes: the form CodeQL's
+ * js/incomplete-multi-character-sanitization accepts. One pass already leaves no
+ * tag, as any `<` it skips has no `>` after it.
+ */
+function stripTags(text) {
+	let previous;
+	let current = text;
+	do {
+		previous = current;
+		current = current.replace(/<[^>]+>/g, "");
+	} while (current !== previous);
+	return current;
 }
 
 /**

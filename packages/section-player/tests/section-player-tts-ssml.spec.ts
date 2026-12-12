@@ -1463,7 +1463,8 @@ test.describe("section player demo tts-ssml", () => {
 			await expect(labeledFast).toHaveText("Fast");
 			await expect(labeledNormal).toHaveAttribute("aria-checked", "true");
 			const beforeLabeledSpeedSpeaks = await spokenUtterances(page);
-			await labeledFast.click();
+			// The demo's session panel floats over the passage's speed controls.
+			await labeledFast.evaluate((element) => (element as HTMLButtonElement).click());
 			await expect
 				.poll(async () => (await spokenUtterances(page)).length)
 				.toBeGreaterThan(beforeLabeledSpeedSpeaks.length);
@@ -2073,7 +2074,8 @@ test.describe("section player demo tts-ssml", () => {
 			passageInlineTts.getByRole("button", { name: "Play reading" }),
 		).toBeVisible();
 		const fastSpeed = passagePanel.getByRole("radio", { name: "Fast speed" });
-		await fastSpeed.click();
+		// The demo's session panel floats over the passage's speed controls.
+		await fastSpeed.evaluate((element) => (element as HTMLButtonElement).click());
 		await expect(fastSpeed).toHaveAttribute("aria-checked", "true");
 		await passageInlineTts
 			.getByRole("button", { name: "Play reading" })

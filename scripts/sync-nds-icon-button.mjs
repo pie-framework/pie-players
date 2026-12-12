@@ -24,6 +24,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readJson } from "./lib/read-json.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const vendorDir = join(
@@ -64,6 +65,43 @@ export function applyPiePatches(source) {
 		1,
 		"the element selector in render()'s inline <style>",
 	);
+	return out;
+}
+
+/**
+ * The button's colour hooks, each with the `--pie-*` chain it falls back through
+ * and the number of reads upstream's styles make. The chains are the ones every
+ * consumer bridges, without their package-private tokens.
+ */
+const COLOUR_BRIDGES = [
+	["--color-interactive-blue", ["--pie-button-color", "--pie-text"], 11],
+	["--color-primary-white", ["--pie-button-bg", "--pie-white"], 9],
+	["--color-primary-black", ["--pie-text"], 8],
+	["--color-new-gray", ["--pie-background-dark"], 3],
+	["--color-focus-blue", ["--pie-button-focus-outline"], 1],
+];
+
+/**
+ * Puts each colour hook's fallback through `--pie-*` tokens, ahead of upstream's
+ * literal, so a consumer that bridges none of them still gets a themed button. The
+ * hooks keep their names, so a consumer's own bridge still wins. The danger
+ * variant's `--color-website-red` stays upstream's: no consumer uses it.
+ */
+export function bridgeColourHooks(source) {
+	let out = source;
+	for (const [hook, tokens, expected] of COLOUR_BRIDGES) {
+		const chain = tokens.reduceRight(
+			(inner, token) => `var(${token}, ${inner})`,
+			"$1",
+		);
+		out = replaceExactly(
+			out,
+			new RegExp(`var\\(${hook}, (#[0-9a-f]+)\\)`, "gi"),
+			`var(${hook}, ${chain})`,
+			expected,
+			`the ${hook} reads`,
+		);
+	}
 	return out;
 }
 
@@ -150,18 +188,11 @@ async function main() {
 
 	const workDir = mkdtempSync(join(tmpdir(), "pie-nds-sync-"));
 	try {
-		execFileSync(
-			"sh",
-			[
-				"-c",
-				'git -C "$1" archive "$2" web-components | tar -x -C "$3"',
-				"sh",
-				source,
-				ref,
-				workDir,
-			],
-			{ stdio: "inherit" },
-		);
+		const archive = join(workDir, "web-components.tar");
+		git(source, "archive", "-o", archive, ref, "web-components");
+		execFileSync("tar", ["-x", "-f", archive, "-C", workDir], {
+			stdio: "inherit",
+		});
 
 		// lit is a devDependency of players-shared, the package that ships the
 		// bundle, so its version is this repository's choice and in its lockfile.
@@ -169,9 +200,7 @@ async function main() {
 			join(repoRoot, "packages/players-shared/package.json"),
 		);
 		const litDir = dirname(requireFromShared.resolve("lit/package.json"));
-		const litVersion = JSON.parse(
-			readFileSync(join(litDir, "package.json"), "utf8"),
-		).version;
+		const litVersion = readJson(join(litDir, "package.json")).version;
 
 		const { build } = await import("vite");
 		const outDir = join(workDir, "out");
@@ -200,7 +229,7 @@ async function main() {
 
 		const built = readFileSync(join(outDir, "nds-icon-button.js"), "utf8");
 		const header = `/*\n * Vendored NDS icon button, ${ref} (${commit}), built and patched by\n * scripts/sync-nds-icon-button.mjs. Do not edit by hand: rerun the script.\n * See README.md beside this file.\n */\n`;
-		writeFileSync(bundlePath, header + applyPiePatches(built));
+		writeFileSync(bundlePath, header + bridgeColourHooks(applyPiePatches(built)));
 		writeFileSync(
 			readmePath,
 			updateProvenance(readFileSync(readmePath, "utf8"), {

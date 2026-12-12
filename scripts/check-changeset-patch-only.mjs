@@ -36,12 +36,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { parseSemver } from "./lib/fixed-versioning.mjs";
+import { readJson } from "./lib/read-json.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const CHANGESET_DIR = path.join(ROOT, ".changeset");
 const PRE_STATE_PATH = path.join(CHANGESET_DIR, "pre.json");
 const CHANGESET_CONFIG_PATH = path.join(CHANGESET_DIR, "config.json");
-const PACKAGE_ROOT = path.join(ROOT, "packages");
 const ALLOWED_BUMP = "patch";
 const ONE_ZERO_BUMP = "major";
 const RULE_PATH = "AGENTS.md";
@@ -93,18 +94,12 @@ const parseBumpLine = (rawLine) => {
 	return { packageName, bump: match.groups.bump.toLowerCase() };
 };
 
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
-
 /** Local versions of the packages in the changesets `fixed` block. */
 const readFixedGroupVersions = () => {
 	const fixed = new Set((readJson(CHANGESET_CONFIG_PATH).fixed ?? []).flat());
-	return readdirSync(PACKAGE_ROOT, { withFileTypes: true })
-		.filter((entry) => entry.isDirectory())
-		.map((entry) => path.join(PACKAGE_ROOT, entry.name, "package.json"))
-		.filter((manifestPath) => existsSync(manifestPath))
-		.map((manifestPath) => readJson(manifestPath))
-		.filter((manifest) => fixed.has(manifest.name))
-		.map((manifest) => manifest.version);
+	return listWorkspacePackages(ROOT)
+		.filter(({ name }) => fixed.has(name))
+		.map(({ manifest }) => manifest.version);
 };
 
 /**

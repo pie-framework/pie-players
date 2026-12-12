@@ -2,6 +2,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { resolve } from "path";
 import { defineConfig } from "vite";
 import dts from "vite-plugin-dts";
+import { playersSharedSvelteSourceAliases } from "../players-shared/svelte-source-aliases.js";
 import { svelteRootDir } from "../players-shared/svelte-root-dir.js";
 import { preserveLegalComments } from "../players-shared/legal-comments.mjs";
 import { minifyChunks } from "../players-shared/minify-chunks.mjs";
@@ -23,7 +24,6 @@ export default defineConfig({
 			// install.
 			include: [
 				"index.types.ts",
-				"floating-panel.ts",
 				"record-caps.ts",
 				"section-controller.ts",
 				"section-controller-subscription.ts",
@@ -31,6 +31,14 @@ export default defineConfig({
 			],
 		}),
 	],
+	resolve: {
+		// The floating panel compiles into this bundle from players-shared
+		// source; see svelte-source-aliases.ts.
+		alias: playersSharedSvelteSourceAliases(
+			resolve(__dirname, "../players-shared"),
+			resolve,
+		),
+	},
 	build: {
 		lib: {
 			// `record-caps` is its own entry so that a module importing it loads no

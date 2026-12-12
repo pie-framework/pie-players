@@ -186,6 +186,93 @@ describe("<pie-item-toolbar> three-pass filtering", () => {
 	});
 });
 
+describe("<pie-item-toolbar> host resolvers", () => {
+	test("a resolver's visible answer replaces relevance and applicability", async () => {
+		const { registry } = registryWith([
+			{ toolId: "hiddenRelevant" },
+			{ toolId: "shownIrrelevant", visible: () => false },
+			{ toolId: "shownInapplicable", applicable: () => false },
+		]);
+
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [
+				{ toolId: "hiddenRelevant" },
+				{ toolId: "shownIrrelevant" },
+				{ toolId: "shownInapplicable" },
+			],
+			resolvers: {
+				hiddenRelevant: () => ({ visible: false }),
+				shownIrrelevant: () => ({ visible: true }),
+				shownInapplicable: () => ({ visible: true }),
+			},
+		});
+		mounted.push(toolbar);
+
+		expect(toolbar.buttonLabels().sort()).toEqual([
+			"shownInapplicable",
+			"shownIrrelevant",
+		]);
+	});
+
+	test("a resolver that leaves visible out leaves the tool to the registry checks", async () => {
+		const { registry } = registryWith([
+			{ toolId: "relevant" },
+			{ toolId: "irrelevant", visible: () => false },
+			{ toolId: "grantedIrrelevant", visible: () => false },
+			{ toolId: "grantedInapplicable", applicable: () => false },
+		]);
+
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [
+				{ toolId: "relevant" },
+				{ toolId: "irrelevant" },
+				{ toolId: "grantedIrrelevant", required: true },
+				{ toolId: "grantedInapplicable", alwaysAvailable: true },
+			],
+			resolvers: {
+				relevant: () => ({ params: { note: "kept" } }),
+				irrelevant: () => null,
+				grantedIrrelevant: () => undefined,
+				grantedInapplicable: () => ({}),
+			},
+		});
+		mounted.push(toolbar);
+
+		// The same outcome as no resolver: relevance drops `irrelevant` but not
+		// its granted twin, and applicability drops even a granted tool.
+		expect(toolbar.buttonLabels().sort()).toEqual([
+			"grantedIrrelevant",
+			"relevant",
+		]);
+	});
+
+	test("a deferring resolver's params still reach the tool", async () => {
+		const registry = new ToolRegistry();
+		const tool = toolbarTool({ toolId: "probe" });
+		let params = null as Record<string, unknown> | null;
+		registry.register({
+			...tool,
+			renderToolbar: (context, toolbarContext) => {
+				params = toolbarContext.getToolRenderParams?.("probe") ?? null;
+				return tool.renderToolbar?.(context, toolbarContext) ?? null;
+			},
+		});
+		registry.setToolModuleLoaders({ probe: async () => {} });
+
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [{ toolId: "probe" }],
+			resolvers: { probe: () => ({ params: { calculatorType: "basic" } }) },
+		});
+		mounted.push(toolbar);
+
+		expect(toolbar.buttonLabels()).toEqual(["probe"]);
+		expect(params).toEqual({ calculatorType: "basic" });
+	});
+});
+
 /**
  * A registry with one toolbar tool that hands out its toolbar context. With
  * `selfRegister`, the tool registers its scoped entry when it renders, as a tool
@@ -401,5 +488,113 @@ describe("<pie-item-toolbar> active-state wiring", () => {
 
 		await toolbar.remove();
 		expect(counts.unsubscribes).toBe(counts.subscribes);
+	});
+});
+
+describe("<pie-item-toolbar> page-tab-order shell", () => {
+	/** A tool opening a page-tab-order shell around one control, as the calculator does. */
+	function shelledRegistry() {
+		let notify: ((active: boolean) => void) | null = null;
+		const element = document.createElement("div");
+		const control = document.createElement("button");
+		control.textContent = "tool control";
+		element.append(control);
+		const registry = new ToolRegistry();
+		registry.register({
+			...toolbarTool({ toolId: "shelled" }),
+			renderToolbar: () => ({
+				toolId: "shelled",
+				button: {
+					toolId: "shelled",
+					label: "shelled",
+					icon: "test",
+					ariaLabel: "shelled",
+					onClick: () => {},
+				},
+				elements: [
+					{
+						element,
+						mount: "after-buttons",
+						shell: { title: "shelled", closeable: true, pageTabOrder: true },
+					},
+				],
+				subscribeActive: (callback) => {
+					notify = callback;
+					return () => {};
+				},
+			}),
+		});
+		registry.setToolModuleLoaders({ shelled: async () => {} });
+		return { registry, open: () => notify?.(true) };
+	}
+
+	function deepActiveElement(): Element | null {
+		let active = document.activeElement;
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+		return active;
+	}
+
+	/** Opens the shell from its toolbar button, so the button is the opener. */
+	async function openShell(toolbar: Mounted, open: () => void) {
+		toolbar.toolbar.shadowRoot
+			?.querySelector<HTMLButtonElement>('button[aria-label="shelled"]')
+			?.focus();
+		open();
+		await settle();
+		const guard = (edge: "start" | "end") =>
+			document.querySelector<HTMLElement>(`[data-pie-tool-shell-focus-guard="${edge}"]`);
+		return { start: guard("start"), end: guard("end") };
+	}
+
+	test("with no scope element, Tab off the shell's end reaches the page's next stop", async () => {
+		const { registry, open } = shelledRegistry();
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [{ toolId: "shelled", alwaysAvailable: true }],
+		});
+		mounted.push(toolbar);
+		const next = document.createElement("button");
+		next.textContent = "after the toolbar";
+		toolbar.toolbar.after(next);
+
+		const { start, end } = await openShell(toolbar, open);
+		expect(end).not.toBeNull();
+		end?.focus();
+		expect(deepActiveElement()).toBe(next);
+
+		next.remove();
+		// The guards ignore focus until the redirect that moved it has settled.
+		await settle(1);
+		end?.focus();
+		expect(deepActiveElement()?.getAttribute("aria-label")).toBe("shelled");
+
+		await settle(1);
+		start?.focus();
+		expect(deepActiveElement()?.getAttribute("aria-label")).toBe("shelled");
+		expect(start?.hasAttribute("aria-hidden")).toBe(false);
+		expect(end?.hasAttribute("aria-hidden")).toBe(false);
+	});
+
+	test("Tab off the shell's end skips a scope control that cannot take focus", async () => {
+		const { registry, open } = shelledRegistry();
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [{ toolId: "shelled", alwaysAvailable: true }],
+		});
+		mounted.push(toolbar);
+		const scope = document.createElement("div");
+		const hidden = document.createElement("button");
+		hidden.style.visibility = "hidden";
+		const choice = document.createElement("input");
+		choice.type = "radio";
+		scope.append(hidden, choice);
+		toolbar.toolbar.before(scope);
+		(toolbar.toolbar as HTMLElement & { scopeElement: HTMLElement }).scopeElement = scope;
+		await settle();
+
+		const { end } = await openShell(toolbar, open);
+		end?.focus();
+		expect(deepActiveElement()).toBe(choice);
+		scope.remove();
 	});
 });

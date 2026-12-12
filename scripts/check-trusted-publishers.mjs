@@ -35,11 +35,11 @@
  * they stay visible to whoever owns that workflow; `--all` makes every package fatal.
  */
 
-import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { npmView } from "./lib/npm-registry.mjs";
 import {
 	publishablePackages,
 	readLedger,
@@ -125,13 +125,8 @@ export function partitionUnclaimedByRegistry({ unclaimed, isPublished }) {
  * is the more expensive mistake.
  */
 function registryKnows(name) {
-	const res = spawnSync("npm", ["view", name, "version", "--json"], {
-		encoding: "utf8",
-		stdio: ["ignore", "pipe", "pipe"],
-	});
-	if (res.status === 0) return true;
-	const detail = `${res.stdout ?? ""}${res.stderr ?? ""}`;
-	return !/E404|404 Not Found/.test(detail);
+	// Only npm's E404 answers "no". An "error" read answers "yes", for the reason above.
+	return npmView(name, ["version"]).status !== "unpublished";
 }
 
 /** Ledger entries for packages this repo no longer publishes. Reported, never fatal. */
@@ -153,7 +148,7 @@ if (isEntrypoint) {
 	}
 	const rootManifest = JSON.parse(readFileSync(rootManifestPath, "utf8"));
 	const slug = repositorySlug(rootManifest);
-	const packages = publishablePackages(ROOT, rootManifest, readdirSync);
+	const packages = publishablePackages(ROOT);
 	const ledger = readLedger(ROOT);
 
 	// Default to the release path rather than every package: this runs from release.yml and

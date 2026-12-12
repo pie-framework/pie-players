@@ -397,8 +397,12 @@ const ar = {
 			description: "شطب خيارات الإجابة",
 			buttonA11y: "شطب، استبعاد خيارات الإجابة",
 			tooltip: "شطب",
+			maskingButtonA11y: "حجب الإجابات، حجب خيارات الإجابة",
+			maskingTooltip: "حجب الإجابات",
 			toggleA11y: "شطب {choice}",
 			eliminatedA11y: "(مشطوب)",
+			maskToggleA11y: "حجب {choice}",
+			maskedA11y: "(محجوب)",
 			unlabeledChoice: "خيار بلا تسمية",
 		},
 		highlighter: {
@@ -427,6 +431,9 @@ const ar = {
 			highlightGreenA11y: "تظليل أخضر",
 			selectionAvailableA11y:
 				"شريط أدوات التعليق متاح لـ«{text}». اضغط Shift+F10 لأدوات التعليق.",
+			keyboardSelectionOnA11y:
+				"تم تفعيل التعليق باستخدام لوحة المفاتيح. استخدم مفاتيح الأسهم للتنقل في النص، واضغط مع الاستمرار على Shift للتحديد، واضغط Tab لأدوات التعليق. اضغط Escape للإيقاف.",
+			keyboardSelectionOffA11y: "تم إيقاف التعليق باستخدام لوحة المفاتيح",
 			highlightedYellowA11y: "تم تظليل «{text}» باللون الأصفر",
 			highlightedPinkA11y: "تم تظليل «{text}» باللون الوردي",
 			highlightedBlueA11y: "تم تظليل «{text}» باللون الأزرق",

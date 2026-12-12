@@ -8,6 +8,7 @@ import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "path";
+import { playersSharedSvelteSourceAliases } from "../../packages/players-shared/svelte-source-aliases.js";
 import { defineConfig } from "vite";
 
 // Playwright sets PLAYWRIGHT_DISABLE_VITE_OVERLAY=1 so the dev-only crash
@@ -27,6 +28,11 @@ export default defineConfig({
 	},
 	resolve: {
 		alias: {
+			// tools-shared compiles the floating panel from players-shared source.
+			...playersSharedSvelteSourceAliases(
+				resolve(__dirname, "../../packages/players-shared"),
+				resolve,
+			),
 			"@pie-players/pie-section-player-tools-shared": resolve(
 				__dirname,
 				"../../packages/section-player-tools-shared/index.ts",

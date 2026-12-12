@@ -379,8 +379,12 @@ const enAU = {
 			description: "Strike through answer choices",
 			buttonA11y: "Strike Through, eliminate answer choices",
 			tooltip: "Strike Through",
+			maskingButtonA11y: "Answer Masking, mask answer choices",
+			maskingTooltip: "Answer Masking",
 			toggleA11y: "Eliminate {choice}",
 			eliminatedA11y: "(eliminated)",
+			maskToggleA11y: "Mask {choice}",
+			maskedA11y: "(masked)",
 			unlabeledChoice: "Unlabelled choice",
 		},
 		highlighter: {
@@ -409,6 +413,9 @@ const enAU = {
 			highlightGreenA11y: "Green highlight",
 			selectionAvailableA11y:
 				"Annotation toolbar available for “{text}”. Press Shift+F10 for annotation tools.",
+			keyboardSelectionOnA11y:
+				"Keyboard annotation on. Use the arrow keys to move through the text, hold Shift to select, and press Tab for annotation tools. Press Escape to stop.",
+			keyboardSelectionOffA11y: "Keyboard annotation off",
 			highlightedYellowA11y: "“{text}” highlighted in yellow",
 			highlightedPinkA11y: "“{text}” highlighted in pink",
 			highlightedBlueA11y: "“{text}” highlighted in blue",

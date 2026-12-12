@@ -10,6 +10,7 @@
 /// <reference path="../shims.d.ts" />
 import { createPieLogger, isGlobalDebugEnabled } from "./logger.js";
 import { pageMathAssetRoot } from "./math-assets.js";
+import { trimTrailingSlashes } from "../url/trim-slashes.js";
 
 export type MathRenderer = (element: HTMLElement) => void | Promise<void>;
 export interface MathRenderingAPI {
@@ -78,7 +79,7 @@ const pointSpeechRulesAt = (root: string | undefined): (() => void) => {
 	const previous = host[SRE_FEATURE_KEY];
 	host[SRE_FEATURE_KEY] = {
 		...(previous && typeof previous === "object" ? previous : {}),
-		json: `${root.replace(/\/+$/, "")}/speech-rule-engine@${DEFAULT_RENDERER_SRE_VERSION}/lib/mathmaps`,
+		json: `${trimTrailingSlashes(root)}/speech-rule-engine@${DEFAULT_RENDERER_SRE_VERSION}/lib/mathmaps`,
 	};
 	return () => {
 		if (had) host[SRE_FEATURE_KEY] = previous;

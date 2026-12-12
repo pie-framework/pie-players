@@ -1,47 +1,22 @@
 #!/usr/bin/env node
 
-import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { highestTaggedVersion } from "./lib/fixed-versioning.mjs";
+import { npmView } from "./lib/npm-registry.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
-const PACKAGE_ROOT = path.join(ROOT, "packages");
 const CHANGESET_DIR = path.join(ROOT, ".changeset");
 const CHANGESET_FILE = path.join(
 	CHANGESET_DIR,
 	"temporary-release-all-packages.md",
 );
 
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
-
 const fail = (message) => {
 	console.error(`[create-temporary-release-changeset] ${message}`);
 	process.exit(1);
-};
-
-const discoverPublishablePackages = () => {
-	if (!existsSync(PACKAGE_ROOT)) return [];
-
-	const packages = [];
-
-	for (const entry of readdirSync(PACKAGE_ROOT, { withFileTypes: true })) {
-		if (!entry.isDirectory()) continue;
-
-		const manifestPath = path.join(PACKAGE_ROOT, entry.name, "package.json");
-		if (!existsSync(manifestPath)) continue;
-
-		const manifest = readJson(manifestPath);
-		if (manifest.private) continue;
-		if (typeof manifest.name !== "string") continue;
-		if (!manifest.name.startsWith("@pie-players/")) continue;
-		if (typeof manifest.version !== "string") continue;
-
-		packages.push({ name: manifest.name, version: manifest.version });
-	}
-
-	return packages.sort((a, b) => a.name.localeCompare(b.name));
 };
 
 /**
@@ -54,21 +29,14 @@ const discoverPublishablePackages = () => {
  */
 const releaseAlreadyPending = (packages) => {
 	for (const pkg of packages) {
-		let published;
-		try {
-			published = highestTaggedVersion(
-				JSON.parse(
-					execSync(`npm view "${pkg.name}" dist-tags --json`, {
-						cwd: ROOT,
-						stdio: "pipe",
-					}).toString("utf8"),
-				),
+		const result = npmView(pkg.name, ["dist-tags"], { cwd: ROOT });
+		if (result.status === "unpublished") continue;
+		if (result.status === "error") {
+			fail(
+				`Failed to read published version for ${pkg.name} from npm: ${result.detail}`,
 			);
-		} catch (error) {
-			const detail = error.stderr?.toString()?.trim() || error.message || "";
-			if (/E404|404 Not Found/.test(detail)) continue;
-			fail(`Failed to read published version for ${pkg.name} from npm: ${detail}`);
 		}
+		const published = highestTaggedVersion(result.value);
 		if (!published) continue;
 		return published !== pkg.version
 			? { pending: true, name: pkg.name, local: pkg.version, published }
@@ -83,9 +51,11 @@ if (!existsSync(CHANGESET_DIR)) {
 	fail("Missing .changeset directory.");
 }
 
-const packages = discoverPublishablePackages();
+const packages = listPublishablePackages(ROOT)
+	.sort(byName)
+	.map(({ name, manifest }) => ({ name, version: manifest.version }));
 if (packages.length === 0) {
-	fail("No publishable @pie-players packages discovered under packages/*.");
+	fail("No publishable workspace packages discovered.");
 }
 
 const pendingCheck = releaseAlreadyPending(packages);

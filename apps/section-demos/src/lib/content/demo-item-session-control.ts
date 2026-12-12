@@ -7,7 +7,9 @@ import type { AssessmentSection } from "@pie-players/pie-players-shared/types";
  * interesting part is how the four differ side by side:
  *
  * - `q1` inherits the section default — three tries, correctness feedback after
- *   each, so the control cycles Check → Try again.
+ *   each, so the control cycles Check → Try again. The reveal projects
+ *   `revealCorrectResponse: false`, so an element that honours it marks the
+ *   learner's pick and withholds the correct answer.
  * - `q2` gets one try and the solution, which is the classic checkpoint: the
  *   reveal projects `role: "instructor"` so the element also shows the authored
  *   correct response, and the control disappears afterwards.

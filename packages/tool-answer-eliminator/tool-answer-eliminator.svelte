@@ -5,6 +5,7 @@
 		props: {
 			visible: { type: 'Boolean', attribute: 'visible' },
 			strategy: { type: 'String', attribute: 'strategy' },
+			interaction: { type: 'String', attribute: 'interaction' },
 			alwaysOn: { type: 'Boolean', attribute: 'always-on' },
 
 			// Store key per PIE element, by model id (JS property only)
@@ -20,7 +21,9 @@
 @component
 Process-of-elimination tool for the item in its enclosing `<pie-item-scope>`: it
 adds a toggle to each choice an element supplies for `answer-masking` that
-strikes the choice through, crosses it out or masks it, per `strategy`. The
+strikes the choice through, crosses it out, masks it or hatches it, per `strategy`;
+with `interaction="masking"` the tool is a masking mode instead, in which the whole
+choice is the toggle and no choice can be selected while the tool is on. The
 toggle renders as the NDS icon button when the runtime context sets `ndsIcons`. It renders nothing of
 its own and is active while `visible` or `always-on` is set; `elementIds` limits
 the toggles to those elements' choices. Eliminations
@@ -61,7 +64,11 @@ persist in the runtime context's element tool state store, under the key
 	} from "./element-props.js";
 	import { coerceBooleanAttributes } from '@pie-players/pie-players-shared/ui/attribute-coercion';
 	import { resolveInterfaceI18n } from '@pie-players/pie-players-shared/i18n/provider';
-	import { ensureFontAwesome } from '@pie-players/pie-players-shared/ui/fontawesome';
+	import {
+		ensureFontAwesome,
+		isNdsIconButtonDefined,
+		loadNdsIconButton
+	} from '@pie-players/pie-players-shared/ui/fontawesome';
 
 	import {
 		connectToolRuntimeContext,
@@ -78,7 +85,8 @@ persist in the runtime context's element tool state store, under the key
 
 	let {
 		visible = false,
-		strategy = 'strikethrough' as 'strikethrough' | 'cross' | 'mask',
+		strategy = 'strikethrough' as 'strikethrough' | 'cross' | 'mask' | 'hatch',
+		interaction = 'toggle' as 'toggle' | 'masking',
 		alwaysOn = false, // Set true for profile-based accommodation
 		elementStateKeys = {} as ElementStateKeys, // Store key per PIE element, by model id
 		elementIds = undefined as readonly string[] | undefined // Elements whose choices take a toggle; unset for all
@@ -96,22 +104,15 @@ persist in the runtime context's element tool state store, under the key
 	// (`ndsIcons === true`), and only once the tag is registered: created
 	// before, the element would take its attributes literally. The bundle loads
 	// the first time it is wanted, so a page that never sets `ndsIcons` neither
-	// loads it nor takes its tag. players-shared is external to this package's
-	// build, so the import stays a bare specifier in the published artifact.
+	// loads it nor takes its tag; `loadNdsIconButton` (players-shared
+	// `ui/fontawesome`) reports a failed load, and the toggles stay plain.
 	const useNdsIcons = $derived(runtimeContext?.ndsIcons === true);
-	let ndsIconButtonReady = $state(
-		typeof customElements !== 'undefined' && !!customElements.get('pie-nds-icon-button')
-	);
+	let ndsIconButtonReady = $state(isNdsIconButtonDefined());
 	$effect(() => {
 		if (!useNdsIcons || ndsIconButtonReady) return;
-		import('@pie-players/pie-players-shared/nds-icon-button').then(
-			() => {
-				ndsIconButtonReady = true;
-			},
-			(error) => {
-				console.warn('[AnswerEliminator] the NDS icon button failed to load; the toggles stay plain buttons', error);
-			}
-		);
+		void loadNdsIconButton().then((ready) => {
+			ndsIconButtonReady = ready;
+		});
 	});
 	// Every NDS glyph is FA Solid, which FA Free carries.
 	$effect(() => {
@@ -120,6 +121,8 @@ persist in the runtime context's element tool state store, under the key
 
 	// Determine if tool should be active (either toggled on OR always-on mode)
 	let isActive = $derived(alwaysOn || visible);
+	// A masking mode that is never turned off would leave no choice selectable.
+	const effectiveInteraction = $derived(alwaysOn ? 'toggle' : interaction);
 
 	$effect(() => {
 		if (!contextHostElement) return;
@@ -194,6 +197,7 @@ persist in the runtime context's element tool state store, under the key
 	$effect(() => {
 		const next = untrack(() => {
 			const created = new AnswerEliminatorCore(strategy);
+			created.setInteraction(effectiveInteraction);
 			created.setStoreIntegration(elementToolStateStore, elementStateKeys ?? {});
 			created.setElementIds(elementIds ? [...elementIds] : null);
 			created.setInterfaceI18n(interfaceI18n);
@@ -211,6 +215,10 @@ persist in the runtime context's element tool state store, under the key
 	// toggle and focus survives the change.
 	$effect(() => {
 		core?.setStrategy(strategy);
+	});
+
+	$effect(() => {
+		core?.setInteraction(effectiveInteraction);
 	});
 
 	$effect(() => {

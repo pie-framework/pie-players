@@ -30,6 +30,7 @@ import {
 	preserveLegalComments,
 } from "../../packages/players-shared/legal-comments.mjs";
 import { escapeSourceMapCommentText } from "../../packages/players-shared/source-map-comment-text.mjs";
+import { replaceAllSettled } from "../../packages/players-shared/promise-statics.mjs";
 
 // Roughly the shape the toolkit CE artifact had before it was minified:
 // ~40 bytes per line across tens of thousands of lines.
@@ -528,6 +529,37 @@ describe("findPromiseStaticsBeyondBaseline", () => {
 		expect(
 			findPromiseStaticsBeyondBaseline("this.disposePromise.finally(f);initPromise.any"),
 		).toEqual([]);
+	});
+});
+
+describe("replaceAllSettled", () => {
+	const minified =
+		"async function r(a){let T=await Promise.allSettled(a.map(D=>D()));return T}";
+
+	test("clears the check on a minified call", () => {
+		expect(
+			findPromiseStaticsBeyondBaseline(replaceAllSettled(minified)),
+		).toEqual([]);
+	});
+
+	test("settles as Promise.allSettled does on a Promise without it", async () => {
+		const inputs = () => [
+			Promise.resolve(1),
+			Promise.reject(new Error("no")),
+			2,
+		];
+		const expected = await Promise.allSettled(inputs());
+		const allSettled = Promise.allSettled;
+		delete Promise.allSettled;
+		try {
+			const run = new Function(
+				"a",
+				`return ${replaceAllSettled("Promise.allSettled(a)")}`,
+			);
+			expect(await run(inputs())).toEqual(expected);
+		} finally {
+			Promise.allSettled = allSettled;
+		}
 	});
 });
 

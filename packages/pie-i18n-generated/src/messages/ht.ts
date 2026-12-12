@@ -405,8 +405,12 @@ const ht = {
 			description: "Bare chwa repons yo",
 			buttonA11y: "Bare, eliminen chwa repons yo",
 			tooltip: "Bare",
+			maskingButtonA11y: "Kouvri repons, kouvri chwa repons yo",
+			maskingTooltip: "Kouvri repons",
 			toggleA11y: "Bare {choice}",
 			eliminatedA11y: "(bare)",
+			maskToggleA11y: "Kouvri {choice}",
+			maskedA11y: "(kouvri)",
 			unlabeledChoice: "Chwa san etikèt",
 		},
 		highlighter: {
@@ -439,6 +443,9 @@ const ht = {
 			// clearedA11y gen CLDR one/other, menm tèks la.
 			selectionAvailableA11y:
 				"Bar anotasyon tèks la disponib pou «{text}». Peze Shift+F10 pou zouti anotasyon yo.",
+			keyboardSelectionOnA11y:
+				"Te aktive anotasyon ak klavye a. Sèvi ak flèch yo pou deplase nan tèks la, kenbe Shift pou chwazi, epi peze Tab pou zouti anotasyon yo. Peze Escape pou sispann.",
+			keyboardSelectionOffA11y: "Te dezaktive anotasyon ak klavye a",
 			highlightedYellowA11y: "Te make «{text}» an jòn",
 			highlightedPinkA11y: "Te make «{text}» an woz",
 			highlightedBlueA11y: "Te make «{text}» an ble",

@@ -17,12 +17,14 @@
  * writes are recorded in the element manifest instead.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
+
+import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const PACKAGES = join(ROOT, "packages");
-const SKIP_DIRECTORIES = new Set(["node_modules", "dist", "build", ".turbo"]);
 
 /**
  * Class names a light-DOM element may carry outside the namespace. Each is a
@@ -35,10 +37,14 @@ export const ALLOWED_CLASSES = new Set([
 
 const LIGHT_DOM = /customElement\s*=\s*\{\{[\s\S]*?shadow:\s*["']none["']/;
 
-/** Blanks script, style and comments, keeping line numbers. */
+/**
+ * Blanks script, style and comments, keeping line numbers. End tags match in any
+ * case and with attributes or whitespace before `>`, and a comment may end `--!>`,
+ * as an HTML parser reads them.
+ */
 const stripBlocks = (source) =>
 	source.replace(
-		/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g,
+		/<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>|<!--[\s\S]*?--!?>/gi,
 		(block) => block.replace(/[^\n]/g, " "),
 	);
 
@@ -94,25 +100,12 @@ export function collectMarkupClasses(source) {
 export const isAllowedLightDomClass = (name) =>
 	name.startsWith("pie-") || ALLOWED_CLASSES.has(name);
 
-function walk(dir, out = []) {
-	for (const entry of readdirSync(dir)) {
-		if (SKIP_DIRECTORIES.has(entry)) continue;
-		const full = join(dir, entry);
-		if (statSync(full).isDirectory()) walk(full, out);
-		else if (entry.endsWith(".svelte")) out.push(full);
-	}
-	return out;
-}
-
 /** Workspace package name → the `.svelte` components its root entry re-exports. */
 function readPackageComponents() {
 	const components = new Map();
-	for (const entry of readdirSync(PACKAGES)) {
-		const dir = join(PACKAGES, entry);
-		const manifest = join(dir, "package.json");
+	for (const { name, dir } of listWorkspacePackages(ROOT)) {
 		const index = join(dir, "index.ts");
-		if (!existsSync(manifest) || !existsSync(index)) continue;
-		const { name } = JSON.parse(readFileSync(manifest, "utf8"));
+		if (!existsSync(index)) continue;
 		const byExport = new Map();
 		for (const match of readFileSync(index, "utf8").matchAll(
 			/export\s*\{\s*default\s+as\s+(\w+)\s*\}\s*from\s*["'](\.[^"']+\.svelte)["']/g,
@@ -148,9 +141,9 @@ function renderedComponents(file, source, packageComponents) {
 
 export function findLightDomClassViolations() {
 	const packageComponents = readPackageComponents();
-	const roots = walk(PACKAGES).filter((file) =>
-		LIGHT_DOM.test(readFileSync(file, "utf8")),
-	);
+	const roots = walkFiles(PACKAGES, {
+		includeFile: withExtensions(".svelte"),
+	}).filter((file) => LIGHT_DOM.test(readFileSync(file, "utf8")));
 	const reachedFrom = new Map(roots.map((file) => [file, file]));
 	const queue = [...roots];
 	while (queue.length > 0) {

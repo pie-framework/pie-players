@@ -823,7 +823,13 @@
   installContentStyles
 
 ./ui/fontawesome
+  type FontAwesomeLoaderOptions
+  NDS_ICON_BUTTON_TAG
   type NdsGlyphVariant
   applyNdsGlyphVariant
   ensureFontAwesome
   installFontAwesomeInShadow
+  installNdsIconButtonAssets
+  isNdsIconButton
+  isNdsIconButtonDefined
+  loadNdsIconButton

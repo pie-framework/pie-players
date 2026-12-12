@@ -1,34 +1,14 @@
 <script lang="ts">
-	import { browser } from "$app/env";
-	import { afterNavigate, goto } from "$app/navigation";
 	import {
 		createToolsConfig,
 		ToolkitCoordinator,
-		type ToolkitCoordinatorHooks,
 	} from "@pie-players/pie-assessment-toolkit";
-	import "@pie-players/pie-section-player/components/section-player-splitpane-element";
-	import "@pie-players/pie-section-player";
-	import DemoRuntimeChrome from "#lib/demo-runtime/components/DemoRuntimeChrome.svelte";
+	import SectionDemoShell from "#lib/demo-runtime/components/SectionDemoShell.svelte";
 	import { createToggleSpeedTtsToolRegistry } from "#lib/demo-runtime/custom-tools/tts-toggle-speed.js";
 	import {
-		applyDaisyTheme,
-		applyToolkitScheme,
-		ATTEMPT_QUERY_PARAM,
-		ATTEMPT_STORAGE_KEY,
 		bindDemoAssessment,
-		createAttemptId,
-		DAISY_THEME_STORAGE_KEY,
-		DEFAULT_DAISY_THEME,
 		DEMO_ASSESSMENT_ID,
-		getOrCreateAttemptId,
-		getUrlEnumParam,
-		LAYOUT_OPTIONS,
-		MODE_OPTIONS,
-		DEFAULT_PLAYER,
-		PLAYER_OPTIONS,
 	} from "#lib/demo-runtime/demo-page-helpers.js";
-	import { withDemoLoaderOptions } from "#lib/demo-runtime/demo-player-config.js";
-	import { preloadSectionElements } from "#lib/demo-runtime/preload-utils.js";
 	import { SECTION_DEMOS_DEFAULT_TTS_TOOL_PROVIDER } from "#lib/demo-runtime/section-demos-default-tts.js";
 	import type { PageData } from "./$types";
 
@@ -57,251 +37,48 @@
 			toolsConfigResult.diagnostics,
 		);
 	}
-
 	const coordinator = new ToolkitCoordinator({
 		assessmentId: DEMO_ASSESSMENT_ID,
 		toolRegistry,
 		toolConfigStrictness: "error",
 		tools: toolkitToolsConfig,
 	});
-	coordinator.setHooks({
-		onFrameworkError: (model) => {
-			console.error("[TtsToggleSpeedDemo] Toolkit framework error:", model);
-		},
-	} satisfies ToolkitCoordinatorHooks);
-
-	let selectedPlayerType = $state(getUrlEnumParam("player", PLAYER_OPTIONS, DEFAULT_PLAYER));
-	let preloadedReady = $state(false);
-	let preloadedError = $state<string | null>(null);
-	let roleType = $state<"candidate" | "scorer">(
-		getUrlEnumParam("mode", MODE_OPTIONS, "candidate"),
-	);
-	let layoutType = $state<"splitpane" | "vertical">(
-		getUrlEnumParam("layout", LAYOUT_OPTIONS, "splitpane"),
-	);
-	let selectedDaisyTheme = $state<string>(DEFAULT_DAISY_THEME);
-	let attemptId = $state(getOrCreateAttemptId());
-	let routerReady = $state(false);
-	afterNavigate(({ shallow, type }) => {
-		if (shallow && type === 'goto') return;
-		routerReady = true;
-	});
-
-	let showSessionPanel = $state(false);
-	let showEventPanel = $state(false);
-	let showInstrumentationPanel = $state(false);
-	let showSourcePanel = $state(false);
-	let showPnpPanel = $state(false);
-	let showTtsPanel = $state(false);
-	let showSessionDbPanel = $state(false);
-	let sessionDebuggerElement: any = $state(null);
-	let eventDebuggerElement: any = $state(null);
-	let instrumentationDebuggerElement: any = $state(null);
-	let pnpDebuggerElement: any = $state(null);
-
-	const DEMO_PERSISTENCE_STORAGE_PREFIX = `pie:section-controller:v1:${DEMO_ASSESSMENT_ID}:`;
-	const sectionPlayerConfig = withDemoLoaderOptions({
-		loaderConfig: {
-			trackPageActions: false,
-		},
-	});
-
-	const resolvedSectionForPlayer = $derived(data.section as any);
 
 	// The player forwards `assessment` only to a coordinator it owns, so a
 	// demo-built coordinator gets the assessment directly.
 	$effect(() => {
-		bindDemoAssessment(coordinator, resolvedSectionForPlayer as any);
-	});
-	$effect(() => {
-		preloadedReady = selectedPlayerType !== "preloaded";
-		preloadedError = null;
-		if (selectedPlayerType !== "preloaded") return;
-		return preloadSectionElements(resolvedSectionForPlayer, {
-			ready: () => (preloadedReady = true),
-			failed: (error) => (preloadedError = error.message),
-		});
-	});
-	const sessionPanelSectionId = $derived(
-		String(
-			(resolvedSectionForPlayer as any)?.identifier ||
-				`section-${String((data?.demo as any)?.id || "default")}`,
-		),
-	);
-	const sourcePanelJson = $derived(JSON.stringify(resolvedSectionForPlayer, null, 2));
-	const pieEnv = $derived<{
-		mode: "gather" | "view" | "evaluate";
-		role: "student" | "instructor";
-	}>({
-		mode: roleType === "candidate" ? "gather" : "evaluate",
-		role: roleType === "candidate" ? "student" : "instructor",
-	});
-
-	function handleDaisyThemeSelection(theme: string) {
-		if (!browser) return;
-		applyDaisyTheme(theme, (nextTheme) => {
-			selectedDaisyTheme = nextTheme;
-		});
-		applyToolkitScheme("default");
-	}
-
-	async function resetSessions() {
-		try {
-			await coordinator.disposeSectionController?.({
-				sectionId: sessionPanelSectionId,
-				attemptId,
-				clearPersistence: true,
-				persistBeforeDispose: false,
-			});
-		} catch (error) {
-			console.warn(
-				"[TtsToggleSpeedDemo] Failed to clear section-controller persistence during reset:",
-				error,
-			);
-		}
-		if (!browser) return;
-		const keysToRemove: string[] = [];
-		for (let index = 0; index < window.localStorage.length; index += 1) {
-			const key = window.localStorage.key(index);
-			if (key?.startsWith(DEMO_PERSISTENCE_STORAGE_PREFIX)) {
-				keysToRemove.push(key);
-			}
-		}
-		for (const key of keysToRemove) window.localStorage.removeItem(key);
-		window.localStorage.removeItem(ATTEMPT_STORAGE_KEY);
-		const nextAttemptId = createAttemptId();
-		window.localStorage.setItem(ATTEMPT_STORAGE_KEY, nextAttemptId);
-		attemptId = nextAttemptId;
-		window.location.reload();
-	}
-
-	$effect(() => {
-		if (!browser || !routerReady || !attemptId) return;
-		const url = new URL(window.location.href);
-		const existingAttemptId = url.searchParams.get(ATTEMPT_QUERY_PARAM);
-		const existingLayout = url.searchParams.get("layout");
-		if (existingAttemptId === attemptId && existingLayout === layoutType) return;
-		url.searchParams.set(ATTEMPT_QUERY_PARAM, attemptId);
-		url.searchParams.set("layout", layoutType);
-		goto(url, { shallow: true, replace: true });
-	});
-
-	$effect(() => {
-		if (!browser) return;
-		const storedDaisyTheme =
-			window.localStorage.getItem(DAISY_THEME_STORAGE_KEY) || DEFAULT_DAISY_THEME;
-		applyDaisyTheme(storedDaisyTheme, (nextTheme) => {
-			selectedDaisyTheme = nextTheme;
-		});
-	});
-
-	$effect(() => {
-		if (!sessionDebuggerElement) return;
-		sessionDebuggerElement.toolkitCoordinator = coordinator;
-		sessionDebuggerElement.sectionId = sessionPanelSectionId;
-		sessionDebuggerElement.attemptId = attemptId;
-	});
-
-	$effect(() => {
-		if (!pnpDebuggerElement) return;
-		pnpDebuggerElement.sectionData = resolvedSectionForPlayer;
-		pnpDebuggerElement.roleType = roleType;
-		pnpDebuggerElement.toolkitCoordinator = coordinator;
+		bindDemoAssessment(coordinator, data.section as any);
 	});
 </script>
 
-<svelte:head>
-	<title>{data.demo?.name || "Demo"} - TTS Toggle Speed Customization</title>
-</svelte:head>
-
-<DemoRuntimeChrome
+<SectionDemoShell
 	{data}
-	{roleType}
-	{layoutType}
-	{selectedPlayerType}
-	{attemptId}
-	{selectedDaisyTheme}
-	sectionId={sessionPanelSectionId}
-	{sourcePanelJson}
-	toolkitCoordinator={coordinator}
-	onReset={() => void resetSessions()}
-	onSetSplitpaneLayout={() => (layoutType = "splitpane")}
-	onSetVerticalLayout={() => (layoutType = "vertical")}
-	onSelectDaisyTheme={handleDaisyThemeSelection}
-	bind:showSessionPanel
-	bind:showEventPanel
-	bind:showInstrumentationPanel
-	bind:showSourcePanel
-	bind:showPnpPanel
-	bind:showTtsPanel
-	bind:showSessionDbPanel
-	bind:sessionDebuggerElement
-	bind:eventDebuggerElement
-	bind:instrumentationDebuggerElement
-	bind:pnpDebuggerElement
+	{coordinator}
+	title={`${data.demo?.name || "Demo"} - TTS Toggle Speed Customization`}
 >
-	{#if preloadedError}
-		<div class="preload-status error">Preloading elements failed: {preloadedError}</div>
-	{:else if selectedPlayerType === "preloaded" && !preloadedReady}
-		<div class="preload-status">Preloading section item bundles...</div>
-	{:else if layoutType === "vertical"}
-		<pie-section-player-vertical
-			section-id={sessionPanelSectionId}
-			attempt-id={attemptId}
-			runtime={ {
-				assessmentId: DEMO_ASSESSMENT_ID,
-				playerType: selectedPlayerType,
-				lazyInit: true,
-				tools: toolkitToolsConfig,
-				player: sectionPlayerConfig,
-				env: pieEnv,
-				coordinator
-			} }
-			section={resolvedSectionForPlayer}
-			toolbar-position="right"
-			show-toolbar={true}
-			{toolRegistry}
-		></pie-section-player-vertical>
-	{:else}
-		<pie-section-player-splitpane
-			section-id={sessionPanelSectionId}
-			attempt-id={attemptId}
-			runtime={ {
-				assessmentId: DEMO_ASSESSMENT_ID,
-				playerType: selectedPlayerType,
-				lazyInit: true,
-				tools: toolkitToolsConfig,
-				player: sectionPlayerConfig,
-				env: pieEnv,
-				coordinator
-			} }
-			section={resolvedSectionForPlayer}
-			toolbar-position="right"
-			show-toolbar={true}
-			{toolRegistry}
-		></pie-section-player-splitpane>
-	{/if}
-</DemoRuntimeChrome>
-
-<style>
-	:global(pie-section-player-splitpane),
-	:global(pie-section-player-vertical) {
-		display: flex;
-		flex: 1;
-		height: 100%;
-		min-height: 0;
-		overflow: hidden;
-		background: var(--pie-background-dark, #ecedf1);
-	}
-
-	.preload-status {
-		padding: 0.75rem 1rem;
-		color: var(--color-base-content);
-		opacity: 0.8;
-	}
-
-	.preload-status.error {
-		color: var(--color-error);
-		opacity: 1;
-	}
-</style>
+	{#snippet player(demo)}
+		{#if demo.layoutType === "vertical"}
+			<pie-section-player-vertical
+				{@attach demo.attach}
+				section-id={demo.sectionId}
+				attempt-id={demo.attemptId}
+				runtime={{ ...demo.runtime, tools: toolkitToolsConfig, coordinator }}
+				section={demo.section}
+				toolbar-position="right"
+				show-toolbar={true}
+				{toolRegistry}
+			></pie-section-player-vertical>
+		{:else}
+			<pie-section-player-splitpane
+				{@attach demo.attach}
+				section-id={demo.sectionId}
+				attempt-id={demo.attemptId}
+				runtime={{ ...demo.runtime, tools: toolkitToolsConfig, coordinator }}
+				section={demo.section}
+				toolbar-position="right"
+				show-toolbar={true}
+				{toolRegistry}
+			></pie-section-player-splitpane>
+		{/if}
+	{/snippet}
+</SectionDemoShell>

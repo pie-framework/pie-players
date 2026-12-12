@@ -84,7 +84,10 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	import {
 		applyNdsGlyphVariant,
 		ensureFontAwesome,
-		installFontAwesomeInShadow,
+		installNdsIconButtonAssets,
+		isNdsIconButton,
+		isNdsIconButtonDefined,
+		loadNdsIconButton,
 		type NdsGlyphVariant
 	} from '@pie-players/pie-players-shared/ui/fontawesome';
 	import { sanitizeSvgIcon } from '@pie-players/pie-players-shared/security';
@@ -127,39 +130,26 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		observer.observe(button, { childList: true, subtree: true });
 		return () => observer.disconnect();
 	};
-	// FontAwesome for the NDS glyphs, and where it comes from: see
-	// players-shared `ui/fontawesome`.
-	const ensureNdsAssets = () => {
-		registerNdsIconButton();
-		ensureFontAwesome(runtimeContext?.itemPlayer?.loaderOptions);
-	};
 	// Registers <pie-nds-icon-button> the first time an NDS control is about to
-	// render, so a page that never sets `ndsIcons` does not load the bundle or take
-	// its tag. The vendored source of truth lives in players-shared (Lit inlined,
-	// self-contained); see players-shared/src/components/vendor/nds/README.md. The
-	// CE build externalizes @pie-players/*, so the import stays a bare specifier in
-	// the published artifact like every other players-shared one ItemToolBar emits.
+	// render, and adds the FontAwesome its glyphs need: see players-shared
+	// `ui/fontawesome`, which also reports a bundle that fails to load.
 	//
-	// The toolbar renders its NDS buttons only once the tag is defined. Created
-	// before registration, an element takes `disabled={false}` as the attribute
-	// `disabled="false"`, which upgrades to `disabled === true`, and the button
-	// swallows every click. Until then, and if the load fails, the plain buttons
-	// render.
-	let ndsIconButtonReady = $state(isBrowser && !!customElements.get('pie-nds-icon-button'));
-	const registerNdsIconButton = () => {
-		if (ndsIconButtonReady) return;
-		import('@pie-players/pie-players-shared/nds-icon-button').then(
-			() => {
-				ndsIconButtonReady = true;
-			},
-			(error) => {
-				warnOncePerDocument(
-					typeof document === 'undefined' ? null : document,
-					'nds-icon-button-load',
-					`[pie-item-toolbar] <pie-nds-icon-button> failed to load, so the toolbar keeps its plain buttons: ${String(error)}`
-				);
-			}
-		);
+	// The toolbar renders its NDS buttons only once the tag is defined (see
+	// `loadNdsIconButton`); until then, and if the load fails, the plain buttons
+	// render. A shell builds its controls imperatively, before the tag may be
+	// defined, and they upgrade once it is; when the load fails they would stay
+	// undefined elements that draw no button, so the shell rebuilds with plain
+	// ones (`useNdsShellControls`).
+	let ndsIconButtonReady = $state(isNdsIconButtonDefined());
+	let ndsIconButtonFailed = $state(false);
+	const ensureNdsAssets = () => {
+		if (!ndsIconButtonReady) {
+			void loadNdsIconButton().then((ready) => {
+				ndsIconButtonReady = ready;
+				ndsIconButtonFailed = !ready;
+			});
+		}
+		ensureFontAwesome(runtimeContext?.itemPlayer?.loaderOptions);
 	};
 	// A shell mounts at `document.body`, out of reach of this component's
 	// shadow-root styles, so its focus ring is a document stylesheet the first
@@ -185,11 +175,13 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	// The toolbar's own glyphs render inside <pie-item-toolbar>'s shadow root,
 	// which <head> stylesheets don't reach; the calculator shell's controls mount
 	// on document.body, where they do.
-	const ndsIconButtonAction = (node: HTMLElement) => {
-		ensureNdsAssets();
-		installFontAwesomeInShadow(node);
-		return { destroy: applyNdsGlyphVariant(node, 'fa-light') };
-	};
+	const ndsIconButtonAction = (node: HTMLElement) => ({
+		destroy: installNdsIconButtonAssets(
+			node,
+			'fa-light',
+			runtimeContext?.itemPlayer?.loaderOptions
+		)
+	});
 
 	// <pie-nds-icon-button> renders FontAwesome glyphs via `icon-name` only (no slot).
 	// Which items route through it is declared by whoever owns the capability —
@@ -245,6 +237,9 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	// <pie-nds-icon-button> only when the host explicitly opts in
 	// (`ndsIcons === true`); otherwise they use plain <button> markup.
 	const useNdsIcons = $derived(runtimeContext?.ndsIcons === true);
+	// Whether a shell that asks for design-system chrome builds its controls as
+	// <pie-nds-icon-button>s: under `ndsIcons`, unless the bundle failed to load.
+	const useNdsShellControls = $derived(useNdsIcons && !ndsIconButtonFailed);
 	// Interface locale. Resolved from the runtime context, which republishes when
 	// the locale moves or a lazily loaded catalog lands, so this re-derives and
 	// every string built from it re-renders. Falls back to the English-only
@@ -659,13 +654,14 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		return resolved;
 	});
 
-	// Passes 2 and 3, in decision order. A host that resolved a tool's visibility
-	// keeps that answer: it may own an adapter this content works with. The
-	// registry decides the rest, and a granted accommodation survives relevance
-	// there.
+	// Passes 2 and 3, in decision order. A host resolver that answered a tool's
+	// visibility keeps that answer: it may own an adapter this content works
+	// with. The registry decides the rest, including a tool whose resolver left
+	// `visible` out, and a granted accommodation survives relevance there.
 	const visibleToolIds = $derived.by(() => {
 		void elementDefinitionVersion;
 		const hostResolved = hostResolvedToolContextById;
+		const hostVisible = (toolId: string) => hostResolved[toolId]?.visible;
 		const entries = (
 			decidedTools ??
 			allowedToolIds.map((toolId) => ({
@@ -674,7 +670,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				alwaysAvailable: false,
 				activateAtInit: false
 			}))
-		).filter((entry) => !hostResolved[effectiveToolRegistry.normalizeToolId(entry.toolId)]);
+		).filter((entry) => hostVisible(effectiveToolRegistry.normalizeToolId(entry.toolId)) === undefined);
 		const contexts = !contentReady ? [] : toolContext ? [toolContext, ...elementContexts] : elementContexts;
 		const reportCallbackFailure: ToolCallbackFailureHandler = (toolId, phase, error) =>
 			reportToolFailure(runtimeContext?.toolkitCoordinator, toolId, phase, error);
@@ -683,7 +679,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				runtimeContext?.toolkitCoordinator?.getToolConfig?.(toolId) ?? null
 			)
 		);
-		return allowedToolIds.filter((toolId) => visible.has(toolId) || hostResolved[toolId]?.visible);
+		return allowedToolIds.filter((toolId) => hostVisible(toolId) ?? visible.has(toolId));
 	});
 	// Re-decide visibility when an element the content names is defined late.
 	$effect(() => {
@@ -712,7 +708,12 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	);
 	const toolbarVisibleToolIds = $derived.by(() => {
 		const failed = failedToolModules?.registry === effectiveToolRegistry ? failedToolModules.toolIds : null;
-		const toolIds = effectiveToolRegistry.filterToolIdsByActivation(visibleToolIds, 'toolbar-toggle');
+		// A selection gateway renders its toolbar button here too: the button is the
+		// keyboard route to a selection, which the gateway itself only reacts to.
+		const toolIds = effectiveToolRegistry.filterToolIdsByActivation(visibleToolIds, [
+			'toolbar-toggle',
+			'selection-gateway'
+		]);
 		return failed ? toolIds.filter((toolId) => !failed.has(toolId)) : toolIds;
 	});
 
@@ -883,6 +884,24 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		...nativeToolbarItems,
 		...normalizedHostButtons
 	]);
+
+	/**
+	 * Run a button's `onClick` with focus on the button.
+	 *
+	 * WebKit leaves focus where it was when a pointer presses a button, so a tool
+	 * that returns focus to what invoked it, as the hosted shell and keyboard
+	 * selection do, would find the page. The pressed button takes focus first, as
+	 * the other engines give it.
+	 */
+	function activateToolbarButton(event: MouseEvent, onClick: (() => void) | undefined) {
+		const pressed = event
+			.composedPath()
+			.find((node): node is HTMLButtonElement => node instanceof HTMLButtonElement);
+		let active: Element | null = document.activeElement;
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+		if (pressed && pressed !== active) pressed.focus({ preventScroll: true });
+		onClick?.();
+	}
 	type MountedToolElement = {
 		key: string;
 		toolId: string;
@@ -1616,7 +1635,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				const label = currentArgs.i18n.t(key);
 				// pie-nds-icon-button forwards `button-aria-label` to the <button> it
 				// renders; the plain controls carry aria-label themselves.
-				if (el.tagName === 'NDS-ICON-BUTTON') {
+				if (isNdsIconButton(el)) {
 					el.setAttribute('button-aria-label', label);
 				} else {
 					el.setAttribute('aria-label', label);
@@ -1754,60 +1773,98 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				wrap: !shellWantsPageTabOrder(),
 				onTabExit: shellWantsPageTabOrder()
 					? (direction, event) => {
-							if (direction === 'backward') {
-								if (openerEl?.isConnected) {
-									event.preventDefault();
-									focusQuietly(openerEl);
-								}
-								return;
-							}
-							const next = findFirstQuestionFocusable();
-							if (next) {
-								event.preventDefault();
-								focusQuietly(next);
-							}
+							const moved = direction === 'backward' ? exitShellBackward() : exitShellForward();
+							if (moved) event.preventDefault();
 						}
 					: undefined
 			});
 		};
 
 		// Walks the scope element's DOM in document order, descending into shadow
-		// roots (PIE elements encapsulate their interaction controls), and returns
-		// the first focusable candidate outside the toolbar and calculator shell.
-		const findFirstQuestionFocusable = (): HTMLElement | null => {
+		// roots (PIE elements encapsulate their interaction controls), and yields
+		// the focusable candidates outside the toolbar and calculator shell.
+		function* questionFocusables(): Generator<HTMLElement> {
 			const scope = toolbarContext.getScopeElement?.() ?? null;
-			if (!scope) return null;
+			if (!scope) return;
 			const isExcluded = (el: HTMLElement): boolean => {
 				if (toolbarRootElement && toolbarRootElement.contains(el)) return true;
 				if (shellEl && shellEl.contains(el)) return true;
 				return false;
 			};
-			const visit = (node: Element): HTMLElement | null => {
+			function* visit(node: Element): Generator<HTMLElement> {
 				if (node instanceof HTMLElement) {
-					if (isExcluded(node)) return null;
-					if (
-						node.matches?.(FOCUSABLE_SELECTOR) &&
-						isProgrammaticFocusTarget(node)
-					) {
-						return node;
+					if (isExcluded(node)) return;
+					if (node.matches?.(FOCUSABLE_SELECTOR) && isProgrammaticFocusTarget(node)) {
+						yield node;
 					}
 				}
-				const shadow = (node as Element & { shadowRoot?: ShadowRoot | null })
-					.shadowRoot;
+				const shadow = (node as Element & { shadowRoot?: ShadowRoot | null }).shadowRoot;
 				if (shadow) {
-					for (let i = 0; i < shadow.children.length; i++) {
-						const found = visit(shadow.children[i]);
-						if (found) return found;
-					}
+					for (const child of Array.from(shadow.children)) yield* visit(child);
 				}
-				for (let i = 0; i < node.children.length; i++) {
-					const found = visit(node.children[i]);
-					if (found) return found;
-				}
-				return null;
-			};
-			return visit(scope);
+				for (const child of Array.from(node.children)) yield* visit(child);
+			}
+			yield* visit(scope);
+		}
+
+		const findFirstQuestionFocusable = (): HTMLElement | null =>
+			questionFocusables().next().value ?? null;
+
+		// Whether `node` is `root` or inside it, crossing shadow boundaries, where
+		// `contains` stops: a hosted tool renders into `shadow: "open"`.
+		const containsComposed = (root: Node, node: Node | null): boolean => {
+			let current: Node | null = node;
+			while (current) {
+				if (current === root) return true;
+				current = current instanceof ShadowRoot ? current.host : current.parentNode;
+			}
+			return false;
 		};
+
+		// Page tab stops after the opener, skipping this shell, which sits at the end
+		// of <body> and so after everything else in document order, and every shell's
+		// guards, since another open shell's start guard would send focus to its opener.
+		function* tabbablesAfterOpener(): Generator<HTMLElement> {
+			const opener = openerEl;
+			if (!opener?.isConnected) return;
+			const order = collectFocusable(opener.ownerDocument.body);
+			const index = order.indexOf(opener);
+			if (index < 0) return;
+			for (const el of order.slice(index + 1)) {
+				if (shellEl && containsComposed(shellEl, el)) continue;
+				if (el.hasAttribute('data-pie-tool-shell-focus-guard')) continue;
+				yield el;
+			}
+		}
+
+		// Focuses the first candidate that takes focus. `focus()` is a no-op on an
+		// element that cannot hold it, so success is read back from the document, as
+		// item-player's first-input focusing does.
+		const focusFirstTaking = (candidates: Iterable<HTMLElement | null | undefined>): boolean => {
+			for (const candidate of candidates) {
+				if (!candidate?.isConnected) continue;
+				focusQuietly(candidate);
+				if (containsComposed(candidate, getDeepActiveElement())) return true;
+			}
+			return false;
+		};
+
+		// Tab out of the shell's end: the item's first control, else the page's next
+		// stop after the opener, else the opener. The shell's first control is the
+		// last resort, so focus never stays on the end guard.
+		const exitShellForward = (): boolean =>
+			focusFirstTaking(
+				(function* () {
+					yield* questionFocusables();
+					yield* tabbablesAfterOpener();
+					yield openerEl;
+					yield getShellFocusables()[0];
+				})()
+			);
+
+		// Shift+Tab out of the shell's start: the opener, else the shell's last control.
+		const exitShellBackward = (): boolean =>
+			focusFirstTaking([openerEl, getShellFocusables().at(-1)]);
 
 		// Real focusable elements inside the shell, in DOM order. The focus
 		// guards at the shell boundaries are filtered out so external entry
@@ -1994,7 +2051,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 			// A shell renders its header controls as <pie-nds-icon-button>s only when its
 			// own config asks for them; gated on the host flag too, so an opted-out
 			// env gets the plain-<button> controls every other shell uses.
-			const useNdsShellIcons = shellDeclaresNdsChrome() && useNdsIcons;
+			const useNdsShellIcons = shellDeclaresNdsChrome() && useNdsShellControls;
 
 			if (useNdsShellIcons) ensureNdsAssets();
 			ensureToolShellStyles();
@@ -2274,18 +2331,17 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 			contentEl.style.overflowY = getContentOverflowY();
 			contentEl.style.borderRadius = '0 0 12px 12px';
 
-			// Focus guards (calculator shell only). Desmos calculators handle Tab
-			// inside their inputs themselves — the keydown often doesn't bubble to
-			// our focus trap, so we can't intercept boundary tabs that way. Instead,
-			// place tabindex=0 guards at the very start and end of the shell; when
-			// focus lands on either, redirect to the opener (start) or to the first
-			// question focusable (end). This works whether or not the inner keydown
-			// bubbled.
-			if (shellDeclaresNdsChrome()) {
+			// Focus guards for a page-tab-order shell. Desmos calculators handle Tab
+			// inside their inputs themselves and the keydown often does not bubble to
+			// the focus trap, so boundary tabs are caught by tabindex=0 guards at the
+			// shell's start and end instead: focus landing on one moves straight out
+			// of the shell, backward or forward. The guards carry no `aria-hidden`:
+			// focus never rests on them, and a focusable element hidden from
+			// assistive technology fails axe's `aria-hidden-focus`.
+			if (shellWantsPageTabOrder()) {
 				const makeFocusGuard = (label: string): HTMLDivElement => {
 					const el = document.createElement('div');
 					el.tabIndex = 0;
-					el.setAttribute('aria-hidden', 'true');
 					el.setAttribute('data-pie-tool-shell-focus-guard', label);
 					el.style.position = 'absolute';
 					el.style.width = '1px';
@@ -2305,7 +2361,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 					focusGuardRedirecting = true;
 					try {
 						event.stopPropagation();
-						if (openerEl?.isConnected) focusQuietly(openerEl);
+						exitShellBackward();
 					} finally {
 						queueMicrotask(() => {
 							focusGuardRedirecting = false;
@@ -2317,8 +2373,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 					focusGuardRedirecting = true;
 					try {
 						event.stopPropagation();
-						const next = findFirstQuestionFocusable();
-						if (next) focusQuietly(next);
+						exitShellForward();
 					} finally {
 						queueMicrotask(() => {
 							focusGuardRedirecting = false;
@@ -2329,7 +2384,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 			}
 			shellEl.appendChild(headerEl);
 			shellEl.appendChild(contentEl);
-			if (shellDeclaresNdsChrome() && endFocusGuardEl) {
+			if (shellWantsPageTabOrder() && endFocusGuardEl) {
 				shellEl.appendChild(endFocusGuardEl);
 			}
 
@@ -2418,10 +2473,9 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				// display; a plain <button> shell control is inline-flex. Read which one
 				// was actually built rather than re-deriving it, so a prop refresh cannot
 				// clobber inline-block back to inline-flex.
-				const closeButtonOpenDisplay =
-					closeButtonEl.tagName.toLowerCase() === 'pie-nds-icon-button'
-						? 'inline-block'
-						: 'inline-flex';
+				const closeButtonOpenDisplay = isNdsIconButton(closeButtonEl)
+					? 'inline-block'
+					: 'inline-flex';
 				closeButtonEl.style.display =
 					currentArgs.mounted.entry.shell?.closeable === false ? 'none' : closeButtonOpenDisplay;
 				applyShellStyle();
@@ -2495,10 +2549,10 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 
 {#snippet mountedToolElement(mounted: MountedToolElement, hostClass: string)}
 	{#if mounted.entry.shell}
-		<!-- Re-key on `useNdsIcons` so the imperatively-built shell (which
-		     reads the flag at build time) is rebuilt if the runtime flag
-		     resolves after the first mount. -->
-		{#key useNdsIcons}
+		<!-- Re-key on `useNdsShellControls` so the imperatively-built shell
+		     (which reads it at build time) is rebuilt if the runtime flag
+		     resolves after the first mount, or the NDS bundle fails to load. -->
+		{#key useNdsShellControls}
 			<span
 				class={hostClass}
 				use:mountElementWithShell={{
@@ -2568,7 +2622,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 							button-aria-label={item.ariaLabel || item.label}
 							title={item.tooltip || item.label}
 							disabled={item.disabled}
-							onclick={item.onClick}
+							onclick={(event: MouseEvent) => activateToolbarButton(event, item.onClick)}
 						></pie-nds-icon-button>
 					</span>
 				{:else if isToolbarLinkItem(item)}
@@ -2596,7 +2650,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 						type="button"
 						class="item-toolbar__button"
 						class:item-toolbar__button--active={isToolbarItemActive(item)}
-						onclick={item.onClick}
+						onclick={(event) => activateToolbarButton(event, item.onClick)}
 						aria-label={item.ariaLabel || item.label}
 						aria-pressed={isToolbarItemActive(item)}
 						title={item.tooltip || item.label}

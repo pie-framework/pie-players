@@ -57,6 +57,7 @@ import {
 import { forwardMathjaxEvents } from "./mathjax-events.js";
 import { compareSemver, semverMajor, semverMinor } from "./semver.js";
 import { isPlainRecord } from "../object/index.js";
+import { trimSlashes, trimTrailingSlashes } from "../url/trim-slashes.js";
 
 /** View configuration: how a PIE package's subpath maps to a tag suffix. */
 export type ViewConfig = {
@@ -197,7 +198,7 @@ export type EsmBackend = ElementLoaderBackend & {
 };
 
 export function createEsmBackend(config: EsmBackendConfig): EsmBackend {
-	const cdnBaseUrl = config.cdnBaseUrl.replace(/\/+$/, "");
+	const cdnBaseUrl = trimTrailingSlashes(config.cdnBaseUrl);
 	const cdnProvider = resolveCdnProvider(config.cdnProvider, cdnBaseUrl);
 	const moduleResolution = config.moduleResolution ?? "url";
 	const view = config.view ?? "delivery";
@@ -1149,7 +1150,7 @@ export function resolveEsmRuntimeSupportUrl(
 	options: { cdnBaseUrl: string; cdnProvider?: EsmCdnProviderOption },
 ): string | undefined {
 	if (!isScopedPackageSpec(packageVersion)) return undefined;
-	const cdnBaseUrl = options.cdnBaseUrl.replace(/\/+$/, "");
+	const cdnBaseUrl = trimTrailingSlashes(options.cdnBaseUrl);
 	const provider = resolveCdnProvider(options.cdnProvider, cdnBaseUrl);
 	if (typeof provider.runtimeSupportUrl === "function") {
 		return provider.runtimeSupportUrl(packageVersion);
@@ -1174,7 +1175,7 @@ export function resolveEsmAssetRoot(options: {
 	cdnBaseUrl: string;
 	cdnProvider?: EsmCdnProviderOption;
 }): string | undefined {
-	const cdnBaseUrl = options.cdnBaseUrl.replace(/\/+$/, "");
+	const cdnBaseUrl = trimTrailingSlashes(options.cdnBaseUrl);
 	const provider = resolveCdnProvider(options.cdnProvider, cdnBaseUrl);
 	const suffix = `/${ROOT_PROBE_PACKAGE}/package.json`;
 	const packageJsonUrl = provider.packageJsonUrl(ROOT_PROBE_PACKAGE);
@@ -1197,11 +1198,11 @@ export function resolveEsmPackageFileUrl(
 	file: string,
 ): string {
 	const configured = loaderOptions?.esmCdnUrl;
-	const cdnBaseUrl = (
+	const cdnBaseUrl = trimTrailingSlashes(
 		typeof configured === "string" && configured.trim()
 			? configured.trim()
-			: DEFAULT_ESM_CDN_URL
-	).replace(/\/+$/, "");
+			: DEFAULT_ESM_CDN_URL,
+	);
 	const provider = loaderOptions?.esmCdnProvider;
 	const cdnProvider =
 		typeof provider === "string" || isEsmCdnProvider(provider)
@@ -1286,7 +1287,7 @@ function jsDelivrRootPathScopes(
 const jsDelivrShapedProviders = new WeakSet<EsmCdnProvider>();
 
 function createEsmShProvider(cdnBaseUrl: string): EsmCdnProvider {
-	const esmBaseUrl = cdnBaseUrl.replace(/\/+$/, "");
+	const esmBaseUrl = trimTrailingSlashes(cdnBaseUrl);
 	const rawBaseUrl = toRawEsmShBaseUrl(esmBaseUrl);
 	return {
 		name: "esm.sh",
@@ -1309,10 +1310,10 @@ function toRawEsmShBaseUrl(cdnBaseUrl: string): string {
 	try {
 		const url = new URL(cdnBaseUrl);
 		if (url.hostname === "raw.esm.sh")
-			return url.toString().replace(/\/+$/, "");
+			return trimTrailingSlashes(url.toString());
 		if (url.hostname === "esm.sh") {
 			url.hostname = "raw.esm.sh";
-			return url.toString().replace(/\/+$/, "");
+			return trimTrailingSlashes(url.toString());
 		}
 	} catch {
 		// Fall through to the public raw endpoint for non-URL test fixtures.
@@ -1382,7 +1383,7 @@ export function describeMissingBrowserEsm(missing: MissingBrowserEsm): string {
 }
 
 function cleanViewSubpath(subpath: string): string | null {
-	const cleanSubpath = subpath.replace(/^\/+|\/+$/g, "");
+	const cleanSubpath = trimSlashes(subpath);
 	return cleanSubpath.length > 0 ? cleanSubpath : null;
 }
 

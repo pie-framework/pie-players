@@ -1,6 +1,6 @@
 # Real-device runs of the Playwright tests tagged @real-device, through
-# browserstack-node-sdk (`bun run test:e2e:browserstack:*`). What these runs own,
-# and what CI owns: docs/development/device-testing.md.
+# browserstack-node-sdk (`bun run test:e2e:browserstack:*`), locally or from
+# .github/workflows/browserstack.yml.
 #
 # Credentials come from BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY in the
 # environment; never write them here.

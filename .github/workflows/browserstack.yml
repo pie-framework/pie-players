@@ -1,0 +1,76 @@
+name: BrowserStack
+
+# Runs the Playwright tests tagged @real-device on BrowserStack's real devices,
+# the platforms in the root browserstack.yml. Not a required check: it runs
+# nightly on develop, on demand, and on pull requests labelled `browserstack`.
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+
+concurrency:
+  group: browserstack-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_CACHE_DIR: .turbo/cache
+
+jobs:
+  section-player:
+    name: Real devices (section-player)
+    # A pull request runs only while it carries the label; forks get no secrets.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (contains(github.event.pull_request.labels.*.name, 'browserstack') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Restore Turbo Cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+
+      # The browsers are BrowserStack's; the runner only serves the demos, which
+      # BrowserStack Local tunnels to the devices.
+      - name: Run Real-Device E2E
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          BROWSERSTACK_BUILD_NAME: ${{ github.event_name == 'pull_request' && format('PR {0}', github.event.pull_request.number) || github.ref_name }}
+        run: bun run test:e2e:browserstack:section-player
+
+      - name: Upload E2E Failure Artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browserstack-section-player
+          # Not the SDK's log/ directory: the SDK prints the access key when the tunnel
+          # fails to start, and GitHub masks secrets in job logs, not in artifacts.
+          path: packages/section-player/test-results
+          retention-days: 7
+          if-no-files-found: ignore

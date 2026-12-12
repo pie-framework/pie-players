@@ -959,7 +959,7 @@ function checkPromiseStatics(failures) {
 				readFileSync(filePath, "utf8"),
 			)) {
 				failures.push(
-					`[bundle-safety] ${path.relative(ROOT, filePath)} calls Promise.${member}, which a host's replacement Promise can lack (zone.js 0.9.1 does); use settleAll from @pie-players/pie-players-shared/promise or build on Promise.all`,
+					`[bundle-safety] ${path.relative(ROOT, filePath)} calls Promise.${member}, which a host's replacement Promise can lack (zone.js 0.9.1 does); use settleAll from @pie-players/pie-players-shared/promise or build on Promise.all, or for a bundled library's allSettled list settleAllInOutput() in the package's Vite build`,
 				);
 			}
 		}

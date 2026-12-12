@@ -57,6 +57,7 @@ import {
 import { forwardMathjaxEvents } from "./mathjax-events.js";
 import { compareSemver, semverMajor, semverMinor } from "./semver.js";
 import { isPlainRecord } from "../object/index.js";
+import { trimSlashes, trimTrailingSlashes } from "../url/trim-slashes.js";
 
 /** View configuration: how a PIE package's subpath maps to a tag suffix. */
 export type ViewConfig = {
@@ -1379,19 +1380,6 @@ export function describeMissingBrowserEsm(missing: MissingBrowserEsm): string {
 		return `${packageVersion} has no browser ESM build (its package exports publish no ./browser/* entry); load it with the IIFE or preloaded strategy, or use a version that publishes browser ESM`;
 	}
 	return `${packageVersion} has no browser ESM build for ${missingExport} (its package exports publish only ${browserExports.join(", ")}); load it with the IIFE or preloaded strategy, or use a version that publishes ${missingExport}`;
-}
-
-// Loops, not `/\/+$/`, which backtracks quadratically on long runs of "/".
-function trimTrailingSlashes(value: string): string {
-	let end = value.length;
-	while (end > 0 && value[end - 1] === "/") end--;
-	return value.slice(0, end);
-}
-
-function trimSlashes(value: string): string {
-	let start = 0;
-	while (start < value.length && value[start] === "/") start++;
-	return trimTrailingSlashes(value.slice(start));
 }
 
 function cleanViewSubpath(subpath: string): string | null {

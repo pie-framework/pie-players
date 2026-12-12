@@ -353,7 +353,12 @@ const parseResponseBody = async (
 	}
 };
 
-const normalizeEndpoint = (value: string): string => value.replace(/\/+$/, "");
+// A loop, not `/\/+$/`, which backtracks quadratically on long runs of "/".
+const normalizeEndpoint = (value: string): string => {
+	let end = value.length;
+	while (end > 0 && value[end - 1] === "/") end--;
+	return value.slice(0, end);
+};
 
 const toSpeedRate = (
 	request: SynthesizeRequest,

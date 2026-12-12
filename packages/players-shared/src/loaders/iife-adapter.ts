@@ -28,6 +28,7 @@ import {
 import { defineCustomElementSafely } from "../pie/custom-element-define.js";
 import { writeRegistryEntry } from "../pie/registry.js";
 import { validateCustomElementTag } from "../pie/tag-names.js";
+import { trimTrailingSlashes } from "../url/trim-slashes.js";
 import {
 	BundleType,
 	isCustomElementConstructor,
@@ -829,7 +830,7 @@ function buildBundleUrl(
 }
 
 function normalizeBundleHost(host: string): string {
-	return `${host.trim().replace(/\/+$/, "")}/`;
+	return `${trimTrailingSlashes(host.trim())}/`;
 }
 
 function resolveBundleRetryConfig(

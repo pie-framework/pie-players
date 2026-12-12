@@ -29,9 +29,9 @@ import path from "node:path";
 import {
 	collectShippedDeclarations,
 	collectTypeEntries,
-	getPublishableWorkspaceDirs,
 	walkDeclarationClosure,
 } from "./check-svelte-type-imports.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 /**
  * The declaration files under `dist` that no type entry of the package at `dir`
@@ -80,8 +80,7 @@ const readPackage = (dir) =>
 function check() {
 	const failures = [];
 	let packages = 0;
-	for (const dir of getPublishableWorkspaceDirs()) {
-		const pkg = readPackage(dir);
+	for (const { dir, manifest: pkg } of listPublishablePackages()) {
 		if (!existsSync(path.join(dir, "dist"))) continue;
 		packages += 1;
 		const unreachable = findUnreachableDeclarations({ dir, pkg });

@@ -5,9 +5,10 @@
  * This mimics CDN behavior by serving files from workspace packages
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { serve } from "bun";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const PORT = 4874;
 const WORKSPACE_ROOT = process.cwd();
@@ -17,18 +18,8 @@ const packageDirs = new Map<string, string>();
 
 // Scan workspace packages
 function scanWorkspaces() {
-	const pkg = JSON.parse(readFileSync("package.json", "utf-8"));
-	const { globSync } = require("glob");
-
-	for (const pattern of pkg.workspaces) {
-		const dirs = globSync(pattern, { ignore: ["**/node_modules/**"] });
-		for (const dir of dirs) {
-			const pkgPath = join(dir, "package.json");
-			if (existsSync(pkgPath)) {
-				const pkgJson = JSON.parse(readFileSync(pkgPath, "utf-8"));
-				packageDirs.set(pkgJson.name, dir);
-			}
-		}
+	for (const { name, relativeDir } of listWorkspacePackages(WORKSPACE_ROOT)) {
+		if (name) packageDirs.set(name, relativeDir);
 	}
 
 	console.log(`📦 Found ${packageDirs.size} packages`);

@@ -29,10 +29,11 @@
  *   node scripts/check-provenance.mjs            # defaults to the version in the workspace
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { planRetry, policyFromEnv } from "./lib/registry-propagation.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const REGISTRY = "https://registry.npmjs.org";
@@ -44,28 +45,10 @@ if (!existsSync(rootManifestPath)) {
 	);
 	process.exit(1);
 }
-const rootManifest = JSON.parse(readFileSync(rootManifestPath, "utf8"));
 
-/** Publishable workspace packages, derived rather than hardcoded so it cannot go stale. */
-function publishablePackages() {
-	const out = [];
-	for (const entry of rootManifest.workspaces ?? []) {
-		if (!entry.endsWith("/*")) continue;
-		const base = path.join(ROOT, entry.slice(0, -2));
-		if (!existsSync(base)) continue;
-		for (const dir of readdirSync(base, { withFileTypes: true })) {
-			if (!dir.isDirectory()) continue;
-			const manifestPath = path.join(base, dir.name, "package.json");
-			if (!existsSync(manifestPath)) continue;
-			const pkg = JSON.parse(readFileSync(manifestPath, "utf8"));
-			if (pkg.private || !pkg.name) continue;
-			out.push({ name: pkg.name, version: pkg.version });
-		}
-	}
-	return out.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-const packages = publishablePackages();
+const packages = listPublishablePackages(ROOT)
+	.sort(byName)
+	.map(({ name, manifest }) => ({ name, version: manifest.version }));
 if (packages.length === 0) {
 	console.error("[check-provenance] no publishable packages found.");
 	process.exit(1);

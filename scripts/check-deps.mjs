@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
 import { stripComments } from "./lib/strip-comments.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const rootManifestPath = path.join(ROOT, "package.json");
@@ -310,47 +311,15 @@ function main() {
 		fail("run from repository root (package.json not found).");
 	}
 
-	const rootManifest = readJson(rootManifestPath);
-	const workspaces = rootManifest.workspaces ?? [];
-
-	/** @type {{dir:string,name:string,manifestPath:string}[]} */
-	const workspaceEntries = [];
-
-	for (const workspace of workspaces) {
-		if (workspace.endsWith("/*")) {
-			const baseDir = path.join(ROOT, workspace.slice(0, -2));
-			if (!fs.existsSync(baseDir)) continue;
-			for (const entry of fs.readdirSync(baseDir, { withFileTypes: true })) {
-				if (!entry.isDirectory()) continue;
-				const dir = path.join(baseDir, entry.name);
-				const manifestPath = path.join(dir, "package.json");
-				if (!fs.existsSync(manifestPath)) continue;
-				const manifest = readJson(manifestPath);
-				workspaceEntries.push({
-					dir,
-					name: manifest.name ?? path.relative(ROOT, dir),
-					manifestPath,
-				});
-			}
-		} else {
-			const dir = path.join(ROOT, workspace);
-			const manifestPath = path.join(dir, "package.json");
-			if (!fs.existsSync(manifestPath)) continue;
-			const manifest = readJson(manifestPath);
-			workspaceEntries.push({
-				dir,
-				name: manifest.name ?? path.relative(ROOT, dir),
-				manifestPath,
-			});
-		}
-	}
-
-	workspaceEntries.sort((a, b) => a.dir.localeCompare(b.dir));
+	const workspaceEntries = listWorkspacePackages(ROOT).map((pkg) => ({
+		...pkg,
+		name: pkg.name ?? pkg.relativeDir,
+	}));
 	const workspacePackageNames = new Set(workspaceEntries.map((w) => w.name));
 	const violations = [];
 
 	for (const workspace of workspaceEntries) {
-		const manifest = readJson(workspace.manifestPath);
+		const { manifest } = workspace;
 		const declared = new Set([
 			...Object.keys(manifest.dependencies ?? {}),
 			...Object.keys(manifest.devDependencies ?? {}),

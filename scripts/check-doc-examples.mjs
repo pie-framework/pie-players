@@ -28,9 +28,9 @@ import ts from "typescript";
 import {
 	REPO_ROOT,
 	workspaceExports,
-	workspacePackages,
 } from "../test-support/workspace-sources.ts";
 import { markdownDocs } from "./lib/markdown-docs.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const EXCLUDED_DIRS = ["docs/prds/"];
 
@@ -106,8 +106,7 @@ function ambientDeclarations(root) {
 			}
 		}
 	};
-	for (const { dir } of workspacePackages(root)) {
-		if (path.relative(root, path.dirname(dir)) !== "packages") continue;
+	for (const { dir } of listWorkspacePackages(root, { roots: ["packages"] })) {
 		const src = path.join(dir, "src");
 		if (existsSync(src)) walk(src);
 		for (const entry of readdirSync(dir)) {

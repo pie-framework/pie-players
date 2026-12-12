@@ -1,65 +1,19 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-
 import { readPublishPolicy } from "./lib/pack-inspection.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
-const ROOT_PACKAGE_JSON = path.join(ROOT, "package.json");
-const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const policy = readPublishPolicy(ROOT);
 const allowedSveltePeerDependencies = new Map(
 	Object.entries(policy.allowedSveltePeerDependencies || {}),
 );
 const expectedSveltePeerDependencyRange = policy.sveltePeerDependencyRange;
 
-const getWorkspacePackageManifestPaths = () => {
-	const rootPkg = readJson(ROOT_PACKAGE_JSON);
-	const workspaces = Array.isArray(rootPkg.workspaces)
-		? rootPkg.workspaces
-		: [];
-	const manifests = new Set();
-
-	for (const workspace of workspaces) {
-		if (typeof workspace !== "string") continue;
-		if (workspace.endsWith("/*")) {
-			const parent = path.join(ROOT, workspace.slice(0, -2));
-			if (!existsSync(parent)) continue;
-			for (const entry of readdirSync(parent, { withFileTypes: true })) {
-				if (!entry.isDirectory()) continue;
-				const manifestPath = path.join(parent, entry.name, "package.json");
-				if (existsSync(manifestPath)) {
-					manifests.add(manifestPath);
-				}
-			}
-			continue;
-		}
-
-		const manifestPath = path.join(ROOT, workspace, "package.json");
-		if (existsSync(manifestPath)) {
-			manifests.add(manifestPath);
-		}
-	}
-
-	return [...manifests];
-};
-
-const getPublishablePackageManifests = () => {
-	const manifests = getWorkspacePackageManifestPaths();
-	return manifests
-		.map((manifestPath) => ({ manifestPath, manifest: readJson(manifestPath) }))
-		.filter(({ manifest }) => manifest?.private !== true)
-		.sort((a, b) =>
-			(a.manifest.name ?? "").localeCompare(b.manifest.name ?? ""),
-		);
-};
-
 const violations = [];
 
-const publishablePackages = getPublishablePackageManifests();
-for (const { manifest } of publishablePackages) {
-	const pkgName = manifest.name ?? "<unknown>";
+const publishablePackages = listPublishablePackages(ROOT).sort(byName);
+for (const { name: pkgName, manifest } of publishablePackages) {
 	const sveltePeerRange = manifest?.peerDependencies?.svelte;
 	if (!sveltePeerRange) continue;
 
@@ -87,7 +41,7 @@ for (const { manifest } of publishablePackages) {
 }
 
 const publishablePackageNames = new Set(
-	publishablePackages.map(({ manifest }) => manifest.name).filter(Boolean),
+	publishablePackages.map(({ name }) => name),
 );
 for (const pkgName of allowedSveltePeerDependencies.keys()) {
 	if (!publishablePackageNames.has(pkgName)) {
@@ -96,9 +50,7 @@ for (const pkgName of allowedSveltePeerDependencies.keys()) {
 		);
 		continue;
 	}
-	const entry = publishablePackages.find(
-		({ manifest }) => manifest.name === pkgName,
-	);
+	const entry = publishablePackages.find(({ name }) => name === pkgName);
 	if (!entry?.manifest?.peerDependencies?.svelte) {
 		violations.push(
 			`${pkgName}: scripts/publish-policy.json allows a Svelte peer dependency, but the package no longer declares one`,

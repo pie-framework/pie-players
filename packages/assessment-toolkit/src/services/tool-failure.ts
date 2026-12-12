@@ -5,8 +5,9 @@
  * policy grants it, in which case the failure is fatal. Every other phase keeps a
  * recovery at its report site and is recoverable:
  *
- * - `tool-request-open`: a toolbar threw opening a requested tool; the request
- *   reports that no toolbar claimed it.
+ * - `tool-request-open`: a toolbar threw opening a requested tool, and the
+ *   request reports that no toolbar claimed it; or no selection gateway claimed
+ *   a toolbar button's keyboard-selection request, which then does nothing.
  * - `tool-request-host-check`: a toolbar threw answering whether it hosts a tool,
  *   and is passed by.
  * - `tool-visibility`: a registration's relevance check threw; the tool is

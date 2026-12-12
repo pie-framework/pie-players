@@ -129,3 +129,25 @@ export const contentRegionHolding = (range: Range): Element | null => {
 	if (!composedContains(region, range.endContainer)) return null;
 	return region;
 };
+
+/** A selection's boundary points, which say which selection it is. */
+export type SelectionBounds = Pick<
+	AbstractRange,
+	"startContainer" | "startOffset" | "endContainer" | "endOffset"
+>;
+
+export const boundsOf = (range: Range | null): SelectionBounds | null =>
+	range
+		? {
+				startContainer: range.startContainer,
+				startOffset: range.startOffset,
+				endContainer: range.endContainer,
+				endOffset: range.endOffset,
+			}
+		: null;
+
+export const sameBounds = (a: SelectionBounds, b: SelectionBounds): boolean =>
+	a.startContainer === b.startContainer &&
+	a.startOffset === b.startOffset &&
+	a.endContainer === b.endContainer &&
+	a.endOffset === b.endOffset;

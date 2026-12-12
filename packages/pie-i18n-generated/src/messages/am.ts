@@ -391,8 +391,12 @@ const am = {
 			description: "የመልስ ምርጫዎችን በመስመር መሻገር",
 			buttonA11y: "በመስመር መሻገር፣ የመልስ ምርጫዎችን ማስወጋት",
 			tooltip: "በመስመር መሻገር",
+			maskingButtonA11y: "መልስ መሸፈን፣ የመልስ ምርጫዎችን መሸፈን",
+			maskingTooltip: "መልስ መሸፈን",
 			toggleA11y: "{choice}ን አስወጋ",
 			eliminatedA11y: "(የተወጋ)",
+			maskToggleA11y: "{choice}ን ሸፍን",
+			maskedA11y: "(የተሸፈነ)",
 			unlabeledChoice: "ያልተሰየመ ምርጫ",
 		},
 		highlighter: {
@@ -426,6 +430,9 @@ const am = {
 			// carries sentence punctuation.
 			selectionAvailableA11y:
 				"ለ“{text}” የማስታወሻ አሞሌ ይገኛል። ለማስታወሻ መሣሪያዎች Shift+F10 ይጫኑ።",
+			keyboardSelectionOnA11y:
+				"የቁልፍ ሰሌዳ ማስታወሻ በርቷል። በጽሑፉ ውስጥ ለመንቀሳቀስ ምስማር ቁልፎችን ይጠቀሙ፣ ለመምረጥ Shift ተጭነው ይያዙ እና ለማስታወሻ መሣሪያዎች Tab ይጫኑ። ለማቆም Escape ይጫኑ።",
+			keyboardSelectionOffA11y: "የቁልፍ ሰሌዳ ማስታወሻ ጠፍቷል",
 			highlightedYellowA11y: "“{text}” በቢጫ ተስደመቀ",
 			highlightedPinkA11y: "“{text}” በሮዝ ተስደመቀ",
 			highlightedBlueA11y: "“{text}” በሰማያዊ ተስደመቀ",

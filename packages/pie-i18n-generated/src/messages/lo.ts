@@ -389,8 +389,12 @@ const lo = {
 			description: "ຂີດເສັ້ນຂ້າມທາງເລືອກຄຳຕອບ",
 			buttonA11y: "ຂີດເສັ້ນຂ້າມ, ຕັດທາງເລືອກຄຳຕອບອອກ",
 			tooltip: "ຂີດເສັ້ນຂ້າມ",
+			maskingButtonA11y: "ປິດບັງຄຳຕອບ, ປິດບັງທາງເລືອກຄຳຕອບ",
+			maskingTooltip: "ປິດບັງຄຳຕອບ",
 			toggleA11y: "ຕັດ {choice} ອອກ",
 			eliminatedA11y: "(ຕັດອອກແລ້ວ)",
+			maskToggleA11y: "ປິດບັງ {choice}",
+			maskedA11y: "(ປິດບັງແລ້ວ)",
 			unlabeledChoice: "ທາງເລືອກບໍ່ມີຊື່",
 		},
 		highlighter: {
@@ -419,6 +423,9 @@ const lo = {
 			highlightGreenA11y: "ການເນັ້ນສີຂຽວ",
 			selectionAvailableA11y:
 				"ແຖບເຄື່ອງມືໝາຍຂໍ້ຄວາມ ສາມາດໃຊ້ໄດ້ສຳລັບ “{text}”. ກົດ Shift+F10 ເພື່ອໃຊ້ເຄື່ອງມືໝາຍຂໍ້ຄວາມ.",
+			keyboardSelectionOnA11y:
+				"ເປີດການໝາຍເຫດດ້ວຍແປ້ນພິມແລ້ວ. ໃຊ້ລູກສອນເພື່ອຍ້າຍໄປມາໃນຂໍ້ຄວາມ, ກົດ Shift ຄ້າງໄວ້ເພື່ອເລືອກ, ແລະ ກົດ Tab ເພື່ອໃຊ້ເຄື່ອງມືໝາຍຂໍ້ຄວາມ. ກົດ Escape ເພື່ອຢຸດ.",
+			keyboardSelectionOffA11y: "ປິດການໝາຍເຫດດ້ວຍແປ້ນພິມແລ້ວ",
 			highlightedYellowA11y: "“{text}” ຖືກເນັ້ນສີເຫຼືອງແລ້ວ",
 			highlightedPinkA11y: "“{text}” ຖືກເນັ້ນສີບົວແລ້ວ",
 			highlightedBlueA11y: "“{text}” ຖືກເນັ້ນສີຟ້າແລ້ວ",

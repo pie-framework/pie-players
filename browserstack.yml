@@ -1,0 +1,23 @@
+# Real-device runs of the Playwright tests tagged @real-device, through
+# browserstack-node-sdk (`bun run test:e2e:browserstack:*`). What these runs own,
+# and what CI owns: docs/development/device-testing.md.
+#
+# Credentials come from BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY in the
+# environment; never write them here.
+projectName: pie-players
+buildName: ${BROWSERSTACK_BUILD_NAME}
+buildIdentifier: "#${BUILD_NUMBER}"
+
+# The open-source plan allows five parallel sessions: one per platform.
+platforms:
+  - browserName: safari
+    deviceName: iPad Pro 13 2024
+    osVersion: 18
+parallelsPerPlatform: 1
+
+# The specs' Vite servers listen on localhost.
+browserstackLocal: true
+
+debug: false
+networkLogs: false
+consoleLogs: errors

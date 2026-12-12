@@ -345,7 +345,7 @@ test.describe("section player demo tts-ssml", () => {
 		});
 	}
 
-	test("uses a region-scope TTS highlight resolver from inline TTS", async ({
+	test("uses a region-scope TTS highlight resolver from inline TTS", { tag: "@real-device" }, async ({
 		page,
 	}) => {
 		await installFakeSpeech(page, { utteranceMs: CONTROL_UTTERANCE_MS });

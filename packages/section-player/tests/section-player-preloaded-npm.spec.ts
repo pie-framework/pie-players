@@ -319,7 +319,7 @@ for (const layout of LAYOUTS) {
 		// pointer cannot reach a target scrolled out of the window mid-drag.
 		test.use({ viewport: { width: 1280, height: 1100 } });
 
-		test("renders every item and the passage from the page's own modules, each typesetting with its own MathJax 4", async ({
+		test("renders every item and the passage from the page's own modules, each typesetting with its own MathJax 4", { tag: "@real-device" }, async ({
 			page,
 			baseURL,
 		}) => {

@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { iifeGrepInvert } from "../../scripts/lib/playwright-iife.mjs";
 import { a11yMediaProjects } from "../../scripts/lib/playwright-media-projects.mjs";
+import { realDeviceProjects } from "../../scripts/lib/playwright-real-device-projects.mjs";
 import { viteListeningOn } from "../../scripts/lib/playwright-web-server.mjs";
 
 const configDir = dirname(fileURLToPath(import.meta.url));
@@ -49,7 +50,7 @@ export default defineConfig({
 			DESMOS_API_KEY: process.env.DESMOS_API_KEY || "e2e-desmos-key",
 		},
 	},
-	projects: [
+	projects: realDeviceProjects() ?? [
 		{
 			name: "chromium",
 			use: { ...devices["Desktop Chrome"] },

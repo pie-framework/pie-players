@@ -165,10 +165,14 @@ const sectionPlayerRuntime = {
     calculator: ({ context }) => {
       const calculatorType = readCalculatorTypeFromItemMetadata(context);
 
-      if (!calculatorType) {
+      // Nothing to say about this item: the toolbar decides as it would
+      // with no resolver.
+      if (!calculatorType) return null;
+
+      if (calculatorType === "none") {
         return {
           visible: false,
-          reason: "Current item does not request a calculator.",
+          reason: "Current item allows no calculator.",
         };
       }
 
@@ -191,21 +195,70 @@ Resolver order is deliberately narrow:
 
 1. `tools.placement`, `tools.policy`, provider `enabled`, custom
    `PolicySource`s, and PNP/profile rules decide the candidate tool set.
-2. A host resolver, when registered for a surviving tool, may hide that tool
-   for the current scope or attach render params.
-3. If no host resolver is registered, the tool registration uses its built-in
+2. A host resolver, when registered for a surviving tool, may answer its
+   visibility for the current scope, `visible: true` or `false`, and may attach
+   render params. A result that leaves `visible` out, or no result, leaves
+   visibility to steps 3 and 4.
+3. Unless a host resolver answered, the tool registration uses its built-in
    `isVisibleInContext` relevance check. Section toolbars skip it, and so does a
    tool a PNP grant marks required or always available.
 4. Below section level, once content has resolved, a tool whose registration
    reports it inapplicable to every content context (`isApplicableToContent`,
-   given the tool's `tools.providers` entry) is dropped, granted or not. A host-resolved tool keeps the resolver's answer.
+   given the tool's `tools.providers` entry) is dropped, granted or not, unless a
+   host resolver answered its visibility.
 5. The tool's `renderToolbar` receives params through
    `toolbarContext.getToolRenderParams(toolId)`, and its policy parameters through
    `toolbarContext.getToolParameters(toolId)`.
 
 This means host item metadata can decide calculator type without overriding
 the packaged tool registry, while district/test/PNP blocks still win earlier
-in the pipeline.
+in the pipeline. A resolver that answers `visible: false` on every item without
+a metadata match also withdraws a calculator the profile grants, which is why
+the example returns nothing there.
+
+### Calculator from item metadata
+
+`calculatorResolverFromMetadata`, exported by `@pie-players/pie-default-tool-loaders`
+beside the calculator's registration, builds that resolver from a metadata key and
+what its values mean:
+
+```ts
+import { calculatorResolverFromMetadata } from "@pie-players/pie-default-tool-loaders";
+
+const toolContextResolvers = {
+  calculator: calculatorResolverFromMetadata({
+    key: "STAR_rli-kas:calcavailable",
+    values: {
+      CALCAVA_SCIENTIFIC: "scientific",
+      CALCAVA_STANDARD: "basic",
+      CALCAVA_NOTAVAILABLE: "none",
+    },
+  }),
+};
+```
+
+It reads `key`, or each of several keys, from the item's `searchMetaData`, or
+`searchMetadata`, and then from its item reference, taking a string or an array
+of strings. A host that builds its section with `sectionFromItem` passes the
+metadata as its `searchMetaData` option. When an item carries more than one listed
+value, the first entry in `values` that it carries decides:
+
+| Item carries | Result |
+| --- | --- |
+| A value mapped to a type | The calculator shows, opening that type |
+| A value mapped to `none` | The calculator is hidden, granted or not, as an item restriction would hide it |
+| No listed value | `otherwise`, when set; else the toolbar decides as it would with no resolver |
+
+`otherwise: "none"` hides the calculator on every untagged item, PNP grants
+included. Set it only when the calculator is placed for content reasons alone. A
+host that recognizes `k12_tags` passes
+`{ key: "k12_tags", values: { "Scientific Calculator": "scientific", "Basic Calculator": "basic" } }`,
+where listing scientific first lets it win over basic.
+
+The resolver runs after policy, so its `none` leaves no record in the policy
+decision or its diagnostics. Item settings are the policy-level path:
+`restrictedTools` and `requiredTools` on `AssessmentItemRef.settings`, described
+in [PNP configuration](../../packages/assessment-toolkit/docs/PNP_CONFIGURATION.md#item-settings).
 
 ## Provider Configuration
 

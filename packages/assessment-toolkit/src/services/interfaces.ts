@@ -914,7 +914,9 @@ export interface ToolkitCoordinatorApi {
 	hasToolContextResolver(toolId: string): boolean;
 
 	/**
-	 * Resolve render visibility/params for a tool that already survived policy gates.
+	 * Resolve render visibility/params for a tool that already survived policy
+	 * gates. `null` when no resolver is registered; `visible` is absent when the
+	 * resolver left visibility to the toolbar.
 	 */
 	resolveToolContext(
 		context: ToolContextResolverContext,

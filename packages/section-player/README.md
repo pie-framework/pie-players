@@ -193,7 +193,7 @@ clamping, so a section with passages is never narrower than one without.
 | `contentLanguage` | `en-US` | BCP-47 language of content whose markup names none; read-aloud speaks in it and catalog cards are picked by it. A `lang` between the content and its card wins |
 | `i18n` | — | The interface-locale provider — the bundled catalogs, the generated tier, host messages, or a provider of the host's own — the toolkit publishes for every tool, card and item player below. The `locale` attribute still names the locale, and a supplied provider is driven only by it ([Interface i18n](../players-shared/src/i18n/README.md#for-a-host)) |
 | `tools` | — | Tool placement, providers and policy ([Tools](#tools)) |
-| `toolContextResolvers` | — | Per-tool resolvers that run after the policy gates: they can hide a tool that survived them or attach render parameters, and cannot re-enable a removed one |
+| `toolContextResolvers` | — | Per-tool resolvers that run after the policy gates: they can show or hide a tool that survived them, or leave it to the toolbar's checks, and attach render parameters; they cannot re-enable a removed one |
 | `accessibility` | — | `{ catalogs, language }`: accessibility catalogs and their language |
 | `lazyInit` | `false` | Starts text to speech at first use. `waitUntilReady()` then settles without it unless policy grants the tool |
 | `coordinator` | — | A `ToolkitCoordinator` the host built. Unset, the player builds one |
@@ -746,7 +746,10 @@ config's `passage` becomes the item's passage, and its `instructorResources` and
 `defaultExtraModels` stay on the item's config. The section carries no `baseId`
 or `version`; `options.sectionId` names the section, which defaults to the
 config's `id`, and the player takes it as the section id when `section-id` is
-unset.
+unset. `options.searchMetaData` becomes the item's `searchMetaData`, where a tool
+context resolver such as
+[`calculatorResolverFromMetadata`](../../docs/tools-and-accommodations/tool_provider_system.md#calculator-from-item-metadata)
+reads it.
 
 ## Backend delivery for embedded items
 

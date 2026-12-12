@@ -325,6 +325,9 @@
   type ToolConfigDiagnosticSeverity
   type ToolContentDependencyContext
   type ToolContext
+  type ToolContextResolver
+  type ToolContextResolverContext
+  type ToolContextResolverResult
   type ToolCoordinatorApi
   type ToolCoordinatorRegistration
   type ToolFailurePhase

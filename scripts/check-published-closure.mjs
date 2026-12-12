@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
-import { execSync } from "node:child_process";
-
+import { npmView } from "./lib/npm-registry.mjs";
 import { planRetry, policyFromEnv } from "./lib/registry-propagation.mjs";
 
 const readArgValue = (name) => {
@@ -47,18 +46,15 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // packument fetched earlier in this same run — before the publish, or before a later package went
 // out — answers for a version that now exists.
 const runNpmViewOnce = (specifier, field) => {
-	const cmd = field
-		? `npm view "${specifier}" "${field}" --json --prefer-online`
-		: `npm view "${specifier}" --json --prefer-online`;
-	try {
-		const out = execSync(cmd, { stdio: "pipe" }).toString("utf8").trim();
-		if (!out) return null;
-		return JSON.parse(out);
-	} catch (error) {
-		throw new Error(
-			`npm view failed for ${specifier}${field ? ` ${field}` : ""}: ${error.stderr?.toString()?.trim() || error.message}`,
-		);
-	}
+	const result = npmView(specifier, field ? [field] : [], {
+		preferOnline: true,
+	});
+	if (result.status === "found") return result.value ?? null;
+	// An "unpublished" answer throws as well: this soon after the publish it is usually
+	// registry lag, which runNpmView retries.
+	throw new Error(
+		`npm view failed for ${specifier}${field ? ` ${field}` : ""}: ${result.detail}`,
+	);
 };
 
 const runNpmView = async (specifier, field) => {

@@ -27,6 +27,7 @@ of these is a composition context in this repo:
 | Card title convention | host, through `hooks.cardTitleFormatter` | item and passage cards | the host names its own questions; the card cannot know the convention, and an item has no idea it is question 5 of 12 |
 | Read-aloud arbitration | toolkit coordinator | signing region, TTS tool | two media capabilities must not play at once, and neither can see the other |
 | Split-region width | section player | item media region | the available width is the layout's, not the capability's |
+| Card toolbar position | section player, from `card-toolbar-position` | item and passage cards | where tools sit is the deployment's layout choice, and a card cannot know which layout or custom layout it is in |
 | Theme tokens | theme package | every component | a deployment picks the palette, not the component |
 | Granted accommodations | policy engine | every capability | eligibility is per learner and per deployment |
 | Idle-save delay | item player, from `idleSaveDelayMs`; the section player sets it from `runtime.player` | response editors | how often a response is saved is the deployment's delivery policy, and the same item model travels to every deployment |

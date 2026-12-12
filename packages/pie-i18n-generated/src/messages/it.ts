@@ -84,6 +84,7 @@ const it = {
 		itemsRegionA11y: "Domande",
 		sectionToolsA11y: "Strumenti della sezione",
 		scrollDownA11y: "Scorrere verso il basso",
+		scrollableContentA11y: "Contenuto scorrevole",
 		resizePanels: "Ridimensionare i pannelli",
 		resizePassagesAndItemsA11y:
 			"Ridimensionare i pannelli dei brani e delle domande",
@@ -428,9 +429,13 @@ const it = {
 			description: "Barrare le opzioni di risposta",
 			buttonA11y: "Barrare, escludere le opzioni di risposta",
 			tooltip: "Barrare",
+			maskingButtonA11y: "Coprire le risposte, coprire le opzioni di risposta",
+			maskingTooltip: "Coprire le risposte",
 			toggleA11y: "Escludere {choice}",
 			// Agrees with "opzione", the choice's own grammatical gender.
 			eliminatedA11y: "(barrata)",
+			maskToggleA11y: "Coprire {choice}",
+			maskedA11y: "(coperta)",
 			unlabeledChoice: "Opzione senza etichetta",
 		},
 		highlighter: {
@@ -461,6 +466,9 @@ const it = {
 			highlightGreenA11y: "Evidenziazione verde",
 			selectionAvailableA11y:
 				"La barra degli strumenti per l'annotazione del testo è disponibile per «{text}». Premere Shift+F10 per gli strumenti di annotazione.",
+			keyboardSelectionOnA11y:
+				"Annotazione da tastiera attivata. Usare i tasti freccia per spostarsi nel testo, tenere premuto Shift per selezionare e premere Tab per gli strumenti di annotazione. Premere Escape per terminare.",
+			keyboardSelectionOffA11y: "Annotazione da tastiera disattivata",
 			highlightedYellowA11y: "Testo «{text}» evidenziato in giallo",
 			highlightedPinkA11y: "Testo «{text}» evidenziato in rosa",
 			highlightedBlueA11y: "Testo «{text}» evidenziato in blu",
@@ -520,6 +528,9 @@ const it = {
 				playA11y: "Avviare la lettura",
 				pauseA11y: "Mettere in pausa la lettura",
 				resumeA11y: "Riprendere la lettura",
+			},
+			spoken: {
+				answerBlank: "spazio vuoto",
 			},
 		},
 		signLanguage: {
@@ -668,6 +679,9 @@ const it = {
 			inlineSpeedButtons: "Pulsanti di velocità inline",
 			resetToDefaults: "Ripristinare i valori predefiniti",
 			mathHighlighting: "Evidenziazione delle formule",
+			answerBlanks: "Spazi di risposta",
+			answerBlanksSay: "Dire «spazio vuoto»",
+			answerBlanksPause: "Solo pausa",
 			checkingAvailability: "Verifica della disponibilità…",
 			recheck: "Verificare di nuovo",
 			voice: "Voce",

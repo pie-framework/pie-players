@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { contrastRatio, resolveColors } from "../../../test-support/contrast";
 import { expectDemoChromeReady } from "../../../test-support/demo-menu";
 
 /**
@@ -53,51 +54,23 @@ test.describe("debug panels under a colour scheme", () => {
 				if ((await element.count()) === 0) continue;
 
 				const measured = await element.evaluate((node) => {
-					const canvas = document.createElement("canvas");
-					canvas.width = 1;
-					canvas.height = 1;
-					const context = canvas.getContext("2d", {
-						willReadFrequently: true,
-					});
-					if (!context) throw new Error("Canvas color parser unavailable");
-					const luminance = (value: string) => {
-						context.clearRect(0, 0, 1, 1);
-						context.fillStyle = "rgba(1, 2, 3, 0.5)";
-						context.fillStyle = value;
-						context.fillRect(0, 0, 1, 1);
-						const channels = [
-							...context.getImageData(0, 0, 1, 1).data.slice(0, 3),
-						].map((channel) => {
-							const normalized = channel / 255;
-							return normalized <= 0.04045
-								? normalized / 12.92
-								: ((normalized + 0.055) / 1.055) ** 2.4;
-						});
-						return (
-							0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
-						);
-					};
-					const ratio = (foreground: string, background: string) => {
-						const a = luminance(foreground);
-						const b = luminance(background);
-						return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-					};
 					const style = getComputedStyle(node);
-					return {
-						surface: style.backgroundColor,
-						ink: style.color,
-						text: ratio(style.color, style.backgroundColor),
-					};
+					return { surface: style.backgroundColor, ink: style.color };
 				});
+				const [ink, surface] = await resolveColors(page, [
+					measured.ink,
+					measured.surface,
+				]);
+				const text = contrastRatio(ink, surface);
 
 				expect(
-					measured.text,
+					text,
 					`${panel.surface} on ${schemeId} (${measured.ink} on ${measured.surface})`,
 				).toBeGreaterThanOrEqual(4.5);
 				readings[panel.surface] ??= { light: 0, dark: 0 };
 				readings[panel.surface][
 					schemeId === "black-on-white" ? "light" : "dark"
-				] = measured.text;
+				] = text;
 				(surfaces[panel.surface] ??= []).push(measured.surface);
 			}
 		}

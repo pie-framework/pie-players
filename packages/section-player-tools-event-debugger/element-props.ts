@@ -7,6 +7,11 @@ export type ControllerEvent = {
 	[key: string]: unknown;
 };
 
+/**
+ * The coordinator calls the panel makes, typed structurally so the published
+ * declarations name no toolkit type. A toolkit coordinator satisfies it, and
+ * `tests/coordinator-contract.test.ts` fails the typecheck when it stops.
+ */
 export type ToolkitCoordinatorLike = {
 	// The subscribe* helpers follow the toolkit's active section cohort
 	// automatically and do not accept sectionId / attemptId arguments. The

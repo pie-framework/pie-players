@@ -5,7 +5,7 @@ import type {
 	ItemEntity,
 } from "@pie-players/pie-players-shared";
 import { SectionController } from "../src/controllers/SectionController";
-import type { SectionControllerChangeEvent } from "../src/controllers/types";
+import type { SectionControllerEvent } from "@pie-players/pie-assessment-toolkit";
 
 function makeItem(id: string): ItemEntity {
 	return {
@@ -33,7 +33,7 @@ function makeSection(args: {
 
 async function bootstrap(section: AssessmentSection): Promise<{
 	controller: SectionController;
-	events: SectionControllerChangeEvent[];
+	events: SectionControllerEvent[];
 }> {
 	const controller = new SectionController();
 	await controller.initialize({
@@ -42,7 +42,7 @@ async function bootstrap(section: AssessmentSection): Promise<{
 		assessmentId: "assessment-1",
 		view: ["candidate"],
 	});
-	const events: SectionControllerChangeEvent[] = [];
+	const events: SectionControllerEvent[] = [];
 	controller.subscribe((event) => events.push(event));
 	return { controller, events };
 }

@@ -77,6 +77,7 @@ const tr = {
 		itemsRegionA11y: "Sorular",
 		sectionToolsA11y: "Bölüm araçları",
 		scrollDownA11y: "Aşağı kaydır",
+		scrollableContentA11y: "Kaydırılabilir içerik",
 		resizePanels: "Panelleri yeniden boyutlandır",
 		resizePassagesAndItemsA11y: "Metinler ve sorular panellerini yeniden boyutlandır",
 		resizeMediaRegion: "Medya bölgesini yeniden boyutlandır",
@@ -388,8 +389,12 @@ const tr = {
 			description: "Cevap seçeneklerinin üstünü çizme",
 			buttonA11y: "Üstünü çiz, cevap seçeneklerini elemek için",
 			tooltip: "Üstünü çiz",
+			maskingButtonA11y: "Cevapları ört, cevap seçeneklerini örtmek için",
+			maskingTooltip: "Cevapları ört",
 			toggleA11y: "{choice} seçeneğini ele",
 			eliminatedA11y: "(elendi)",
+			maskToggleA11y: "{choice} seçeneğini ört",
+			maskedA11y: "(örtüldü)",
 			unlabeledChoice: "Etiketsiz seçenek",
 		},
 		highlighter: {
@@ -418,6 +423,9 @@ const tr = {
 			highlightGreenA11y: "Yeşil vurgu",
 			selectionAvailableA11y:
 				"“{text}” için metin açıklaması araç çubuğu kullanılabilir hâle geldi. Açıklama araçları için Shift+F10 tuşlarına basın.",
+			keyboardSelectionOnA11y:
+				"Klavyeyle açıklama modu etkinleştirildi. Metinde ilerlemek için ok tuşlarını kullanın, seçmek için Shift tuşunu basılı tutun ve açıklama araçları için Tab tuşuna basın. Kapatmak için Escape tuşuna basın.",
+			keyboardSelectionOffA11y: "Klavyeyle açıklama modu devre dışı bırakıldı",
 			highlightedYellowA11y: "“{text}” sarıyla vurgulandı",
 			highlightedPinkA11y: "“{text}” pembeyle vurgulandı",
 			highlightedBlueA11y: "“{text}” maviyle vurgulandı",
@@ -472,6 +480,9 @@ const tr = {
 				playA11y: "Okumayı başlat",
 				pauseA11y: "Okumayı duraklat",
 				resumeA11y: "Okumayı sürdür",
+			},
+			spoken: {
+				answerBlank: "boşluk",
 			},
 		},
 		signLanguage: {
@@ -610,6 +621,9 @@ const tr = {
 			inlineSpeedButtons: "Satır içi hız düğmeleri",
 			resetToDefaults: "Varsayılanlara sıfırla",
 			mathHighlighting: "Matematik vurgulama",
+			answerBlanks: "Cevap boşlukları",
+			answerBlanksSay: "“Boşluk” de",
+			answerBlanksPause: "Yalnızca duraklat",
 			checkingAvailability: "Kullanılabilirlik denetleniyor…",
 			recheck: "Yeniden denetle",
 			voice: "Ses",

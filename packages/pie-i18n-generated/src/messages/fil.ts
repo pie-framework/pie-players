@@ -83,6 +83,7 @@ const fil = {
 		itemsRegionA11y: "Mga Tanong",
 		sectionToolsA11y: "Mga kagamitan ng bahagi",
 		scrollDownA11y: "Mag-scroll pababa",
+		scrollableContentA11y: "Nilalamang maaaring i-scroll",
 		resizePanels: "Baguhin ang laki ng mga panel",
 		resizePassagesAndItemsA11y:
 			"Baguhin ang laki ng mga panel ng akda at tanong",
@@ -416,8 +417,12 @@ const fil = {
 			description: "I-cross out ang mga pagpipilian sa sagot",
 			buttonA11y: "I-Cross Out, alisin ang mga pagpipilian sa sagot",
 			tooltip: "I-Cross Out",
+			maskingButtonA11y: "Takpan ang Sagot, takpan ang mga pagpipilian sa sagot",
+			maskingTooltip: "Takpan ang Sagot",
 			toggleA11y: "I-cross out ang {choice}",
 			eliminatedA11y: "(na-cross out)",
+			maskToggleA11y: "Takpan ang {choice}",
+			maskedA11y: "(natakpan)",
 			unlabeledChoice: "Pagpipiliang walang label",
 		},
 		highlighter: {
@@ -450,6 +455,9 @@ const fil = {
 			// quotes; clearedA11y ay may CLDR one/other, pareho ang teksto.
 			selectionAvailableA11y:
 				"Available ang toolbar ng anotasyon para sa “{text}”. Pindutin ang Shift+F10 para sa mga kagamitan sa anotasyon.",
+			keyboardSelectionOnA11y:
+				"Binuksan ang anotasyon gamit ang keyboard. Gamitin ang mga arrow key para gumalaw sa teksto, pindutin nang matagal ang Shift para pumili, at pindutin ang Tab para sa mga kagamitan sa anotasyon. Pindutin ang Escape para huminto.",
+			keyboardSelectionOffA11y: "Isinara ang anotasyon gamit ang keyboard",
 			highlightedYellowA11y: "Nai-highlight sa dilaw ang “{text}”",
 			highlightedPinkA11y: "Nai-highlight sa rosas ang “{text}”",
 			highlightedBlueA11y: "Nai-highlight sa asul ang “{text}”",
@@ -505,6 +513,9 @@ const fil = {
 				playA11y: "I-play ang pagbasa",
 				pauseA11y: "I-pause ang pagbasa",
 				resumeA11y: "Ipagpatuloy ang pagbasa",
+			},
+			spoken: {
+				answerBlank: "patlang",
 			},
 		},
 		signLanguage: {
@@ -650,6 +661,9 @@ const fil = {
 			inlineSpeedButtons: "Inline na mga button ng bilis",
 			resetToDefaults: "I-reset sa mga default",
 			mathHighlighting: "Pag-highlight ng matematika",
+			answerBlanks: "Mga patlang ng sagot",
+			answerBlanksSay: "Sabihin ang “patlang”",
+			answerBlanksPause: "Huminto lamang",
 			checkingAvailability: "Sinusuri ang availability…",
 			recheck: "Suriin muli",
 			voice: "Boses",

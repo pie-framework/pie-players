@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import { openDemoMenuIfCollapsed } from "../../../test-support/demo-menu";
 
 const DEMO_ID = "multiple-choice-radio-simple";
@@ -699,9 +699,8 @@ test.describe("item-player demo multiple-choice", () => {
 		// Scope the automated check to the rendered player surface so the baseline
 		// stays generic to pie-item-player and does not conflate demo-route chrome
 		// with delivery-item accessibility debt.
-		const axeResults = await new AxeBuilder({ page })
+		const axeResults = await axeBuilder(page, { disableRules: ["region"] })
 			.include("pie-item-player")
-			.disableRules(["region", ...mediaDisabledAxeRules()])
 			.analyze();
 		await checkMedia(page, "pie-item-player");
 		const seriousOrCritical = axeResults.violations.filter((violation) =>

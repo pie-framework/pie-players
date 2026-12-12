@@ -79,6 +79,7 @@ const ro = {
 		itemsRegionA11y: "Itemi",
 		sectionToolsA11y: "Instrumentele secțiunii",
 		scrollDownA11y: "Derulează în jos",
+		scrollableContentA11y: "Conținut derulabil",
 		resizePanels: "Redimensionează panourile",
 		resizePassagesAndItemsA11y: "Redimensionează panourile cu texte și itemi",
 		resizeMediaRegion: "Redimensionează zona media",
@@ -399,8 +400,12 @@ const ro = {
 			description: "Barează variantele de răspuns",
 			buttonA11y: "Barează, elimină variante de răspuns",
 			tooltip: "Barează",
+			maskingButtonA11y: "Acoperă răspunsurile, acoperă variante de răspuns",
+			maskingTooltip: "Acoperă răspunsurile",
 			toggleA11y: "Barează {choice}",
 			eliminatedA11y: "(eliminată)",
+			maskToggleA11y: "Acoperă {choice}",
+			maskedA11y: "(acoperită)",
 			unlabeledChoice: "Variantă fără etichetă",
 		},
 		highlighter: {
@@ -429,6 +434,9 @@ const ro = {
 			highlightGreenA11y: "Evidențiere verde",
 			selectionAvailableA11y:
 				"Bara de instrumente pentru adnotare este disponibilă pentru „{text}”. Apasă Shift+F10 pentru instrumentele de adnotare.",
+			keyboardSelectionOnA11y:
+				"Adnotarea cu tastatura a fost activată. Folosește tastele săgeți pentru a te deplasa prin text, ține apăsată tasta Shift pentru a selecta și apasă Tab pentru instrumentele de adnotare. Apasă Escape pentru a ieși.",
+			keyboardSelectionOffA11y: "Adnotarea cu tastatura a fost dezactivată",
 			highlightedYellowA11y: "„{text}” evidențiat cu galben",
 			highlightedPinkA11y: "„{text}” evidențiat cu roz",
 			highlightedBlueA11y: "„{text}” evidențiat cu albastru",
@@ -485,6 +493,9 @@ const ro = {
 				playA11y: "Pornește citirea",
 				pauseA11y: "Întrerupe citirea",
 				resumeA11y: "Reia citirea",
+			},
+			spoken: {
+				answerBlank: "spațiu liber",
 			},
 		},
 		signLanguage: {
@@ -622,6 +633,9 @@ const ro = {
 			inlineSpeedButtons: "Butoane de viteză inline",
 			resetToDefaults: "Resetează la valorile implicite",
 			mathHighlighting: "Evidențierea formulelor",
+			answerBlanks: "Spații pentru răspuns",
+			answerBlanksSay: "Spune „spațiu liber”",
+			answerBlanksPause: "Doar pauză",
 			checkingAvailability: "Se verifică disponibilitatea…",
 			recheck: "Verifică din nou",
 			voice: "Voce",

@@ -61,6 +61,11 @@ player.loaderOptions = {
 | `integrity` | `iife`, `esm` | unset | SRI metadata (`sha384-<base64>`) by absolute URL. `iife` sets it on the bundle's `<script>`, looking the bundle URL up as built and then without its `elements` query; `esm` writes it into the import map and onto each `package.json` fetch. Once it holds an entry, a URL it leaves out loads and reports `pie-bundle-integrity-unchecked` ([Bundle integrity](../security/readme.md#bundle-integrity)) |
 | `requireIntegrity` | `iife`, `esm` | `false` | `true` refuses every bundle, module and `package.json` that `integrity` leaves out, before requesting it |
 
+Each strategy reaches further origins than these options name, such as
+`unpkg.com` for the fonts of the `iife` strategy's MathJax 3, which no option
+redirects. The origins a page's Content-Security-Policy lists for each strategy
+are in [security](../security/readme.md#content-security-policy).
+
 ## Strategy details
 
 ### `strategy="iife"`

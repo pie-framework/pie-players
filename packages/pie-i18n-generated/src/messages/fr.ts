@@ -95,6 +95,7 @@ const fr = {
 		itemsRegionA11y: "Questions",
 		sectionToolsA11y: "Outils de la partie",
 		scrollDownA11y: "Défiler vers le bas",
+		scrollableContentA11y: "Contenu défilable",
 		resizePanels: "Redimensionner les panneaux",
 		resizePassagesAndItemsA11y:
 			"Redimensionner les panneaux des textes et des questions",
@@ -406,8 +407,12 @@ const fr = {
 			description: "Barrer les options de réponse",
 			buttonA11y: "Barrer, éliminer des options de réponse",
 			tooltip: "Barrer",
+			maskingButtonA11y: "Masquer les réponses, masquer des options de réponse",
+			maskingTooltip: "Masquer les réponses",
 			toggleA11y: "Barrer {choice}",
 			eliminatedA11y: "(barrée)",
+			maskToggleA11y: "Masquer {choice}",
+			maskedA11y: "(masquée)",
 			unlabeledChoice: "Option sans libellé",
 		},
 		highlighter: {
@@ -436,6 +441,9 @@ const fr = {
 			highlightGreenA11y: "Surlignage vert",
 			selectionAvailableA11y:
 				"Barre d'outils d'annotation disponible pour « {text} ». Appuyez sur Maj+F10 pour accéder aux outils d'annotation.",
+			keyboardSelectionOnA11y:
+				"Activation de l'annotation au clavier. Utilisez les flèches pour parcourir le texte, maintenez la touche Maj enfoncée pour sélectionner et appuyez sur Tab pour accéder aux outils d'annotation. Appuyez sur Échap pour arrêter.",
+			keyboardSelectionOffA11y: "Désactivation de l'annotation au clavier",
 			highlightedYellowA11y: "« {text} » surligné en jaune",
 			highlightedPinkA11y: "« {text} » surligné en rose",
 			highlightedBlueA11y: "« {text} » surligné en bleu",
@@ -492,6 +500,9 @@ const fr = {
 				playA11y: "Lire",
 				pauseA11y: "Mettre la lecture en pause",
 				resumeA11y: "Reprendre la lecture",
+			},
+			spoken: {
+				answerBlank: "espace vide",
 			},
 		},
 		signLanguage: {
@@ -635,6 +646,9 @@ const fr = {
 			inlineSpeedButtons: "Boutons de vitesse en ligne",
 			resetToDefaults: "Rétablir les valeurs par défaut",
 			mathHighlighting: "Surlignage des formules",
+			answerBlanks: "Espaces de réponse",
+			answerBlanksSay: "Dire « espace vide »",
+			answerBlanksPause: "Pause seulement",
 			checkingAvailability: "Vérification de la disponibilité…",
 			recheck: "Revérifier",
 			voice: "Voix",

@@ -14,6 +14,8 @@
   type AnswerEliminatorToolConfig
   CONTENT_ALTERNATE_REGISTRATIONS
   CONTENT_LEAD_SURFACE
+  type CalculatorChoice
+  type CalculatorMetadataOptions
   type CalculatorProviderDefinition
   type CalculatorRegistrationOptions
   DEFAULT_TOOL_MODULE_LOADERS
@@ -28,6 +30,7 @@
   annotationToolbarRegistration
   answerEliminatorToolRegistration
   audioTranscriptRegistration
+  calculatorResolverFromMetadata
   calculatorToolRegistration
   createCalculatorToolRegistration
   createDictionaryToolRegistration

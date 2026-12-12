@@ -148,14 +148,17 @@ bun run cli pie-packages:preloaded-player-build-package \
   --elementsFile configs/preloaded-player/<set>.json
 ```
 
-`pie-packages:preloaded-player-build-and-test-package` takes the same flags and
-`--generateTestProject`, which also generates a test project for the build:
+`--generateTestProject` also generates a browser test project for the build, in
+`~/Downloads/pie-tag-test-projects` unless `--outputDir` names another directory:
 
 ```bash
-bun run cli pie-packages:preloaded-player-build-and-test-package \
+bun run cli pie-packages:preloaded-player-build-package \
   --elementsFile configs/preloaded-player/<set>.json \
   --generateTestProject
 ```
+
+`pie-packages:preloaded-player-generate-test-project` generates one for a build
+that already exists, or for a published version.
 
 ## Tests
 

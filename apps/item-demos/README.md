@@ -56,8 +56,10 @@ Delivery and author views include an element version toolbar.
 - Base catalog defaults still come from each demo's `config.elements` map
 - `GET /api/packages` powers combobox version suggestions via npm registry lookup
 
-The server npm helper is imported from `@pie-players/demo-ui/server/npm-registry`
-and must remain server-only (route/load modules only, never Svelte/browser code).
+The combobox is demo-ui's `ElementVersionSelector`, which section-demos shares.
+The route re-exports `packageVersionsHandler` from
+`@pie-players/demo-ui/server/npm-registry`, which must remain server-only
+(route/load modules only, never Svelte/browser code).
 
 ## For Developers
 

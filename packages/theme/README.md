@@ -33,6 +33,23 @@ to `rgba(0, 0, 0, 0.3)`. It stays a dark translucent veil on dark palettes too,
 because a scrim that follows `--pie-text` or `--pie-black` lightens a dark page
 instead of receding it. Hosts override it the same way as `--pie-surface`.
 
+`--pie-shadow` is a registered, public `canonical-semantic` token for the colour
+of elevation shadows: menus, dropdowns, dialogs, floating panels and the lift on
+hover. Its scheme participation is `required`: both base themes and every
+built-in scheme set it to `#000000`, for the same reason as `--pie-scrim`. A
+component mixes it to its own strength, for example
+`color-mix(in srgb, var(--pie-shadow, #000) 20%, transparent)`, so a host sets the
+colour once for every shadow. Hosts override it the same way as `--pie-surface`.
+
+`--pie-highlight` is a registered, public `canonical-semantic` token for the
+fill behind marked text that keeps the page's own ink, such as select-text's
+predefined tokens in authoring. Its scheme participation is `required`: both
+base themes and every built-in scheme set it to
+`var(--pie-annotation-yellow-highlight)`, so it follows the yellow annotation
+fill, a host palette's own included. A host that sets it directly must keep
+`--pie-text` at 4.5:1 against it. Hosts override it the same way as
+`--pie-surface`.
+
 Contents:
 
 - Integration: [entrypoints and styles](#entrypoints-and-styles),
@@ -240,6 +257,19 @@ unregistration. Listener failures are isolated, and a reentrant mutation
 produces a later coherent snapshot without interrupting the current
 notification.
 
+A scheme control outside `<pie-theme>` sets the element's `scheme` property or
+attribute ([page-level color schemes](../../docs/theming/how-theming-works.md#page-level-color-schemes)).
+Two helpers find the element for it:
+
+- `resolvePieThemeHost(from?)` returns the nearest `<pie-theme>` ancestor of
+  `from`, searching across shadow roots, else `<pie-theme scope="document">`,
+  else the first `<pie-theme>` in the document, else `null`.
+- `applyPieColorScheme(id, { from?, persistenceKey? })` sets `scheme` on that
+  element, or `data-color-scheme` on the document element when there is none.
+  It also writes the id to `localStorage` under `persistenceKey`, by default
+  `pie-color-scheme`; nothing in this package reads it back, so a host that
+  restores the choice itself passes `persistenceKey: null`.
+
 ## Registered custom schemes
 
 Register consumer-defined schemes without modifying framework source:
@@ -417,8 +447,8 @@ that state under `forced-color-adjust: none`
 
 ## Font size scaling
 
-`font-sizes.css` carries four presets on `--pie-font-scale` — `normal` (1),
-`large` (1.25), `xlarge` (1.5), `xxlarge` (1.75). They are Learnosity's steps,
+`font-sizes.css` carries five presets on `--pie-font-scale` — `small` (0.75),
+`normal` (1), `large` (1.25), `xlarge` (1.5), `xxlarge` (1.75). They are Learnosity's steps,
 which K-12 accommodation profiles are already written against, so the numbers are
 a contract: changing one changes what `large` means for every learner assigned it.
 

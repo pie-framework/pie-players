@@ -96,6 +96,30 @@ export function isGlobalDebugEnabled(): boolean {
 }
 
 /**
+ * A player's `debug` attribute, read the one way every player reads it.
+ *
+ * `"false"` in any case, `"0"` and `""` turn logging off; any other value turns
+ * it on, `"off"` included. A player given a value writes it to
+ * `window.PIE_DEBUG`, the flag every logger on the page reads. Unset
+ * (`undefined` or `null`) leaves the flag alone and returns what it holds.
+ */
+export function applyDebugAttribute(value: unknown): boolean {
+	if (value === undefined || value === null) return isGlobalDebugEnabled();
+	const text = String(value);
+	const enabled = !(
+		text.toLowerCase() === "false" ||
+		text === "0" ||
+		text === ""
+	);
+	if (typeof window !== "undefined") {
+		try {
+			window.PIE_DEBUG = enabled;
+		} catch {}
+	}
+	return enabled;
+}
+
+/**
  * Read-aloud's debug flag: `PIE_TTS_DEBUG=1` in the environment, or
  * `globalThis.__PIE_TTS_DEBUG__ = true` in a page. Every read-aloud logger is
  * created with it, and reads it on each debug line.

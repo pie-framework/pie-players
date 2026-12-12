@@ -1,5 +1,46 @@
 # @pie-players/item-demos
 
+## 0.1.83-beta.14
+
+### Patch Changes
+
+- Updated dependencies [ce7fddc]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [3e13cfc]
+- Updated dependencies [6a6197e]
+- Updated dependencies [43397dd]
+- Updated dependencies [8f89743]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4b4386d]
+- Updated dependencies [ce54d76]
+- Updated dependencies [3081d90]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-theme@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/pie-i18n-generated@1.0.0-beta.14
+  - @pie-players/pie-item-player@1.0.0-beta.14
+  - @pie-players/pie-section-player-tools-instrumentation-debugger@1.0.0-beta.14
+  - @pie-players/demo-ui@0.1.3-beta.14
+
+## 0.1.83-beta.13
+
+### Patch Changes
+
+- Updated dependencies [effc992]
+- Updated dependencies [b11ff0d]
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [00c8606]
+- Updated dependencies [7a1a629]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-theme@1.0.0-beta.13
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+  - @pie-players/pie-item-player@1.0.0-beta.13
+  - @pie-players/pie-section-player-tools-instrumentation-debugger@1.0.0-beta.13
+  - @pie-players/demo-ui@0.1.3-beta.13
+  - @pie-players/pie-i18n-generated@1.0.0-beta.13
+
 ## 0.1.83-beta.12
 
 ### Patch Changes

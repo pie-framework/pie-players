@@ -9,7 +9,7 @@ import {
 	resolveMathSpeechFromChunks,
 	type SREMathSpeechOptions,
 } from "./math-speech.js";
-import { canonicalizeMathML } from "./mathml-sanitization.js";
+import { canonicalizeMathMLElement } from "./mathml-sanitization.js";
 
 /**
  * Elements that take their accessible name from their content. Browsers leave
@@ -157,7 +157,7 @@ export function observeMathControlNames(
 		const control = flatTreeClosest(container, CONTROLS);
 		if (!control || isNamedFromElsewhere(control, container)) return;
 		const math = flatQuerySelector(container, "math");
-		const mathml = math && canonicalizeMathML(math.outerHTML);
+		const mathml = canonicalizeMathMLElement(math);
 		if (!math || !mathml) return;
 		const language = resolveContentLanguage(container, {
 			contentLanguage: options.getContentLanguage?.(),

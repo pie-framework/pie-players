@@ -91,6 +91,15 @@ The provider reports SSML support only on the `pie` transport with `provider`
 SSML; everywhere else, the custom transport included, generated speech is plain
 text.
 
+A word-mode read reaches the provider as a speech plan (`speakSegments`). On the
+`custom` transport its segments share a request of up to 3000 characters, the
+first up to 500 spoken ones, with each structural pause sent as
+`<break time="…ms"/>` and `&` and `<` escaped; SchoolCity, whose wire format the
+transport speaks, wraps that text in its own SSML. Marks the server returns for
+the break tags are dropped. The `pie` transport sends each segment as written,
+since its servers apply rate and pitch to plain text only. Either way the next
+request is fetched while one plays.
+
 ### PIE mode request
 
 **Request:**

@@ -35,7 +35,7 @@
  * they stay visible to whoever owns that workflow; `--all` makes every package fatal.
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -148,7 +148,7 @@ if (isEntrypoint) {
 	}
 	const rootManifest = JSON.parse(readFileSync(rootManifestPath, "utf8"));
 	const slug = repositorySlug(rootManifest);
-	const packages = publishablePackages(ROOT, rootManifest, readdirSync);
+	const packages = publishablePackages(ROOT);
 	const ledger = readLedger(ROOT);
 
 	// Default to the release path rather than every package: this runs from release.yml and

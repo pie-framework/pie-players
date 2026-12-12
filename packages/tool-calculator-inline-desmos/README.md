@@ -86,6 +86,7 @@ second.
 
 | Token | Use | Fallback |
 | --- | --- | --- |
+| `--pie-tool-trigger-background` | Fill of this control, shared with every tool trigger | `--pie-button-background-color` |
 | `--pie-button-background-color` | Fill of this control | `--pie-button-bg`, then `--pie-white`, `#fff` |
 | `--pie-button-hover-background-color` | Hover fill of this control | `--pie-button-hover-bg`, then `--pie-secondary-background`, `#f5f5f5` |
 | `--pie-tool-trigger-active-background` | Open-state fill | `--pie-primary`; on hover `--pie-primary-dark` |

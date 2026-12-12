@@ -10,7 +10,10 @@ import type {
 	TimedMediaSectionProjection,
 	TimedMediaValidationError,
 } from "@pie-players/pie-players-shared/timed-media";
-import type { SessionCommitReason } from "@pie-players/pie-players-shared/pie";
+import type {
+	ItemSessionUpdateIntent,
+	SessionCommitReason,
+} from "@pie-players/pie-players-shared/pie";
 import type { SectionControllerSessionState } from "@pie-players/pie-players-shared/types";
 
 /**
@@ -109,7 +112,7 @@ export type SectionControllerItemSessionDataChangedEvent =
 		itemId: string;
 		canonicalItemId: string;
 		session: unknown;
-		intent?: string;
+		intent?: ItemSessionUpdateIntent;
 		/** The reported completion: the element's own when `elementId` is set. */
 		complete?: boolean;
 		component?: string;
@@ -145,6 +148,11 @@ export type SectionControllerItemSelectedEvent = SectionControllerEventBase & {
 	currentItemId: string;
 	itemIndex: number;
 	totalItems: number;
+	/**
+	 * The destination item's `title`, when it has one, for live-region
+	 * announcements and a host's focus handling.
+	 */
+	itemLabel?: string;
 	currentItemIndex: number;
 };
 
@@ -269,7 +277,8 @@ export type SectionControllerSectionMasteryChangedEvent =
  * Deliberately not emitted for media position. A `timeupdate` fires about four
  * times a second and moves nothing a layout renders — the media element draws its
  * own clock — so position is recorded in the session slice and reported here only
- * through the cue transitions it caused.
+ * through the cue transitions it caused. Emitting per tick would republish the
+ * composition four times a second for no visible change.
  */
 export type SectionControllerTimedMediaCueChangedEvent =
 	SectionControllerEventBase & {
@@ -293,9 +302,13 @@ export type SectionControllerTimedMediaCueChangedEvent =
 /**
  * Media audio is now running, so any other audio owner must yield.
  *
- * Emitted only where playback actually stood: a gate that re-paused on the same
- * `play` produced no audio. Carries no payload — that media audio started is the
- * whole fact, and cue state travels on `timed-media-cue-changed`.
+ * The section owns no audio but the port, and no policy over read-aloud, so this
+ * announces rather than decides: the toolkit holds both capabilities and
+ * arbitrates between them. Emitted only where playback actually stood: a gate
+ * that re-paused on the same `play` produced no audio, and silencing read-aloud
+ * for it would take an accommodation away for nothing. Carries no payload — that
+ * media audio started is the whole fact, and cue state travels on
+ * `timed-media-cue-changed`.
  */
 export type SectionControllerTimedMediaAudioStartedEvent =
 	SectionControllerEventBase & {

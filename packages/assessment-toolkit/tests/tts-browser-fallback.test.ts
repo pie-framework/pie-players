@@ -125,6 +125,7 @@ describe("browserFallbackConfig", () => {
 				pitch: 0.9,
 				volume: 0.7,
 				mathTokenHighlighting: false,
+				answerBlanks: "pause",
 				providerOptions: {
 					engine: "neural",
 					speechMarkTypes: ["word"],
@@ -140,6 +141,7 @@ describe("browserFallbackConfig", () => {
 			pitch: 0.9,
 			volume: 0.7,
 			mathTokenHighlighting: false,
+			answerBlanks: "pause",
 			providerOptions: {
 				highlightMode: "word",
 				locale: "en-US",

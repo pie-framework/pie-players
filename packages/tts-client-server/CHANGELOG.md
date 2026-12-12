@@ -1,5 +1,29 @@
 # @pie-players/tts-client-server
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 2700860: Server read-aloud on the custom transport sends a read's speech-plan segments in one request and plays them as one clip, each structural pause an SSML `<break>` and `&` and `<` escaped. It used to request and play every segment separately, so a read with many blocks waited a synthesis round trip between them, and where every word is its own block it played word by word. A read is split under the transport's 3000-character limit, with a first request of at most 500 spoken characters so playback starts as soon as before, and the next request is fetched while one plays. The pie transport keeps one request per segment, since its servers apply rate and pitch to plain text only, and now fetches the next segment while one plays. A provider that speaks the plan itself now has each word highlighted where it reports it: every word after the first used to land as far past its place as the previous word's offset. `TTSPlaybackStart` gains an optional `planRange`, the plan offsets a playback voices, which the toolkit highlights when that playback has no speech marks.
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [2700860]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/pie-tts@1.0.0-beta.14
+
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+  - @pie-players/pie-tts@1.0.0-beta.13
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
@@ -29,9 +53,9 @@
 - cdedeb8: Every package now ships a `LICENSE` file, the published bundles keep the `@license` notices of the libraries they inline (DOMPurify, lit, MathJax, speech-rule-engine, MathLive, Compute Engine, JSXGraph), and every package that inlines third-party code ships a `THIRD-PARTY-LICENSES.txt` beside its bundles with each inlined package's version and full licence text; builds used to strip the notices. `@pie-players/pie-calculator-cortex`'s licence file is now the MIT text plus the third-party notices.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 - Updated dependencies [e566569]
 - Updated dependencies [022bb44]
@@ -69,7 +93,7 @@
   pulled toward every browser bundle shipping the server TTS provider. The
   duplicated `SpeedRateBucket` type definition (it existed in both `pie-tts` and
   `tts-server-core`) converges on the contract's.
-  
+
   `tts-server-core` re-exports all of it, so its published surface is unchanged
   and a host importing the utilities from there keeps working;
   `tts-client-server` imports them from the contract now. The speech-marks test
@@ -233,12 +257,12 @@
 
 - 3f3eb08: The toolkit and TTS client READMEs name AfA PNP 3.0 as the profile baseline and call `speak` with an element, and the section runtime engine's comments say the kernel learns of the controller from `section-ready`.
 - c6b509c: Each section-player input has one tier: `nds-icons`, `locale` and `tool-config-strictness` are layout attributes only, and `assessmentId`, `onFrameworkError`, `onStageChange`, `onLoadingComplete` and tool config are `runtime` keys only, so a host that sets `assessment-id` or a callback property on a layout element moves it into `runtime`. The toolkit's `pnp-enforcement` attribute is gone; set `tools.pnpEnforcement`. Layout elements drop `selectComposition`, `selectNavigation`, `selectReadiness` and the readiness-phase types; read `getSnapshot()` and listen for `pie-stage-change`. The section player's entries are the root, `./browser`, the splitpane component subpath, `./contracts/runtime-host-contract`, `./contracts/host-hooks`, `./policies` and `./item-section`; a host importing another component subpath imports the root. The layout-contract constants, `SECTION_PLAYER_PUBLIC_EVENTS`, `isPreloadEnabled` and `isTelemetryEnabled` are removed; read `resolveSectionPlayerPolicies(policies)`. The toolkit's `./runtime/engine` no longer exports `createReadinessDetail`, `resolveOnFrameworkError`, `DEFAULT_ASSESSMENT_ID` or `EffectiveRuntime`.
-  
+
   `ToolkitCoordinatorApi` drops `getServiceBundle`, `getInitStatus`, `isToolEnabled`, `registerToolContextResolver` and `setToolContextResolvers`, and the toolkit element drops `getServiceBundle()`; read the coordinator's service properties, `isReady()` and `getToolConfig()`, and pass resolvers as `runtime.toolContextResolvers`. A host-supplied coordinator must implement `onReadyChange`. `ToolkitInitStatus` and `ToolkitServiceBundle` are removed. `createEmptyPersonalNeedsProfile` moves to `@pie-players/pie-default-tool-loaders`, which drops `registerPackagedTools`, `registerDefaultToolModuleLoaders`, `PACKAGED_TOOL_ORDER`, `PACKAGED_TOOL_PLACEMENT`, `UNIVERSAL_SUPPORTS_PRESET` and the re-exported `ToolModuleLoader`. The policy source-tag types, `ToolPolicyEntry.sources` and `ToolPolicyDiagnostic.source` are removed; a decision's `rule` and a diagnostic's `details` carry attribution, and `"tts"` is no longer special-cased as a tool id. A profile's `prohibitedSupports` now outranks item and district requirements, so PNP precedence is one order: district block, `false` override, item restriction, prohibition, `true` override, item requirement, district requirement, profile support. `stimulusRefs` is removed from the shared types, and `toolConfigs` and `toolParameters` are object-valued records. `@pie-players/pie-tool-calculator-shared` drops its root entry; import `/calculator-element`. The PNP debugger and TTS settings panels dispatch `close` from the host element, without bubbling.
-  
+
   Text-to-speech names a server provider one way: `backend: "server"` with `serverProvider: "polly" | "google" | "custom"`, so a host setting `backend: "polly"` or `"google"` moves the name to `serverProvider`, and a string `provider` is rejected. Keys nested under `settings` are no longer read; move them, `mathSpeech` included, to the top level. `TextToSpeechToolProviderConfig` is closed and exported in place of `ToolConfig` and `TTSToolConfig`. `TTSFeature` and `ITTSProvider.supportsFeature` are removed; a custom provider deletes the method. `DEFAULT_TTS_SPEED_OPTIONS`, `normalizeTTSSpeedOptions`, `resolveRuntimeProvider`, `resolveTTSBackend`, `resolveTransportMode` and `BrowserVoiceTraits` leave `./tools/registration`. `TtsServiceApi.onStateChange(callback)` returns its unsubscribe function and `offStateChange` is removed, and `bindTtsAudioHandoff` drops `listenerId`. A custom highlight coordinator implements `highlightTTSWordElement` and `highlightTTSSentenceElements`; `clearAll` leaves the interface. `TTSService.initialize` rejects when its provider fails to start, and the coordinator owns the browser fallback, reported as `pie-tool-init-fallback`. `<pie-tool-tts-inline>` defaults `layoutMode` to `left-aligned`, and reads `--pie-button-border` and `--pie-button-hover-bg` in place of `--pie-button-border-color` and `--pie-button-hover-background-color`. The annotation toolbar offers read-aloud only when a toolbar hosts `textToSpeech`. `--pie-background-light` leaves the theme token registry, the assessment player's navigation reads `--pie-background` in its place, and the dictionary and picture-dictionary panels read `--pie-secondary-background`. `PieThemeTokenScope` drops `"unsupported"` and `PieThemeTokenStatus` drops `"intentional-gap"`, which no entry uses.
 - cf199c9: Read-aloud has one entry: `ttsService.speak(target, options)` reads a DOM range or element, with spoken cards, math speech and `data-tts-suppress` applied the same way on every path. `speak(text)` and `speakRange` are removed; a caller passes the element or range it read. `TTSService.dispose()` is added, and the coordinator's dispose calls it.
-  
+
   A new speak stops a recorded clip still playing, a pause between two parts of a read holds the next part, and a superseded server read no longer logs an error. The server provider sends the language a read names, except that a host's `lang_id` wins on the custom transport, and text over a provider's `maxTextLength` is read in pieces. A toolbar read names a language only when the toolbar's `language` or the host's `content-language` does, and `ToolbarContext.language` is otherwise absent. Two toolkits on one page share the page's highlights, and a theme change keeps the read-aloud colors adapted to the content.
 - d9f56e8: The toolkit root exports 185 names instead of 326: the names only tool packages use moved to `./tools/registration`, and the names nothing imports are removed, among them the backend activity-session adapters, the item loader and the session-storage helpers. The TypeScript examples in the READMEs match the current API.
 - fbd4570: `TTSService.speak` resolves a read's language once for every entry point, a pinned `lang_id` stands in as the content language where markup and the tool name none, and a read without a language restores the host's locales. The Polly and Google servers pick a voice for the request's `language` when none is named, and the toolkit no longer names a default voice for them. A seek while paused moves the cursor and stays paused. The TTS settings panel's applies replace the previous backend's fields, and its browser preview reads through a `TTSService` of its own, so the panel now depends on `speech-rule-engine`. A browser fallback no longer destroys a registry-owned provider, server audio reports start on `playing`, and a superseded audio element's error is ignored.
@@ -287,7 +311,7 @@
   were dropped. Under `includeAuthOnAssetFetch` the audio fetch carries the
   synthesis request's `Authorization` header, as the speech-mark fetch does; it
   read only `authToken` before.
-  
+
   For a server backend, the tool's registered config and the authFetcher's result
   now win over the config passed to `ensureTTSReady(config)`, and a `voice` or
   `pitch` the registration leaves unset clears the argument's. A host that changes
@@ -381,7 +405,7 @@
 
 - d4d0c39: Keep server-TTS word highlighting on the spoken word, and stop printing item
   content to the console.
-  
+
   `startWordHighlighting`'s 50ms interval fired at most one boundary per tick: it
   scanned for the first timing past the cursor whose time had arrived, called
   `onWordBoundary`, and broke. Highlighting was therefore capped at 20 words per
@@ -393,7 +417,7 @@
   until it reached a word to fire, and `resume()` restarted the scan with no
   cursor at all, replaying the passage from its first word at 20 words per second
   until it caught up to where playback actually was.
-  
+
   A tick now resolves straight to the last timing whose time has arrived and
   reports that one word. Words a tick crossed over are skipped rather than fired
   in order: the callback names the word being spoken and its consumer repaints a
@@ -403,7 +427,7 @@
   instead of the length of the passage, and a backward jump in `currentTime` — a
   seek, or a replay on the same element — discards the cursor so an earlier word
   is reported again.
-  
+
   The interval stays at 50ms, now as a stated choice. 50ms is below the perceptual
   threshold for word-level sync at a fifth of the wake-ups a 60Hz
   `requestAnimationFrame` loop would spend on the same job, and `timeupdate` fires
@@ -412,7 +436,7 @@
   browsers clamp it to roughly 1s where they suspend rAF outright, and because a
   tick resolves to the word that is current, one clamped tick resyncs the
   highlight.
-  
+
   Ten raw `console.*` calls in the file now route through the shared
   `createPieLogger` / `isGlobalDebugEnabled` gate. Five of them put content into
   the console above debug level. Two carried item text directly: one printed the
@@ -422,13 +446,13 @@
   120-character preview of the text under synthesis, the parsed error body, and 500
   characters of a non-JSON error body, and a provider's error body can echo the
   SSML it rejected.
-  
+
   The diagnostics that remain carry status, URL, backend, payload lengths, word
   indices, character offsets, and the error message that is thrown to the caller
   regardless. Content appears only when `window.PIE_DEBUG` is set, and no spoken
   text is logged at any level. Warnings and errors keep their level and lose their
   inline `[ServerTTSProvider]` prefix, which the logger namespace now supplies.
-  
+
   `@pie-players/tts-client-server` gains a dependency on
   `@pie-players/pie-players-shared` for that logger. The provider is reachable
   only through `@pie-players/pie-assessment-toolkit`, which already depends on it,
@@ -464,7 +488,7 @@
   problems than the first sweep caught, concentrated in the TTS provider stack and
   the debugger-tool family. No public surface changes; behaviour fixes are called
   out explicitly.
-  
+
   **TTS rate and pitch.** Polly and Google both advertised `supportsRate` /
   `supportsPitch` while never reading `request.rate` / `request.pitch` — a caller
   asking for a different speech rate got normal-speed audio with no error.
@@ -472,13 +496,13 @@
   in an SSML `<prosody>` envelope on both providers; already-SSML input is left
   alone. `pitch` follows this repo's existing 0-2 multiplier convention (the TTS
   settings UI's `normalizePitch`), converted to SSML's relative percentage form.
-  
+
   **SchoolCity speech-mark timing.** `tts-client-server`'s custom-transport parser
   reimplemented SchoolCity's JSONL wire format from scratch, with none of the
   offset/time-unit corrections `SchoolCityServerProvider` applies — reproducing the
   mistiming bug that correction was built to fix. `normalizeSpeechMarks` moves to
   `tts-server-core` so both share one implementation.
-  
+
   **TTS error-mapping granularity.** Polly collapsed every AWS SDK error to
   `PROVIDER_ERROR`; SchoolCity did the same for every HTTP failure. Both now map
   to `TEXT_TOO_LONG` / `INVALID_REQUEST` / `RATE_LIMIT_EXCEEDED` /
@@ -487,13 +511,13 @@
   these four `TTSErrorCode` members onto HTTP responses, so Polly's
   `TextLengthExceededException` reaching `TEXT_TOO_LONG` is newly correct handling
   on a path that previously always fell through to a generic error.
-  
+
   **Rate-to-speedRate bucketing.** `SchoolCityServerProvider` and
   `ServerTTSProvider` each bucketed a numeric rate into `slow`/`medium`/`fast`
   with different thresholds, disagreeing for rate 1.1-1.49.
   `resolveSpeedRateBucket` in `tts-server-core` is now the one implementation,
   on the server's deliberate 0.95-1.5 tolerance band.
-  
+
   **Shadow-DOM-blind theme lookup.** `tool-color-scheme`'s host lookup called
   `closest('pie-theme')` from inside its own open shadow root, which
   `Element.closest()` can never cross — on any page with more than one
@@ -503,7 +527,7 @@
   canonical "resolve host, set scheme, persist" sequence, replacing both
   `tool-color-scheme`'s own copy and `apps/section-demos`' independently-drifted
   version.
-  
+
   **Debugger-panel subscription lifecycle.** `EventPanel` and `SectionSessionPanel`
   each reimplemented the same subscribe/detach/resubscribe scaffolding;
   `SectionSessionPanel`'s read and wrote reactive state directly inside a tracked
@@ -514,12 +538,12 @@
   `persistence-scope` / `persistence-panel-id` through for `PnpPanel` and
   `SectionSessionPanel`, which had neither despite `SharedFloatingPanel` supporting
   layout persistence and two sibling debuggers already exposing it.
-  
+
   **Pointer-drag tracking.** `tool-line-reader` and `tool-text-to-speech` each
   hand-rolled identical pointer-capture drag-position tracking.
   `createPointerDragController` in `players-shared/ui` covers the shared position
   math; `tool-line-reader`'s separate resize handling stays where it is.
-  
+
   **Custom-element registration.** `pie-print` bypassed its own package's guarded
   registry and called Lit's `@customElement` decorator directly, which throws an
   uncaught `NotSupportedError` on double-bundling where every other player
@@ -529,7 +553,7 @@
   one implementation, which incidentally fixes a latent bug where an
   already-registered tag not tracked locally hit a doomed wrapped-subclass retry
   instead of short-circuiting.
-  
+
   **Everything else.** `coerceBooleanLike` had three different, disagreeing
   implementations across `section-player` and `assessment-player` for the same
   attribute-coercion job; unified in `players-shared`. `sanitize-item-markup` and
@@ -720,7 +744,6 @@
   The generated (no authored `accessibilityCatalogs`) math speech path can now
   emit Speech Rule Engine SSML to providers that voice it, while keeping the same
   confidence-gated highlighting and plain-text behavior everywhere else.
-
   - `@pie-players/pie-tts`: `TTSProviderCapabilities` gains an optional
     `supportsSSML` flag. It is optional and defaults to `false`, so existing
     provider implementations are unaffected.

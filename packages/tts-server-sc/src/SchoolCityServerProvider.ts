@@ -9,7 +9,8 @@
  * @module @pie-players/tts-server-sc
  */
 
-import { SignJWT } from "jose";
+import { createHmac } from "node:crypto";
+
 import { getDomain } from "tldts";
 
 import {
@@ -124,6 +125,10 @@ const DEFAULT_SPEED_RATE: SpeedRateBucket = "medium";
 const DEFAULT_CACHE = true;
 const DEFAULT_REQUEST_TIMEOUT_MS = 15000;
 const DEFAULT_MAX_ASSET_REDIRECTS = 2;
+const BEARER_TOKEN_LIFETIME_SECONDS = 5 * 60;
+
+const toBase64Url = (value: string): string =>
+	Buffer.from(value, "utf8").toString("base64url");
 
 interface ResolvedAssetPolicy {
 	/** Explicit origin allow-list (empty when host did not configure one). */
@@ -450,14 +455,21 @@ export class SchoolCityServerProvider extends BaseTTSProvider {
 		this.initialized = true;
 	}
 
+	/** An HS256 JWT (RFC 7519) carrying the issuer, valid for five minutes. */
 	private async toBearerToken(): Promise<string> {
-		const secret = new TextEncoder().encode(this.apiKey);
-		return new SignJWT({})
-			.setProtectedHeader({ alg: "HS256" })
-			.setIssuer(this.issuer)
-			.setIssuedAt()
-			.setExpirationTime("5m")
-			.sign(secret);
+		const issuedAt = Math.floor(Date.now() / 1000);
+		const header = toBase64Url(JSON.stringify({ alg: "HS256" }));
+		const payload = toBase64Url(
+			JSON.stringify({
+				iss: this.issuer,
+				iat: issuedAt,
+				exp: issuedAt + BEARER_TOKEN_LIFETIME_SECONDS,
+			}),
+		);
+		const signature = createHmac("sha256", this.apiKey)
+			.update(`${header}.${payload}`)
+			.digest("base64url");
+		return `${header}.${payload}.${signature}`;
 	}
 
 	private buildSchoolCityRequest(

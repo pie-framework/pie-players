@@ -1,18 +1,19 @@
 <!--
-  Resize handle between the item player's passage and its item.
+  Resize handle between the item player's passage and its item. `value` is the
+  passage's share of the player width, and the passage is the pane before the
+  divider.
 
-  The shape of the section player's `SectionCardSplitDivider`: pointer drag with
-  container-relative math, keyboard operation, `role="separator"`, Escape
-  restoring the width a drag started from, and a 24px pointer target. `value` is
-  the passage's share of the player width.
+  The drag, keyboard and Escape behaviour are `useSplitDivider`'s, shared with
+  the section player's dividers. The markup and styles are this player's, with
+  a 24px pointer target around the visible handle.
 -->
 <script lang="ts">
 	import {
+		PASSAGE_SPLIT_KEYBOARD_STEP,
 		PASSAGE_SPLIT_MAX_PERCENT,
 		PASSAGE_SPLIT_MIN_PERCENT,
-		passageSplitPercentFromDrag,
-		passageSplitPercentFromKey,
 	} from "./passage-split-layout.js";
+	import { useSplitDivider } from "./split-divider/index.js";
 
 	let {
 		value,
@@ -31,85 +32,21 @@
 		onresize: (value: number) => void;
 	} = $props();
 
-	let dragging = $state(false);
-	let startX = 0;
-	let startValue = 0;
-	let startWidth = 0;
-	let rtl = false;
-
-	function isRtl(): boolean {
-		return (
-			!!container && getComputedStyle(container).direction === "rtl"
-		);
-	}
-
-	function beginDrag(event: PointerEvent) {
-		if (event.button !== 0 && event.pointerType === "mouse") return;
-		event.preventDefault();
-		dragging = true;
-		startX = event.clientX;
-		startValue = value;
-		startWidth = container?.getBoundingClientRect().width ?? 0;
-		rtl = isRtl();
-		(event.currentTarget as HTMLElement)?.setPointerCapture?.(event.pointerId);
-	}
-
-	function onPointerMove(event: PointerEvent) {
-		if (!dragging) return;
-		onresize(
-			passageSplitPercentFromDrag({
-				startPercent: startValue,
-				deltaX: event.clientX - startX,
-				containerWidthPx: startWidth,
-				rtl,
-			}),
-		);
-	}
-
-	function endDrag() {
-		dragging = false;
-	}
-
-	function cancelDrag() {
-		if (!dragging) return;
-		dragging = false;
-		onresize(startValue);
-	}
-
-	function onKeyDown(event: KeyboardEvent) {
-		if (event.key === "Escape") {
-			if (!dragging) return;
-			event.preventDefault();
-			cancelDrag();
-			return;
-		}
-		const next = passageSplitPercentFromKey({
-			key: event.key,
-			percent: value,
-			rtl: isRtl(),
-		});
-		if (next === undefined) return;
-		event.preventDefault();
-		onresize(next);
-	}
-
-	$effect(() => {
-		if (!dragging || typeof window === "undefined") return;
-		window.addEventListener("pointermove", onPointerMove);
-		window.addEventListener("pointerup", endDrag);
-		window.addEventListener("pointercancel", cancelDrag);
-		return () => {
-			window.removeEventListener("pointermove", onPointerMove);
-			window.removeEventListener("pointerup", endDrag);
-			window.removeEventListener("pointercancel", cancelDrag);
-		};
+	const divider = useSplitDivider({
+		value: () => value,
+		min: () => PASSAGE_SPLIT_MIN_PERCENT,
+		max: () => PASSAGE_SPLIT_MAX_PERCENT,
+		step: () => PASSAGE_SPLIT_KEYBOARD_STEP,
+		container: () => container,
+		pane: "start",
+		onresize: (next) => onresize(next),
 	});
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-	class={`pie-item-player-split-divider ${dragging ? "pie-item-player-split-divider--dragging" : ""}`}
+	class={`pie-item-player-split-divider ${divider.dragging ? "pie-item-player-split-divider--dragging" : ""}`}
 	role="separator"
 	aria-orientation="vertical"
 	aria-label={ariaLabel}
@@ -119,8 +56,8 @@
 	aria-valuenow={Math.round(value)}
 	aria-valuetext={ariaValueText}
 	tabindex="0"
-	onpointerdown={beginDrag}
-	onkeydown={onKeyDown}
+	onpointerdown={divider.pointerdown}
+	onkeydown={divider.keydown}
 >
 	<span class="pie-item-player-split-divider-handle"></span>
 </div>

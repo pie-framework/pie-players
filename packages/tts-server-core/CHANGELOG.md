@@ -1,5 +1,18 @@
 # @pie-players/tts-server-core
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- Updated dependencies [2700860]
+  - @pie-players/pie-tts@1.0.0-beta.14
+
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- @pie-players/pie-tts@1.0.0-beta.13
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
@@ -20,9 +33,9 @@
 - cdedeb8: Every package now ships a `LICENSE` file, the published bundles keep the `@license` notices of the libraries they inline (DOMPurify, lit, MathJax, speech-rule-engine, MathLive, Compute Engine, JSXGraph), and every package that inlines third-party code ships a `THIRD-PARTY-LICENSES.txt` beside its bundles with each inlined package's version and full licence text; builds used to strip the notices. `@pie-players/pie-calculator-cortex`'s licence file is now the MIT text plus the third-party notices.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 - Updated dependencies [cdedeb8]
 - Updated dependencies [cdedeb8]
@@ -48,7 +61,7 @@
   pulled toward every browser bundle shipping the server TTS provider. The
   duplicated `SpeedRateBucket` type definition (it existed in both `pie-tts` and
   `tts-server-core`) converges on the contract's.
-  
+
   `tts-server-core` re-exports all of it, so its published surface is unchanged
   and a host importing the utilities from there keeps working;
   `tts-client-server` imports them from the contract now. The speech-marks test
@@ -150,9 +163,9 @@ No changes in this release.
 
 - 40c24ac: Make `MemoryCache` the LRU its documentation has always claimed, and state
   plainly that it is a development and testing cache.
-  
+
   `get` returned an entry without touching its position in the backing `Map` and
-  `set` evicted `cache.keys().next().value`, so eviction took the oldest *insertion*
+  `set` evicted `cache.keys().next().value`, so eviction took the oldest _insertion_
   while the class doc said "Simple LRU cache" and the comment in `set` said "simple
   LRU". With a working set larger than `maxSize` that inverted the intent: the
   passage a learner replays most is also the oldest insertion, so it was the first
@@ -160,7 +173,7 @@ No changes in this release.
   latency per repeat, against a cache reporting a hit rate that looked fine because
   the hits it did serve were counted. A `get` hit now re-inserts its key, which
   moves it to the end of the iteration order, and eviction takes the front.
-  
+
   Two smaller things went with it. Eviction is a loop rather than a single delete,
   so a cache that is over capacity converges instead of staying over by the same
   margin for every subsequent insertion. And eviction now drops every expired entry
@@ -169,7 +182,7 @@ No changes in this release.
   still driven by traffic — a `get`, a `has`, or an insertion at capacity — because a
   background sweep in a library keeps a host's process alive, and the bound that
   matters is `maxSize`, which held before and holds now.
-  
+
   Nothing about the key format, the TTL default, the `ITTSCache` shape or the stats
   changes, so a host swapping in its own cache is unaffected. The class doc and the
   package README now say the part that was implied: `MemoryCache` holds audio
@@ -178,7 +191,7 @@ No changes in this release.
   host implements `ITTSCache` over shared storage, and both now point at the Redis
   shape sketched in
   `packages/tts-server-polly/examples/sveltekit/synthesize-server.ts`.
-  
+
   Found in a project-wide performance and security review on 2026-08-30.
 
 ## 0.3.69
@@ -189,7 +202,7 @@ No changes in this release.
 
 - 27284f8: Collapse six implementations that existed twice or more, with no public surface
   changes.
-  
+
   **Media fragment enforcement.** `applyMediaFragment` writes a `#t=start,end` URI
   that browsers honour at neither bound reliably, so each consumer enforced the
   range itself — the signing region and recorded read-aloud audio holding two copies
@@ -199,40 +212,40 @@ No changes in this release.
   `playRecordedAudio` treats it as the clip finishing so the chunk sequence advances.
   The end bound is now watched on `timeupdate` as well as by poll, so it is checked
   at least as tightly as before in both consumers.
-  
+
   **Tag-name helpers.** `print-player/src/tag-names.ts` was a copy of
   `players-shared/src/pie/tag-names.ts`, itself the exported owner, down to
-  `toPrintHashedTag` — which exists in the owner *for print* and has no other caller.
+  `toPrintHashedTag` — which exists in the owner _for print_ and has no other caller.
   Both copies carried their own test file. Print now imports from
   `@pie-players/pie-players-shared/pie/tag-names`.
-  
+
   **Backend config cloning.** The assessment player carried an 85-line field-aware
   `BackendConfig` cloner duplicating the section player's, for a type the item player
   owns; a newly nested field would have been cloned by one copy and shared by
   reference in the other. It only ever needed a plain deep clone, and `cloneDeep`
   already existed at `@pie-players/pie-players-shared/object`. The section player's
   field-aware helpers stay: its merge logic consumes the pieces individually.
-  
+
   **Overwide content wrappers.** The image and table wrappers shared an identical
   `isInsidePieCustomElement` and near-identical wrap-and-parse bodies. Both now call
   one engine in `security/wrap-overwide.ts`, declaring only what differs — selector,
   wrapper tag and class, markup probe, and the accessible name, which is the real
   divergence between an `alt` and a `<caption>`.
-  
+
   **Context text extraction.** `extractTextContent` ran three byte-identical
   traversals, one per level, each redeclaring `stripHtml`, the models normalization
   and the model walk. The traversal is now shared and each level declares only which
   fields it reads, so a new place text can hide is added once. Verified
   output-identical against the previous implementation across fifteen context shapes,
   including record-form `models` and every missing-config path.
-  
+
   **Toolbar rendering.** Seven packaged capabilities inlined the same
   `renderToolbar` body, varying only in overlay surface, window geometry and whether
   the coordinator is re-handed on sync. That is why one rule — the shell title
   tracking the interface locale — landed in three different spellings across three
   files. They now call `renderOverlayToolbar`, which derives the catalog keys from
   `toolId` as all seven already did.
-  
+
   **Section-player shells.** The three layout shells plus the kernel host shell each
   carried the same clamp bounds, `resolveConfiguredPx`, host-element walk,
   narrow-breakpoint clamp, content-max-width pair and `matchMedia` watch. All of that
@@ -241,7 +254,7 @@ No changes in this release.
   map inside `<svelte:options customElement>` must be a statically analyzable object
   literal, and a component's `export function` declarations are what become
   custom-element methods.
-  
+
   **SSML detection.** Polly sniffed for SSML twice with the same seven tags inline,
   and Google kept a private copy of the standard set. `BaseTTSProvider.detectSSML`
   now owns the standard elements and takes a provider's own vocabulary as an
@@ -249,7 +262,7 @@ No changes in this release.
   `<aws-*>` mean nothing to Google, and Google's list was missing none of the
   standard tags but Polly's was missing `<say-as>` and `<mark>` — so Polly now
   recognises two standard elements it previously treated as plain text.
-  
+
   Covered by the existing suites plus the reflow, tabbed-layout and
   vertical-passage-layout Playwright specs, which exercise the shared narrow-layout
   watch at 320px and across stacked-collapse strategy switches.
@@ -257,7 +270,7 @@ No changes in this release.
   problems than the first sweep caught, concentrated in the TTS provider stack and
   the debugger-tool family. No public surface changes; behaviour fixes are called
   out explicitly.
-  
+
   **TTS rate and pitch.** Polly and Google both advertised `supportsRate` /
   `supportsPitch` while never reading `request.rate` / `request.pitch` — a caller
   asking for a different speech rate got normal-speed audio with no error.
@@ -265,13 +278,13 @@ No changes in this release.
   in an SSML `<prosody>` envelope on both providers; already-SSML input is left
   alone. `pitch` follows this repo's existing 0-2 multiplier convention (the TTS
   settings UI's `normalizePitch`), converted to SSML's relative percentage form.
-  
+
   **SchoolCity speech-mark timing.** `tts-client-server`'s custom-transport parser
   reimplemented SchoolCity's JSONL wire format from scratch, with none of the
   offset/time-unit corrections `SchoolCityServerProvider` applies — reproducing the
   mistiming bug that correction was built to fix. `normalizeSpeechMarks` moves to
   `tts-server-core` so both share one implementation.
-  
+
   **TTS error-mapping granularity.** Polly collapsed every AWS SDK error to
   `PROVIDER_ERROR`; SchoolCity did the same for every HTTP failure. Both now map
   to `TEXT_TOO_LONG` / `INVALID_REQUEST` / `RATE_LIMIT_EXCEEDED` /
@@ -280,13 +293,13 @@ No changes in this release.
   these four `TTSErrorCode` members onto HTTP responses, so Polly's
   `TextLengthExceededException` reaching `TEXT_TOO_LONG` is newly correct handling
   on a path that previously always fell through to a generic error.
-  
+
   **Rate-to-speedRate bucketing.** `SchoolCityServerProvider` and
   `ServerTTSProvider` each bucketed a numeric rate into `slow`/`medium`/`fast`
   with different thresholds, disagreeing for rate 1.1-1.49.
   `resolveSpeedRateBucket` in `tts-server-core` is now the one implementation,
   on the server's deliberate 0.95-1.5 tolerance band.
-  
+
   **Shadow-DOM-blind theme lookup.** `tool-color-scheme`'s host lookup called
   `closest('pie-theme')` from inside its own open shadow root, which
   `Element.closest()` can never cross — on any page with more than one
@@ -296,7 +309,7 @@ No changes in this release.
   canonical "resolve host, set scheme, persist" sequence, replacing both
   `tool-color-scheme`'s own copy and `apps/section-demos`' independently-drifted
   version.
-  
+
   **Debugger-panel subscription lifecycle.** `EventPanel` and `SectionSessionPanel`
   each reimplemented the same subscribe/detach/resubscribe scaffolding;
   `SectionSessionPanel`'s read and wrote reactive state directly inside a tracked
@@ -307,12 +320,12 @@ No changes in this release.
   `persistence-scope` / `persistence-panel-id` through for `PnpPanel` and
   `SectionSessionPanel`, which had neither despite `SharedFloatingPanel` supporting
   layout persistence and two sibling debuggers already exposing it.
-  
+
   **Pointer-drag tracking.** `tool-line-reader` and `tool-text-to-speech` each
   hand-rolled identical pointer-capture drag-position tracking.
   `createPointerDragController` in `players-shared/ui` covers the shared position
   math; `tool-line-reader`'s separate resize handling stays where it is.
-  
+
   **Custom-element registration.** `pie-print` bypassed its own package's guarded
   registry and called Lit's `@customElement` decorator directly, which throws an
   uncaught `NotSupportedError` on double-bundling where every other player
@@ -322,7 +335,7 @@ No changes in this release.
   one implementation, which incidentally fixes a latent bug where an
   already-registered tag not tracked locally hit a doomed wrapped-subclass retry
   instead of short-circuiting.
-  
+
   **Everything else.** `coerceBooleanLike` had three different, disagreeing
   implementations across `section-player` and `assessment-player` for the same
   attribute-coercion job; unified in `players-shared`. `sanitize-item-markup` and

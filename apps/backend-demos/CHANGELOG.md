@@ -1,5 +1,39 @@
 # @pie-players/backend-demos
 
+## 0.1.34-beta.14
+
+### Patch Changes
+
+- Updated dependencies [7a7479c]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [3e13cfc]
+- Updated dependencies [43397dd]
+- Updated dependencies [1b772be]
+- Updated dependencies [43c71db]
+- Updated dependencies [8f89743]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4b4386d]
+- Updated dependencies [3081d90]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-section-player@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/pie-item-player@1.0.0-beta.14
+  - @pie-players/demo-ui@0.1.3-beta.14
+
+## 0.1.34-beta.13
+
+### Patch Changes
+
+- Updated dependencies [2f7b7d2]
+- Updated dependencies [c926cc3]
+- Updated dependencies [d396c35]
+- Updated dependencies [54059e5]
+  - @pie-players/pie-players-shared@1.0.0-beta.13
+  - @pie-players/pie-section-player@1.0.0-beta.13
+  - @pie-players/pie-item-player@1.0.0-beta.13
+  - @pie-players/demo-ui@0.1.3-beta.13
+
 ## 0.1.34-beta.12
 
 ### Patch Changes

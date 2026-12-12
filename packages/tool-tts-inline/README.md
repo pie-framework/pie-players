@@ -79,8 +79,12 @@ passageHeader.append(ttsButton);
 - `layout-mode` - Panel placement (default: `'left-aligned'`). `'reserved-row'`
   and `'expanding-row'` drop the panel below the trigger; in the packaged toolbar
   the first keeps the controls row reserved and the second expands it while the
-  panel is open. `'floating-overlay'` and `'left-aligned'` open the panel as an
-  overlay to the left of the trigger.
+  panel is open. `'floating-overlay'` hangs the panel from the trigger's middle,
+  extending to its left. `'left-aligned'` opens it beside the trigger, toward the
+  inline start: of the toolbar's direction when other tools in the same toolbar
+  share the trigger's row, otherwise of the overlay boundary's (the card's). That
+  is the trigger's left, or its right under right-to-left. A packaged toolbar in a column on the trailing side
+  (`right`) opens every mode as `left-aligned`.
 - `base-rate` - Multiplies every speed option, so a learner's normal speed
   can differ from the provider's (default: `1`). A value that is not a
   positive number means `1`.
@@ -206,23 +210,25 @@ The component uses scoped styles and doesn't require external CSS. Styling uses 
 - **Speed state**: Active speed button receives distinct token-driven styling
 - **Disabled**: Reduced opacity, no pointer
 
-Hosts that need to theme the trigger's active/open state should prefer these
-component-scoped variables instead of overriding broad semantic tokens such as
-`--pie-primary`:
+Hosts that need to theme the trigger should prefer these component-scoped
+variables instead of overriding broad semantic tokens such as `--pie-primary`:
 
 ```css
+--pie-tool-trigger-background: Trigger background at rest
 --pie-tool-trigger-active-background: Active/open trigger background
 --pie-tool-trigger-active-color: Active/open trigger foreground
 --pie-tool-trigger-active-border-color: Active/open trigger border
 ```
 
-These three are registered `component-public` tokens. They style the plain
-trigger; the NDS trigger (`nds-icons`) keeps its accent while open, because its
-button owns the fill the pair is chosen against.
+These four are registered `component-public` tokens. They style the plain
+trigger; the NDS trigger (`nds-icons`) takes only the rest fill and keeps its
+accent while open, because its button owns the fill the active pair is chosen
+against.
 
 If unset, the trigger looks the same open as closed: each hook falls back to the
 value the control already resolves to — background through
-`--pie-button-background-color` / `--pie-button-bg` / `--pie-background`, border
+`--pie-tool-trigger-background`, then `--pie-button-background-color` /
+`--pie-button-bg` / `--pie-background`, border
 through `--pie-button-border` / `--pie-border`, and
 foreground through `--pie-button-color` / `--pie-text`. Setting a hook is how a
 host opts into a distinct active/open appearance.

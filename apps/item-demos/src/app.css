@@ -1,4 +1,9 @@
 @import "tailwindcss";
+/*
+ * Tailwind scans this app's own files only. demo-ui's version selector styles
+ * itself with utility classes, so its source is named here.
+ */
+@source "../../demo-ui/src/ElementVersionSelector.svelte";
 @plugin "daisyui";
 
 /* PIE theme overrides — matches apps/docs and the pie-website-ng site. */

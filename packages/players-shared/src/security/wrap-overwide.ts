@@ -188,15 +188,34 @@ export function wrapOverwideInElement(
 }
 
 function setRegion(wrapper: Element, node: Element, spec: OverwideWrapSpec) {
-	wrapper.setAttribute("tabindex", "0");
-	wrapper.setAttribute("role", "region");
-	wrapper.setAttribute("aria-label", spec.buildAriaLabel(node));
+	markRegion(wrapper, spec.buildAriaLabel(node));
 }
 
-function clearRegion(wrapper: Element) {
-	wrapper.removeAttribute("tabindex");
-	wrapper.removeAttribute("role");
-	wrapper.removeAttribute("aria-label");
+/**
+ * Makes `element` a named, focusable region, or another `role`. An attribute
+ * already holding its value is not written again: observers of the item's
+ * subtree, the magnifier's mirror and the answer eliminator among them, act on
+ * every attribute record.
+ */
+export function markRegion(
+	element: Element,
+	label: string,
+	role = "region",
+): void {
+	setChanged(element, "tabindex", "0");
+	setChanged(element, "role", role);
+	setChanged(element, "aria-label", label);
+}
+
+function setChanged(element: Element, name: string, value: string) {
+	if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+}
+
+/** Drops what {@link markRegion} set, writing only attributes still present. */
+export function clearRegion(element: Element): void {
+	for (const name of ["tabindex", "role", "aria-label"]) {
+		if (element.hasAttribute(name)) element.removeAttribute(name);
+	}
 }
 
 /**
@@ -270,7 +289,7 @@ function isSet(style: CSSStyleDeclaration, property: string): boolean {
 	return value !== "" && value !== "none";
 }
 
-function isFocused(element: Element): boolean {
+export function isFocused(element: Element): boolean {
 	const root = element.getRootNode() as Document | ShadowRoot;
 	return root.activeElement === element;
 }

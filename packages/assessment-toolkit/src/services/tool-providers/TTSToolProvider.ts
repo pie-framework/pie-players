@@ -271,8 +271,8 @@ export class TTSToolProvider implements ToolProviderApi<ITTSProvider> {
 			"server-provider-module-import",
 			serverProvider,
 		);
-		// The server adapter owns these fields, `mathTokenHighlighting` aside, which
-		// is the toolkit's. Picking them from its config type fails the build when
+		// The server adapter owns these fields, `mathTokenHighlighting` and
+		// `answerBlanks` aside, which are the toolkit's. Picking them from its config type fails the build when
 		// one is renamed there or typed differently. The adapter is only a dev
 		// dependency here, so it is named only in this body, which declaration
 		// emit leaves out (ADR 0002).
@@ -284,7 +284,10 @@ export class TTSToolProvider implements ToolProviderApi<ITTSProvider> {
 			backendConfig satisfies Partial<
 				Pick<
 					ServerTTSProviderConfig,
-					Exclude<keyof ServerBackendConfig, "mathTokenHighlighting">
+					Exclude<
+						keyof ServerBackendConfig,
+						"mathTokenHighlighting" | "answerBlanks"
+					>
 				>
 			>,
 		);

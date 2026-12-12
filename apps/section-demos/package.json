@@ -1,6 +1,6 @@
 {
 	"name": "@pie-players/section-demos",
-	"version": "0.1.89-beta.12",
+	"version": "0.1.89-beta.14",
 	"description": "Progressive demos for PIE Section Player",
 	"type": "module",
 	"private": true,
@@ -49,11 +49,10 @@
 		"@pie-players/tts-server-core": "workspace:*",
 		"@pie-players/tts-server-google": "workspace:*",
 		"@pie-players/tts-server-polly": "workspace:*",
-		"@pie-players/tts-server-sc": "workspace:*",
-		"dotenv": "^18.0.10"
+		"@pie-players/tts-server-sc": "workspace:*"
 	},
 	"devDependencies": {
-		"@playwright/test": "^1.65.1",
+		"@playwright/test": "^1.65.2",
 		"@sveltejs/adapter-node": "^6.0.2",
 		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
@@ -61,11 +60,11 @@
 		"@types/bun": "^1.4.5",
 		"@types/node": "^26.6.11",
 		"daisyui": "^5.8.3",
-		"svelte": "^5.59.2",
+		"svelte": "^5.60.2",
 		"svelte-check": "^4.7.8",
 		"tailwindcss": "^4.2.2",
 		"typescript": "^6.0.0",
-		"vite": "^8.3.8"
+		"vite": "^8.4.1"
 	},
 	"license": "MIT",
 	"imports": {

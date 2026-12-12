@@ -20,6 +20,10 @@
  */
 
 import {
+	escapeMarkupAttribute,
+	escapeMarkupText,
+} from "@pie-players/pie-players-shared";
+import {
 	type CopyMap,
 	createCopyMap,
 	highlightSignature,
@@ -100,12 +104,6 @@ export interface SerializedDocument {
 	positions: Map<Node, NodePosition>;
 }
 
-const escapeText = (value: string) =>
-	value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-const escapeAttribute = (value: string) =>
-	value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-
 /** A sheet's rules as text, or `null` when its rules cannot be read. */
 function sheetText(sheet: CSSStyleSheet | null | undefined): string | null {
 	if (!sheet) return null;
@@ -146,7 +144,7 @@ export function serializeDocument(
 	const nonceAttribute = (element: Element) => {
 		const value = (element as HTMLElement).nonce ?? element.getAttribute("nonce") ?? "";
 		if (value && !nonce) nonce = value;
-		return value ? ` nonce="${escapeAttribute(value)}"` : "";
+		return value ? ` nonce="${escapeMarkupAttribute(value)}"` : "";
 	};
 
 	const styleElement = (css: string, attributes = "") => {
@@ -158,7 +156,7 @@ export function serializeDocument(
 		adopted.set(root, sheets);
 		for (const sheet of sheets) {
 			const text = sheetText(sheet);
-			if (text) styleElement(text, nonce ? ` nonce="${escapeAttribute(nonce)}"` : "");
+			if (text) styleElement(text, nonce ? ` nonce="${escapeMarkupAttribute(nonce)}"` : "");
 		}
 	};
 
@@ -169,7 +167,7 @@ export function serializeDocument(
 			if (name.startsWith("on") || DROPPED_ATTRIBUTES.has(name)) continue;
 			if (name === "nonce" || name === SCROLL_ATTRIBUTE || name === MEDIA_ATTRIBUTE) continue;
 			if (skip?.has(name)) continue;
-			text += ` ${name}="${escapeAttribute(attribute.value)}"`;
+			text += ` ${name}="${escapeMarkupAttribute(attribute.value)}"`;
 		}
 		return text;
 	};
@@ -182,7 +180,7 @@ export function serializeDocument(
 				return input.checked ? " checked" : "";
 			}
 			if (input.type === "password" || input.type === "file") return "";
-			return ` value="${escapeAttribute(input.value)}"`;
+			return ` value="${escapeMarkupAttribute(input.value)}"`;
 		}
 		if (tag === "option") return (element as HTMLOptionElement).selected ? " selected" : "";
 		return "";
@@ -198,7 +196,7 @@ export function serializeDocument(
 		// source is their picture. Video and audio keep it too, without loading
 		// more than their first frame.
 		const src = element.getAttribute("src");
-		const source = src === null || tag === "iframe" ? "" : ` src="${escapeAttribute(src)}"`;
+		const source = src === null || tag === "iframe" ? "" : ` src="${escapeMarkupAttribute(src)}"`;
 		if (tag === "video") return `${source} preload="metadata"`;
 		if (tag === "audio") return `${source} preload="none"`;
 		return source;
@@ -222,7 +220,7 @@ export function serializeDocument(
 				if (!text) continue;
 				if (afterText) out.push("<!---->");
 				else if (index === 0 && swallowsNewline && text.startsWith("\n")) out.push("\n");
-				out.push(escapeText(text));
+				out.push(escapeMarkupText(text));
 				afterText = true;
 			} else if (visit(child)) {
 				afterText = false;
@@ -258,7 +256,7 @@ export function serializeDocument(
 			const text = css ?? element.textContent ?? "";
 			// In SVG a style element's text is parsed as text, not raw text.
 			out.push(`<style${attributes(element)}${nonceAttribute(element)}>`);
-			out.push(html ? rawStyleText(text) : escapeText(text));
+			out.push(html ? rawStyleText(text) : escapeMarkupText(text));
 			out.push("</style>");
 			return true;
 		}
@@ -281,7 +279,7 @@ export function serializeDocument(
 		if (html && VOID_ELEMENTS.has(tag)) return true;
 		shadow(element);
 		if (html && tag === "textarea") {
-			out.push(escapeText((element as HTMLTextAreaElement).value));
+			out.push(escapeMarkupText((element as HTMLTextAreaElement).value));
 		} else if (html && tag === "iframe") {
 			// An iframe's document is its own, and a cross-origin one is unreadable;
 			// the copy keeps its box and leaves it empty.
@@ -293,7 +291,7 @@ export function serializeDocument(
 	}
 
 	const head = () => {
-		out.push(`<head><meta charset="utf-8"><base href="${escapeAttribute(doc.baseURI)}">`);
+		out.push(`<head><meta charset="utf-8"><base href="${escapeMarkupAttribute(doc.baseURI)}">`);
 		for (const sheetOwner of Array.from(
 			doc.querySelectorAll<HTMLStyleElement | HTMLLinkElement>('style, link[rel~="stylesheet"]'),
 		)) {
@@ -304,8 +302,8 @@ export function serializeDocument(
 			if (sheetOwner.localName === "link") {
 				const link = sheetOwner as HTMLLinkElement;
 				out.push(
-					`<link rel="stylesheet" href="${escapeAttribute(link.href)}"${
-						link.media ? ` media="${escapeAttribute(link.media)}"` : ""
+					`<link rel="stylesheet" href="${escapeMarkupAttribute(link.href)}"${
+						link.media ? ` media="${escapeMarkupAttribute(link.media)}"` : ""
 					}${nonceAttribute(link)}>`,
 				);
 				continue;
@@ -313,7 +311,7 @@ export function serializeDocument(
 			const text = sheetText(sheetOwner.sheet) ?? sheetOwner.textContent ?? "";
 			const media = (sheetOwner as HTMLStyleElement).media;
 			out.push(
-				`<style${media ? ` media="${escapeAttribute(media)}"` : ""}${nonceAttribute(sheetOwner)}>${rawStyleText(text)}</style>`,
+				`<style${media ? ` media="${escapeMarkupAttribute(media)}"` : ""}${nonceAttribute(sheetOwner)}>${rawStyleText(text)}</style>`,
 			);
 		}
 		out.push("</head>");
@@ -329,7 +327,7 @@ export function serializeDocument(
 		shadow(body);
 		children(body);
 		adoptedSheets(doc);
-		styleElement(MIRROR_STYLE, nonce ? ` nonce="${escapeAttribute(nonce)}"` : "");
+		styleElement(MIRROR_STYLE, nonce ? ` nonce="${escapeMarkupAttribute(nonce)}"` : "");
 		out.push("</body>");
 	}
 	out.push("</html>");

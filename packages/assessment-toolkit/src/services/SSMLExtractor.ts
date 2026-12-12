@@ -16,6 +16,10 @@
  */
 
 import {
+	escapeMarkupAttribute,
+	escapeMarkupText,
+} from "@pie-players/pie-players-shared";
+import {
 	isCloudMetadataHostname,
 	isPrivateHostname,
 } from "@pie-players/pie-players-shared/security/private-hosts";
@@ -211,7 +215,7 @@ function serializeSsmlElement(element: Element): string {
 	const tagName = element.tagName.toLowerCase();
 	const attrs = Array.from(element.attributes)
 		.filter((attr) => SSML_ALLOWED_ATTRS.has(attr.name.toLowerCase()))
-		.map((attr) => ` ${attr.name}="${escapeXmlAttr(attr.value)}"`)
+		.map((attr) => ` ${attr.name}="${escapeMarkupAttribute(attr.value)}"`)
 		.join("");
 	// SSML void elements (e.g. <break>, <mark>) must be emitted as
 	// self-closing so providers like AWS Polly accept them. Emitting
@@ -223,7 +227,7 @@ function serializeSsmlElement(element: Element): string {
 	const childPieces: string[] = [];
 	for (const node of Array.from(element.childNodes)) {
 		if (node.nodeType === 3 /* text */) {
-			childPieces.push(escapeXmlText(node.nodeValue ?? ""));
+			childPieces.push(escapeMarkupText(node.nodeValue ?? ""));
 		} else if (node.nodeType === 1 /* element */) {
 			const childElement = node as Element;
 			const childTag = childElement.tagName.toLowerCase();
@@ -233,7 +237,7 @@ function serializeSsmlElement(element: Element): string {
 			if (SSML_ALLOWED_TAGS.has(childTag)) {
 				childPieces.push(serializeSsmlElement(childElement));
 			} else {
-				childPieces.push(escapeXmlText(childElement.textContent ?? ""));
+				childPieces.push(escapeMarkupText(childElement.textContent ?? ""));
 			}
 		}
 	}
@@ -268,33 +272,18 @@ export function sanitizeSsmlString(input: string): string {
 	return Array.from(wrapper.childNodes)
 		.map((node) => {
 			if (node.nodeType === 3 /* text */) {
-				return escapeXmlText(node.nodeValue ?? "");
+				return escapeMarkupText(node.nodeValue ?? "");
 			}
 			if (node.nodeType === 1 /* element */) {
 				const child = node as Element;
 				if (SSML_ALLOWED_TAGS.has(child.tagName.toLowerCase())) {
 					return serializeSsmlElement(child);
 				}
-				return escapeXmlText(child.textContent ?? "");
+				return escapeMarkupText(child.textContent ?? "");
 			}
 			return "";
 		})
 		.join("");
-}
-
-function escapeXmlText(value: string): string {
-	return value
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;");
-}
-
-function escapeXmlAttr(value: string): string {
-	return value
-		.replace(/&/g, "&amp;")
-		.replace(/</g, "&lt;")
-		.replace(/>/g, "&gt;")
-		.replace(/"/g, "&quot;");
 }
 
 /**

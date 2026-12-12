@@ -23,6 +23,11 @@ export type SectionControllerLike = {
 	) => () => void;
 };
 
+/**
+ * The coordinator calls the panel makes, typed structurally so the published
+ * declarations name no toolkit type. A toolkit coordinator satisfies it, and
+ * `tests/coordinator-contract.test.ts` fails the typecheck when it stops.
+ */
 export type ToolkitCoordinatorLike = {
 	getSectionController?: (args: {
 		sectionId: string;

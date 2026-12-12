@@ -67,6 +67,43 @@ export function applyPiePatches(source) {
 	return out;
 }
 
+/**
+ * The button's colour hooks, each with the `--pie-*` chain it falls back through
+ * and the number of reads upstream's styles make. The chains are the ones every
+ * consumer bridges, without their package-private tokens.
+ */
+const COLOUR_BRIDGES = [
+	["--color-interactive-blue", ["--pie-button-color", "--pie-text"], 11],
+	["--color-primary-white", ["--pie-button-bg", "--pie-white"], 9],
+	["--color-primary-black", ["--pie-text"], 8],
+	["--color-new-gray", ["--pie-background-dark"], 3],
+	["--color-focus-blue", ["--pie-button-focus-outline"], 1],
+];
+
+/**
+ * Puts each colour hook's fallback through `--pie-*` tokens, ahead of upstream's
+ * literal, so a consumer that bridges none of them still gets a themed button. The
+ * hooks keep their names, so a consumer's own bridge still wins. The danger
+ * variant's `--color-website-red` stays upstream's: no consumer uses it.
+ */
+export function bridgeColourHooks(source) {
+	let out = source;
+	for (const [hook, tokens, expected] of COLOUR_BRIDGES) {
+		const chain = tokens.reduceRight(
+			(inner, token) => `var(${token}, ${inner})`,
+			"$1",
+		);
+		out = replaceExactly(
+			out,
+			new RegExp(`var\\(${hook}, (#[0-9a-f]+)\\)`, "gi"),
+			`var(${hook}, ${chain})`,
+			expected,
+			`the ${hook} reads`,
+		);
+	}
+	return out;
+}
+
 function replaceExactly(source, pattern, replacement, expected, what) {
 	const count = source.match(pattern)?.length ?? 0;
 	if (count !== expected) {
@@ -200,7 +237,7 @@ async function main() {
 
 		const built = readFileSync(join(outDir, "nds-icon-button.js"), "utf8");
 		const header = `/*\n * Vendored NDS icon button, ${ref} (${commit}), built and patched by\n * scripts/sync-nds-icon-button.mjs. Do not edit by hand: rerun the script.\n * See README.md beside this file.\n */\n`;
-		writeFileSync(bundlePath, header + applyPiePatches(built));
+		writeFileSync(bundlePath, header + bridgeColourHooks(applyPiePatches(built)));
 		writeFileSync(
 			readmePath,
 			updateProvenance(readFileSync(readmePath, "utf8"), {

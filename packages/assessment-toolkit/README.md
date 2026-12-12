@@ -168,8 +168,8 @@ Inputs outside the runtime config:
 - Identity (`section-id`, `attempt-id`, `section`): per-attempt host
   state, not configuration.
 - Layout-only shell knobs on the section-player layout elements
-  (`show-toolbar`, `toolbar-position`, `narrow-layout-breakpoint`,
-  `split-pane-collapse-strategy`): rendering concerns of the layout element.
+  (`show-toolbar`, `toolbar-position`, `card-toolbar-position`,
+  `narrow-layout-breakpoint`, `split-pane-collapse-strategy`): rendering concerns of the layout element.
 - Per-region toolbar tool placement: hosts populate
   `tools.placement.item` / `tools.placement.passage` (object form) or
   `runtime.tools.placement.{item,passage}` directly.
@@ -1197,37 +1197,68 @@ Reading highlights resolve through five `component-public` tokens registered in
 
 | Custom property | Default | Description |
 | --- | --- | --- |
-| `--pie-tts-word-highlight` | `--pie-missing` at 68% | Fill behind the current word |
-| `--pie-tts-sentence-highlight` | `--pie-missing` at 38% | Fill behind the current sentence |
+| `--pie-tts-word-highlight` | `--pie-tts-highlight-accent` at 68% | Fill behind the current word |
+| `--pie-tts-sentence-highlight` | `--pie-tts-highlight-accent` at 38% | Fill behind the current sentence |
 | `--pie-tts-line-highlight` | `--pie-tts-sentence-highlight` | Fill behind the current line |
 | `--pie-tts-word-underline` | `--pie-text` at 70% | Underline marking the current word |
 | `--pie-tts-word-shadow` | `--pie-text` at 35% | Shadow carrying the word over its fill |
 
-The coordinator derives all five from the active theme's `--pie-missing`,
-`--pie-text` and `--pie-background`. `--pie-missing` is the theme's
-missing-response feedback color, which reading highlights reuse as their accent.
-Opacities are clamped to a legible band, and the underline color is picked by
-background luminance so the cue survives a dark scheme. The coordinator writes
-the five inline on the document element. Inline styles outrank any author
-selector, so a host override takes `!important` and owns the contrast the
-derivation was maintaining, across every scheme it ships.
+The coordinator derives all five from the active theme's
+`--pie-tts-highlight-accent`, `--pie-text` and `--pie-background`. The accent is
+a theme token of its own, apart from the feedback colours: every Base Theme and
+color scheme sets amber (`#ffa000`), and Black on rose and Black on violet a
+darker amber (`#a35f00`), since amber barely shows on those pages. The
+coordinator picks the opacities. Every word boundary repaints the sentence band
+before the word, so the word shows over the band. The text keeps 4.5:1 against
+the band and against the word on it (WCAG 2.2 SC 1.4.3), and the band holds
+1.25:1 against the page so it shows. The underline color is picked by
+background luminance so the cue survives a dark scheme.
+
+A host theme that sets `--pie-tts-highlight-accent` gets the same opacity
+search, so its text keeps 4.5:1 whatever accent it picks, as long as its own
+ink holds 4.5:1 against its page; an accent too close to the page shows faintly
+rather than costing the text its contrast. A color set through
+`updateTTSHighlightStyle(color, opacity)` keeps the same floors, with `opacity`
+as the word's where the text allows it.
+
+The coordinator writes the five inline on the document element. Inline styles
+outrank any author selector, so a host override of those five takes
+`!important` and owns the contrast the derivation was maintaining, across every
+scheme it ships.
 
 ### Item toolbar button tokens
 
-`<pie-item-toolbar>` paints an open tool's button through the same three
-`component-public` hooks the inline tools' triggers honour, so a host styles
-every open tool with one set:
+`<pie-item-toolbar>` paints its buttons through the `component-public` hooks the
+inline tools' triggers honour, so a host styles every tool button with one set.
+The hooks inherit through shadow roots, so one declaration on the player element
+reaches the section, passage and item toolbars alike, including the section
+toolbar the player renders inside its own shadow root:
 
 | Custom property | Default | Paints |
 | --- | --- | --- |
+| `--pie-tool-trigger-background` | `--pie-background-dark` under `ndsIcons`, `--pie-button-bg` otherwise | Fill of a tool's button at rest |
 | `--pie-tool-trigger-active-background` | `--pie-primary` | Fill of an open tool's button |
 | `--pie-tool-trigger-active-color` | `--pie-white` | Its glyph |
 | `--pie-tool-trigger-active-border-color` | `--pie-primary` | Its border (plain buttons only) |
 
 Every Base Theme and colour scheme sets the defaults as a contrast-checked pair.
-A host that sets the fill owns the glyph's contrast against it. The buttons
+A host that sets the fill owns the glyph's contrast against it. No Base Theme,
+colour scheme or provider theme sets the rest fill, while each sets the glyph
+(`--pie-button-color`), so a host rest fill stays put under the dark Base Theme
+or a learner's scheme while the glyph changes. The token inherits, so declare it
+on the theme target itself, which carries the resolved theme in `data-theme` and,
+while a scheme is active, `data-color-scheme`:
+`pie-theme[data-theme="light"]:not([data-color-scheme])` for a self-scoped
+`<pie-theme>`, `:root[data-theme="light"]:not([data-color-scheme])` under
+`scope="document"`, and `:root:not([data-theme]):not([data-color-scheme])` on a
+page with no `<pie-theme>`, where a scheme lands on `html`. A rule keyed on an
+ancestor's own `data-theme` keeps matching under a learner's scheme. `data-theme`
+is `light` or `dark`, under `theme="auto"` too, or the `theme` attribute's own
+value for any other id, such as a DaisyUI theme name. The buttons
 `<pie-nds-icon-button>` renders when the host enables `ndsIcons` have no border,
-so they take the first two.
+so they take all but the last. The rest fill is the one to set for a button fill
+of its own: under `ndsIcons` it otherwise follows `--pie-background-dark`, which
+the section player also paints its backdrop from.
 
 ### AccessibilityCatalogResolver
 

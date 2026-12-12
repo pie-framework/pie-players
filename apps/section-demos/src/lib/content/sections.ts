@@ -11,6 +11,7 @@ import { demoGeoGebraCalculatorSection } from "./demo-geogebra-calculators";
 import { demoCortexCalculatorSection } from "./demo-cortex-calculators";
 import { demoCalculatorPnpSection } from "./demo-calculator-pnp";
 import { demoAnswerEliminatorSection } from "./demo-answer-eliminator";
+import { demoLearnosityToolsSection } from "./demo-learnosity-tools";
 import { demoDesmosCalculatorSection } from "./demo-desmos-calculators";
 import { demo10TtsGeneratedSsmlSection } from "./demo10-tts-generated-ssml";
 import { demo11TtsToggleSpeedSection } from "./demo11-tts-toggle-speed";
@@ -870,6 +871,23 @@ export const sectionDemos: Record<string, SectionDemoInfo> = {
 			"Evaluate mode leaves no toggle on a choice that is not eliminated, so none takes a Tab stop.",
 		],
 		section: demoAnswerEliminatorSection,
+	},
+	"learnosity-tools": {
+		id: "learnosity-tools",
+		name: "Learnosity-style tools",
+		description:
+			"PIE's tools set up to look and behave like Learnosity's, with a host-built accessibility panel for colour scheme and font size",
+		integrationLevel: 4,
+		integrationTheme: "Host-composed tools",
+		focus:
+			"Composes `<pie-assessment-toolkit>` around a scope per item and a `<pie-section-toolbar>` on the right, as Learnosity's tool strip sits. Each Learnosity look is an option a host sets; none is a PIE default.",
+		whatMakesItTick: [
+			"Response masking is the answer eliminator with `toolParameters.answerEliminator` set to `interaction: \"masking\"` and `strategy: \"hatch\"`.",
+			"The line reader takes Learnosity's fill from two tokens in the page stylesheet, `--pie-tool-line-reader-frame-color: #1a1a1a` and `--pie-tool-line-reader-frame-opacity: 0.88`.",
+			"The accessibility panel is host code, added through the toolbar's `hostButtons`. It reads the scheme catalog with `listPieColorSchemes`, sets the scheme with `applyPieColorScheme` and the font size with `data-font-size` on the theme host, all on OK.",
+			"PIE ships no such panel: its own colour-scheme tool is `theme`, and the font size presets, Learnosity's 75 to 175%, are the host's to offer.",
+		],
+		section: demoLearnosityToolsSection,
 	},
 	"tts-ssml": {
 		id: "tts-ssml",

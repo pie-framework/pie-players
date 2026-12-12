@@ -13,6 +13,8 @@ export const PLAYER_OPTIONS = DEMO_STRATEGIES;
 export const DEFAULT_PLAYER = DEFAULT_DEMO_STRATEGY;
 export const MODE_OPTIONS = ["candidate", "scorer"] as const;
 export const LAYOUT_OPTIONS = ["splitpane", "vertical"] as const;
+/** `card-toolbar-position` values, read from the `cardToolbar` query parameter. */
+export const CARD_TOOLBAR_OPTIONS = ["top", "right"] as const;
 export const DEMO_ASSESSMENT_ID = "section-demos-assessment";
 export const ATTEMPT_QUERY_PARAM = "attempt";
 export const ATTEMPT_STORAGE_KEY = "pie:section-demos:attempt-id";

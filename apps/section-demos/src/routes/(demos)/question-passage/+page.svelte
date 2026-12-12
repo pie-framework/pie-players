@@ -23,6 +23,7 @@
 		getOrCreateAttemptId,
 		getUrlEnumParam,
 		LAYOUT_OPTIONS,
+		CARD_TOOLBAR_OPTIONS,
 		MODE_OPTIONS,
 		onSectionSessionChanged,
 		DEFAULT_PLAYER,
@@ -72,6 +73,9 @@
 
 	let selectedPlayerType = $state(getUrlEnumParam('player', PLAYER_OPTIONS, DEFAULT_PLAYER));
 	let roleType = $state<'candidate' | 'scorer'>(getUrlEnumParam('mode', MODE_OPTIONS, 'candidate'));
+	// Where the item and passage cards lay out their toolbars: `?cardToolbar=right`
+	// puts them in a rail along each card's trailing edge.
+	const cardToolbarPosition = getUrlEnumParam('cardToolbar', CARD_TOOLBAR_OPTIONS, 'top');
 	let layoutType = $state<'splitpane' | 'vertical'>(
 		getUrlEnumParam('layout', LAYOUT_OPTIONS, 'splitpane')
 	);
@@ -312,6 +316,7 @@
 				section={resolvedSectionForPlayer}
 				assessment={demoAssessment}
 				toolbar-position="right"
+				card-toolbar-position={cardToolbarPosition}
 				show-toolbar={true}
 				ontoolkit-ready={handleToolkitReady}
 			></pie-section-player-vertical>
@@ -331,6 +336,7 @@
 				section={resolvedSectionForPlayer}
 				assessment={demoAssessment}
 				toolbar-position="right"
+				card-toolbar-position={cardToolbarPosition}
 				show-toolbar={true}
 				ontoolkit-ready={handleToolkitReady}
 			></pie-section-player-splitpane>

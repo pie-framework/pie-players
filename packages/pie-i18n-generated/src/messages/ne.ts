@@ -85,6 +85,7 @@ const ne = {
 		itemsRegionA11y: "प्रश्नहरू",
 		sectionToolsA11y: "खण्ड उपकरणहरू",
 		scrollDownA11y: "तल स्क्रोल गर्नुहोस्",
+		scrollableContentA11y: "स्क्रोल गर्न मिल्ने सामग्री",
 		resizePanels: "प्यानलहरूको आकार परिवर्तन गर्नुहोस्",
 		resizePassagesAndItemsA11y:
 			"गद्यांश र प्रश्न प्यानलहरूको आकार परिवर्तन गर्नुहोस्",
@@ -396,8 +397,12 @@ const ne = {
 			description: "उत्तर विकल्पहरूमा काट्नु",
 			buttonA11y: "काट्नु, उत्तर विकल्पहरू हटाउनुहोस्",
 			tooltip: "काट्नु",
+			maskingButtonA11y: "उत्तर छोप्नु, उत्तर विकल्पहरू छोप्नुहोस्",
+			maskingTooltip: "उत्तर छोप्नु",
 			toggleA11y: "{choice} काट्नुहोस्",
 			eliminatedA11y: "(काटिएको)",
+			maskToggleA11y: "{choice} छोप्नुहोस्",
+			maskedA11y: "(छोपिएको)",
 			unlabeledChoice: "नाम नभएको विकल्प",
 		},
 		highlighter: {
@@ -431,6 +436,9 @@ const ne = {
 			// established हाइलाइट vocabulary.
 			selectionAvailableA11y:
 				"“{text}”का लागि टिप्पणी टूलबार उपलब्ध छ। टिप्पणी उपकरणहरूका लागि Shift+F10 थिच्नुहोस्।",
+			keyboardSelectionOnA11y:
+				"किबोर्ड टिप्पणी सक्रिय भयो। पाठभित्र सर्न एरो कुञ्जीहरू प्रयोग गर्नुहोस्, छान्न Shift थिचिराख्नुहोस् र टिप्पणी उपकरणहरूका लागि Tab थिच्नुहोस्। रोक्न Escape थिच्नुहोस्।",
+			keyboardSelectionOffA11y: "किबोर्ड टिप्पणी बन्द भयो",
 			highlightedYellowA11y: "“{text}” पहेंलो हाइलाइट गरियो",
 			highlightedPinkA11y: "“{text}” गुलाबी हाइलाइट गरियो",
 			highlightedBlueA11y: "“{text}” निलो हाइलाइट गरियो",
@@ -485,6 +493,9 @@ const ne = {
 				playA11y: "वाचन चलाउनुहोस्",
 				pauseA11y: "वाचन विराममा राख्नुहोस्",
 				resumeA11y: "वाचन पुनः सुरु गर्नुहोस्",
+			},
+			spoken: {
+				answerBlank: "खाली ठाउँ",
 			},
 		},
 		signLanguage: {
@@ -623,6 +634,9 @@ const ne = {
 			inlineSpeedButtons: "इनलाइन गति बटनहरू",
 			resetToDefaults: "पूर्वनिर्धारितमा पुनःसेट गर्नुहोस्",
 			mathHighlighting: "गणित हाइलाइटिङ",
+			answerBlanks: "उत्तरका खाली ठाउँ",
+			answerBlanksSay: "“खाली ठाउँ” भन्नुहोस्",
+			answerBlanksPause: "विराम मात्र",
 			checkingAvailability: "उपलब्धता जाँच्दै…",
 			recheck: "पुनः जाँच्नुहोस्",
 			voice: "आवाज",

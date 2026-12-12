@@ -93,6 +93,7 @@ const zh = {
 		itemsRegionA11y: "题目",
 		sectionToolsA11y: "部分工具",
 		scrollDownA11y: "向下滚动",
+		scrollableContentA11y: "可滚动内容",
 		resizePanels: "调整面板大小",
 		resizePassagesAndItemsA11y: "调整文章和题目面板的大小",
 		resizeMediaRegion: "调整媒体区域大小",
@@ -373,8 +374,12 @@ const zh = {
 			description: "划掉答案选项",
 			buttonA11y: "划掉，排除答案选项",
 			tooltip: "划掉",
+			maskingButtonA11y: "遮盖答案，遮盖答案选项",
+			maskingTooltip: "遮盖答案",
 			toggleA11y: "划除{choice}",
 			eliminatedA11y: "（已划除）",
+			maskToggleA11y: "遮盖{choice}",
+			maskedA11y: "（已遮盖）",
 			unlabeledChoice: "无标签选项",
 		},
 		highlighter: {
@@ -403,6 +408,9 @@ const zh = {
 			highlightGreenA11y: "绿色高亮",
 			selectionAvailableA11y:
 				"“{text}”可使用批注工具栏。按 Shift+F10 打开批注工具。",
+			keyboardSelectionOnA11y:
+				"已开启键盘批注。使用方向键在文本中移动，按住 Shift 进行选择，按 Tab 打开批注工具。按 Escape 退出。",
+			keyboardSelectionOffA11y: "已关闭键盘批注",
 			highlightedYellowA11y: "已将“{text}”标为黄色高亮",
 			highlightedPinkA11y: "已将“{text}”标为粉色高亮",
 			highlightedBlueA11y: "已将“{text}”标为蓝色高亮",
@@ -456,6 +464,9 @@ const zh = {
 				playA11y: "播放朗读",
 				pauseA11y: "暂停朗读",
 				resumeA11y: "继续朗读",
+			},
+			spoken: {
+				answerBlank: "空格",
 			},
 		},
 		signLanguage: {
@@ -587,6 +598,9 @@ const zh = {
 			inlineSpeedButtons: "内联速度按钮",
 			resetToDefaults: "恢复默认设置",
 			mathHighlighting: "公式高亮",
+			answerBlanks: "答题空格",
+			answerBlanksSay: "读出“空格”",
+			answerBlanksPause: "仅停顿",
 			checkingAvailability: "正在检查可用性…",
 			recheck: "重新检查",
 			voice: "音色",

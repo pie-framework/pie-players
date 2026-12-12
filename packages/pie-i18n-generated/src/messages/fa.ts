@@ -82,6 +82,7 @@ const fa = {
 		itemsRegionA11y: "پرسش‌ها",
 		sectionToolsA11y: "ابزارهای بخش",
 		scrollDownA11y: "پیمایش به پایین",
+		scrollableContentA11y: "محتوای قابل پیمایش",
 		resizePanels: "تغییر اندازه پنل‌ها",
 		resizePassagesAndItemsA11y: "تغییر اندازه پنل‌های متن‌ها و پرسش‌ها",
 		resizeMediaRegion: "تغییر اندازه ناحیه رسانه",
@@ -387,8 +388,12 @@ const fa = {
 			description: "خط زدن گزینه‌های پاسخ",
 			buttonA11y: "خط زدن، کنار گذاشتن گزینه‌های پاسخ",
 			tooltip: "خط زدن",
+			maskingButtonA11y: "پوشاندن پاسخ‌ها، پوشاندن گزینه‌های پاسخ",
+			maskingTooltip: "پوشاندن پاسخ‌ها",
 			toggleA11y: "خط زدن {choice}",
 			eliminatedA11y: "(خط خورده)",
+			maskToggleA11y: "پوشاندن {choice}",
+			maskedA11y: "(پوشیده)",
 			unlabeledChoice: "گزینهٔ بدون برچسب",
 		},
 		highlighter: {
@@ -417,6 +422,9 @@ const fa = {
 			highlightGreenA11y: "برجسته‌سازی سبز",
 			selectionAvailableA11y:
 				"نوار ابزار حاشیه‌نویسی برای «{text}» در دسترس است. برای ابزارهای حاشیه‌نویسی، Shift+F10 را فشار دهید.",
+			keyboardSelectionOnA11y:
+				"حاشیه‌نویسی با صفحه‌کلید فعال شد. برای حرکت در متن از کلیدهای جهت‌نما استفاده کنید، برای انتخاب Shift را نگه دارید و برای ابزارهای حاشیه‌نویسی Tab را فشار دهید. برای توقف، Escape را فشار دهید.",
+			keyboardSelectionOffA11y: "حاشیه‌نویسی با صفحه‌کلید غیرفعال شد",
 			highlightedYellowA11y: "«{text}» به رنگ زرد برجسته شد",
 			highlightedPinkA11y: "«{text}» به رنگ صورتی برجسته شد",
 			highlightedBlueA11y: "«{text}» به رنگ آبی برجسته شد",
@@ -471,6 +479,9 @@ const fa = {
 				playA11y: "آغاز خواندن",
 				pauseA11y: "توقف موقت خواندن",
 				resumeA11y: "ادامهٔ خواندن",
+			},
+			spoken: {
+				answerBlank: "جای خالی",
 			},
 		},
 		signLanguage: {
@@ -603,6 +614,9 @@ const fa = {
 			inlineSpeedButtons: "دکمه‌های سرعت درون‌خطی",
 			resetToDefaults: "بازنشانی به پیش‌فرض‌ها",
 			mathHighlighting: "برجسته‌سازی ریاضی",
+			answerBlanks: "جاهای خالی پاسخ",
+			answerBlanksSay: "گفتن «جای خالی»",
+			answerBlanksPause: "فقط مکث",
 			checkingAvailability: "در حال بررسی دسترس‌پذیری…",
 			recheck: "بررسی دوباره",
 			voice: "صدا",

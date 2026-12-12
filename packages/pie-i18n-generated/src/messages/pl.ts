@@ -79,6 +79,7 @@ const pl = {
 		itemsRegionA11y: "Zadania",
 		sectionToolsA11y: "Narzędzia części",
 		scrollDownA11y: "Przewiń w dół",
+		scrollableContentA11y: "Przewijana zawartość",
 		resizePanels: "Zmień rozmiar paneli",
 		resizePassagesAndItemsA11y: "Zmień rozmiar paneli tekstów i zadań",
 		resizeMediaRegion: "Zmień rozmiar obszaru mediów",
@@ -396,8 +397,12 @@ const pl = {
 			description: "Przekreślanie opcji odpowiedzi",
 			buttonA11y: "Przekreślanie, odrzucanie opcji odpowiedzi",
 			tooltip: "Przekreśl",
+			maskingButtonA11y: "Zakrywanie odpowiedzi, zakrywanie opcji odpowiedzi",
+			maskingTooltip: "Zakryj odpowiedzi",
 			toggleA11y: "Przekreśl odpowiedź: {choice}",
 			eliminatedA11y: "(przekreślona)",
+			maskToggleA11y: "Zakryj odpowiedź: {choice}",
+			maskedA11y: "(zakryta)",
 			unlabeledChoice: "Odpowiedź bez etykiety",
 		},
 		highlighter: {
@@ -426,6 +431,9 @@ const pl = {
 			highlightGreenA11y: "Wyróżnienie zielone",
 			selectionAvailableA11y:
 				"Pasek adnotacji tekstu jest dostępny dla „{text}”. Naciśnij Shift+F10, aby użyć narzędzi adnotacji.",
+			keyboardSelectionOnA11y:
+				"Włączono adnotowanie z klawiatury. Użyj strzałek, aby poruszać się po tekście, przytrzymaj Shift, aby zaznaczyć, i naciśnij Tab, aby użyć narzędzi adnotacji. Naciśnij Escape, aby zakończyć.",
+			keyboardSelectionOffA11y: "Wyłączono adnotowanie z klawiatury",
 			highlightedYellowA11y: "Wyróżniono „{text}” na żółto",
 			highlightedPinkA11y: "Wyróżniono „{text}” na różowo",
 			highlightedBlueA11y: "Wyróżniono „{text}” na niebiesko",
@@ -482,6 +490,9 @@ const pl = {
 				playA11y: "Rozpocznij czytanie",
 				pauseA11y: "Wstrzymaj czytanie",
 				resumeA11y: "Wznów czytanie",
+			},
+			spoken: {
+				answerBlank: "luka",
 			},
 		},
 		signLanguage: {
@@ -619,6 +630,9 @@ const pl = {
 			inlineSpeedButtons: "Przyciski tempa w linii",
 			resetToDefaults: "Przywróć ustawienia domyślne",
 			mathHighlighting: "Wyróżnianie wzorów",
+			answerBlanks: "Luki na odpowiedź",
+			answerBlanksSay: "Mów „luka”",
+			answerBlanksPause: "Tylko pauza",
 			checkingAvailability: "Sprawdzanie dostępności…",
 			recheck: "Sprawdź ponownie",
 			voice: "Głos",

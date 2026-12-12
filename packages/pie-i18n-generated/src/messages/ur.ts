@@ -79,6 +79,7 @@ const ur = {
 		itemsRegionA11y: "سوالات",
 		sectionToolsA11y: "حصے کے آلات",
 		scrollDownA11y: "نیچے سکرول کریں",
+		scrollableContentA11y: "سکرول ہونے والا مواد",
 		resizePanels: "پینل کا سائز تبدیل کریں",
 		resizePassagesAndItemsA11y: "متون اور سوالات کے پینلز کا سائز تبدیل کریں",
 		resizeMediaRegion: "میڈیا کے علاقے کا سائز تبدیل کریں",
@@ -384,8 +385,12 @@ const ur = {
 			description: "جواب کے انتخاب کو لکیر کشی سے کاٹنا",
 			buttonA11y: "لکیر کشی، جواب کے انتخاب کاٹنا",
 			tooltip: "لکیر کشی",
+			maskingButtonA11y: "جواب چھپانا، جواب کے انتخاب چھپانا",
+			maskingTooltip: "جواب چھپانا",
 			toggleA11y: "{choice} کو کاٹیں",
 			eliminatedA11y: "(کاٹا گیا)",
+			maskToggleA11y: "{choice} کو چھپائیں",
+			maskedA11y: "(چھپایا گیا)",
 			unlabeledChoice: "بغیر نام کا انتخاب",
 		},
 		highlighter: {
@@ -414,6 +419,9 @@ const ur = {
 			highlightGreenA11y: "سبز نمایاں کاری",
 			selectionAvailableA11y:
 				"“{text}” کے لیے حاشیہ نویسی کے اوزار دستیاب ہیں۔ حاشیہ نویسی کے اوزاروں کے لیے Shift+F10 دبائیں۔",
+			keyboardSelectionOnA11y:
+				"کی بورڈ سے حاشیہ نویسی فعال ہو گئی۔ متن میں حرکت کے لیے تیر والی کلیدیں استعمال کریں، منتخب کرنے کے لیے Shift دبائے رکھیں، اور حاشیہ نویسی کے اوزاروں کے لیے Tab دبائیں۔ روکنے کے لیے Escape دبائیں۔",
+			keyboardSelectionOffA11y: "کی بورڈ سے حاشیہ نویسی بند ہو گئی",
 			highlightedYellowA11y: "“{text}” زرد رنگ میں نمایاں کیا گیا",
 			highlightedPinkA11y: "“{text}” گلابی رنگ میں نمایاں کیا گیا",
 			highlightedBlueA11y: "“{text}” نیلے رنگ میں نمایاں کیا گیا",
@@ -468,6 +476,9 @@ const ur = {
 				playA11y: "بلند خوانی چلائیں",
 				pauseA11y: "بلند خوانی عارضی طور پر روکیں",
 				resumeA11y: "بلند خوانی دوبارہ جاری کریں",
+			},
+			spoken: {
+				answerBlank: "خالی جگہ",
 			},
 		},
 		signLanguage: {
@@ -600,6 +611,9 @@ const ur = {
 			inlineSpeedButtons: "ان لائن رفتار بٹن",
 			resetToDefaults: "ڈیفالٹ پر دوبارہ ترتیب دیں",
 			mathHighlighting: "ریاضی کی نمایاں کاری",
+			answerBlanks: "جواب کی خالی جگہیں",
+			answerBlanksSay: "“خالی جگہ” کہیں",
+			answerBlanksPause: "صرف وقفہ",
 			checkingAvailability: "دستیابی کی جانچ ہو رہی ہے…",
 			recheck: "دوبارہ جانچیں",
 			voice: "آواز",

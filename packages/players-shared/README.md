@@ -18,9 +18,9 @@ The subpaths below are the package's `exports`; nothing else is importable.
 | --- | --- |
 | `@pie-players/pie-players-shared` | The root: the loader, PIE and security helpers, loader config, instrumentation providers, the item-player strategy helpers, the default bundle host URL (`BUILDER_BUNDLE_URL`), a subset of the shared types, and the UI helpers the tools share (focus trap and focusable lookup, IME composition, overlay containment and placement, pointer drag and gestures, scoped CSS). Attribute coercion, content styles and the object helpers are on their own subpaths only |
 | `/loader-config` | `LoaderConfig` and its defaults: instrumentation (`trackPageActions`, `instrumentationProvider`), resource retry, and IIFE bundle retry |
-| `/security` | The item-markup sanitizer (`sanitizeItemMarkup`, `createDefaultItemMarkupSanitizer`, `buildAuthoringAllowList`), external-stylesheet URL validation, the SVG icon and `style` attribute sanitizers, and the wrappers that put overwide images and tables in a scrollable region |
+| `/security` | The item-markup sanitizer (`sanitizeItemMarkup`, `createDefaultItemMarkupSanitizer`, `buildAuthoringAllowList`), external-stylesheet URL validation, the SVG icon and `style` attribute sanitizers, the wrappers that put overwide images and tables in a scrollable region, and `escapeMarkupText` and `escapeMarkupAttribute` for markup written as a string |
 | `/security/private-hosts` | `isPrivateHostname` and `isCloudMetadataHostname`, the host classification for a URL a server fetches on someone else's behalf. Node-safe: it loads none of the markup sanitizers |
-| `/object` | `mergeObjectsIgnoringNullUndefined`, `cloneDeep`, `isPlainRecord` |
+| `/object` | `mergeObjectsIgnoringNullUndefined`, `cloneDeep`, `cloneSnapshot` (a copy to hand out that never throws), `isPlainRecord`, `structurallyEqual` (cycle-safe structural equality for plain data) |
 | `/promise` | `settleAll`, the all-settled helper built without `Promise.allSettled`, for host pages whose `Promise` polyfill predates it |
 | `/types` | The shared types: item, passage, section and session entities, PIE models and controllers, accessibility catalogs, and the [media vocabulary](#media-validation) |
 | `/item-session-control` | [Item session control](#item-session-control) |

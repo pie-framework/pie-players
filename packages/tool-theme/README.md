@@ -45,6 +45,12 @@ host is the nearest `<pie-theme>` ancestor, searched across shadow roots, else
 With no `<pie-theme>` at all, the picker sets `data-color-scheme` on the
 document element. The picker writes nothing to `localStorage`.
 
+The scheme recolors what reads the theme host's `--pie-*` tokens, so host markup
+outside a self-scoped host, and host chrome that reads its own palette, keeps
+its colors. A host that changes its whole page with the accommodation drives
+`scheme` from its own switcher and omits this tool
+([Page-level color schemes](../../docs/theming/how-theming-works.md#page-level-color-schemes)).
+
 Until a learner chooses, the picker shows the host's scheme, and it re-reads the
 host each time it opens. A chosen custom scheme that is no longer registered
 stays selected, labeled unavailable with a status message, and is listed as

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const REPO_ROOT = path.resolve(import.meta.dir, "../..");
@@ -9,6 +9,9 @@ const MEDIA_PROJECTS = [
 	"a11y-forced-colors-dark",
 	"a11y-reduced-motion",
 ];
+
+/** How a spec scans with axe: through test-support's builder, which sets the tags. */
+const AXE_BUILDER_IMPORT = 'from "../../../test-support/axe"';
 
 /** The player configs whose specs run axe, and the directory each one's specs live in. */
 const CONFIGS = {
@@ -94,7 +97,9 @@ describe("a11y media projects", () => {
 	test("run every axe spec and no other spec", () => {
 		const axeSpecs = Object.values(CONFIGS)
 			.flatMap((dir) => walkSpecs(path.join(REPO_ROOT, dir)))
-			.filter((file) => readFileSync(file, "utf8").includes('from "@axe-core/playwright"'));
+			.filter((file) =>
+				readFileSync(file, "utf8").includes(AXE_BUILDER_IMPORT),
+			);
 		expect(axeSpecs.length).toBeGreaterThanOrEqual(10);
 
 		const projects = projectsOf({ PIE_E2E_A11Y_MEDIA: "1" });
@@ -123,5 +128,29 @@ describe("a11y media projects", () => {
 				checked: true,
 			});
 		}
+	});
+
+	test("scan only through test-support's axe builder", () => {
+		// A spec building its own AxeBuilder picks its own rules, and the media
+		// projects above would not know to run it.
+		const listed = spawnSync("git", ["ls-files", "-z", "--", "*.spec.ts"], {
+			cwd: REPO_ROOT,
+			encoding: "utf8",
+		});
+		expect(listed.status, listed.stderr).toBe(0);
+		const direct = listed.stdout
+			.split("\0")
+			.filter(Boolean)
+			.filter((spec) => {
+				const file = path.join(REPO_ROOT, spec);
+				return (
+					existsSync(file) &&
+					/from\s+["']@axe-core\/playwright["']/.test(readFileSync(file, "utf8"))
+				);
+			});
+		expect(
+			direct,
+			"Build axe scans with axeBuilder from test-support/axe.ts",
+		).toEqual([]);
 	});
 });

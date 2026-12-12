@@ -80,6 +80,7 @@ const bn = {
 		itemsRegionA11y: "প্রশ্ন",
 		sectionToolsA11y: "বিভাগের সরঞ্জাম",
 		scrollDownA11y: "নিচে স্ক্রল করুন",
+		scrollableContentA11y: "স্ক্রলযোগ্য বিষয়বস্তু",
 		resizePanels: "প্যানেলের আকার পরিবর্তন করুন",
 		resizePassagesAndItemsA11y: "অনুচ্ছেদ ও প্রশ্নের প্যানেলের আকার পরিবর্তন করুন",
 		resizeMediaRegion: "মিডিয়া অঞ্চলের আকার পরিবর্তন করুন",
@@ -387,8 +388,12 @@ const bn = {
 			description: "উত্তরের বিকল্পগুলিতে আড়াআড়ি দাগ দিন",
 			buttonA11y: "আড়াআড়ি দাগ, উত্তরের বিকল্পগুলি বাদ দিন",
 			tooltip: "আড়াআড়ি দাগ",
+			maskingButtonA11y: "উত্তর আড়াল, উত্তরের বিকল্পগুলি আড়াল করুন",
+			maskingTooltip: "উত্তর আড়াল",
 			toggleA11y: "{choice} বাদ দিন",
 			eliminatedA11y: "(বাদ দেওয়া হয়েছে)",
+			maskToggleA11y: "{choice} আড়াল করুন",
+			maskedA11y: "(আড়াল করা হয়েছে)",
 			unlabeledChoice: "নামবিহীন বিকল্প",
 		},
 		highlighter: {
@@ -417,6 +422,9 @@ const bn = {
 			highlightGreenA11y: "সবুজ হাইলাইট",
 			selectionAvailableA11y:
 				"“{text}”-এর জন্য টীকা টুলবার উপলব্ধ। টীকার সরঞ্জামের জন্য Shift+F10 চাপুন।",
+			keyboardSelectionOnA11y:
+				"কীবোর্ড টীকা চালু করা হয়েছে। লেখার মধ্যে চলাচল করতে অ্যারো কী ব্যবহার করুন, নির্বাচন করতে Shift চেপে ধরে রাখুন এবং টীকার সরঞ্জামের জন্য Tab চাপুন। থামাতে Escape চাপুন।",
+			keyboardSelectionOffA11y: "কীবোর্ড টীকা বন্ধ করা হয়েছে",
 			highlightedYellowA11y: "“{text}” হলুদ হাইলাইট করা হয়েছে",
 			highlightedPinkA11y: "“{text}” গোলাপি হাইলাইট করা হয়েছে",
 			highlightedBlueA11y: "“{text}” নীল হাইলাইট করা হয়েছে",
@@ -471,6 +479,9 @@ const bn = {
 				playA11y: "পড়া চালান",
 				pauseA11y: "পড়া বিরতি দিন",
 				resumeA11y: "পড়া চালিয়ে দিন",
+			},
+			spoken: {
+				answerBlank: "শূন্যস্থান",
 			},
 		},
 		signLanguage: {
@@ -605,6 +616,9 @@ const bn = {
 			inlineSpeedButtons: "ইনলাইন গতি বোতাম",
 			resetToDefaults: "ডিফল্টে ফিরিয়ে আনুন",
 			mathHighlighting: "গণিত হাইলাইটিং",
+			answerBlanks: "উত্তরের শূন্যস্থান",
+			answerBlanksSay: "“শূন্যস্থান” বলুন",
+			answerBlanksPause: "শুধু বিরতি",
 			checkingAvailability: "উপলব্ধতা পরীক্ষা করা হচ্ছে…",
 			recheck: "আবার পরীক্ষা করুন",
 			voice: "কণ্ঠ",

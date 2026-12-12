@@ -323,8 +323,9 @@ const tools: ToolsConfigInput = {
 A tool in `item` gets a button in each item card, a tool in `passage` one in each
 passage card, and a tool in `section` goes to the section toolbar, which renders
 only when `show-toolbar` is set. A tool in no placement array is not shown, even
-with provider configuration. `annotationToolbar` renders no button: placing it
-admits the highlighter overlay the section mounts.
+with provider configuration. Placing `annotationToolbar` admits the highlighter
+the section mounts, and gives each item or passage card that places it a button
+that starts keyboard annotation in that card's content.
 
 Desmos is the default calculator, and its adapter refuses to load Desmos without
 an API key or a proxy endpoint. A licensed deployment supplies the key through
@@ -400,7 +401,13 @@ it.
 ```
 
 The color-scheme tool (`theme`) is the learner's control: it writes the
-learner's requested scheme to the nearest `<pie-theme>`. Attributes, provider
+learner's requested scheme to the nearest `<pie-theme>`, so the scheme reaches
+that element's tokens and leaves host markup that reads its own palette as it
+was. A host that recolors its whole page, header and buttons included, wraps the
+page in one `<pie-theme scope="document">`, drives `scheme` from its own
+switcher and leaves the tool out
+([Page-level color schemes](../theming/how-theming-works.md#page-level-color-schemes)).
+Attributes, provider
 adapters (DaisyUI is built in), registered custom schemes and the
 stylesheet-only path are in the
 [theme package README](../../packages/theme/README.md);

@@ -445,6 +445,47 @@ describe("ttsToolRegistration speed options", () => {
 		expect(element?.getAttribute("layout-mode")).toBe("floating-overlay");
 	});
 
+	test("opens the panel beside the trigger in a trailing column toolbar", () => {
+		for (const [layoutMode, position] of [
+			["reserved-row", "right"],
+			["expanding-row", "right"],
+			["floating-overlay", "right"],
+		] as const) {
+			const toolbarContext: ToolbarContext = {
+				scope: {
+					level: "item",
+					scopeId: "item-layout-column",
+					itemId: "item-layout-column",
+				},
+				itemId: "item-layout-column",
+				catalogId: "item-layout-column",
+				language: "en-US",
+				ui: { position },
+				toolCoordinator: null,
+				componentOverrides: packagedOverrides,
+				toolkitCoordinator: {
+					getToolConfig: () => ({ layoutMode }),
+				} as any,
+				ttsService: null,
+				elementToolStateStore: null,
+				toggleTool: () => {},
+				isToolVisible: () => false,
+				subscribeVisibility: null,
+			};
+
+			const renderResult = withFakeDocument(() =>
+				ttsToolRegistration.renderToolbar(itemContext, toolbarContext),
+			);
+			const entry = renderResult?.elements?.[0];
+			const element = entry?.element as {
+				getAttribute: (name: string) => string | null;
+			};
+			expect(entry?.layoutHints?.controlsRow?.reserveSpace).toBe(false);
+			expect(entry?.layoutHints?.controlsRow?.showWhenToolActive).toBe(false);
+			expect(element?.getAttribute("layout-mode")).toBe("left-aligned");
+		}
+	});
+
 	test("maps expanding-row to before-buttons with active controls-row expansion hint", () => {
 		const toolbarContext: ToolbarContext = {
 			scope: {

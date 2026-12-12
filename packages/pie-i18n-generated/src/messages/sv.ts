@@ -94,6 +94,7 @@ const sv = {
 		itemsRegionA11y: "Uppgifter",
 		sectionToolsA11y: "Avsnittsverktyg",
 		scrollDownA11y: "Bläddra nedåt",
+		scrollableContentA11y: "Rullningsbart innehåll",
 		resizePanels: "Ändra storlek på panelerna",
 		resizePassagesAndItemsA11y:
 			"Ändra storlek på panelerna för texter och uppgifter",
@@ -389,8 +390,12 @@ const sv = {
 			description: "Stryk över svarsalternativ",
 			buttonA11y: "Genomstryk, uteslut svarsalternativ",
 			tooltip: "Genomstryk",
+			maskingButtonA11y: "Täck svar, täck svarsalternativ",
+			maskingTooltip: "Täck svar",
 			toggleA11y: "Genomstryk {choice}",
 			eliminatedA11y: "(uteslutet)",
+			maskToggleA11y: "Täck {choice}",
+			maskedA11y: "(täckt)",
 			unlabeledChoice: "Alternativ utan etikett",
 		},
 		highlighter: {
@@ -419,6 +424,9 @@ const sv = {
 			highlightGreenA11y: "Grön markering",
 			selectionAvailableA11y:
 				"Verktygsfält för annotering tillgängligt för ”{text}”. Tryck på Skift+F10 för annoteringsverktyg.",
+			keyboardSelectionOnA11y:
+				"Annotering med tangentbordet har aktiverats. Använd piltangenterna för att flytta runt i texten, håll ned Skift för att markera och tryck på Tabb för annoteringsverktyg. Tryck på Escape för att avsluta.",
+			keyboardSelectionOffA11y: "Annotering med tangentbordet har inaktiverats",
 			highlightedYellowA11y: "”{text}” markerad med gult",
 			highlightedPinkA11y: "”{text}” markerad med rosa",
 			highlightedBlueA11y: "”{text}” markerad med blått",
@@ -473,6 +481,9 @@ const sv = {
 				playA11y: "Spela upp",
 				pauseA11y: "Pausa uppläsningen",
 				resumeA11y: "Återuppta uppläsningen",
+			},
+			spoken: {
+				answerBlank: "lucka",
 			},
 		},
 		signLanguage: {
@@ -609,6 +620,9 @@ const sv = {
 			inlineSpeedButtons: "Infällda hastighetsknappar",
 			resetToDefaults: "Återställ till standardvärden",
 			mathHighlighting: "Matematikmarkering",
+			answerBlanks: "Svarsluckor",
+			answerBlanksSay: "Säg ”lucka”",
+			answerBlanksPause: "Bara paus",
 			checkingAvailability: "Kontrollerar tillgänglighet…",
 			recheck: "Kontrollera igen",
 			voice: "Röst",

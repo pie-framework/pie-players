@@ -92,6 +92,7 @@ const ja = {
 		itemsRegionA11y: "問題",
 		sectionToolsA11y: "セクションツール",
 		scrollDownA11y: "下へスクロール",
+		scrollableContentA11y: "スクロール可能なコンテンツ",
 		resizePanels: "パネルのサイズ変更",
 		resizePassagesAndItemsA11y: "文章パネルと問題パネルのサイズ変更",
 		resizeMediaRegion: "メディア領域のサイズ変更",
@@ -380,8 +381,12 @@ const ja = {
 			description: "選択肢に取り消し線を引く",
 			buttonA11y: "取り消し線、選択肢を除外",
 			tooltip: "取り消し線",
+			maskingButtonA11y: "解答のマスク、選択肢をマスク",
+			maskingTooltip: "解答のマスク",
 			toggleA11y: "{choice} に取り消し線を引く",
 			eliminatedA11y: "（除外済み）",
+			maskToggleA11y: "{choice} をマスク",
+			maskedA11y: "（マスク済み）",
 			unlabeledChoice: "ラベルのない選択肢",
 		},
 		highlighter: {
@@ -410,6 +415,9 @@ const ja = {
 			highlightGreenA11y: "緑の強調",
 			selectionAvailableA11y:
 				"「{text}」の注釈ツールバーを使用できます。Shift+F10キーで注釈ツールを開きます。",
+			keyboardSelectionOnA11y:
+				"キーボード注釈をオンにしました。矢印キーでテキスト内を移動し、Shiftキーを押しながら選択し、Tabキーで注釈ツールを開きます。Escapeキーで終了します。",
+			keyboardSelectionOffA11y: "キーボード注釈をオフにしました",
 			highlightedYellowA11y: "「{text}」を黄色で強調しました",
 			highlightedPinkA11y: "「{text}」をピンクで強調しました",
 			highlightedBlueA11y: "「{text}」を青で強調しました",
@@ -463,6 +471,9 @@ const ja = {
 				playA11y: "読み上げを再生",
 				pauseA11y: "読み上げを一時停止",
 				resumeA11y: "読み上げを再開",
+			},
+			spoken: {
+				answerBlank: "空欄",
 			},
 		},
 		signLanguage: {
@@ -598,6 +609,9 @@ const ja = {
 			inlineSpeedButtons: "インライン速度ボタン",
 			resetToDefaults: "既定値に戻す",
 			mathHighlighting: "数式の強調",
+			answerBlanks: "解答欄",
+			answerBlanksSay: "「空欄」と読む",
+			answerBlanksPause: "間を置くだけ",
 			checkingAvailability: "利用可能か確認しています…",
 			recheck: "再確認",
 			voice: "音声",

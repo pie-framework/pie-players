@@ -95,6 +95,7 @@ const ar = {
 		itemsRegionA11y: "الأسئلة",
 		sectionToolsA11y: "أدوات القسم",
 		scrollDownA11y: "التمرير لأسفل",
+		scrollableContentA11y: "محتوى قابل للتمرير",
 		resizePanels: "تغيير حجم اللوحات",
 		resizePassagesAndItemsA11y: "تغيير حجم لوحتي النصوص والأسئلة",
 		resizeMediaRegion: "تغيير حجم منطقة الوسائط",
@@ -396,8 +397,12 @@ const ar = {
 			description: "شطب خيارات الإجابة",
 			buttonA11y: "شطب، استبعاد خيارات الإجابة",
 			tooltip: "شطب",
+			maskingButtonA11y: "حجب الإجابات، حجب خيارات الإجابة",
+			maskingTooltip: "حجب الإجابات",
 			toggleA11y: "شطب {choice}",
 			eliminatedA11y: "(مشطوب)",
+			maskToggleA11y: "حجب {choice}",
+			maskedA11y: "(محجوب)",
 			unlabeledChoice: "خيار بلا تسمية",
 		},
 		highlighter: {
@@ -426,6 +431,9 @@ const ar = {
 			highlightGreenA11y: "تظليل أخضر",
 			selectionAvailableA11y:
 				"شريط أدوات التعليق متاح لـ«{text}». اضغط Shift+F10 لأدوات التعليق.",
+			keyboardSelectionOnA11y:
+				"تم تفعيل التعليق باستخدام لوحة المفاتيح. استخدم مفاتيح الأسهم للتنقل في النص، واضغط مع الاستمرار على Shift للتحديد، واضغط Tab لأدوات التعليق. اضغط Escape للإيقاف.",
+			keyboardSelectionOffA11y: "تم إيقاف التعليق باستخدام لوحة المفاتيح",
 			highlightedYellowA11y: "تم تظليل «{text}» باللون الأصفر",
 			highlightedPinkA11y: "تم تظليل «{text}» باللون الوردي",
 			highlightedBlueA11y: "تم تظليل «{text}» باللون الأزرق",
@@ -484,6 +492,9 @@ const ar = {
 				playA11y: "تشغيل القراءة",
 				pauseA11y: "إيقاف القراءة مؤقتًا",
 				resumeA11y: "استئناف القراءة",
+			},
+			spoken: {
+				answerBlank: "فراغ",
 			},
 		},
 		signLanguage: {
@@ -617,6 +628,9 @@ const ar = {
 			inlineSpeedButtons: "أزرار السرعة مضمّنة",
 			resetToDefaults: "إعادة التعيين إلى الافتراضي",
 			mathHighlighting: "تظليل الرياضيات",
+			answerBlanks: "فراغات الإجابة",
+			answerBlanksSay: "قول «فراغ»",
+			answerBlanksPause: "توقف فقط",
 			checkingAvailability: "جارٍ التحقق من التوفر…",
 			recheck: "إعادة التحقق",
 			voice: "الصوت",

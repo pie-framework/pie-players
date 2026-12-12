@@ -15,19 +15,15 @@ import type {
 	ItemSettings,
 } from "@pie-players/pie-players-shared/types";
 import type {
-	FeedbackReveal,
 	ItemSessionControlPolicy,
-	MasteryRollup,
 	TrySectionProjection,
-	TrySectionSlice,
-	TryOutcome,
 } from "@pie-players/pie-players-shared/item-session-control";
+import type { TimedMediaSectionProjection } from "@pie-players/pie-players-shared/timed-media";
 import type {
-	TimedMediaDegradation,
-	TimedMediaSectionProjection,
-	TimedMediaSectionSessionSlice,
-	TimedMediaValidationError,
-} from "@pie-players/pie-players-shared/timed-media";
+	SectionControllerEvent,
+	SectionControllerLoadedRenderable,
+	SectionControllerSessionState,
+} from "./toolkit-section-contracts.js";
 
 export type SectionView =
 	| "candidate"
@@ -83,18 +79,6 @@ export interface SectionControllerInput {
 	view: SectionView;
 	assessmentId: string;
 	sectionId: string;
-}
-
-export interface SectionSessionState {
-	/**
-	 * Persistence payload for section controller host APIs.
-	 * This shape is produced by getSession() and should be preferred for applySession().
-	 */
-	currentItemIndex?: number;
-	visitedItemIdentifiers?: string[];
-	itemSessions: Record<string, unknown>;
-	tries?: TrySectionSlice;
-	timedMedia?: TimedMediaSectionSessionSlice;
 }
 
 export interface SectionViewModel extends SectionContentModel {
@@ -168,33 +152,10 @@ export interface SectionCanonicalItemViewModel {
 	settings?: ItemSettings;
 }
 
-export interface SectionAttemptSessionSliceLoadedRenderable {
-	itemId: string;
-	canonicalItemId: string;
-	contentKind: SectionContentKind;
-}
-
-export interface SectionAttemptSessionSlice {
-	sectionId: string;
-	sectionIdentifier?: string;
-	currentItemIndex: number;
-	currentItemId: string;
-	itemIdentifiers: string[];
-	visitedItemIdentifiers: string[];
-	itemSessions: Record<string, unknown>;
-	loadingComplete: boolean;
-	totalRegistered: number;
-	totalLoaded: number;
-	itemsComplete: boolean;
-	completedCount: number;
-	totalItems: number;
-	loadedRenderables?: ReadonlyArray<SectionAttemptSessionSliceLoadedRenderable>;
-}
-
 export interface SessionChangedResult {
 	testAttemptSession: TestAttemptSession;
 	itemSessions: Record<string, any>;
-	sessionState: SectionSessionState;
+	sessionState: SectionControllerSessionState;
 	eventDetail: {
 		itemId: string;
 		session: unknown;
@@ -230,262 +191,50 @@ export interface SectionNavigationState {
 	isLoading: boolean;
 }
 
-export type SectionContentKind = "item" | "passage" | "rubric" | "unknown";
-
-interface SectionControllerEventBase {
-	type:
-		| "item-session-data-changed"
-		| "item-session-meta-changed"
-		| "item-selected"
-		| "section-navigation-change"
-		| "section-session-applied"
-		| "content-loaded"
-		| "item-player-error"
-		| "item-complete-changed"
-		| "section-loading-complete"
-		| "section-items-complete-changed"
-		| "section-error"
-		| "item-try-recorded"
-		| "item-feedback-reveal-changed"
-		| "section-mastery-changed"
-		| "timed-media-cue-changed"
-		| "timed-media-audio-started"
-		| "timed-media-policy-degraded"
-		| "timed-media-invalid";
-	timestamp: number;
-}
-
-interface ItemScopedControllerEventBase extends SectionControllerEventBase {
-	currentItemIndex: number;
-}
-
-export interface ItemSessionDataChangedEvent
-	extends ItemScopedControllerEventBase {
-	type: "item-session-data-changed";
-	itemId: string;
-	canonicalItemId: string;
-	session: unknown;
-	intent?: ItemSessionUpdateIntent;
-	/** The reported completion: the element's own when `elementId` is set. */
-	complete?: boolean;
-	component?: string;
-	/** The id of the element that reported, when the change names one. */
-	elementId?: string;
-	/** The controller input's `sectionId`. */
-	sectionId?: string;
-	/** Set when the change is a commit at a teardown, navigation or page-hidden seam. */
-	sessionCommitReason?: SessionCommitReason;
-}
-
-export interface ItemSessionMetaChangedEvent
-	extends ItemScopedControllerEventBase {
-	type: "item-session-meta-changed";
-	itemId: string;
-	canonicalItemId: string;
-	/** The reported completion: the element's own when `elementId` is set. */
-	complete?: boolean;
-	component?: string;
-	/** The id of the element that reported, when the change names one. */
-	elementId?: string;
-	/** The controller input's `sectionId`. */
-	sectionId?: string;
-	/** Set when the change is a commit at a teardown, navigation or page-hidden seam. */
-	sessionCommitReason?: SessionCommitReason;
-}
-
-export interface ItemSelectedEvent extends ItemScopedControllerEventBase {
-	type: "item-selected";
-	previousItemId: string;
-	currentItemId: string;
-	itemIndex: number;
-	totalItems: number;
-	/** Human-readable label for the destination item, derived from item.title. Used by aria-live announcements and host focus policies. */
-	itemLabel?: string;
-}
-
-export interface SectionNavigationChangeEvent
-	extends SectionControllerEventBase {
-	type: "section-navigation-change";
-	previousSectionId?: string;
-	currentSectionId?: string;
-	attemptId?: string;
-	reason?: "input-change" | "runtime-transition";
-}
-
-export interface SectionSessionAppliedEvent extends SectionControllerEventBase {
-	type: "section-session-applied";
-	mode: "replace" | "merge";
-	itemSessionCount: number;
-	replay: boolean;
-	currentItemIndex: number;
-}
-
-export interface ContentLoadedEvent extends ItemScopedControllerEventBase {
-	type: "content-loaded";
-	contentKind: SectionContentKind;
-	itemId: string;
-	canonicalItemId: string;
-	detail?: unknown;
-}
-
-export interface ItemPlayerErrorEvent extends ItemScopedControllerEventBase {
-	type: "item-player-error";
-	contentKind: SectionContentKind;
-	itemId: string;
-	canonicalItemId: string;
-	error: unknown;
-}
-
-export interface ItemCompleteChangedEvent
-	extends ItemScopedControllerEventBase {
-	type: "item-complete-changed";
-	itemId: string;
-	canonicalItemId: string;
-	complete: boolean;
-	previousComplete: boolean;
-}
-
-export interface SectionLoadingCompleteEvent
-	extends ItemScopedControllerEventBase {
-	type: "section-loading-complete";
-	totalRegistered: number;
-	totalLoaded: number;
-}
-
-export interface SectionItemsCompleteChangedEvent
-	extends ItemScopedControllerEventBase {
-	type: "section-items-complete-changed";
-	complete: boolean;
-	completedCount: number;
-	totalItems: number;
-}
-
-export interface SectionErrorEvent extends ItemScopedControllerEventBase {
-	type: "section-error";
-	source: "item-player" | "section-runtime" | "toolkit" | "controller";
-	error: unknown;
-	itemId?: string;
-	canonicalItemId?: string;
-	contentKind?: SectionContentKind;
-}
-
-export interface ItemTryRecordedEvent
-	extends ItemScopedControllerEventBase {
-	type: "item-try-recorded";
-	itemId: string;
-	canonicalItemId: string;
-	tryCount: number;
-	outcome: TryOutcome;
-	revealed: boolean;
-}
+/** A renderable's kind, as `content-loaded` and `section-error` report it. */
+export type SectionContentKind =
+	SectionControllerLoadedRenderable["contentKind"];
 
 /**
- * The reveal state changed without a Try being recorded: a learner dismissed
- * feedback to edit again, or a host forced a reveal or withdrew one. A Try that
- * reveals reports through `item-try-recorded`.
+ * The controller's events are the toolkit's `SectionControllerEvent`, the union a
+ * host's `subscribe` listener receives. These name its members for the code that
+ * builds them.
  */
-export interface ItemFeedbackRevealChangedEvent
-	extends ItemScopedControllerEventBase {
-	type: "item-feedback-reveal-changed";
-	itemId: string;
-	canonicalItemId: string;
-	revealed: boolean;
-	/** Reveal level in force, when a host overrode the policy's. */
-	feedback?: FeedbackReveal;
-	/** Tries already spent; none of these transitions consume one. */
-	tryCount: number;
-	source: "learner" | "host";
-}
+type ControllerEvent<Type extends SectionControllerEvent["type"]> = Extract<
+	SectionControllerEvent,
+	{ type: Type }
+>;
 
-export interface SectionMasteryChangedEvent
-	extends ItemScopedControllerEventBase {
-	type: "section-mastery-changed";
-	mastery: MasteryRollup;
-}
-
-/**
- * Cue state changed: a cue activated, a gate released, or aggregate completion
- * flipped.
- *
- * Media position is deliberately not an event. `timeupdate` fires about four
- * times a second and changes nothing a layout renders — the media element draws
- * its own clock — so position lives in the session slice and surfaces here only
- * through the cue transitions it caused. Emitting per tick would republish the
- * composition four times a second for no visible change.
- */
-export interface TimedMediaCueChangedEvent extends ItemScopedControllerEventBase {
-	type: "timed-media-cue-changed";
-	/** The cue that activated in this transition, where one did. */
-	activatedCueIdentifier?: string;
-	/** The gate that released in this transition, where one did. */
-	releasedCueIdentifier?: string;
-	activeCueIdentifier?: string;
-	visitedCueIdentifiers: string[];
-	completedCueIdentifiers: string[];
-	revealedItemIds: string[];
-	gateCueIdentifier: string | null;
-	mediaCompleted: boolean;
-	aggregateComplete: boolean;
-}
-
-/**
- * Media audio is now running, so any other audio owner must yield.
- *
- * The section owns no audio but the port, and no policy over read-aloud, so this
- * announces rather than decides: the toolkit holds both capabilities and arbitrates
- * between them. Emitted only where playback actually stood — a gate that re-paused
- * on the same `play` produced no audio, and silencing read-aloud for it would take
- * an accommodation away for nothing.
- *
- * Carries no payload. "Media audio started" is the whole fact; position and cue
- * state travel on `timed-media-cue-changed`.
- */
-export interface TimedMediaAudioStartedEvent
-	extends ItemScopedControllerEventBase {
-	type: "timed-media-audio-started";
-}
-
-/**
- * A playback policy the attached media time source cannot carry out. Cues still
- * fire and state is still recorded; enforcement is what degrades, and it says so
- * rather than appearing to hold.
- */
-export interface TimedMediaPolicyDegradedEvent
-	extends ItemScopedControllerEventBase {
-	type: "timed-media-policy-degraded";
-	degradations: TimedMediaDegradation[];
-}
-
-/**
- * Authored `timedMedia` this section cannot deliver. The section still renders as
- * an ordinary section with every item visible; cues that silently never fire is
- * the outcome this reports instead of producing.
- */
-export interface TimedMediaInvalidEvent extends ItemScopedControllerEventBase {
-	type: "timed-media-invalid";
-	errors: TimedMediaValidationError[];
-}
-
-export type SectionControllerChangeEvent =
-	| ItemSessionDataChangedEvent
-	| ItemSessionMetaChangedEvent
-	| ItemSelectedEvent
-	| SectionNavigationChangeEvent
-	| SectionSessionAppliedEvent
-	| ContentLoadedEvent
-	| ItemPlayerErrorEvent
-	| ItemCompleteChangedEvent
-	| SectionLoadingCompleteEvent
-	| SectionItemsCompleteChangedEvent
-	| SectionErrorEvent
-	| ItemTryRecordedEvent
-	| ItemFeedbackRevealChangedEvent
-	| SectionMasteryChangedEvent
-	| TimedMediaCueChangedEvent
-	| TimedMediaAudioStartedEvent
-	| TimedMediaPolicyDegradedEvent
-	| TimedMediaInvalidEvent;
+export type ItemSessionDataChangedEvent =
+	ControllerEvent<"item-session-data-changed">;
+export type ItemSessionMetaChangedEvent =
+	ControllerEvent<"item-session-meta-changed">;
+export type ItemSelectedEvent = ControllerEvent<"item-selected">;
+export type SectionNavigationChangeEvent =
+	ControllerEvent<"section-navigation-change">;
+export type SectionSessionAppliedEvent =
+	ControllerEvent<"section-session-applied">;
+export type ContentLoadedEvent = ControllerEvent<"content-loaded">;
+export type ItemPlayerErrorEvent = ControllerEvent<"item-player-error">;
+export type ItemCompleteChangedEvent = ControllerEvent<"item-complete-changed">;
+export type SectionLoadingCompleteEvent =
+	ControllerEvent<"section-loading-complete">;
+export type SectionItemsCompleteChangedEvent =
+	ControllerEvent<"section-items-complete-changed">;
+export type SectionErrorEvent = ControllerEvent<"section-error">;
+export type ItemTryRecordedEvent = ControllerEvent<"item-try-recorded">;
+export type ItemFeedbackRevealChangedEvent =
+	ControllerEvent<"item-feedback-reveal-changed">;
+export type SectionMasteryChangedEvent =
+	ControllerEvent<"section-mastery-changed">;
+export type TimedMediaCueChangedEvent =
+	ControllerEvent<"timed-media-cue-changed">;
+export type TimedMediaAudioStartedEvent =
+	ControllerEvent<"timed-media-audio-started">;
+export type TimedMediaPolicyDegradedEvent =
+	ControllerEvent<"timed-media-policy-degraded">;
+export type TimedMediaInvalidEvent = ControllerEvent<"timed-media-invalid">;
 
 export type SectionControllerChangeListener = (
-	event: SectionControllerChangeEvent,
+	event: SectionControllerEvent,
 ) => void;

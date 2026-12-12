@@ -31,11 +31,18 @@ Developer panel for the section player demos that logs the item and section even
 		connectToolRuntimeContext,
 	} from "@pie-players/pie-assessment-toolkit/tools/registration";
 	import { resolveInterfaceI18n } from "@pie-players/pie-players-shared/i18n/provider";
+	import { cloneSnapshot } from "@pie-players/pie-players-shared/object";
 	import { SharedFloatingPanel } from "@pie-players/pie-section-player-tools-shared";
 	import {
 		createSectionControllerSubscriptionManager,
 		getSectionControllerFromCoordinator,
 	} from "@pie-players/pie-section-player-tools-shared";
+	import {
+		haveSameRecordOrder,
+		pruneRecordsNewestFirst,
+		type RecordCapBounds,
+		recordCapForGroup,
+	} from "@pie-players/pie-section-player-tools-shared/record-caps";
 	import { untrack } from "svelte";
 
 	type ControllerRuntimeState = {
@@ -73,6 +80,12 @@ Developer panel for the section player demos that logs the item and section even
 		semanticFingerprint: string;
 	};
 
+	/**
+	 * Records kept per level, as the README documents. `maxEvents` repeats the
+	 * default as a literal, which the custom-elements manifest records.
+	 */
+	const RECORD_CAPS: RecordCapBounds = { min: 10, max: 2000, defaultCap: 200 };
+
 	let {
 		maxEvents = 200,
 		maxEventsByLevel = {},
@@ -89,18 +102,6 @@ Developer panel for the section player demos that logs the item and section even
 	let controllerAvailable = $state(false);
 
 	let nextRecordId = 1;
-
-	function safeClone<T>(value: T): T {
-		try {
-			return structuredClone(value);
-		} catch {
-			try {
-				return JSON.parse(JSON.stringify(value)) as T;
-			} catch {
-				return value;
-			}
-		}
-	}
 
 	function createFingerprint(type: EventType, payload: unknown): string {
 		let payloadString = "";
@@ -166,7 +167,7 @@ Developer panel for the section player demos that logs the item and section even
 	}
 
 	function normalizeRecord(detail: ControllerEvent, type: EventType): EventRecord {
-		const payload = safeClone((detail || {}) as unknown);
+		const payload = cloneSnapshot((detail || {}) as unknown);
 		const fingerprint = createFingerprint(type, payload);
 		const semanticFingerprint = createSemanticFingerprint(type, payload);
 		return {
@@ -207,48 +208,23 @@ Developer panel for the section player demos that logs the item and section even
 		}
 	}
 
-	function resolveCap(rawCap: unknown, fallback: number): number {
-		const parsed = Number(rawCap);
-		if (!Number.isFinite(parsed)) return Math.max(10, Math.min(2000, fallback));
-		return Math.max(10, Math.min(2000, parsed));
-	}
-
-	function getCapForLevel(level: EventLevel): number {
-		const globalCap = resolveCap(maxEvents || 200, 200);
-		const override = maxEventsByLevel?.[level];
-		return resolveCap(override, globalCap);
-	}
-
 	function pruneAndSortRecords(nextRecords: EventRecord[]): EventRecord[] {
-		const sorted = [...nextRecords].sort((left, right) => {
-			if (left.timestamp === right.timestamp) {
-				return right.id - left.id;
-			}
-			return right.timestamp - left.timestamp;
+		return pruneRecordsNewestFirst(nextRecords, {
+			timestampOf: (record) => record.timestamp,
+			arrivalOf: (record) => record.id,
+			groupOf: (record) => getEventLevel(record.type),
+			capOf: (level) =>
+				recordCapForGroup(
+					{ panelCap: maxEvents, groupCap: maxEventsByLevel?.[level] },
+					RECORD_CAPS,
+				),
 		});
-		const nextByLevel: Record<EventLevel, number> = { item: 0, section: 0 };
-		const pruned: EventRecord[] = [];
-		for (const record of sorted) {
-			const level = getEventLevel(record.type);
-			const levelCap = getCapForLevel(level);
-			if (nextByLevel[level] >= levelCap) continue;
-			pruned.push(record);
-			nextByLevel[level] += 1;
-		}
-		return pruned;
 	}
 
 	function reconcileRecordsWithLimits(): void {
 		const nextRecords = pruneAndSortRecords(records);
-		if (nextRecords.length !== records.length) {
+		if (!haveSameRecordOrder(nextRecords, records, (record) => record.id)) {
 			records = nextRecords;
-			return;
-		}
-		for (let index = 0; index < nextRecords.length; index += 1) {
-			if (nextRecords[index]?.id !== records[index]?.id) {
-				records = nextRecords;
-				return;
-			}
 		}
 	}
 

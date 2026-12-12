@@ -15,10 +15,10 @@ import {
 	conventionalSource,
 	RENAMED_OUTPUTS,
 	REPO_ROOT,
-	workspacePackages,
 	workspaceSources,
 	workspaceSourcesVitePlugin,
 } from "../../test-support/workspace-sources.ts";
+import { listWorkspacePackages } from "../lib/workspace-packages.mjs";
 
 const PRELOAD = "test-support/bun-workspace-sources.ts";
 
@@ -130,7 +130,7 @@ describe("workspace source map", () => {
 
 	test("lists only renamed outputs the convention misses, each named by its Vite config", () => {
 		const packages = new Map(
-			workspacePackages().map((entry) => [entry.name, entry]),
+			listWorkspacePackages(REPO_ROOT).map((entry) => [entry.name, entry]),
 		);
 		for (const [name, outputs] of Object.entries(RENAMED_OUTPUTS)) {
 			const entry = packages.get(name);
@@ -233,7 +233,7 @@ test.each(["built", "unbuilt"])("%s", async (name) => {
 describe("test runner wiring", () => {
 	// Walked once, at collection, where no test timeout applies: under disk
 	// contention the walk alone outruns bun's 5 s default.
-	const packages = workspacePackages().map((entry) => ({
+	const packages = listWorkspacePackages(REPO_ROOT).map((entry) => ({
 		...entry,
 		testFiles: findFiles(entry.dir, /\.(spec|test)\.(ts|js|mjs)$/),
 	}));

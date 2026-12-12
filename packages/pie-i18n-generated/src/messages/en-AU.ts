@@ -89,6 +89,7 @@ const enAU = {
 		itemsRegionA11y: "Questions",
 		sectionToolsA11y: "Section tools",
 		scrollDownA11y: "Scroll down",
+		scrollableContentA11y: "Scrollable content",
 		resizePanels: "Resize panels",
 		resizePassagesAndItemsA11y: "Resize passages and questions panels",
 		resizeMediaRegion: "Resize media region",
@@ -378,8 +379,12 @@ const enAU = {
 			description: "Strike through answer choices",
 			buttonA11y: "Strike Through, eliminate answer choices",
 			tooltip: "Strike Through",
+			maskingButtonA11y: "Answer Masking, mask answer choices",
+			maskingTooltip: "Answer Masking",
 			toggleA11y: "Eliminate {choice}",
 			eliminatedA11y: "(eliminated)",
+			maskToggleA11y: "Mask {choice}",
+			maskedA11y: "(masked)",
 			unlabeledChoice: "Unlabelled choice",
 		},
 		highlighter: {
@@ -408,6 +413,9 @@ const enAU = {
 			highlightGreenA11y: "Green highlight",
 			selectionAvailableA11y:
 				"Annotation toolbar available for “{text}”. Press Shift+F10 for annotation tools.",
+			keyboardSelectionOnA11y:
+				"Keyboard annotation on. Use the arrow keys to move through the text, hold Shift to select, and press Tab for annotation tools. Press Escape to stop.",
+			keyboardSelectionOffA11y: "Keyboard annotation off",
 			highlightedYellowA11y: "“{text}” highlighted in yellow",
 			highlightedPinkA11y: "“{text}” highlighted in pink",
 			highlightedBlueA11y: "“{text}” highlighted in blue",
@@ -462,6 +470,9 @@ const enAU = {
 				playA11y: "Play reading",
 				pauseA11y: "Pause reading",
 				resumeA11y: "Resume reading",
+			},
+			spoken: {
+				answerBlank: "blank",
 			},
 		},
 		signLanguage: {
@@ -595,6 +606,9 @@ const enAU = {
 			inlineSpeedButtons: "Inline speed buttons",
 			resetToDefaults: "Reset to defaults",
 			mathHighlighting: "Maths highlighting",
+			answerBlanks: "Answer blanks",
+			answerBlanksSay: "Say “blank”",
+			answerBlanksPause: "Pause only",
 			checkingAvailability: "Checking availability…",
 			recheck: "Recheck",
 			voice: "Voice",

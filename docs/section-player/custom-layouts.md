@@ -99,7 +99,10 @@ builds the same two columns in Svelte.
   `split-pane-*`).
 - **DOM.** The open shadow root holds the toolkit and the section toolbar around
   one default slot; `show-toolbar` and `toolbar-position` place the toolbar
-  around the layout. The children, the panes and the content they render stay in
+  around the layout, and `card-toolbar-position` places each card's own
+  toolbar in the panes
+  ([card toolbar position](../../packages/section-player/README.md#card-toolbar-position)).
+  The children, the panes and the content they render stay in
   light DOM, where page styles and the content stylesheet reach them. The element
   has no styles of its own, so the host gives it `display` and a height.
 - **Stock body.** With no element children it renders its own layout: the
@@ -120,7 +123,8 @@ builds the same two columns in Svelte.
 `<pie-section-player-items-pane>` renders the item cards of the current
 composition, with their toolbars, and runs the element pre-warm;
 `<pie-section-player-passages-pane>` renders the passage cards. A pane takes no
-attributes or properties, and its pre-warm failures arrive as the section
+attributes or properties: its cards take their toolbar position from the kernel
+host's `card-toolbar-position`, and its pre-warm failures arrive as the section
 player's `framework-error` and `element-preload-error` events. It reads the
 section player it belongs to from a context the kernel host publishes, so it
 renders at any depth below the kernel host, and outside a section player it

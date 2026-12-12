@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { type Locator, expect, test } from "@playwright/test";
 
 const REFLOW_ROUTES = [
 	"/question-passage?mode=candidate&layout=splitpane",
@@ -121,6 +121,73 @@ test.describe("section player splitpane reflow", () => {
 			}
 		});
 	}
+
+	test("scrolls item and passage content wider than the column at 320px", async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 900 });
+		await page.goto("/question-passage?mode=candidate&layout=splitpane", {
+			waitUntil: "networkidle",
+		});
+
+		// Content held at a fixed width, as an authored `min-width` row is, added
+		// once the player has rendered: the panes clip it unless the container
+		// scrolls it.
+		const widen = async (pane: Locator) => {
+			const container = pane.locator(".pie-item-container").first();
+			await expect(container).toBeVisible();
+			await container.evaluate((element) => {
+				const row = document.createElement("div");
+				row.style.cssText = "min-width:530px;height:20px";
+				element.append(row);
+			});
+			return container;
+		};
+		const expectScrollingGroup = async (container: Locator, pane: Locator) => {
+			await expect(container).toHaveAttribute("role", "group");
+			await expect(container).toHaveAttribute("tabindex", "0");
+			await expect(container).toHaveAttribute("aria-label", "Scrollable content");
+			expect(
+				await container.evaluate((element) => {
+					const el = element as HTMLElement;
+					return {
+						overflowX: getComputedStyle(el).overflowX,
+						scrolls: el.scrollWidth > el.clientWidth,
+					};
+				}),
+			).toEqual({ overflowX: "auto", scrolls: true });
+			expect(
+				await pane.evaluate((element) => {
+					const el = element as HTMLElement;
+					return el.scrollWidth <= el.clientWidth + 1;
+				}),
+			).toBe(true);
+		};
+
+		const itemPane = page
+			.locator(
+				'.pie-section-player-tab-panel[role="tabpanel"][id$="-panel-items"], .pie-section-player-tab-panel--items, .pie-section-player-items-pane, .pie-section-player-items-section',
+			)
+			.first();
+		const itemsTab = page
+			.locator('[data-pie-purpose="item-label"][role="tab"]')
+			.first();
+		if ((await itemsTab.count()) > 0) await itemsTab.click();
+		await expectScrollingGroup(await widen(itemPane), itemPane);
+
+		// The section player renders a passage card through the item player as
+		// its item, so the passage is held in an item container too.
+		const passageTab = page
+			.locator('[data-pie-purpose="passage-label"][role="tab"]')
+			.first();
+		if ((await passageTab.count()) > 0) await passageTab.click();
+		const passagePane = page
+			.locator(
+				'.pie-section-player-tab-panel[role="tabpanel"][id$="-panel-passage"], .pie-section-player-tab-panel--passages, .pie-section-player-passages-pane, .pie-section-player-passages-section',
+			)
+			.first();
+		await expectScrollingGroup(await widen(passagePane), passagePane);
+	});
 
 	test("keeps wide default layout in splitpane", async ({ page }) => {
 		await page.setViewportSize({ width: 1800, height: 900 });

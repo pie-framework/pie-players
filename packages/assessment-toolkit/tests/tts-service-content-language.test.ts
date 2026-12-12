@@ -6,6 +6,10 @@ import type {
 	TTSConfig,
 	TTSProviderCapabilities,
 } from "@pie-players/pie-tts";
+import {
+	createPieI18n,
+	type MessageCatalog,
+} from "@pie-players/pie-players-shared/i18n";
 import { TTSService } from "../src/services/TTSService";
 import { contentWith } from "./fixtures/read-aloud-content";
 
@@ -82,6 +86,112 @@ const rangeOver = (element: Element): Range => {
 };
 
 describe("TTSService content language", () => {
+	test("a read loads the catalog for its content language before it speaks", async () => {
+		const { service } = await startService();
+		const loaded: string[] = [];
+		service.setSpokenWordCatalogs(
+			createPieI18n({
+				availableLocales: ["en-US", "de"],
+				loadCatalog: async (locale) => {
+					loaded.push(locale);
+					return {};
+				},
+			}),
+		);
+
+		await service.speak(contentWith("hallo"), { language: "de-DE" });
+		await service.speak(contentWith("hello"), { language: "en-US" });
+
+		expect(loaded).toEqual(["de"]);
+	});
+
+	// A provider that records what it is asked to speak, and a catalog loader a
+	// test releases.
+	const readingWhileTheCatalogLoads = async () => {
+		const spoken: string[] = [];
+		const impl: ITTSProviderImplementation & { updateSettings: () => void } = {
+			updateSettings() {},
+			async speak(text) {
+				spoken.push(text);
+			},
+			async speakSegments(segments) {
+				for (const segment of segments) spoken.push(segment.text);
+			},
+			pause() {},
+			resume() {},
+			stop() {},
+		};
+		const service = new TTSService();
+		await service.initialize({
+			providerId: "mock",
+			initialize: async () => impl,
+			getCapabilities: () =>
+				({ supportsWordBoundary: false }) as TTSProviderCapabilities,
+			destroy() {},
+		});
+		let release: (catalog: MessageCatalog) => void = () => {};
+		const loads: string[] = [];
+		service.setSpokenWordCatalogs(
+			createPieI18n({
+				availableLocales: ["en-US", "de"],
+				loadCatalog: (locale) => {
+					loads.push(locale);
+					return new Promise((resolve) => {
+						release = resolve;
+					});
+				},
+			}),
+		);
+		return {
+			service,
+			spoken,
+			loads,
+			release: () =>
+				release({ tools: { textToSpeech: { spoken: { answerBlank: "Lücke" } } } }),
+		};
+	};
+
+	test("a stop while the catalog loads ends the read before it speaks", async () => {
+		const { service, spoken, release } = await readingWhileTheCatalogLoads();
+		const reading = service.speak(contentWith("Ich habe ein ___ Schuhe."), {
+			language: "de-DE",
+		});
+		await Promise.resolve();
+		service.stop();
+		release();
+		await reading;
+		expect(spoken).toEqual([]);
+	});
+
+	test("a newer read while the catalog loads replaces the older one", async () => {
+		const { service, spoken, release } = await readingWhileTheCatalogLoads();
+		const first = service.speak(contentWith("Ich habe ein ___ Schuhe."), {
+			language: "de-DE",
+		});
+		await Promise.resolve();
+		await service.speak(contentWith("Second item."), { language: "en-US" });
+		release();
+		await first;
+		expect(spoken).toEqual(["Second item."]);
+	});
+
+	test("a failed catalog load is not retried, and the read goes on without it", async () => {
+		const { service, spoken, loads } = await readingWhileTheCatalogLoads();
+		service.setSpokenWordCatalogs(
+			createPieI18n({
+				availableLocales: ["en-US", "de"],
+				loadCatalog: async (locale) => {
+					loads.push(locale);
+					throw new Error("offline");
+				},
+			}),
+		);
+		await service.speak(contentWith("Ich habe ein ___ Schuhe."), { language: "de-DE" });
+		await service.speak(contentWith("Ich habe ein ___ Schuhe."), { language: "de-DE" });
+		expect(loads).toEqual(["de"]);
+		expect(spoken.filter((text) => text.includes("Schuhe"))).toHaveLength(2);
+	});
+
 	test("a named language reaches the provider as its content language", async () => {
 		const { service, settings, locales } = await startService();
 

@@ -32,7 +32,7 @@ describe("canonical theme definitions", () => {
 		).toEqual([
 			{ id: "black-on-white", name: "Black on White" },
 			{ id: "white-on-black", name: "White on Black" },
-			{ id: "rose-on-green", name: "Rose on Green" },
+			{ id: "rose-on-green", name: "Dark Rose on Green" },
 			{ id: "yellow-on-blue", name: "Yellow on Blue" },
 			{ id: "black-on-rose", name: "Black on Rose" },
 			{

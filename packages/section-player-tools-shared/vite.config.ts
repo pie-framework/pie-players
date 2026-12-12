@@ -24,6 +24,7 @@ export default defineConfig({
 			include: [
 				"index.types.ts",
 				"floating-panel.ts",
+				"record-caps.ts",
 				"section-controller.ts",
 				"section-controller-subscription.ts",
 				"svelte-shims.d.ts",
@@ -32,9 +33,15 @@ export default defineConfig({
 	],
 	build: {
 		lib: {
-			entry: resolve(__dirname, "index.ts"),
+			// `record-caps` is its own entry so that a module importing it loads no
+			// Svelte component: the instrumentation panel's record module is unit
+			// tested without a DOM.
+			entry: {
+				index: resolve(__dirname, "index.ts"),
+				"record-caps": resolve(__dirname, "record-caps.ts"),
+			},
 			name: "PieSectionPlayerToolsShared",
-			fileName: () => "index.js",
+			fileName: (_format, entryName) => `${entryName}.js`,
 			formats: ["es"],
 		},
 		outDir: "dist",

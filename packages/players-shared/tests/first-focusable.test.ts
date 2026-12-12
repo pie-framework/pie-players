@@ -47,6 +47,20 @@ describe("isProgrammaticFocusTarget", () => {
 		expect(isProgrammaticFocusTarget(span)).toBe(false);
 		expect(isProgrammaticFocusTarget(disabled)).toBe(false);
 	});
+
+	it("returns false under visibility: hidden, which keeps the layout box", () => {
+		// multiple-choice renders its hidden "Show correct answer" toggle this way, and
+		// `focus()` on it is a no-op.
+		const hidden = button("hidden");
+		hidden.style.visibility = "hidden";
+		const inherited = button("inherited");
+		const wrapper = container();
+		wrapper.style.visibility = "hidden";
+		wrapper.appendChild(inherited);
+		document.body.appendChild(hidden);
+		expect(isProgrammaticFocusTarget(hidden)).toBe(false);
+		expect(isProgrammaticFocusTarget(inherited)).toBe(false);
+	});
 });
 
 /** happy-dom reports no layout, so the visibility half of the filter is stubbed. */

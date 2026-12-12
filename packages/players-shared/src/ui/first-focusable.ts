@@ -13,13 +13,19 @@ export const FOCUSABLE_SELECTOR = [
 
 /**
  * Whether `el` is a reasonable programmatic focus target (matches selector,
- * not disabled, not inside `inert`, and has a layout box).
+ * not disabled, not inside `inert`, has a layout box and is visible).
+ *
+ * `visibility: hidden` keeps the layout box but makes `focus()` a no-op, and
+ * PIE elements render controls that way: multiple-choice keeps its hidden
+ * "Show correct answer" toggle in the DOM ahead of its choices.
  */
 export function isProgrammaticFocusTarget(el: HTMLElement): boolean {
 	if (!el.matches(FOCUSABLE_SELECTOR)) return false;
 	if (el.hasAttribute("disabled")) return false;
 	if (el.closest("[inert]")) return false;
-	return el.offsetParent !== null || el.getClientRects().length > 0;
+	if (el.offsetParent === null && el.getClientRects().length === 0) return false;
+	const visibility = el.ownerDocument.defaultView?.getComputedStyle(el).visibility;
+	return visibility !== "hidden" && visibility !== "collapse";
 }
 
 /**

@@ -25,6 +25,17 @@ describe("check-light-dom-classes", () => {
 		expect(collectMarkupClasses(source)).toEqual([{ name: "pie-x", line: 5 }]);
 	});
 
+	test("ends blocks at end tags in any case and at a comment's --!>", () => {
+		const source = `<SCRIPT>
+	const markup = '<p class="btn"></p>';
+</script >
+<Style>.btn {}</STYLE
+>
+<!-- <p class="btn"></p> --!>
+<p class="pie-x"></p>`;
+		expect(collectMarkupClasses(source)).toEqual([{ name: "pie-x", line: 7 }]);
+	});
+
 	test("accepts the pie- namespace and the listed platform hooks only", () => {
 		expect(isAllowedLightDomClass("pie-tool__x")).toBe(true);
 		expect(isAllowedLightDomClass("notranslate")).toBe(true);

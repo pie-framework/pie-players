@@ -57,16 +57,32 @@ export function headingSlug(heading) {
 		.map((part, index) =>
 			index % 2 === 1
 				? part
-				: part
-						.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-						.replace(/!?\[([^\]]*)\]\[[^\]]*\]/g, "$1")
-						.replace(/<[^>]+>/g, ""),
+				: stripTags(
+						part
+							.replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+							.replace(/!?\[([^\]]*)\]\[[^\]]*\]/g, "$1"),
+					),
 		)
 		.join("")
 		.trim()
 		.toLowerCase()
 		.replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
 		.replace(/ /g, "-");
+}
+
+/**
+ * Removes tags, repeating until nothing changes: the form CodeQL's
+ * js/incomplete-multi-character-sanitization accepts. One pass already leaves no
+ * tag, as any `<` it skips has no `>` after it.
+ */
+function stripTags(text) {
+	let previous;
+	let current = text;
+	do {
+		previous = current;
+		current = current.replace(/<[^>]+>/g, "");
+	} while (current !== previous);
+	return current;
 }
 
 /**

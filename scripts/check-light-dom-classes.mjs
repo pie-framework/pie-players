@@ -37,10 +37,14 @@ export const ALLOWED_CLASSES = new Set([
 
 const LIGHT_DOM = /customElement\s*=\s*\{\{[\s\S]*?shadow:\s*["']none["']/;
 
-/** Blanks script, style and comments, keeping line numbers. */
+/**
+ * Blanks script, style and comments, keeping line numbers. End tags match in any
+ * case and with attributes or whitespace before `>`, and a comment may end `--!>`,
+ * as an HTML parser reads them.
+ */
 const stripBlocks = (source) =>
 	source.replace(
-		/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g,
+		/<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>|<!--[\s\S]*?--!?>/gi,
 		(block) => block.replace(/[^\n]/g, " "),
 	);
 

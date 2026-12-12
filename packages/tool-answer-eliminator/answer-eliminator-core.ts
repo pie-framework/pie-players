@@ -3,17 +3,14 @@ import {
 	stampInterfaceLocale,
 } from "@pie-players/pie-players-shared/i18n/provider";
 import type { I18nProvider } from "@pie-players/pie-players-shared/i18n/types";
+import { isNdsIconButtonDefined } from "@pie-players/pie-players-shared/ui/fontawesome";
 import { NAMING_ATTRIBUTES } from "./accessible-text.js";
 import {
 	type ChoiceTarget,
 	type FoundChoice,
 	findChoiceTargets,
 } from "./choice-targets.js";
-import {
-	type ChoiceToggle,
-	createChoiceToggle,
-	ndsToggleAvailable,
-} from "./choice-toggle.js";
+import { type ChoiceToggle, createChoiceToggle } from "./choice-toggle.js";
 import {
 	clearEliminated,
 	type EliminationChrome,
@@ -173,7 +170,7 @@ export class AnswerEliminatorCore {
 	 * is used only once `<pie-nds-icon-button>` is registered.
 	 */
 	setNdsIcons(enabled: boolean): void {
-		const next = enabled && ndsToggleAvailable();
+		const next = enabled && isNdsIconButtonDefined();
 		if (next === this.ndsIcons) return;
 		this.ndsIcons = next;
 		this.rebuildToggles();

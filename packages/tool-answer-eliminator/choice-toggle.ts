@@ -1,6 +1,7 @@
 import {
 	applyNdsGlyphVariant,
 	installFontAwesomeInShadow,
+	isNdsIconButtonDefined,
 } from "@pie-players/pie-players-shared/ui/fontawesome";
 import { own } from "./owned-nodes.js";
 
@@ -10,7 +11,6 @@ const PLAIN_CLASS = "pie-answer-eliminator-toggle--plain";
 const NDS_CLASS = "pie-answer-eliminator-toggle--nds";
 const COVER_CLASS = "pie-answer-eliminator-toggle--cover";
 const ICON_CLASS = "pie-answer-eliminator-toggle-icon";
-const NDS_TAG = "pie-nds-icon-button";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /*
@@ -61,10 +61,6 @@ export interface ChoiceToggle {
 	destroy(): void;
 }
 
-/** Whether `<pie-nds-icon-button>` is registered, so a toggle can be one. */
-export const ndsToggleAvailable = (): boolean =>
-	typeof customElements !== "undefined" && !!customElements.get(NDS_TAG);
-
 /**
  * `inline` is a toggle beside the choice's control; `cover` is a plain button
  * laid over the whole choice, as in the masking mode, where the choice itself
@@ -84,7 +80,7 @@ export function createChoiceToggle(
 	style: ToggleStyle = "inline",
 ): ChoiceToggle {
 	if (style === "cover") return createPlainToggle(choiceId, events, true);
-	return nds && ndsToggleAvailable()
+	return nds && isNdsIconButtonDefined()
 		? createNdsToggle(choiceId, events)
 		: createPlainToggle(choiceId, events, false);
 }

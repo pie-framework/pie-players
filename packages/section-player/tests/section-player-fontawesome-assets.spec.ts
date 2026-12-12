@@ -218,3 +218,62 @@ test.describe("FontAwesome assets on a host that links FA Pro and Roboto", () =>
 		expect(injectedRequests).toEqual([]);
 	});
 });
+
+test.describe("the design-system button bundle", () => {
+	test("a bundle that fails to load leaves working plain controls and one warning", async ({
+		page,
+	}) => {
+		// Every NDS control shares one load: a failed one leaves plain buttons
+		// everywhere, is requested once, and warns once.
+		const bundleRequests: string[] = [];
+		const warnings: string[] = [];
+		page.on("console", (message) => {
+			if (
+				message.type() === "warning" &&
+				message.text().includes("<pie-nds-icon-button>")
+			)
+				warnings.push(message.text());
+		});
+		await page.route(
+			"**/components/vendor/nds/nds-icon-button.js*",
+			(route) => {
+				bundleRequests.push(new URL(route.request().url()).pathname);
+				return route.fulfill({ status: 404, body: "" });
+			},
+		);
+		await page.route("https://www.desmos.com/api/**/calculator.js**", (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: "application/javascript",
+				body: desmosStub,
+			}),
+		);
+		await page.goto(NDS_ICON_PAGE, { waitUntil: "networkidle" });
+
+		const toolbar = page.locator("pie-item-toolbar").first();
+		const calculatorButton = toolbar.getByRole("button", {
+			name: "Calculator",
+			exact: true,
+		});
+		await expect(calculatorButton).toBeVisible();
+		await expect(
+			page.getByRole("button", { name: "Play reading", exact: true }).first(),
+		).toBeVisible();
+		// The scroll hint and the calculator window's controls are plain buttons
+		// too. Both used to stay undefined elements, which draw no button at all.
+		await expect(
+			page.locator(".pie-section-player-scroll-hint__button").first(),
+		).toBeAttached();
+		await expect(page.locator("pie-nds-icon-button")).toHaveCount(0);
+
+		// The plain toolbar button opens its tool, and the window closes again.
+		await calculatorButton.click();
+		const shell = page.locator('[data-pie-tool-shell="calculator"]').first();
+		await expect(shell).toBeVisible();
+		await shell.getByRole("button", { name: "Close tool" }).click();
+		await expect(shell).toBeHidden();
+
+		expect(bundleRequests).toHaveLength(1);
+		expect(warnings).toHaveLength(1);
+	});
+});

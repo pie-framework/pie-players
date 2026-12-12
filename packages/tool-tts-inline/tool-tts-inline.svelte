@@ -56,6 +56,8 @@ the runtime context supplies a TTS service.
 		applyNdsGlyphVariant,
 		ensureFontAwesome,
 		installFontAwesomeInShadow,
+		isNdsIconButtonDefined,
+		loadNdsIconButton,
 	} from '@pie-players/pie-players-shared/ui/fontawesome';
 	import { createPieLogger, isTtsDebugEnabled } from '@pie-players/pie-players-shared/pie';
 
@@ -161,29 +163,16 @@ the runtime context supplies a TTS service.
 	const useNdsIcons = $derived(runtimeContext?.ndsIcons === true);
 	// Registers <pie-nds-icon-button> the first time the trigger renders as one, so
 	// a page that never sets `ndsIcons` does not load the bundle or take its tag.
-	// The vendored source of truth lives in players-shared (Lit inlined,
-	// self-contained); see players-shared/src/components/vendor/nds/README.md.
-	// players-shared is external to this package's Vite build, so the import stays
-	// a bare specifier in the published artifact.
-	//
-	// The trigger renders as one only once the tag is defined. Created before
-	// registration, the element would take `disabled={false}` as the attribute
-	// `disabled="false"`, which upgrades to `disabled === true`, and the button
-	// would swallow every click. Until then, and if the load fails, it is the
-	// plain-button fallback.
-	let ndsIconButtonReady = $state(
-		typeof customElements !== 'undefined' && !!customElements.get('pie-nds-icon-button')
-	);
+	// The trigger renders as one only once the tag is defined (see
+	// `loadNdsIconButton` in players-shared `ui/fontawesome`, which also reports
+	// a failed load); until then, and if the load fails, it is the plain-button
+	// fallback.
+	let ndsIconButtonReady = $state(isNdsIconButtonDefined());
 	$effect(() => {
 		if (!useNdsIcons || ndsIconButtonReady) return;
-		import('@pie-players/pie-players-shared/nds-icon-button').then(
-			() => {
-				ndsIconButtonReady = true;
-			},
-			(error) => {
-				logger.warn('<pie-nds-icon-button> failed to load; the trigger stays a plain button', error);
-			}
-		);
+		void loadNdsIconButton().then((ready) => {
+			ndsIconButtonReady = ready;
+		});
 	});
 	// Interface locale, re-derived on every context republish.
 	const interfaceI18n = $derived(resolveInterfaceI18n(runtimeContext));

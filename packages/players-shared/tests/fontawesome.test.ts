@@ -14,6 +14,10 @@ import {
 	applyNdsGlyphVariant,
 	ensureFontAwesome,
 	installFontAwesomeInShadow,
+	installNdsIconButtonAssets,
+	isNdsIconButton,
+	isNdsIconButtonDefined,
+	NDS_ICON_BUTTON_TAG,
 } from "../src/ui/fontawesome.js";
 
 beforeAll(() => {
@@ -175,21 +179,119 @@ describe("applyNdsGlyphVariant", () => {
 	});
 });
 
-describe("FontAwesome pin", () => {
-	const packagesDir = path.resolve(import.meta.dir, "../..");
-	const SKIP = new Set(["node_modules", "dist", "tests", ".turbo"]);
-	const sourceFiles = (dir: string, out: string[] = []): string[] => {
-		for (const entry of readdirSync(dir)) {
-			if (SKIP.has(entry)) continue;
-			const full = path.join(dir, entry);
-			if (statSync(full).isDirectory()) sourceFiles(full, out);
-			else if (/\.(ts|svelte)$/.test(entry) && !/\.test\.ts$/.test(entry)) {
-				out.push(full);
-			}
-		}
-		return out;
+describe("installNdsIconButtonAssets", () => {
+	const shadowButton = () => {
+		const host = document.createElement("div");
+		document.body.appendChild(host);
+		const shadow = host.attachShadow({ mode: "open" });
+		const el = document.createElement(NDS_ICON_BUTTON_TAG);
+		el.innerHTML = '<i class="fa-light fa-chevron-down"></i>';
+		shadow.appendChild(el);
+		return { shadow, el };
 	};
 
+	test("adds FA Free from the configured CDN on a page that links none", () => {
+		const { el } = shadowButton();
+		const destroy = installNdsIconButtonAssets(el, "fa-light", {
+			esmCdnUrl: "https://mirror.test/esm",
+		});
+		const added = headStylesheets();
+		expect(added).toHaveLength(1);
+		expect(added[0]).toStartWith(
+			"https://mirror.test/esm/@fortawesome/fontawesome-free@",
+		);
+		// Without Pro the preferred Light renders in Solid.
+		expect(el.querySelector("i")?.className).toBe("fa-chevron-down fa-solid");
+		destroy();
+	});
+
+	test("copies the page's FontAwesome into the shadow root and keeps Pro's weight", () => {
+		const pro = linkStylesheet("https://host.test/_fa-pro/css/all.css");
+		Object.defineProperty(pro, "sheet", { value: {} });
+		const { shadow, el } = shadowButton();
+		const destroy = installNdsIconButtonAssets(el, "fa-regular", undefined);
+		// The page links FontAwesome, so nothing is added.
+		expect(headStylesheets()).toEqual([pro.href]);
+		expect(
+			Array.from(shadow.querySelectorAll("link"), (copy) => copy.href),
+		).toEqual([pro.href]);
+		expect(el.querySelector("i")?.className).toBe("fa-chevron-down fa-regular");
+		destroy();
+	});
+});
+
+describe("pie-nds-icon-button tag", () => {
+	test("isNdsIconButton matches the element whatever the tagName case", () => {
+		expect(isNdsIconButton(document.createElement(NDS_ICON_BUTTON_TAG))).toBe(
+			true,
+		);
+		// The upstream tag, which the vendored bundle no longer registers.
+		expect(isNdsIconButton(document.createElement("nds-icon-button"))).toBe(
+			false,
+		);
+		expect(isNdsIconButton(document.createElement("button"))).toBe(false);
+	});
+
+	test("isNdsIconButtonDefined follows the registry, not this module", () => {
+		expect(isNdsIconButtonDefined()).toBe(false);
+		customElements.define(NDS_ICON_BUTTON_TAG, class extends HTMLElement {});
+		expect(isNdsIconButtonDefined()).toBe(true);
+	});
+
+	test("is the tag the vendored bundle registers", () => {
+		const bundle = readFileSync(
+			path.resolve(
+				import.meta.dir,
+				"../src/components/vendor/nds/nds-icon-button.js",
+			),
+			"utf8",
+		);
+		expect(bundle).toContain(`defineElement("${NDS_ICON_BUTTON_TAG}")`);
+	});
+});
+
+const packagesDir = path.resolve(import.meta.dir, "../..");
+const SKIP = new Set(["node_modules", "dist", "tests", ".turbo"]);
+const sourceFiles = (dir: string, out: string[] = []): string[] => {
+	for (const entry of readdirSync(dir)) {
+		if (SKIP.has(entry)) continue;
+		const full = path.join(dir, entry);
+		if (statSync(full).isDirectory()) sourceFiles(full, out);
+		else if (/\.(ts|svelte)$/.test(entry) && !/\.test\.ts$/.test(entry)) {
+			out.push(full);
+		}
+	}
+	return out;
+};
+
+describe("pie-nds-icon-button loading", () => {
+	test("goes through loadNdsIconButton alone", () => {
+		// Every caller shares its one load and its one failure policy; a second
+		// import path would bring back a copy that reports a failure its own way.
+		const files = sourceFiles(packagesDir);
+		const importers = files
+			.filter((file) =>
+				/import\(\s*["'][^"']*nds-icon-button(?:\.js)?["']\s*\)/.test(
+					readFileSync(file, "utf8"),
+				),
+			)
+			.map((file) => path.relative(packagesDir, file));
+		expect(importers).toEqual(["players-shared/src/ui/fontawesome.ts"]);
+	});
+
+	test("no package compares a tag name against the upstream NDS tag", () => {
+		// The tag became `pie-nds-icon-button`; a literal `NDS-ICON-BUTTON`
+		// check stopped matching and left the window controls' labels behind.
+		const stale = sourceFiles(packagesDir)
+			.filter((file) =>
+				/["'`]NDS-ICON-BUTTON["'`]/.test(readFileSync(file, "utf8")),
+			)
+			.map((file) => path.relative(packagesDir, file));
+		expect(stale).toEqual([]);
+	});
+});
+
+describe("FontAwesome pin", () => {
 	test("is declared once, in ui/fontawesome", () => {
 		const files = sourceFiles(packagesDir);
 		const pinned = files

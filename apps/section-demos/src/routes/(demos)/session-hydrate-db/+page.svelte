@@ -1,20 +1,12 @@
 <script lang="ts">
-	import { browser } from '$app/env';
-	import { afterNavigate, goto } from '$app/navigation';
 	import { applyOverridesToSection } from '@pie-players/demo-ui/element-versions';
 	import {
-		CompositeInstrumentationProvider,
-		DebugPanelInstrumentationProvider,
-		NewRelicInstrumentationProvider
-	} from '@pie-players/pie-players-shared';
-	import {
 		createToolsConfig,
+		type SectionControllerHandle,
 		ToolkitCoordinator
 	} from '@pie-players/pie-assessment-toolkit';
 	import { SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT } from '@pie-players/pie-default-tool-loaders';
-	import '@pie-players/pie-section-player/components/section-player-splitpane-element';
-	import '@pie-players/pie-section-player';
-	import DemoRuntimeChrome from '#lib/demo-runtime/components/DemoRuntimeChrome.svelte';
+	import SectionDemoShell from '#lib/demo-runtime/components/SectionDemoShell.svelte';
 	import {
 		deleteSnapshotFromSessionDb,
 		loadSessionDemoActivity,
@@ -22,53 +14,21 @@
 		saveSnapshotToSessionDb
 	} from '#lib/demo-runtime/session-demo-db-client.js';
 	import {
-		applyDaisyTheme,
-		applyToolkitScheme,
-		ATTEMPT_QUERY_PARAM,
-		ATTEMPT_STORAGE_KEY,
 		bindDemoAssessment,
-		createAttemptId,
-		DAISY_THEME_STORAGE_KEY,
-		DEFAULT_DAISY_THEME,
 		DEMO_ASSESSMENT_ID,
-		getOrCreateAttemptId,
-		getUrlEnumParam,
-		LAYOUT_OPTIONS,
-		MODE_OPTIONS,
-		onSectionSessionChanged,
-		DEFAULT_PLAYER,
-		PLAYER_OPTIONS
+		getOrCreateAttemptId
 	} from '#lib/demo-runtime/demo-page-helpers.js';
-	import { withDemoLoaderOptions } from '#lib/demo-runtime/demo-player-config.js';
 	import { SECTION_DEMOS_DEFAULT_TTS_TOOL_PROVIDER } from '#lib/demo-runtime/section-demos-default-tts.js';
-	import { createSectionDemoToolRegistry } from '#lib/demo-runtime/default-tool-registry.js';
-	import { preloadSectionElements } from '#lib/demo-runtime/preload-utils.js';
+	import {
+		createSectionDemoToolRegistry,
+		sectionDemoCalculatorProvider
+	} from '#lib/demo-runtime/default-tool-registry.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 	const toolRegistry = createSectionDemoToolRegistry();
 
 	// Level 5: route-owned session hydration, save, and reset strategy.
-	const sectionInstrumentationProvider = new CompositeInstrumentationProvider([
-		new NewRelicInstrumentationProvider(),
-		new DebugPanelInstrumentationProvider()
-	]);
-	void sectionInstrumentationProvider
-		.initialize()
-		.then(() => {
-			sectionInstrumentationProvider.trackMetric('demo.instrumentation.bootstrap', 1, {
-				app: 'section-demos',
-				demo: 'session-hydrate-db',
-				category: 'demo'
-			});
-		})
-		.catch(() => {});
-	const sectionPlayerConfig = withDemoLoaderOptions({
-		loaderConfig: {
-			trackPageActions: true,
-			instrumentationProvider: sectionInstrumentationProvider
-		}
-	});
 	const sessionDbApi = {
 		bootstrap: loadSessionDemoActivity,
 		loadSnapshot: loadSnapshotFromSessionDb,
@@ -77,102 +37,69 @@
 	};
 	const bootstrap = (() => {
 		try {
-		const toolsConfigResult = createToolsConfig({
-			source: 'section-demos.session-hydrate-db',
-			strictness: 'error',
-			toolRegistry,
-			tools: {
-				providers: {
-					textToSpeech: SECTION_DEMOS_DEFAULT_TTS_TOOL_PROVIDER,
-					calculator: {
-						provider: {
-							id: 'calculator-desmos',
-							runtime: { authFetcher: fetchDesmosAuthConfig }
+			const toolsConfigResult = createToolsConfig({
+				source: 'section-demos.session-hydrate-db',
+				strictness: 'error',
+				toolRegistry,
+				tools: {
+					providers: {
+						textToSpeech: SECTION_DEMOS_DEFAULT_TTS_TOOL_PROVIDER,
+						calculator: sectionDemoCalculatorProvider(),
+						annotationToolbar: {
+							enabled: true
 						}
 					},
-					annotationToolbar: {
-						enabled: true
-					}
-				},
-				placement: SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT
-			}
-		});
-		if (toolsConfigResult.diagnostics.length > 0) {
-			console.warn(
-				'[session-hydrate-db demo] tools config diagnostics:',
-				toolsConfigResult.diagnostics
-			);
-		}
-		return {
-			bootstrapErrorMessage: null as string | null,
-			toolkitToolsConfig: toolsConfigResult.config,
-			coordinator: new ToolkitCoordinator({
-			assessmentId: DEMO_ASSESSMENT_ID,
-			toolRegistry,
-			toolConfigStrictness: 'error',
-			tools: toolsConfigResult.config,
-			hooks: {
-				onFrameworkError: (model) => {
-					console.error('[Demo] Toolkit framework error:', model);
-				},
-				async createSectionSessionPersistence(context) {
-					const targetSectionId = context.key.sectionId;
-					return {
-						async loadSession() {
-							if (!dbHydrateEnabled) return null;
-							return await loadSnapshotFromDb(targetSectionId);
-						},
-						async saveSession(_ctx, session) {
-							if (!dbHydrateEnabled || isDemoDbAutoPersistSuppressed()) return;
-							await saveSnapshotToDb(targetSectionId, (session || { itemSessions: {} }) as any);
-						},
-						async clearSession() {
-							await deleteSnapshotFromDb(targetSectionId);
-						}
-					};
+					placement: SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT
 				}
+			});
+			if (toolsConfigResult.diagnostics.length > 0) {
+				console.warn(
+					'[session-hydrate-db demo] tools config diagnostics:',
+					toolsConfigResult.diagnostics
+				);
 			}
-		})
-		};
-	} catch (error) {
-		console.error('[session-hydrate-db demo] config/coordinator bootstrap failed', error);
-		return {
-			bootstrapErrorMessage: error instanceof Error ? error.message : String(error),
-			toolkitToolsConfig: {},
-			coordinator: null as ToolkitCoordinator | null
-		};
-	}
+			return {
+				bootstrapErrorMessage: null as string | null,
+				toolkitToolsConfig: toolsConfigResult.config,
+				coordinator: new ToolkitCoordinator({
+					assessmentId: DEMO_ASSESSMENT_ID,
+					toolRegistry,
+					toolConfigStrictness: 'error',
+					tools: toolsConfigResult.config,
+					hooks: {
+						async createSectionSessionPersistence(context) {
+							const targetSectionId = context.key.sectionId;
+							return {
+								async loadSession() {
+									if (!dbHydrateEnabled) return null;
+									return await loadSnapshotFromDb(targetSectionId);
+								},
+								async saveSession(_ctx, session) {
+									if (!dbHydrateEnabled || isDemoDbAutoPersistSuppressed()) return;
+									await saveSnapshotToDb(targetSectionId, (session || { itemSessions: {} }) as any);
+								},
+								async clearSession() {
+									await deleteSnapshotFromDb(targetSectionId);
+								}
+							};
+						}
+					}
+				})
+			};
+		} catch (error) {
+			console.error('[session-hydrate-db demo] config/coordinator bootstrap failed', error);
+			return {
+				bootstrapErrorMessage: error instanceof Error ? error.message : String(error),
+				toolkitToolsConfig: {},
+				coordinator: null as ToolkitCoordinator | null
+			};
+		}
 	})();
 	const { bootstrapErrorMessage, toolkitToolsConfig, coordinator } = bootstrap;
 
-	let selectedPlayerType = $state(getUrlEnumParam('player', PLAYER_OPTIONS, DEFAULT_PLAYER));
-	let roleType = $state<'candidate' | 'scorer'>(getUrlEnumParam('mode', MODE_OPTIONS, 'candidate'));
-	let layoutType = $state<'splitpane' | 'vertical'>(
-		getUrlEnumParam('layout', LAYOUT_OPTIONS, 'splitpane')
-	);
-	let selectedDaisyTheme = $state<string>(DEFAULT_DAISY_THEME);
+	let shell = $state<ReturnType<typeof SectionDemoShell>>();
+	// The attempt keys the session database, so the page holds it.
 	let attemptId = $state(getOrCreateAttemptId());
-	let routerReady = $state(false);
-	afterNavigate(({ shallow, type }) => {
-		if (shallow && type === 'goto') return;
-		routerReady = true;
-	});
-	let playerInstanceKey = $state(0);
-	let preloadedReady = $state(false);
-	let preloadedError = $state<string | null>(null);
-	let playerHostElement: HTMLElement | null = $state(null);
-
-	let showSessionPanel = $state(false);
-	let showEventPanel = $state(false);
-	let showInstrumentationPanel = $state(false);
-	let showSourcePanel = $state(false);
-	let showPnpPanel = $state(false);
-	let showTtsPanel = $state(false);
-	let showSessionDbPanel = $state(false);
-	let sessionDebuggerElement: any = $state(null);
-	let eventDebuggerElement: any = $state(null);
-	let instrumentationDebuggerElement: any = $state(null);
-	let pnpDebuggerElement: any = $state(null);
 
 	let dbHydrateEnabled = $state(false);
 	let dbErrorMessage = $state<string | null>(null);
@@ -181,7 +108,6 @@
 	let lastPersistedSnapshotFingerprint = $state<string | null>(null);
 	let serverLoadedSection = $state<any>(null);
 
-	const DEMO_PERSISTENCE_STORAGE_PREFIX = `pie:section-controller:v1:${DEMO_ASSESSMENT_ID}:`;
 	let resolvedSectionForPlayer = $derived.by(() => {
 		const routeSection = data.section as any;
 		const routeSectionId = String(routeSection?.identifier || routeSection?.id || '');
@@ -197,36 +123,9 @@
 	$effect(() => {
 		bindDemoAssessment(coordinator, resolvedSectionForPlayer as any);
 	});
-	let sessionPanelSectionId = $derived(
-		String(
-			(resolvedSectionForPlayer as any)?.identifier ||
-				`section-${String((data?.demo as any)?.id || 'default')}`
-		)
-	);
 	let routeSectionId = $derived(
 		String((data.section as any)?.identifier || (data.section as any)?.id || '')
 	);
-	let sourcePanelJson = $derived(JSON.stringify(resolvedSectionForPlayer, null, 2));
-	let pieEnv = $derived<{ mode: 'gather' | 'view' | 'evaluate'; role: 'student' | 'instructor' }>({
-		mode: roleType === 'candidate' ? 'gather' : 'evaluate',
-		role: roleType === 'candidate' ? 'student' : 'instructor'
-	});
-
-	function handleDaisyThemeSelection(theme: string) {
-		if (!browser) return;
-		applyDaisyTheme(theme, (nextTheme) => {
-			selectedDaisyTheme = nextTheme;
-		});
-		applyToolkitScheme('default');
-	}
-
-	function wireCloseListener(target: any, onClose: () => void) {
-		if (!target) return;
-		target.addEventListener('close', onClose as EventListener);
-		return () => {
-			target.removeEventListener('close', onClose as EventListener);
-		};
-	}
 
 	function buildSnapshotFingerprint(snapshot: unknown): string {
 		try {
@@ -240,11 +139,21 @@
 		return suppressDemoDbAutoPersist || Date.now() < suppressDemoDbAutoPersistUntilMs;
 	}
 
+	// Persist a session change only when the snapshot differs from the last one
+	// written, and not while a DB reset is settling.
+	function shouldPersist(controller: SectionControllerHandle): boolean {
+		if (isDemoDbAutoPersistSuppressed()) return false;
+		const nextFingerprint = buildSnapshotFingerprint(controller.getSession?.());
+		if (nextFingerprint === lastPersistedSnapshotFingerprint) return false;
+		lastPersistedSnapshotFingerprint = nextFingerprint;
+		return true;
+	}
+
 	async function bootstrapSessionDemoDb(reset = true) {
 		const response = await sessionDbApi.bootstrap({
 			assessmentId: DEMO_ASSESSMENT_ID,
 			attemptId,
-			sectionId: routeSectionId || String(sessionPanelSectionId),
+			sectionId: routeSectionId,
 			reset
 		});
 		// The server returns the authored section, whose elements name `@latest`,
@@ -281,7 +190,7 @@
 	async function disposeActiveSectionControllerForDbReset() {
 		try {
 			await coordinator?.disposeSectionController?.({
-				sectionId: sessionPanelSectionId,
+				sectionId: routeSectionId,
 				attemptId,
 				persistBeforeDispose: false,
 				clearPersistence: true
@@ -290,16 +199,6 @@
 			console.warn('[Demo] Failed to dispose section controller before DB reset:', error);
 		}
 	}
-
-	$effect(() => {
-		preloadedReady = selectedPlayerType !== 'preloaded';
-		preloadedError = null;
-		if (selectedPlayerType !== 'preloaded') return;
-		return preloadSectionElements(resolvedSectionForPlayer, {
-			ready: () => (preloadedReady = true),
-			failed: (error) => (preloadedError = error.message)
-		});
-	});
 
 	$effect(() => {
 		void attemptId;
@@ -324,132 +223,6 @@
 		};
 	});
 
-	$effect(() => {
-		if (!browser || !routerReady || !attemptId) return;
-		const url = new URL(window.location.href);
-		const existingAttemptId = url.searchParams.get(ATTEMPT_QUERY_PARAM);
-		const existingLayout = url.searchParams.get('layout');
-		if (existingAttemptId === attemptId && existingLayout === layoutType) return;
-		url.searchParams.set(ATTEMPT_QUERY_PARAM, attemptId);
-		url.searchParams.set('layout', layoutType);
-		goto(url, { shallow: true, replace: true });
-	});
-
-	$effect(() => {
-		if (!browser) return;
-		const storedDaisyTheme =
-			window.localStorage.getItem(DAISY_THEME_STORAGE_KEY) || DEFAULT_DAISY_THEME;
-		applyDaisyTheme(storedDaisyTheme, (nextTheme) => {
-			selectedDaisyTheme = nextTheme;
-		});
-	});
-
-	$effect(() => {
-		if (!sessionDebuggerElement) return;
-		sessionDebuggerElement.toolkitCoordinator = coordinator;
-		sessionDebuggerElement.sectionId = sessionPanelSectionId;
-		sessionDebuggerElement.attemptId = attemptId;
-	});
-
-	$effect(() => {
-		if (!pnpDebuggerElement) return;
-		pnpDebuggerElement.sectionData = resolvedSectionForPlayer;
-		pnpDebuggerElement.roleType = roleType;
-		pnpDebuggerElement.toolkitCoordinator = coordinator;
-	});
-
-	$effect(() => {
-		if (!sessionDebuggerElement) return;
-		return wireCloseListener(sessionDebuggerElement, () => {
-			showSessionPanel = false;
-		});
-	});
-
-	$effect(() => {
-		if (!pnpDebuggerElement) return;
-		return wireCloseListener(pnpDebuggerElement, () => {
-			showPnpPanel = false;
-		});
-	});
-
-	$effect(() => {
-		if (!eventDebuggerElement) return;
-		return wireCloseListener(eventDebuggerElement, () => {
-			showEventPanel = false;
-		});
-	});
-
-	$effect(() => {
-		if (!instrumentationDebuggerElement) return;
-		return wireCloseListener(instrumentationDebuggerElement, () => {
-			showInstrumentationPanel = false;
-		});
-	});
-
-	function persistSectionSession() {
-		if (isDemoDbAutoPersistSuppressed()) return;
-		const controller = coordinator?.getSectionController?.({
-			sectionId: sessionPanelSectionId,
-			attemptId
-		});
-		if (!controller?.persist) return;
-		const snapshot = controller.getSession?.() as
-			| { itemSessions?: Record<string, unknown> }
-			| null
-			| undefined;
-		const nextFingerprint = buildSnapshotFingerprint(snapshot);
-		if (nextFingerprint === lastPersistedSnapshotFingerprint) return;
-		void controller.persist();
-		lastPersistedSnapshotFingerprint = nextFingerprint;
-	}
-
-	$effect(() =>
-		onSectionSessionChanged(playerHostElement, () => {
-			sessionDebuggerElement?.refreshFromHost?.();
-			persistSectionSession();
-		})
-	);
-
-	async function fetchDesmosAuthConfig() {
-		const response = await fetch('/api/tools/desmos/auth');
-		if (!response.ok) {
-			throw new Error(`Desmos auth request failed (${response.status})`);
-		}
-		const payload = await response.json();
-		return payload?.apiKey ? { apiKey: payload.apiKey } : {};
-	}
-
-	async function resetSessions() {
-		try {
-			await coordinator?.disposeSectionController?.({
-				sectionId: sessionPanelSectionId,
-				attemptId,
-				clearPersistence: true,
-				persistBeforeDispose: false
-			});
-		} catch (e) {
-			console.warn('[Demo] Failed to clear section-controller persistence during reset:', e);
-		}
-		if (browser) {
-			const keysToRemove: string[] = [];
-			for (let index = 0; index < window.localStorage.length; index += 1) {
-				const key = window.localStorage.key(index);
-				if (!key) continue;
-				if (key.startsWith(DEMO_PERSISTENCE_STORAGE_PREFIX)) {
-					keysToRemove.push(key);
-				}
-			}
-			for (const key of keysToRemove) {
-				window.localStorage.removeItem(key);
-			}
-			window.localStorage.removeItem(ATTEMPT_STORAGE_KEY);
-			const nextAttemptId = createAttemptId();
-			window.localStorage.setItem(ATTEMPT_STORAGE_KEY, nextAttemptId);
-			attemptId = nextAttemptId;
-			window.location.reload();
-		}
-	}
-
 	async function resetServerDb() {
 		dbErrorMessage = null;
 		suppressDemoDbAutoPersist = true;
@@ -458,8 +231,7 @@
 			await disposeActiveSectionControllerForDbReset();
 			await bootstrapSessionDemoDb(true);
 			lastPersistedSnapshotFingerprint = null;
-			playerInstanceKey += 1;
-			sessionDebuggerElement?.refreshFromHost?.();
+			shell?.remountPlayer();
 		} catch (error) {
 			dbErrorMessage = error instanceof Error ? error.message : String(error);
 		} finally {
@@ -470,112 +242,54 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{data.demo?.name || 'Demo'} - Direct Layout</title>
-</svelte:head>
-
 {#if bootstrapErrorMessage}
-	<div class="preload-status error" role="alert" data-testid="demo-bootstrap-error">
+	<div class="bootstrap-error" role="alert" data-testid="demo-bootstrap-error">
 		<strong>Demo bootstrap failed before toolkit mount.</strong>
 		<pre>{bootstrapErrorMessage}</pre>
 	</div>
 {:else}
-	<DemoRuntimeChrome
+	<SectionDemoShell
+		bind:this={shell}
 		{data}
-		{roleType}
-		{layoutType}
-		{selectedPlayerType}
-		{attemptId}
-		{selectedDaisyTheme}
-		sectionId={sessionPanelSectionId}
-		{sourcePanelJson}
-		toolkitCoordinator={coordinator}
+		{coordinator}
+		section={resolvedSectionForPlayer}
+		bind:attemptId
+		{shouldPersist}
 		isSessionHydrateDbDemo={true}
 		{dbErrorMessage}
-		onReset={() => void resetSessions()}
-		onSetSplitpaneLayout={() => (layoutType = 'splitpane')}
-		onSetVerticalLayout={() => (layoutType = 'vertical')}
-		onSelectDaisyTheme={handleDaisyThemeSelection}
 		onResetDb={() => void resetServerDb()}
-		bind:showSessionPanel
-		bind:showEventPanel
-		bind:showInstrumentationPanel
-		bind:showSourcePanel
-		bind:showPnpPanel
-		bind:showTtsPanel
-		bind:showSessionDbPanel
-		bind:sessionDebuggerElement
-		bind:eventDebuggerElement
-		bind:instrumentationDebuggerElement
-		bind:pnpDebuggerElement
 	>
-		{#key `${sessionPanelSectionId}:${attemptId}:${playerInstanceKey}`}
-			{#if preloadedError}
-				<div class="preload-status error">Preloading elements failed: {preloadedError}</div>
-			{:else if selectedPlayerType === 'preloaded' && !preloadedReady}
-				<div class="preload-status">Preloading section item bundles...</div>
-			{:else if layoutType === 'vertical'}
+		{#snippet player(demo)}
+			{#if demo.layoutType === 'vertical'}
 				<pie-section-player-vertical
-					bind:this={playerHostElement}
-					section-id={sessionPanelSectionId}
-					attempt-id={attemptId}
-					runtime={ {
-						assessmentId: DEMO_ASSESSMENT_ID,
-						playerType: selectedPlayerType,
-						lazyInit: true,
-						tools: toolkitToolsConfig,
-						player: sectionPlayerConfig,
-						env: pieEnv,
-						coordinator: coordinator
-					} }
-					section={resolvedSectionForPlayer}
+					{@attach demo.attach}
+					section-id={demo.sectionId}
+					attempt-id={demo.attemptId}
+					runtime={{ ...demo.runtime, tools: toolkitToolsConfig, coordinator }}
+					section={demo.section}
 					{toolRegistry}
 					toolbar-position="right"
 					show-toolbar={true}
 				></pie-section-player-vertical>
 			{:else}
 				<pie-section-player-splitpane
-					bind:this={playerHostElement}
-					section-id={sessionPanelSectionId}
-					attempt-id={attemptId}
-					runtime={ {
-						assessmentId: DEMO_ASSESSMENT_ID,
-						playerType: selectedPlayerType,
-						lazyInit: true,
-						tools: toolkitToolsConfig,
-						player: sectionPlayerConfig,
-						env: pieEnv,
-						coordinator: coordinator
-					} }
-					section={resolvedSectionForPlayer}
+					{@attach demo.attach}
+					section-id={demo.sectionId}
+					attempt-id={demo.attemptId}
+					runtime={{ ...demo.runtime, tools: toolkitToolsConfig, coordinator }}
+					section={demo.section}
 					{toolRegistry}
 					toolbar-position="right"
 					show-toolbar={true}
 				></pie-section-player-splitpane>
 			{/if}
-		{/key}
-	</DemoRuntimeChrome>
+		{/snippet}
+	</SectionDemoShell>
 {/if}
 
 <style>
-	:global(pie-section-player-splitpane),
-	:global(pie-section-player-vertical) {
-		display: flex;
-		flex: 1;
-		height: 100%;
-		min-height: 0;
-		overflow: hidden;
-		background: var(--pie-background-dark, #ecedf1);
-	}
-
-	.preload-status {
+	.bootstrap-error {
 		padding: 0.75rem 1rem;
-		color: var(--color-base-content);
-		opacity: 0.8;
-	}
-
-	.preload-status.error {
 		color: var(--color-error);
-		opacity: 1;
 	}
 </style>

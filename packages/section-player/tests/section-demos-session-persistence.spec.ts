@@ -7,14 +7,19 @@ const SNAPSHOT_ENDPOINT = "/api/session-demo/snapshot";
 const DEMO_PAGES: ReadonlyArray<{ path: string; store: "local" | "db" }> = [
 	// Rendered through `SectionDemoRuntimePage`.
 	{ path: "/three-questions", store: "local" },
+	// Pages of their own on `SectionDemoShell`, which persists for them all.
+	{ path: "/custom-tools", store: "local" },
 	{ path: "/heading-accessibility", store: "local" },
+	{ path: "/pie-512-asymmetric-sections", store: "local" },
 	{ path: "/question-passage", store: "local" },
 	{ path: "/quiz-engine-nds-icon", store: "local" },
 	{ path: "/resource-observability", store: "local" },
 	// Persists to the demo's session database.
 	{ path: "/session-hydrate-db", store: "db" },
 	{ path: "/single-question", store: "local" },
+	{ path: "/tts-generated-ssml", store: "local" },
 	{ path: "/tts-ssml", store: "local" },
+	{ path: "/tts-toggle-speed", store: "local" },
 ];
 
 declare global {

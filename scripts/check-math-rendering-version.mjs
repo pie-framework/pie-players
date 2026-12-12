@@ -8,6 +8,7 @@ import {
 	realpathSync,
 } from "node:fs";
 import path from "node:path";
+import { readJson } from "./lib/read-json.mjs";
 
 import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
@@ -30,8 +31,6 @@ const fail = (message) => {
 	console.error(`[check-math-rendering-version] ${message}`);
 	process.exit(1);
 };
-
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 if (!existsSync(SOURCE_MANIFEST)) {
 	fail(

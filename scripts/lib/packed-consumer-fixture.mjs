@@ -1,14 +1,14 @@
 /** Shared tarball fixture for the Node and browser custom-element consumer checks. */
 import { execFile } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { mapConcurrent, runPack } from "./pack-inspection.mjs";
+import { readJson } from "./read-json.mjs";
 import { listWorkspacePackages } from "./workspace-packages.mjs";
 
 const execFileAsync = promisify(execFile);
-const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 
 /** Package name -> `{ dir, pkg }` for every named workspace package. */
 export const workspacePackageMap = (root = process.cwd()) =>
@@ -135,7 +135,6 @@ export const installTarballs = async (fixtureDir, tarballs) => {
 		{ cwd: fixtureDir, maxBuffer: 16 * 1024 * 1024 },
 	);
 };
-
 
 /** Pack only published workspace runtime dependencies, then make workspace ranges installable. */
 export async function packFixturePackages(fixtureDir, packageMap, packageNames) {

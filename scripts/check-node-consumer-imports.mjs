@@ -9,8 +9,8 @@ import {
 	getNodeConsumerImportTargets,
 	mapConcurrent,
 	readPublishPolicy,
-	splitPackageSpecifier,
 } from "./lib/pack-inspection.mjs";
+import { splitPackageSpecifier } from "./lib/package-specifier.mjs";
 
 import {
 	workspacePackageMap,

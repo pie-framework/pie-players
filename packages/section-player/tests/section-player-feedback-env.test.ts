@@ -63,7 +63,10 @@ const SECTION_ENV = { mode: "gather", role: "student" } as Record<
 	unknown
 >;
 
-function paramsFor(projection: TrySectionProjection | null) {
+function paramsFor(
+	projection: TrySectionProjection | null,
+	env: Record<string, unknown> = SECTION_ENV,
+) {
 	const compositionModel = makeComposition({ tries: projection });
 	const item = compositionModel.items[0];
 	const tryView = getItemTryView({
@@ -75,7 +78,7 @@ function paramsFor(projection: TrySectionProjection | null) {
 		params: getItemPlayerParams({
 			item,
 			compositionModel,
-			resolvedPlayerEnv: SECTION_ENV,
+			resolvedPlayerEnv: env,
 			resolvedPlayerAttributes: {},
 			resolvedPlayerProps: {},
 			playerStrategy: "preloaded",
@@ -124,7 +127,11 @@ describe("feedback env projection", () => {
 				revealed: true,
 			}),
 		);
-		expect(params.env).toEqual({ mode: "evaluate", role: "student" });
+		expect(params.env).toEqual({
+			mode: "evaluate",
+			role: "student",
+			revealCorrectResponse: false,
+		});
 	});
 
 	test("solution feedback projects the instructor role", () => {
@@ -134,7 +141,80 @@ describe("feedback env projection", () => {
 				{ feedback: "solution" },
 			),
 		);
-		expect(params.env).toEqual({ mode: "evaluate", role: "instructor" });
+		expect(params.env).toStrictEqual({
+			mode: "evaluate",
+			role: "instructor",
+			revealCorrectResponse: true,
+		});
+	});
+
+	describe("over a section env that sets its own role or revealCorrectResponse", () => {
+		const revealed = {
+			version: 1,
+			itemIdentifier: "q1",
+			tryCount: 1,
+			revealed: true,
+		} as const;
+
+		test("correctness overrides a revealCorrectResponse the host set for a learner", () => {
+			const { params } = paramsFor(projectionWith(revealed), {
+				...SECTION_ENV,
+				revealCorrectResponse: true,
+			});
+			expect(params.env).toStrictEqual({
+				mode: "evaluate",
+				role: "student",
+				revealCorrectResponse: false,
+			});
+		});
+
+		test("solution overrides a revealCorrectResponse the host set to false", () => {
+			const { params } = paramsFor(
+				projectionWith(revealed, { feedback: "solution" }),
+				{ ...SECTION_ENV, revealCorrectResponse: false },
+			);
+			expect(params.env).toStrictEqual({
+				mode: "evaluate",
+				role: "instructor",
+				revealCorrectResponse: true,
+			});
+		});
+
+		test("correctness does not withhold the correct response from an instructor env", () => {
+			const { params } = paramsFor(projectionWith(revealed), {
+				mode: "gather",
+				role: "instructor",
+			});
+			// The key stays: no `revealCorrectResponse` key at all, as before the field.
+			expect(params.env).toStrictEqual({ mode: "evaluate", role: "student" });
+		});
+
+		test("an instructor env keeps the revealCorrectResponse the host set under correctness", () => {
+			for (const hostValue of [true, false]) {
+				const { params } = paramsFor(projectionWith(revealed), {
+					mode: "gather",
+					role: "instructor",
+					revealCorrectResponse: hostValue,
+				});
+				expect(params.env).toStrictEqual({
+					mode: "evaluate",
+					role: "student",
+					revealCorrectResponse: hostValue,
+				});
+			}
+		});
+
+		test("solution over an instructor env still reveals the correct response", () => {
+			const { params } = paramsFor(
+				projectionWith(revealed, { feedback: "solution" }),
+				{ mode: "gather", role: "instructor", revealCorrectResponse: false },
+			);
+			expect(params.env).toStrictEqual({
+				mode: "evaluate",
+				role: "instructor",
+				revealCorrectResponse: true,
+			});
+		});
 	});
 
 	test("a retried item is editable again at the section env", () => {
@@ -252,6 +332,7 @@ describe("content language narrowing", () => {
 		expect(params.env).toEqual({
 			mode: "evaluate",
 			role: "student",
+			revealCorrectResponse: false,
 			locale: "es",
 		});
 	});

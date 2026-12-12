@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -9,6 +9,7 @@ import {
 	parseSemver,
 } from "./lib/fixed-versioning.mjs";
 import { npmView } from "./lib/npm-registry.mjs";
+import { readJson } from "./lib/read-json.mjs";
 import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
@@ -20,7 +21,6 @@ const DEP_SECTIONS = [
 	"devDependencies",
 ];
 
-const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
 
 const fail = (message) => {
 	console.error(`[check-fixed-versioning] ${message}`);

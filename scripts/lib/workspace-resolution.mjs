@@ -1,6 +1,7 @@
-import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { lstatSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { readJson } from "./read-json.mjs";
 
 const DEPENDENCY_FIELDS = [
 	"dependencies",
@@ -11,7 +12,7 @@ const DEPENDENCY_FIELDS = [
 
 /** Check package identity without loading an entry point (dist may not exist yet). */
 export function checkWorkspaceResolution(manifestPath, workspacePackages) {
-	const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+	const manifest = readJson(manifestPath);
 	const dependencies = new Set(
 		DEPENDENCY_FIELDS.flatMap((field) =>
 			Object.entries(manifest[field] ?? {})
@@ -32,9 +33,7 @@ export function checkWorkspaceResolution(manifestPath, workspacePackages) {
 		if (installedPath) {
 			try {
 				resolvedPath = realpathSync(installedPath);
-				installedName = JSON.parse(
-					readFileSync(join(resolvedPath, "package.json"), "utf8"),
-				).name;
+				installedName = readJson(join(resolvedPath, "package.json")).name;
 			} catch {
 				// Keep the installed path in the diagnostic for dangling links and invalid manifests.
 			}

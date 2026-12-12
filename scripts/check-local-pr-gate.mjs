@@ -7,6 +7,7 @@ import {
 	LOCAL_GATE_E2E_SUITES,
 	planLocalE2e,
 } from "./lib/local-e2e-suites.mjs";
+import { readJson } from "./lib/read-json.mjs";
 
 const ROOT = process.cwd();
 const requiredPreCommitCommands = [
@@ -301,7 +302,7 @@ function main() {
 		"pre-push-gate.sh",
 	);
 
-	const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8"));
+	const packageJson = readJson(packageJsonPath);
 	const lefthook = readFileSync(lefthookPath, "utf8");
 	const ciWorkflow = readFileSync(ciWorkflowPath, "utf8");
 	const prePushGate = readFileSync(prePushGatePath, "utf8");

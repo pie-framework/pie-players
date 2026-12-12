@@ -31,9 +31,15 @@ const runAgainstRegistry = (status, body) => {
 		JSON.stringify({ name: "@scope/a", version: "1.0.0" }),
 	);
 	const registry = path.join(root, "registry.mjs");
+	const registryBody = path.join(root, "registry-body.json");
+	writeFileSync(registryBody, JSON.stringify(body));
 	writeFileSync(
 		registry,
-		`globalThis.fetch = async () => new Response(${JSON.stringify(JSON.stringify(body))}, { status: ${status}, headers: { "content-type": "application/json" } });\n`,
+		`import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const body = JSON.parse(readFileSync(new URL(${JSON.stringify(pathToFileURL(registryBody).href)}), "utf8"));
+globalThis.fetch = async () => new Response(JSON.stringify(body), { status: ${status}, headers: { "content-type": "application/json" } });
+`,
 	);
 	const res = spawnSync(
 		process.execPath,

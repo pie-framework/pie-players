@@ -398,8 +398,12 @@ const uk = {
 			description: "Закреслення варіантів відповідей",
 			buttonA11y: "Закреслення, відкидання варіантів відповідей",
 			tooltip: "Закреслити",
+			maskingButtonA11y: "Приховування відповідей, приховування варіантів відповідей",
+			maskingTooltip: "Приховати відповіді",
 			toggleA11y: "Закреслити відповідь: {choice}",
 			eliminatedA11y: "(закреслена)",
+			maskToggleA11y: "Приховати відповідь: {choice}",
+			maskedA11y: "(прихована)",
 			unlabeledChoice: "Відповідь без підпису",
 		},
 		highlighter: {
@@ -428,6 +432,9 @@ const uk = {
 			highlightGreenA11y: "Зелене виділення",
 			selectionAvailableA11y:
 				"Для «{text}» доступна панель анотування тексту. Натисніть Shift+F10, щоб відкрити інструменти анотування.",
+			keyboardSelectionOnA11y:
+				"Увімкнено анотування з клавіатури. Використовуйте стрілки, щоб переміщатися текстом, утримуйте Shift, щоб виділити, і натисніть Tab, щоб відкрити інструменти анотування. Натисніть Escape, щоб завершити.",
+			keyboardSelectionOffA11y: "Вимкнено анотування з клавіатури",
 			highlightedYellowA11y: "«{text}» виділено жовтим",
 			highlightedPinkA11y: "«{text}» виділено рожевим",
 			highlightedBlueA11y: "«{text}» виділено синім",

@@ -959,18 +959,31 @@ the runtime context supplies a TTS service.
 			leftAlignedNaturalWidthPx > 0 &&
 			availableWidth < leftAlignedNaturalWidthPx;
 		const minPanelWidth = parseFloat(window.getComputedStyle(toolbarEl).minWidth) || 0;
+		const triggerVisible = triggerRect.bottom > 0 && triggerRect.top < window.innerHeight;
 		if (leftAlignedCompact && availableWidth < minPanelWidth) {
 			// Enlarged text can make even the compact panel wider than the space
-			// beside the trigger. Place it below, within the visible card, so the
-			// media controls neither leave the viewport nor cover the trigger.
+			// beside the trigger, so it spans the visible card instead.
 			const leftEdge = Math.max(0, boundaryRect?.left ?? 0) + OVERLAY_GUTTER_PX;
 			const rightEdge = Math.min(window.innerWidth, boundaryRect?.right ?? window.innerWidth) - OVERLAY_GUTTER_PX;
 			const fullWidth = Math.max(0, rightEdge - leftEdge);
 			const panelWidth = Math.min(toolbarEl.offsetWidth, fullWidth);
 			const anchoredLeft = towardRight ? triggerRect.left : triggerRect.right - panelWidth;
 			const left = Math.max(leftEdge, Math.min(anchoredLeft, rightEdge - panelWidth));
+			// Below the trigger, else above it, within the visible part of the
+			// boundary. When neither holds the panel it is pinned to the viewport's
+			// bottom over the trigger: every control it carries stays reachable.
+			const stackedHeight = toolbarEl.offsetHeight;
+			const below = triggerRect.bottom + OVERLAY_GUTTER_PX;
+			const above = triggerRect.top - OVERLAY_GUTTER_PX - stackedHeight;
+			const topLimit = Math.max(0, boundaryRect?.top ?? 0) + OVERLAY_GUTTER_PX;
+			const bottomLimit = Math.min(window.innerHeight, boundaryRect?.bottom ?? window.innerHeight) - OVERLAY_GUTTER_PX;
+			const stackedTop = !triggerVisible || below + stackedHeight <= bottomLimit
+				? below
+				: above >= topLimit
+					? above
+					: Math.max(OVERLAY_GUTTER_PX, window.innerHeight - OVERLAY_GUTTER_PX - stackedHeight);
 			leftAlignedOverlayStyle =
-				`top: ${triggerRect.bottom + OVERLAY_GUTTER_PX}px; left: ${left}px; right: auto; min-width: min(7.5rem, ${fullWidth}px); max-width: min(${fullWidth}px, var(--pie-tts-left-aligned-panel-width, ${fullWidth}px));`;
+				`top: ${stackedTop}px; left: ${left}px; right: auto; min-width: min(7.5rem, ${fullWidth}px); max-width: min(${fullWidth}px, var(--pie-tts-left-aligned-panel-width, ${fullWidth}px));`;
 			return;
 		}
 		const panelHeight = toolbarEl.offsetHeight || triggerRect.height;
@@ -980,7 +993,6 @@ the runtime context supplies a TTS service.
 		const anchoredTop = leftAlignedCompact
 			? triggerRect.top
 			: triggerRect.top + triggerRect.height / 2 - panelHeight / 2;
-		const triggerVisible = triggerRect.bottom > 0 && triggerRect.top < window.innerHeight;
 		const top = triggerVisible
 			? Math.max(OVERLAY_GUTTER_PX, Math.min(anchoredTop, window.innerHeight - panelHeight - OVERLAY_GUTTER_PX))
 			: anchoredTop;
@@ -1585,7 +1597,7 @@ the runtime context supplies a TTS service.
 		   is the opt-out (`transparent` restores the shadow-only card). */
 		border: 1px solid var(--pie-tts-card-border, color-mix(in srgb, var(--pie-text, #000) 15%, transparent));
 		border-radius: 0.5rem; /* Figma: --radius-8 (8px) */
-		box-shadow: var(--pie-tts-menu-shadow, 0 1px 5px 0 rgba(0, 0, 0, 0.3));
+		box-shadow: var(--pie-tts-menu-shadow, 0 1px 5px 0 color-mix(in srgb, var(--pie-shadow, #000) 30%, transparent));
 	}
 
 	/* Compact: the popper card holds the media row (rewind / fast-forward / stop)

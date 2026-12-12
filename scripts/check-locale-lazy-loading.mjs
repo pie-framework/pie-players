@@ -20,6 +20,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
+
 const DEFAULT_ROOT = process.cwd();
 const SKIPPED_DIRS = new Set([
 	"node_modules",
@@ -111,11 +113,11 @@ function staticSpecifiers(file, text) {
 }
 
 export function checkLocaleLazyLoading(root = DEFAULT_ROOT) {
-	const packagesDir = path.join(root, "packages");
-	const files = readdirSync(packagesDir)
-		.map((entry) => path.join(packagesDir, entry))
-		.filter((dir) => statSync(dir).isDirectory())
-		.flatMap(listSourceFiles);
+	// The packages' source only: the demo apps are hosts, free to load a locale
+	// statically.
+	const files = listWorkspacePackages(root, { roots: ["packages"] }).flatMap(
+		({ dir }) => listSourceFiles(dir),
+	);
 	const violations = [];
 	for (const file of files) {
 		const text = readFileSync(file, "utf8");

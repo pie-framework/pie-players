@@ -372,8 +372,12 @@ const vi = {
 			description: "Gạch ngang các phương án trả lời",
 			buttonA11y: "Gạch ngang, loại bỏ các phương án trả lời",
 			tooltip: "Gạch ngang",
+			maskingButtonA11y: "Che đáp án, che các phương án trả lời",
+			maskingTooltip: "Che đáp án",
 			toggleA11y: "Loại bỏ {choice}",
 			eliminatedA11y: "(đã loại bỏ)",
+			maskToggleA11y: "Che {choice}",
+			maskedA11y: "(đã che)",
 			unlabeledChoice: "Phương án không có nhãn",
 		},
 		highlighter: {
@@ -402,6 +406,9 @@ const vi = {
 			highlightGreenA11y: "Tô sáng màu xanh lá",
 			selectionAvailableA11y:
 				"Thanh công cụ chú thích sẵn có cho “{text}”. Nhấn Shift+F10 để mở công cụ chú thích.",
+			keyboardSelectionOnA11y:
+				"Đã bật chú thích bằng bàn phím. Dùng các phím mũi tên để di chuyển trong văn bản, giữ Shift để chọn và nhấn Tab để mở công cụ chú thích. Nhấn Escape để dừng.",
+			keyboardSelectionOffA11y: "Đã tắt chú thích bằng bàn phím",
 			highlightedYellowA11y: "Đã tô sáng “{text}” màu vàng",
 			highlightedPinkA11y: "Đã tô sáng “{text}” màu hồng",
 			highlightedBlueA11y: "Đã tô sáng “{text}” màu xanh dương",

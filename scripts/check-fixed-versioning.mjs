@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -9,10 +9,10 @@ import {
 	highestTaggedVersion,
 	parseSemver,
 } from "./lib/fixed-versioning.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const CHANGESET_CONFIG_PATH = path.join(ROOT, ".changeset", "config.json");
-const WORKSPACE_ROOTS = ["packages"];
 const DEP_SECTIONS = [
 	"dependencies",
 	"peerDependencies",
@@ -21,37 +21,6 @@ const DEP_SECTIONS = [
 ];
 
 const readJson = (filePath) => JSON.parse(readFileSync(filePath, "utf8"));
-
-const discoverPublishablePackages = () => {
-	const packages = [];
-
-	for (const workspaceRoot of WORKSPACE_ROOTS) {
-		const absRoot = path.join(ROOT, workspaceRoot);
-		if (!existsSync(absRoot)) continue;
-
-		for (const dirent of readdirSync(absRoot, { withFileTypes: true })) {
-			if (!dirent.isDirectory()) continue;
-			const packageDir = path.join(absRoot, dirent.name);
-			const manifestPath = path.join(packageDir, "package.json");
-			if (!existsSync(manifestPath)) continue;
-
-			const manifest = readJson(manifestPath);
-			if (manifest.private) continue;
-			if (typeof manifest.name !== "string") continue;
-			if (!manifest.name.startsWith("@pie-players/")) continue;
-			if (typeof manifest.version !== "string") continue;
-
-			packages.push({
-				name: manifest.name,
-				version: manifest.version,
-				manifestPath,
-				manifest,
-			});
-		}
-	}
-
-	return packages.sort((a, b) => a.name.localeCompare(b.name));
-};
 
 const fail = (message) => {
 	console.error(`[check-fixed-versioning] ${message}`);
@@ -111,9 +80,20 @@ const fetchPublishedVersions = (pkgName) => {
 	}
 };
 
-const publishablePackages = discoverPublishablePackages();
+const publishablePackages = listPublishablePackages(ROOT)
+	.sort(byName)
+	.map((pkg) => ({ ...pkg, version: pkg.manifest.version }));
 if (publishablePackages.length === 0) {
-	fail("No publishable @pie-players packages found in packages/*.");
+	fail("No publishable workspace packages found.");
+}
+// Changesets skips a package without a version, so it would never publish.
+const unversioned = publishablePackages.filter(
+	(pkg) => typeof pkg.version !== "string",
+);
+if (unversioned.length > 0) {
+	fail(
+		`Publishable package(s) without a version, which changesets would skip: ${unversioned.map((pkg) => pkg.name).join(", ")}`,
+	);
 }
 
 if (!existsSync(CHANGESET_CONFIG_PATH)) {

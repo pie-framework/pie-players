@@ -397,8 +397,12 @@ const ne = {
 			description: "उत्तर विकल्पहरूमा काट्नु",
 			buttonA11y: "काट्नु, उत्तर विकल्पहरू हटाउनुहोस्",
 			tooltip: "काट्नु",
+			maskingButtonA11y: "उत्तर छोप्नु, उत्तर विकल्पहरू छोप्नुहोस्",
+			maskingTooltip: "उत्तर छोप्नु",
 			toggleA11y: "{choice} काट्नुहोस्",
 			eliminatedA11y: "(काटिएको)",
+			maskToggleA11y: "{choice} छोप्नुहोस्",
+			maskedA11y: "(छोपिएको)",
 			unlabeledChoice: "नाम नभएको विकल्प",
 		},
 		highlighter: {
@@ -432,6 +436,9 @@ const ne = {
 			// established हाइलाइट vocabulary.
 			selectionAvailableA11y:
 				"“{text}”का लागि टिप्पणी टूलबार उपलब्ध छ। टिप्पणी उपकरणहरूका लागि Shift+F10 थिच्नुहोस्।",
+			keyboardSelectionOnA11y:
+				"किबोर्ड टिप्पणी सक्रिय भयो। पाठभित्र सर्न एरो कुञ्जीहरू प्रयोग गर्नुहोस्, छान्न Shift थिचिराख्नुहोस् र टिप्पणी उपकरणहरूका लागि Tab थिच्नुहोस्। रोक्न Escape थिच्नुहोस्।",
+			keyboardSelectionOffA11y: "किबोर्ड टिप्पणी बन्द भयो",
 			highlightedYellowA11y: "“{text}” पहेंलो हाइलाइट गरियो",
 			highlightedPinkA11y: "“{text}” गुलाबी हाइलाइट गरियो",
 			highlightedBlueA11y: "“{text}” निलो हाइलाइट गरियो",

@@ -486,6 +486,9 @@ const enUS = {
 			description: "Strike through answer choices",
 			buttonA11y: "Strike Through, eliminate answer choices",
 			tooltip: "Strike Through",
+			/** The toolbar button's name and tooltip with `interaction: "masking"`. */
+			maskingButtonA11y: "Answer Masking, mask answer choices",
+			maskingTooltip: "Answer Masking",
 			/**
 			 * A choice's toggle button; `{choice}` is the choice's own accessible
 			 * name. The name is the action alone and reads the same in both states:
@@ -494,6 +497,9 @@ const enUS = {
 			toggleA11y: "Eliminate {choice}",
 			/** Appended to an eliminated choice's label for assistive technology. */
 			eliminatedA11y: "(eliminated)",
+			/** `toggleA11y` and `eliminatedA11y` with `interaction: "masking"`. */
+			maskToggleA11y: "Mask {choice}",
+			maskedA11y: "(masked)",
 			/** Stands in for `{choice}` when a choice has no text of its own. */
 			unlabeledChoice: "Unlabeled choice",
 		},
@@ -528,6 +534,11 @@ const enUS = {
 			// a colour adjective agrees with its noun in some languages.
 			selectionAvailableA11y:
 				"Annotation toolbar available for “{text}”. Press Shift+F10 for annotation tools.",
+			// Announced when keyboard annotation starts and stops in a passage or an
+			// item, from the toolbar button or Escape.
+			keyboardSelectionOnA11y:
+				"Keyboard annotation on. Use the arrow keys to move through the text, hold Shift to select, and press Tab for annotation tools. Press Escape to stop.",
+			keyboardSelectionOffA11y: "Keyboard annotation off",
 			highlightedYellowA11y: "“{text}” highlighted in yellow",
 			highlightedPinkA11y: "“{text}” highlighted in pink",
 			highlightedBlueA11y: "“{text}” highlighted in blue",

@@ -14,6 +14,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { byName, listPublishablePackages } from "./workspace-packages.mjs";
+
 /** The workflow that publishes the fixed-versioned workspace packages. */
 export const RELEASE_WORKFLOW = "release.yml";
 
@@ -56,29 +58,21 @@ export function repositorySlug(rootManifest) {
 /**
  * Every package a release publishes, as sorted { name, workflow } pairs.
  *
- * Workspace members are discovered from the workspace globs so the list cannot go stale;
+ * Workspace members come from the shared workspace listing, so the list cannot go stale;
  * NON_WORKSPACE_PACKAGES covers the build-time-generated ones that have no manifest to
  * discover.
  */
-export function publishablePackages(root, rootManifest, readdirSync) {
-	const found = [];
-	for (const entry of rootManifest.workspaces ?? []) {
-		if (!entry.endsWith("/*")) continue;
-		const base = path.join(root, entry.slice(0, -2));
-		if (!existsSync(base)) continue;
-		for (const dir of readdirSync(base, { withFileTypes: true })) {
-			if (!dir.isDirectory()) continue;
-			const manifestPath = path.join(base, dir.name, "package.json");
-			if (!existsSync(manifestPath)) continue;
-			const pkg = JSON.parse(readFileSync(manifestPath, "utf8"));
-			if (pkg.private || !pkg.name) continue;
-			found.push({ name: pkg.name, workflow: RELEASE_WORKFLOW });
-		}
-	}
-	for (const [name, workflow] of Object.entries(NON_WORKSPACE_PACKAGES)) {
-		found.push({ name, workflow });
-	}
-	return found.sort((a, b) => a.name.localeCompare(b.name));
+export function publishablePackages(root) {
+	return [
+		...listPublishablePackages(root).map(({ name }) => ({
+			name,
+			workflow: RELEASE_WORKFLOW,
+		})),
+		...Object.entries(NON_WORKSPACE_PACKAGES).map(([name, workflow]) => ({
+			name,
+			workflow,
+		})),
+	].sort(byName);
 }
 
 /**

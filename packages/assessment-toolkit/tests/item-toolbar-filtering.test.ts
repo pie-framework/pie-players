@@ -186,6 +186,93 @@ describe("<pie-item-toolbar> three-pass filtering", () => {
 	});
 });
 
+describe("<pie-item-toolbar> host resolvers", () => {
+	test("a resolver's visible answer replaces relevance and applicability", async () => {
+		const { registry } = registryWith([
+			{ toolId: "hiddenRelevant" },
+			{ toolId: "shownIrrelevant", visible: () => false },
+			{ toolId: "shownInapplicable", applicable: () => false },
+		]);
+
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [
+				{ toolId: "hiddenRelevant" },
+				{ toolId: "shownIrrelevant" },
+				{ toolId: "shownInapplicable" },
+			],
+			resolvers: {
+				hiddenRelevant: () => ({ visible: false }),
+				shownIrrelevant: () => ({ visible: true }),
+				shownInapplicable: () => ({ visible: true }),
+			},
+		});
+		mounted.push(toolbar);
+
+		expect(toolbar.buttonLabels().sort()).toEqual([
+			"shownInapplicable",
+			"shownIrrelevant",
+		]);
+	});
+
+	test("a resolver that leaves visible out leaves the tool to the registry checks", async () => {
+		const { registry } = registryWith([
+			{ toolId: "relevant" },
+			{ toolId: "irrelevant", visible: () => false },
+			{ toolId: "grantedIrrelevant", visible: () => false },
+			{ toolId: "grantedInapplicable", applicable: () => false },
+		]);
+
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [
+				{ toolId: "relevant" },
+				{ toolId: "irrelevant" },
+				{ toolId: "grantedIrrelevant", required: true },
+				{ toolId: "grantedInapplicable", alwaysAvailable: true },
+			],
+			resolvers: {
+				relevant: () => ({ params: { note: "kept" } }),
+				irrelevant: () => null,
+				grantedIrrelevant: () => undefined,
+				grantedInapplicable: () => ({}),
+			},
+		});
+		mounted.push(toolbar);
+
+		// The same outcome as no resolver: relevance drops `irrelevant` but not
+		// its granted twin, and applicability drops even a granted tool.
+		expect(toolbar.buttonLabels().sort()).toEqual([
+			"grantedIrrelevant",
+			"relevant",
+		]);
+	});
+
+	test("a deferring resolver's params still reach the tool", async () => {
+		const registry = new ToolRegistry();
+		const tool = toolbarTool({ toolId: "probe" });
+		let params = null as Record<string, unknown> | null;
+		registry.register({
+			...tool,
+			renderToolbar: (context, toolbarContext) => {
+				params = toolbarContext.getToolRenderParams?.("probe") ?? null;
+				return tool.renderToolbar?.(context, toolbarContext) ?? null;
+			},
+		});
+		registry.setToolModuleLoaders({ probe: async () => {} });
+
+		const toolbar = await mountItemToolbar({
+			registry,
+			placed: [{ toolId: "probe" }],
+			resolvers: { probe: () => ({ params: { calculatorType: "basic" } }) },
+		});
+		mounted.push(toolbar);
+
+		expect(toolbar.buttonLabels()).toEqual(["probe"]);
+		expect(params).toEqual({ calculatorType: "basic" });
+	});
+});
+
 /**
  * A registry with one toolbar tool that hands out its toolbar context. With
  * `selfRegister`, the tool registers its scoped entry when it renders, as a tool

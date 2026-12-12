@@ -389,8 +389,12 @@ const es = {
 			description: "Tachar opciones de respuesta",
 			buttonA11y: "Tachar, eliminar opciones de respuesta",
 			tooltip: "Tachar",
+			maskingButtonA11y: "Cubrir respuestas, cubrir opciones de respuesta",
+			maskingTooltip: "Cubrir respuestas",
 			toggleA11y: "Tachar {choice}",
 			eliminatedA11y: "(tachada)",
+			maskToggleA11y: "Cubrir {choice}",
+			maskedA11y: "(cubierta)",
 			unlabeledChoice: "Opción sin etiqueta",
 		},
 		highlighter: {
@@ -419,6 +423,9 @@ const es = {
 			highlightGreenA11y: "Resaltado verde",
 			selectionAvailableA11y:
 				"Barra de herramientas de anotación disponible para “{text}”. Presiona Shift+F10 para ver las herramientas de anotación.",
+			keyboardSelectionOnA11y:
+				"Se activó la anotación con teclado. Usa las flechas para moverte por el texto, mantén presionada la tecla Shift para seleccionar y presiona Tab para ver las herramientas de anotación. Presiona Escape para salir.",
+			keyboardSelectionOffA11y: "Se desactivó la anotación con teclado",
 			highlightedYellowA11y: "“{text}” resaltado en amarillo",
 			highlightedPinkA11y: "“{text}” resaltado en rosa",
 			highlightedBlueA11y: "“{text}” resaltado en azul",

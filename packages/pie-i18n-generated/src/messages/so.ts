@@ -404,8 +404,12 @@ const so = {
 			description: "Khad ku dhaaf ikhtiyaarada jawaabaha",
 			buttonA11y: "Khad Ku Dhaaf, ka saar ikhtiyaarada jawaabaha",
 			tooltip: "Khad Ku Dhaaf",
+			maskingButtonA11y: "Qari Jawaabaha, qari ikhtiyaarada jawaabaha",
+			maskingTooltip: "Qari Jawaabaha",
 			toggleA11y: "Ka saar {choice}",
 			eliminatedA11y: "(la saaray)",
+			maskToggleA11y: "Qari {choice}",
+			maskedA11y: "(la qariyay)",
 			unlabeledChoice: "Ikhtiyaar aan magac lahayn",
 		},
 		highlighter: {
@@ -439,6 +443,9 @@ const so = {
 			// only where the English carries them.
 			selectionAvailableA11y:
 				"Baarka faallada qoraalka ayaa la heli karaa “{text}”. Riix Shift+F10 si aad u hesho qalabka faallada.",
+			keyboardSelectionOnA11y:
+				"Faallada kiiboodhka waa la daaray. Isticmaal furaayaasha dhinacaha si aad ugu dhex socoto qoraalka, hay Shift si aad u doorato, oo riix Tab si aad u hesho qalabka faallada. Riix Escape si aad u joojiso.",
+			keyboardSelectionOffA11y: "Faallada kiiboodhka waa la demiyay",
 			highlightedYellowA11y: "“{text}” waa la calaamadeeyay midab Yellow ah",
 			highlightedPinkA11y: "“{text}” waa la calaamadeeyay midab Pink ah",
 			highlightedBlueA11y: "“{text}” waa la calaamadeeyay midab Buluug ah",

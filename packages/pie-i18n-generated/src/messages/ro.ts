@@ -400,8 +400,12 @@ const ro = {
 			description: "Barează variantele de răspuns",
 			buttonA11y: "Barează, elimină variante de răspuns",
 			tooltip: "Barează",
+			maskingButtonA11y: "Acoperă răspunsurile, acoperă variante de răspuns",
+			maskingTooltip: "Acoperă răspunsurile",
 			toggleA11y: "Barează {choice}",
 			eliminatedA11y: "(eliminată)",
+			maskToggleA11y: "Acoperă {choice}",
+			maskedA11y: "(acoperită)",
 			unlabeledChoice: "Variantă fără etichetă",
 		},
 		highlighter: {
@@ -430,6 +434,9 @@ const ro = {
 			highlightGreenA11y: "Evidențiere verde",
 			selectionAvailableA11y:
 				"Bara de instrumente pentru adnotare este disponibilă pentru „{text}”. Apasă Shift+F10 pentru instrumentele de adnotare.",
+			keyboardSelectionOnA11y:
+				"Adnotarea cu tastatura a fost activată. Folosește tastele săgeți pentru a te deplasa prin text, ține apăsată tasta Shift pentru a selecta și apasă Tab pentru instrumentele de adnotare. Apasă Escape pentru a ieși.",
+			keyboardSelectionOffA11y: "Adnotarea cu tastatura a fost dezactivată",
 			highlightedYellowA11y: "„{text}” evidențiat cu galben",
 			highlightedPinkA11y: "„{text}” evidențiat cu roz",
 			highlightedBlueA11y: "„{text}” evidențiat cu albastru",

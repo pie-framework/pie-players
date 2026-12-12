@@ -24,11 +24,10 @@ import path from "node:path";
 
 import {
 	collectDeclaredTargets,
-	getWorkspaceDirs,
 	readPublishPolicy,
 } from "./lib/pack-inspection.mjs";
 import { analyzePackage } from "./lib/package-import-graph.mjs";
-import { readJson } from "./lib/read-json.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const policy = readPublishPolicy(ROOT);
@@ -47,9 +46,10 @@ const hasMissingTargets = (dir, pkg) =>
 		.some((target) => !existsSync(path.join(dir, target)));
 
 const run = () => {
-	const packages = getWorkspaceDirs()
-		.map((dir) => ({ dir, pkg: readJson(path.join(dir, "package.json")) }))
-		.filter(({ pkg }) => !pkg.private);
+	const packages = listPublishablePackages(ROOT).map(({ dir, manifest }) => ({
+		dir,
+		pkg: manifest,
+	}));
 
 	// A fresh CI checkout has no dist; build once from the root so package-level
 	// builds do not fail on missing workspace outputs.

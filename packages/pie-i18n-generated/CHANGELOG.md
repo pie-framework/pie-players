@@ -1,5 +1,16 @@
 # @pie-players/pie-i18n-generated
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- fcefc87: Item and passage content wider than its column now scrolls sideways inside the player instead of being cut off by the section player's panes or spilling out of the item player (WCAG 1.4.10 Reflow at 400% zoom). The item player makes its item and passage containers a focusable group named "Scrollable content" (new interface-locale key `player.scrollableContentA11y`, translated in every generated catalog) only while in-flow content or text overflows them: an authored `min-width`, preformatted text, a long URL, a fixed-width element layout. Tables and images keep their own scroll wrappers, and a container that fits stays a plain block. While a container scrolls, it reserves room below its content for a popup an element opens inside the item, such as a math keypad, so the popup shows whole and scrolls sideways with the content.
+- 4af3527: Read-aloud says "blank" between two pauses at an answer blank the content draws, instead of reading its marks or its screen-reader label (PIE-1778): a run of underscores or dashes, brackets around space in an equation or full-width ones, a box in an equation written as text, or a line under space, shown or hidden from assistive technology and across markup within a line. A gap alone on its line, such as a separator rule, and a typed em dash (`---`) between words pause without the word. The word is the content language's, from the interface catalogs' new `tools.textToSpeech.spoken.answerBlank` key, with English and Spanish built in; any other language without the key pauses alone. `answerBlanks: "pause"` in the `textToSpeech` tool config pauses alone everywhere, and the TTS settings panel gains an Answer blanks field for it. An empty response slot marked `data-tts-blank` reads as a blank. In math, a box, an empty line, a rule, brackets around space, underscores, or an element MathML `intent` names a blank reads with the word in its place ("3 plus blank equals 5") instead of being named ("white medium square"). Read-aloud also reads an equation shown beside or inside an `aria-label` that speaks it for screen readers, and math holding a no-break space such as TeX's `\ `, both of which it skipped; the space is not spoken. Content that shows only answer blanks no longer offers read-aloud. Screen readers still say the label.
+
+## 1.0.0-beta.13
+
+No changes in this release.
+
 ## 1.0.0-beta.12
 
 No changes in this release.
@@ -21,7 +32,7 @@ No changes in this release.
   unselectable when the element re-renders its inputs. The NDS eliminator toggle
   and the NDS inline TTS trigger keep their accent when pressed, so
   `--pie-tool-trigger-active-color` no longer recolours either.
-  
+
   Strikethrough and cross draw SVG marks in the choice's container, over the
   content and outside its dim, so a strike keeps its full colour and reaches
   images and MathJax output, and the content's markup stays as the element
@@ -47,9 +58,9 @@ No changes in this release.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 
 ## 1.0.0-beta.9
@@ -57,7 +68,6 @@ No changes in this release.
 ### Patch Changes
 
 - 5eb7c60: Formative delivery is renamed for its mechanism, with no aliases left behind:
-  
   - The authored policy is `itemSessionControl` on sections and item refs, typed `ItemSessionControlPolicy`, and the module is `@pie-players/pie-players-shared/item-session-control`.
   - The controller methods are `recordTry`, `retryItem`, `revealItemFeedback`, `hideItemFeedback` and `getTryProjection`, and the events are `item-try-recorded` and `item-feedback-reveal-changed`.
   - The persisted session slice and the composition key are `tries`.
@@ -65,7 +75,7 @@ No changes in this release.
   - The card's classes are `pie-section-player-check*`, and its data hooks are `data-pie-check-status` and `data-pie-check-action`.
   - The interface messages are `player.check.*`.
   - The timed-media Try budget value `"not-formative"` is `"none"`.
-  
+
   Nothing flags old names. Content authored with `formative` delivers without the check control, and a session saved with a `formative` slice restores with its Try state cleared.
 - Updated dependencies [5eb7c60]
   - @pie-players/pie-players-shared@1.0.0-beta.9
@@ -79,15 +89,15 @@ No changes in this release.
 - d29b05c: The periodic table's phase value (solid, liquid, gas) now shows in the interface locale. A phase the catalog does not carry shows as the data file writes it.
 - a9695b7: Toolbar glyphs no longer render blank (R-03, R-13, R-14, R-24). The FontAwesome that `<nds-icon-button>` needs comes from one place, `@pie-players/pie-players-shared/ui/fontawesome`, now used by the item toolbar, the inline TTS control and the section player's scroll hint, which under `ndsIcons` previously had no FontAwesome in its shadow root. The highlighter and strikethrough icon names gain built-in glyphs, and the answer eliminator's button draws its registration's icon. The annotation toolbar's screen-reader announcements follow the interface locale.
 - b87143e: The remaining roadmap waves land, fifteen locales in one tier expansion — the tier is now **thirty-six reviewed catalogs**.
-  
+
   **Big US wave**: Russian (`ru`, Slavic one/few/many/other with numeral rules verified against sampled `Intl.PluralRules`), Filipino (`fil`, CLDR `fil` categories verified programmatically; exam register with deliberate homonym rejections — `regla` and `lupa` rejected), Haitian Creole (`ht`, reformed orthography, generic-`ou` impersonal).
-  
+
   **Second RTL wave**: Urdu (`ur`), Persian (`fa`, full ZWNJ orthography), Hebrew (`he`, the wave's only CLDR `two` category, geresh/gershayim conventions pinned). These inherit the audited RTL layout contract — no new layout work.
-  
+
   **Script variant**: `zh-Hant` — Taiwan-register Traditional Chinese authored from `en-US`, deliberately **not** a character conversion of the Simplified catalog, with the term divergences from a naive conversion (軟體/資訊/網路/朗讀…) documented in the brief. Regional tag: bare `zh` stays Simplified; `zh-TW`/`zh-HK` widen onto it.
-  
+
   **State/regional wave**: Somali (`so`), White Hmong (`hmn`, RPA orthography, CLDR-undersourced), Khmer (`km`), Lao (`lo`), Bengali (`bn`), Punjabi (`pa`, Gurmukhi; Shahmukhi documented out of scope), Nepali (`ne`, Devanagari numerals pinned deliberately), Amharic (`am`, Ethiopic punctuation). Each brief carries a **Terminology confidence** section listing judgment calls made without strong evidence, and those README rows state that native review is strongly advised.
-  
+
   All fifteen carry agent generation-and-review provenance in the manifest and English snapshots — regeneration is surgical from here.
 - ebd3a05: The RTL layout audit that gated the Arabic locale's review has landed, and `ar` is promoted to `reviewed` on its agent string pass (the audit was the gate). The section player's rtl-layout spec grows from two cases to seven rendered ones against the `ar` demo — formative footer mirror, split-pane order flip, toolbar-pane flip, tool-window contents mirroring with screen-position stability, and a chrome-only clipping/overflow sweep collected through the custom elements' open shadow roots — plus a recorded screenshot inspection of the bidi-sensitive text. The audit found and repairs one defect: the toolbar pane's divider was a physical `border-left`/`border-right`, which under RTL rendered on the pane's outer screen edge instead of the content side; it now uses `border-inline-start`/`border-inline-end`, and the pane-flip assertion pins the geometry. Recorded without assertions: the toolbar scrolls (no overflow menu) and its tooltips are browser `title` rendering; Back/Next chrome belongs to the assessment player; the standalone item player has no locale-driven demo route (a follow-up would close that). With no native readers available, `reviewedBy` in the manifest records the agent provenance; the native pass remains open work.
 - fb5c616: Vietnamese (`vi`) joins the generated locale tier as its fourteenth catalog: a bare tag, so `vi-VN` widens to it, generated against a new terminology brief (`briefs/vi.md`) under the same structural gate as the rest of the tier. The Spanish catalog takes a domain-register pass — impersonal `se`-form state announcements (`Se abrió la calculadora básica`), unmarked-masculine enums (`Todos`/`Ninguno`), the `Seleccionar` graph mode, noun phase values (`Gas`), curly quotes over guillemets, singular dictionary misses, and `conjunto de herramientas`/`anfitrión` in place of the `toolkit`/`host` loanwords — with every decision pinned into `briefs/es.md` so a regeneration reproduces it. With no native readers available, the maintainer accepted agent review in their place: `es`, `en-GB` and `en-AU` are now `reviewed` with English snapshots anchoring the passes (`reviewedBy` in the manifest records the agent provenance; the native pass remains open work and corrects in place under the surgical regime). en-GB and en-AU were verification passes: delta sets complete, no missed anglicizations, nothing to correct. The package README gains the RTL layout audit checklist that gates the `ar` review pass, and records that the card-header geometry spec already exists.

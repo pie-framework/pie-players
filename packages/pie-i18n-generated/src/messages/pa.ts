@@ -81,6 +81,7 @@ const pa = {
 		itemsRegionA11y: "ਸਵਾਲ",
 		sectionToolsA11y: "ਭਾਗ ਦੇ ਸਾਧਨ",
 		scrollDownA11y: "ਹੇਠਾਂ ਸਕ੍ਰੌਲ ਕਰੋ",
+		scrollableContentA11y: "ਸਕ੍ਰੌਲ ਹੋਣ ਵਾਲੀ ਸਮੱਗਰੀ",
 		resizePanels: "ਪੈਨਲਾਂ ਦਾ ਆਕਾਰ ਬਦਲੋ",
 		resizePassagesAndItemsA11y: "ਪਾਠ ਅਤੇ ਸਵਾਲਾਂ ਦੇ ਪੈਨਲਾਂ ਦਾ ਆਕਾਰ ਬਦਲੋ",
 		resizeMediaRegion: "ਮੀਡੀਆ ਖੇਤਰ ਦਾ ਆਕਾਰ ਬਦਲੋ",
@@ -389,8 +390,12 @@ const pa = {
 			description: "ਉੱਤਰ ਦੇ ਵਿਕਲਪਾਂ 'ਤੇ ਕੱਟ ਲਗਾਓ",
 			buttonA11y: "ਕੱਟੋ, ਉੱਤਰ ਦੇ ਵਿਕਲਪ ਹਟਾਓ",
 			tooltip: "ਕੱਟੋ",
+			maskingButtonA11y: "ਉੱਤਰ ਢੱਕੋ, ਉੱਤਰ ਦੇ ਵਿਕਲਪ ਢੱਕੋ",
+			maskingTooltip: "ਉੱਤਰ ਢੱਕੋ",
 			toggleA11y: "{choice} ਹਟਾਓ",
 			eliminatedA11y: "(ਹਟਾਇਆ ਗਿਆ)",
+			maskToggleA11y: "{choice} ਢੱਕੋ",
+			maskedA11y: "(ਢੱਕਿਆ ਗਿਆ)",
 			unlabeledChoice: "ਬਿਨਾਂ-ਨਾਮ ਵਿਕਲਪ",
 		},
 		highlighter: {
@@ -419,6 +424,9 @@ const pa = {
 			highlightGreenA11y: "ਹਰਾ ਹਾਈਲਾਈਟ",
 			selectionAvailableA11y:
 				"“{text}” ਲਈ ਟਿੱਪਣੀ ਟੂਲਬਾਰ ਉਪਲਬਧ ਹੈ। ਟਿੱਪਣੀ ਸਾਧਨਾਂ ਲਈ Shift+F10 ਦਬਾਓ।",
+			keyboardSelectionOnA11y:
+				"ਕੀਬੋਰਡ ਟਿੱਪਣੀ ਚਾਲੂ ਕੀਤੀ ਗਈ। ਲਿਖਤ ਵਿੱਚ ਅੱਗੇ-ਪਿੱਛੇ ਜਾਣ ਲਈ ਐਰੋ ਕੀਆਂ ਵਰਤੋ, ਚੁਣਨ ਲਈ Shift ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਟਿੱਪਣੀ ਸਾਧਨਾਂ ਲਈ Tab ਦਬਾਓ। ਰੋਕਣ ਲਈ Escape ਦਬਾਓ।",
+			keyboardSelectionOffA11y: "ਕੀਬੋਰਡ ਟਿੱਪਣੀ ਬੰਦ ਕੀਤੀ ਗਈ",
 			highlightedYellowA11y: "“{text}” ਨੂੰ ਪੀਲੇ ਰੰਗ ਵਿੱਚ ਹਾਈਲਾਈਟ ਕੀਤਾ ਗਿਆ",
 			highlightedPinkA11y: "“{text}” ਨੂੰ ਗੁਲਾਬੀ ਰੰਗ ਵਿੱਚ ਹਾਈਲਾਈਟ ਕੀਤਾ ਗਿਆ",
 			highlightedBlueA11y: "“{text}” ਨੂੰ ਨੀਲੇ ਰੰਗ ਵਿੱਚ ਹਾਈਲਾਈਟ ਕੀਤਾ ਗਿਆ",
@@ -473,6 +481,9 @@ const pa = {
 				playA11y: "ਪੜ੍ਹਾਈ ਚਲਾਓ",
 				pauseA11y: "ਪੜ੍ਹਾਈ ਠਹਿਰਾਓ",
 				resumeA11y: "ਪੜ੍ਹਾਈ ਜਾਰੀ ਰੱਖੋ",
+			},
+			spoken: {
+				answerBlank: "ਖ਼ਾਲੀ ਥਾਂ",
 			},
 		},
 		signLanguage: {
@@ -607,6 +618,9 @@ const pa = {
 			inlineSpeedButtons: "ਇਨਲਾਈਨ ਗਤੀ ਬਟਨ",
 			resetToDefaults: "ਡਿਫ਼ੌਲਟ 'ਤੇ ਮੁੜ ਸੈੱਟ ਕਰੋ",
 			mathHighlighting: "ਗਣਿਤ ਹਾਈਲਾਈਟਿੰਗ",
+			answerBlanks: "ਉੱਤਰ ਲਈ ਖ਼ਾਲੀ ਥਾਂਵਾਂ",
+			answerBlanksSay: "“ਖ਼ਾਲੀ ਥਾਂ” ਕਹੋ",
+			answerBlanksPause: "ਸਿਰਫ਼ ਰੁਕੋ",
 			checkingAvailability: "ਉਪਲਬਧਤਾ ਦੀ ਜਾਂਚ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ…",
 			recheck: "ਦੁਬਾਰਾ ਜਾਂਚ ਕਰੋ",
 			voice: "ਆਵਾਜ਼",

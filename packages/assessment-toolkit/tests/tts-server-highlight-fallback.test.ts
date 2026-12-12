@@ -47,6 +47,14 @@ const firstWordMark = (text: string) => {
 
 let marksFor: (text: string) => boolean = () => true;
 let lastRequestText = "";
+let synthesisRequests = 0;
+
+// A first paragraph past the custom transport's first-request budget, so both
+// transports read this passage in two requests, one per paragraph.
+const FIRST = `First sentence ${"and more ".repeat(55)}here.`;
+const SECOND = "Second sentence here.";
+const PASSAGE = `<p>${FIRST}</p><p>${SECOND}</p>`;
+const SHORT_PASSAGE = "<p>First sentence here.</p><p>Second sentence here.</p>";
 const originalFetch = globalThis.fetch;
 const originalAudio = (globalThis as { Audio?: unknown }).Audio;
 
@@ -62,6 +70,7 @@ beforeEach(() => {
 	globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 		const url = String(input);
 		if (url === `${API_ENDPOINT}/synthesize`) {
+			synthesisRequests += 1;
 			const { text } = JSON.parse(String(init?.body));
 			return Response.json({
 				audio: btoa("audio"),
@@ -70,6 +79,7 @@ beforeEach(() => {
 			});
 		}
 		if (url === API_ENDPOINT) {
+			synthesisRequests += 1;
 			lastRequestText = JSON.parse(String(init?.body)).text;
 			return Response.json(
 				marksFor(lastRequestText)
@@ -86,6 +96,7 @@ beforeEach(() => {
 		return new Response("not found", { status: 404 });
 	}) as typeof fetch;
 	(globalThis as { Audio?: unknown }).Audio = TimedAudio;
+	synthesisRequests = 0;
 });
 
 afterEach(() => {
@@ -117,6 +128,7 @@ const recordingCoordinator = () => {
 const readPassage = async (
 	transportMode: "pie" | "custom",
 	highlightMode?: "word",
+	html = PASSAGE,
 ) => {
 	const service = new TTSService();
 	await service.initialize(new ServerTTSProvider(), {
@@ -129,7 +141,7 @@ const readPassage = async (
 	const recorder = recordingCoordinator();
 	service.setHighlightCoordinator(recorder.coordinator);
 	const passage = document.createElement("div");
-	passage.innerHTML = "<p>First sentence here.</p><p>Second sentence here.</p>";
+	passage.innerHTML = html;
 	document.body.append(passage);
 	await service.speak(passage);
 	return recorder;
@@ -142,11 +154,9 @@ describe.each(["pie", "custom"] as const)(
 			marksFor = () => true;
 			const { words, sentences } = await readPassage(transportMode);
 
+			expect(synthesisRequests).toBe(2);
 			expect(words).toEqual(["First", "Second"]);
-			expect(sentences).toEqual([
-				"First sentence here.",
-				"Second sentence here.",
-			]);
+			expect(sentences).toEqual([FIRST, SECOND]);
 		});
 
 		test("a response without speech marks highlights each sentence", async () => {
@@ -154,10 +164,7 @@ describe.each(["pie", "custom"] as const)(
 			const { words, sentences } = await readPassage(transportMode);
 
 			expect(words).toEqual([]);
-			expect(sentences).toEqual([
-				"First sentence here.",
-				"Second sentence here.",
-			]);
+			expect(sentences).toEqual([FIRST, SECOND]);
 		});
 
 		test("the choice is per response", async () => {
@@ -165,10 +172,7 @@ describe.each(["pie", "custom"] as const)(
 			const { words, sentences } = await readPassage(transportMode);
 
 			expect(words).toEqual(["First"]);
-			expect(sentences).toEqual([
-				"First sentence here.",
-				"Second sentence here.",
-			]);
+			expect(sentences).toEqual([FIRST, SECOND]);
 		});
 
 		test("explicit word mode falls back to sentences without speech marks", async () => {
@@ -176,10 +180,32 @@ describe.each(["pie", "custom"] as const)(
 			const { words, sentences } = await readPassage(transportMode, "word");
 
 			expect(words).toEqual([]);
-			expect(sentences).toEqual([
-				"First sentence here.",
-				"Second sentence here.",
-			]);
+			expect(sentences).toEqual([FIRST, SECOND]);
 		});
 	},
 );
+
+describe("a short read on the custom transport", () => {
+	test("is one request, its pause a break", async () => {
+		marksFor = () => true;
+		const { words } = await readPassage("custom", undefined, SHORT_PASSAGE);
+
+		expect(synthesisRequests).toBe(1);
+		expect(lastRequestText).toMatch(
+			/^First sentence here\. <break time="\d+ms"\/> Second sentence here\.$/,
+		);
+		expect(words).toEqual(["First"]);
+	});
+
+	test("without speech marks highlights all it reads", async () => {
+		marksFor = () => false;
+		const { words, sentences } = await readPassage(
+			"custom",
+			undefined,
+			SHORT_PASSAGE,
+		);
+
+		expect(words).toEqual([]);
+		expect(sentences.at(-1)).toBe("First sentence here.Second sentence here.");
+	});
+});

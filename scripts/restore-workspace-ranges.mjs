@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { readJsonOrNull } from "./lib/read-json.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
+
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const repoRoot = process.cwd();
-const workspaceRoots = ["packages", "tools", "apps"];
 const depSections = [
 	"dependencies",
 	"peerDependencies",
@@ -13,25 +12,11 @@ const depSections = [
 	"devDependencies",
 ];
 
-const packageJsonPaths = [];
-const localPackageNames = new Set();
-
-for (const root of workspaceRoots) {
-	const rootDir = join(repoRoot, root);
-	if (!existsSync(rootDir)) continue;
-	for (const entry of readdirSync(rootDir, { withFileTypes: true })) {
-		if (!entry.isDirectory()) continue;
-		const pkgJsonPath = join(rootDir, entry.name, "package.json");
-		if (!existsSync(pkgJsonPath)) continue;
-		// A directory without a readable manifest is not a package.
-		const pkg = readJsonOrNull(pkgJsonPath);
-		if (pkg === null) continue;
-		if (pkg.name) {
-			localPackageNames.add(pkg.name);
-		}
-		packageJsonPaths.push(pkgJsonPath);
-	}
-}
+const workspacePackages = listWorkspacePackages(repoRoot);
+const packageJsonPaths = workspacePackages.map(({ manifestPath }) => manifestPath);
+const localPackageNames = new Set(
+	workspacePackages.map(({ name }) => name).filter(Boolean),
+);
 
 let changedFiles = 0;
 let changedRanges = 0;

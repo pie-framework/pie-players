@@ -5,6 +5,7 @@ import {
 	hasLearnerResponse,
 	isGlobalDebugEnabled,
 } from "@pie-players/pie-players-shared";
+import { cloneSnapshot } from "@pie-players/pie-players-shared/object";
 import {
 	aggregateTryOutcome,
 	isItemSessionControlEnabledInSection,
@@ -68,11 +69,9 @@ import type {
 	NavigationResult,
 	SectionContentKind,
 	SectionCanonicalItemViewModel,
-	SectionControllerChangeEvent,
 	SectionControllerChangeListener,
 	SectionCompositionModel,
 	SectionNavigationChangeEvent,
-	SectionAttemptSessionSlice,
 	SectionControllerInput,
 	SectionNavigationState,
 	SectionErrorEvent,
@@ -83,6 +82,7 @@ import type {
 	SessionChangedResult,
 } from "./types.js";
 import type {
+	SectionControllerEvent,
 	SectionControllerRuntimeState,
 	SectionControllerSessionState,
 } from "./toolkit-section-contracts.js";
@@ -236,7 +236,7 @@ export class SectionController implements SectionControllerHandle {
 	private reportedDegradationKeys = new Set<string>();
 	private mediaAttachWatch: ReturnType<typeof setTimeout> | null = null;
 
-	private emitChange(event: SectionControllerChangeEvent): void {
+	private emitChange(event: SectionControllerEvent): void {
 		for (const listener of Array.from(this.listeners)) {
 			try {
 				listener(event);
@@ -400,7 +400,7 @@ export class SectionController implements SectionControllerHandle {
 		if (!this.sessionPersistence) return;
 		this.commitPendingItemSessions();
 		const { strategy, context } = this.sessionPersistence;
-		const session = this.cloneForRead(this.getSession());
+		const session = cloneSnapshot(this.getSession());
 		const run = this.saveQueue.then(() =>
 			strategy.saveSession(context, session),
 		);
@@ -421,7 +421,7 @@ export class SectionController implements SectionControllerHandle {
 	}
 
 	public getViewModel(): SectionViewModel {
-		return this.cloneForRead(this.state.viewModel);
+		return cloneSnapshot(this.state.viewModel);
 	}
 
 	public getCompositionModel(): SectionCompositionModel {
@@ -446,7 +446,7 @@ export class SectionController implements SectionControllerHandle {
 	}
 
 	public getInstructions() {
-		return this.cloneForRead(this.state.viewModel.instructions);
+		return cloneSnapshot(this.state.viewModel.instructions);
 	}
 
 	public getSectionLoadedEventDetail(): {
@@ -472,7 +472,7 @@ export class SectionController implements SectionControllerHandle {
 	}
 
 	public getResolvedTestAttemptSession(): TestAttemptSession | null {
-		return this.cloneForRead(this.state.testAttemptSession);
+		return cloneSnapshot(this.state.testAttemptSession);
 	}
 
 	public getCanonicalItemId(itemId: string): string {
@@ -581,7 +581,7 @@ export class SectionController implements SectionControllerHandle {
 
 	public getTryProjection(): TrySectionProjection | null {
 		if (!this.itemSessionControlEnabled) return null;
-		return this.cloneForRead({
+		return cloneSnapshot({
 			version: 1 as const,
 			enabled: true,
 			policies: this.itemSessionControls,
@@ -868,7 +868,7 @@ export class SectionController implements SectionControllerHandle {
 
 	/** The public boundary, so this is where the copy is made. */
 	public getTimedMediaProjection(): TimedMediaSectionProjection | null {
-		return this.cloneForRead(this.resolveTimedMediaView());
+		return cloneSnapshot(this.resolveTimedMediaView());
 	}
 
 	/**
@@ -1276,7 +1276,7 @@ export class SectionController implements SectionControllerHandle {
 			itemSessions[canonicalId] = sessionValue;
 		}
 
-		const runtimeState: SectionAttemptSessionSlice = {
+		const runtimeState: SectionControllerRuntimeState = {
 			sectionId: this.state.input?.sectionId || "",
 			sectionIdentifier: sectionIdentifierOf(this.state.input),
 			currentItemIndex: this.state.viewModel.currentItemIndex,
@@ -1478,7 +1478,7 @@ export class SectionController implements SectionControllerHandle {
 			this.pendingApplyReplay = {
 				revision: applyRevision,
 				mode,
-				session: this.cloneForRead(session),
+				session: cloneSnapshot(session),
 				restore,
 			};
 		}
@@ -2046,19 +2046,6 @@ export class SectionController implements SectionControllerHandle {
 		}
 		this.lastMasterySignature = "";
 		this.lastTimedMediaSignature = "";
-	}
-
-	private cloneForRead<T>(value: T): T {
-		if (value === null || value === undefined) return value;
-		try {
-			return structuredClone(value);
-		} catch {
-			try {
-				return JSON.parse(JSON.stringify(value)) as T;
-			} catch {
-				return value;
-			}
-		}
 	}
 }
 

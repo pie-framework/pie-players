@@ -237,7 +237,7 @@
 		/* Button fills resolve through the button tokens, which every base theme
 		   and colour scheme sets opaque. --pie-background is the page token a host
 		   may point at its own backdrop, so this fill does not read it. */
-		background-color: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #fff)));
+		background-color: var(--pie-tool-trigger-background, var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #fff))));
 		color: var(--pie-button-color, var(--pie-text, #333));
 		cursor: pointer;
 		transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
@@ -246,7 +246,7 @@
 	.pie-tool-calculator-inline__button:hover:not(:disabled) {
 		background-color: var(--pie-button-hover-background-color, var(--pie-button-hover-bg, var(--pie-secondary-background, #f5f5f5)));
 		transform: translateY(-1px);
-		box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
+		box-shadow: 0 2px 4px color-mix(in srgb, var(--pie-shadow, #000) 10%, transparent);
 	}
 
 	.pie-tool-calculator-inline__button:focus-visible {

@@ -107,10 +107,10 @@ threshold rather than inferring a relationship from token names.
 - **States:** `default`, `overflowing`, `not-overflowing`
 - **Theme/scheme set:** `light`, `dark`, `white-on-black`, representative DaisyUI theme
 - **WCAG criteria:** 1.4.1, 1.4.11
-- **Coverage:** the gradient's solid end resolves through `--pie-white`, which
-  every built-in sets to its page color. Add a computed-style or background
-  assertion in a section-player Playwright spec; manual visual review only if
-  gradient geometry cannot be asserted reliably.
+- **Coverage:** the gradient's solid end resolves through `--pie-background-dark`,
+  the pane backdrop it fades into. Add a computed-style or background assertion
+  in a section-player Playwright spec; manual visual review only if gradient
+  geometry cannot be asserted reliably.
 
 ### Section scrollbar chrome
 

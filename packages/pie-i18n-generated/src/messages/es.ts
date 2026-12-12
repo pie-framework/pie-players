@@ -93,6 +93,7 @@ const es = {
 		itemsRegionA11y: "Preguntas",
 		sectionToolsA11y: "Herramientas de la sección",
 		scrollDownA11y: "Desplazarse hacia abajo",
+		scrollableContentA11y: "Contenido desplazable",
 		resizePanels: "Cambiar el tamaño de los paneles",
 		resizePassagesAndItemsA11y:
 			"Cambiar el tamaño de los paneles de lecturas y preguntas",
@@ -388,8 +389,12 @@ const es = {
 			description: "Tachar opciones de respuesta",
 			buttonA11y: "Tachar, eliminar opciones de respuesta",
 			tooltip: "Tachar",
+			maskingButtonA11y: "Cubrir respuestas, cubrir opciones de respuesta",
+			maskingTooltip: "Cubrir respuestas",
 			toggleA11y: "Tachar {choice}",
 			eliminatedA11y: "(tachada)",
+			maskToggleA11y: "Cubrir {choice}",
+			maskedA11y: "(cubierta)",
 			unlabeledChoice: "Opción sin etiqueta",
 		},
 		highlighter: {
@@ -418,6 +423,9 @@ const es = {
 			highlightGreenA11y: "Resaltado verde",
 			selectionAvailableA11y:
 				"Barra de herramientas de anotación disponible para “{text}”. Presiona Shift+F10 para ver las herramientas de anotación.",
+			keyboardSelectionOnA11y:
+				"Se activó la anotación con teclado. Usa las flechas para moverte por el texto, mantén presionada la tecla Shift para seleccionar y presiona Tab para ver las herramientas de anotación. Presiona Escape para salir.",
+			keyboardSelectionOffA11y: "Se desactivó la anotación con teclado",
 			highlightedYellowA11y: "“{text}” resaltado en amarillo",
 			highlightedPinkA11y: "“{text}” resaltado en rosa",
 			highlightedBlueA11y: "“{text}” resaltado en azul",
@@ -473,6 +481,9 @@ const es = {
 				playA11y: "Reproducir la lectura",
 				pauseA11y: "Pausar la lectura",
 				resumeA11y: "Reanudar la lectura",
+			},
+			spoken: {
+				answerBlank: "espacio en blanco",
 			},
 		},
 		signLanguage: {
@@ -609,6 +620,9 @@ const es = {
 			inlineSpeedButtons: "Botones de velocidad en línea",
 			resetToDefaults: "Restablecer los valores predeterminados",
 			mathHighlighting: "Resaltado de fórmulas",
+			answerBlanks: "Espacios de respuesta",
+			answerBlanksSay: "Decir «espacio en blanco»",
+			answerBlanksPause: "Solo pausa",
 			checkingAvailability: "Comprobando la disponibilidad…",
 			recheck: "Volver a comprobar",
 			voice: "Voz",

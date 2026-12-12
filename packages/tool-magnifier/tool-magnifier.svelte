@@ -48,7 +48,10 @@ Escape closes it, wherever on the page it is pressed.
 		isComposingKeyEvent,
 		resolveContainingBlockRect
 	} from '@pie-players/pie-players-shared';
-	import { OverlayPlacementControls } from '@pie-players/pie-players-shared/components/overlay-placement';
+	import {
+		createLiveAnnouncer,
+		OverlayPlacementControls,
+	} from '@pie-players/pie-players-shared/components/overlay-placement';
 	import { resolveInterfaceI18n } from '@pie-players/pie-players-shared/i18n/provider';
 	import { onMount, untrack } from 'svelte';
 	import type { MagnifierElementProps } from './element-props.js';
@@ -94,6 +97,11 @@ Escape closes it, wherever on the page it is pressed.
 	let resizeStart = { width: 0, height: 0, mouseX: 0, mouseY: 0 };
 	const interfaceI18n = $derived(resolveInterfaceI18n(runtimeContext));
 	let announceText = $state('');
+	// The live region's timing, shared with the other tools placed over content.
+	const liveRegion = createLiveAnnouncer((text) => {
+		announceText = text;
+	});
+	const announce = liveRegion.announce;
 	/** The page's keyboard focus, in the viewport's coordinates, while the lens shows it. */
 	let focusRing = $state<{ left: number; top: number; width: number; height: number } | null>(
 		null
@@ -132,17 +140,6 @@ Escape closes it, wherever on the page it is pressed.
 			runtimeContext = value;
 		});
 	});
-
-	let announceTimer: ReturnType<typeof setTimeout> | null = null;
-
-	function announce(message: string) {
-		if (announceTimer !== null) clearTimeout(announceTimer);
-		announceText = message;
-		announceTimer = setTimeout(() => {
-			announceText = '';
-			announceTimer = null;
-		}, 1000);
-	}
 
 	function formatZoom(value: number): string {
 		return new Intl.NumberFormat(interfaceI18n.getLocale(), {
@@ -484,7 +481,7 @@ Escape closes it, wherever on the page it is pressed.
 
 	onMount(() => {
 		return () => {
-			if (announceTimer !== null) clearTimeout(announceTimer);
+			liveRegion.dispose();
 			if (placementFrame) cancelAnimationFrame(placementFrame);
 			gesture.release();
 			registration.release();

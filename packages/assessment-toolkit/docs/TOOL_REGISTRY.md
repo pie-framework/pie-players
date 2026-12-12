@@ -70,7 +70,7 @@ A tool can hide itself and cannot overturn policy:
 - **Pass 2** is skipped at section level, where relevance would depend on item content, and for a tool whose policy entry is `required` or `alwaysAvailable`, so a relevance heuristic cannot withdraw a granted accommodation.
 - **Pass 3** runs below section level once content has resolved. A registration that declares `isApplicableToContent(context)` and answers `false` for every context at its placement is removed even under a grant, because a control that provably does nothing serves no learner. The gate also receives the tool's `tools.providers.<toolId>` entry, through which host config can narrow what the tool acts on. The answer eliminator declares this gate, answering `false` for content with no element that supports answer masking and that its `elements` list, when set, names.
 
-A tool whose visibility a host `ToolContextResolver` decided keeps that answer, since the host may own an adapter that works with the content.
+A tool whose visibility a host `ToolContextResolver` answered keeps that answer, since the host may own an adapter that works with the content. A resolver that leaves `visible` out leaves the tool to both passes.
 
 ### Refresh and init contract
 
@@ -487,7 +487,7 @@ SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT.passage  // ["textToSpeech", "annotation
 Tool registration supports explicit activation semantics:
 
 - `toolbar-toggle` (default): rendered as a regular toolbar button and toggled by the coordinator.
-- `selection-gateway`: mounted as a singleton gateway that reacts to text selection and opens in-place actions.
+- `selection-gateway`: mounted as a singleton gateway that reacts to text selection and opens in-place actions; its `renderToolbar` button renders on toolbars too, and `annotationToolbar`'s starts keyboard selection in the toolbar's content region.
 - `region`: rendered into a host surface, with no toolbar button and no icon.
 
 ### Selection-Gateway Example

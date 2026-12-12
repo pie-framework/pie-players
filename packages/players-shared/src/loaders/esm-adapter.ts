@@ -13,11 +13,6 @@
  * call `customElements.define`.
  */
 
-import {
-	compare as compareSemver,
-	major as semverMajor,
-	minor as semverMinor,
-} from "semver";
 
 import { defineCustomElementSafely } from "../pie/custom-element-define.js";
 import type { InstrumentationProvider } from "../instrumentation/types.js";
@@ -60,6 +55,7 @@ import {
 	isScopedPackageSpec,
 } from "./element-package-spec.js";
 import { forwardMathjaxEvents } from "./mathjax-events.js";
+import { compareSemver, semverMajor, semverMinor } from "./semver.js";
 import { isPlainRecord } from "../object/index.js";
 
 /** View configuration: how a PIE package's subpath maps to a tag suffix. */

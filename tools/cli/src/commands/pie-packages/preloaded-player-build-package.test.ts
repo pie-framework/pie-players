@@ -8,6 +8,7 @@ class TestCommand extends PreloadedPlayerBuildPackage {
 	public parseElementsCalls = 0;
 	public buildCalls = 0;
 	public publishCalls = 0;
+	public generateOptions: any[] = [];
 	public logs: string[] = [];
 
 	protected override async parse(): Promise<any> {
@@ -43,6 +44,11 @@ class TestCommand extends PreloadedPlayerBuildPackage {
 		};
 	}
 
+	protected override async generateTestProject(options: any): Promise<string> {
+		this.generateOptions.push(options);
+		return "/tmp/project";
+	}
+
 	protected override publish(): string {
 		this.publishCalls += 1;
 		return "npm publish";
@@ -55,6 +61,19 @@ describe("preloaded-player-build-package command", () => {
 		command.flags = {};
 		await expect(command.run()).rejects.toThrow(
 			"Either -f/--elementsFile or -e/--elements must be specified",
+		);
+		expect(command.buildCalls).toBe(0);
+	});
+
+	test("fails when dryRun is used without publish", async () => {
+		const command = new TestCommand([], {} as any);
+		command.flags = {
+			elements: "@pie-element/multiple-choice@1.0.0",
+			dryRun: true,
+			publish: false,
+		};
+		await expect(command.run()).rejects.toThrow(
+			"--dryRun can only be used with --publish",
 		);
 		expect(command.buildCalls).toBe(0);
 	});
@@ -94,5 +113,51 @@ describe("preloaded-player-build-package command", () => {
 		};
 		await expect(command.run()).rejects.toThrow("--publish needs -f/--elementsFile");
 		expect(command.buildCalls).toBe(0);
+	});
+
+	test("generates a test project for the build it made", async () => {
+		const command = new TestCommand([], {} as any);
+		command.flags = {
+			elements: "@pie-element/multiple-choice@1.0.0",
+			generateTestProject: true,
+			outputDir: "/tmp/projects",
+			name: "preloaded-test",
+			start: false,
+			port: 4173,
+		};
+		await command.run();
+		expect(command.buildCalls).toBe(1);
+		expect(command.publishCalls).toBe(0);
+		expect(command.generateOptions).toHaveLength(1);
+		expect(command.generateOptions[0]).toMatchObject({
+			outputDir: "/tmp/projects",
+			name: "preloaded-test",
+			packagePath: "/tmp/out",
+			start: false,
+			port: 4173,
+		});
+		expect(command.logs).toContain("  npm i file:/tmp/out");
+	});
+
+	test("generates the test project after a dry-run publish", async () => {
+		const command = new TestCommand([], {} as any);
+		command.flags = {
+			elementsFile: "configs/preloaded-player/star-0326-ng.json",
+			publish: true,
+			dryRun: true,
+			generateTestProject: true,
+		};
+		await command.run();
+		expect(command.publishCalls).toBe(0);
+		expect(command.generateOptions).toHaveLength(1);
+		expect(command.generateOptions[0].packagePath).toBe("/tmp/out");
+	});
+
+	test("generates no test project unless asked", async () => {
+		const command = new TestCommand([], {} as any);
+		command.flags = { elements: "@pie-element/multiple-choice@1.0.0" };
+		await command.run();
+		expect(command.buildCalls).toBe(1);
+		expect(command.generateOptions).toHaveLength(0);
 	});
 });

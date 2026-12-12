@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import { openDemoMenuIfCollapsed } from "../../../test-support/demo-menu";
 import {
 	FOCUS_RING_SCHEMES,
@@ -668,9 +668,8 @@ test.describe("assessment player smoke", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 		await expect(page.locator("pie-assessment-player-default")).toBeVisible();
 
-		const axeResults = await new AxeBuilder({ page })
+		const axeResults = await axeBuilder(page, { disableRules: ["region"] })
 			.include("pie-assessment-player-default")
-			.disableRules(["region", ...mediaDisabledAxeRules()])
 			.analyze();
 		await checkMedia(page, "pie-assessment-player-default");
 		const seriousOrCritical = axeResults.violations.filter((violation) =>

@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { ElementVersionSelector } from "@pie-players/demo-ui";
 	import {
 		extractPackageInfo,
 		type ElementOverrides,
 	} from "@pie-players/pie-players-shared/pie";
-	import ElementVersionSelector from "./ElementVersionSelector.svelte";
 
 	type ElementsMap = Record<string, string>;
 

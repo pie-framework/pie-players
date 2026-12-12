@@ -23,6 +23,7 @@
 		ATTEMPT_STORAGE_KEY,
 		bindDemoAssessment,
 		createAttemptId,
+		CARD_TOOLBAR_OPTIONS,
 		DAISY_THEME_STORAGE_KEY,
 		DEFAULT_DAISY_THEME,
 		DEMO_ASSESSMENT_ID,
@@ -200,6 +201,8 @@
 	let layoutType = $state<'splitpane' | 'vertical'>(
 		getUrlEnumParam('layout', LAYOUT_OPTIONS, 'splitpane')
 	);
+	// Where the item and passage cards lay out their toolbars: `?cardToolbar=right`.
+	const cardToolbarPosition = getUrlEnumParam('cardToolbar', CARD_TOOLBAR_OPTIONS, 'top');
 	let selectedDaisyTheme = $state<string>(DEFAULT_DAISY_THEME);
 	let attemptId = $state(getOrCreateAttemptId());
 	let routerReady = $state(false);
@@ -464,6 +467,7 @@
 				section={resolvedSectionForPlayer}
 				{toolRegistry}
 				toolbar-position="right"
+				card-toolbar-position={cardToolbarPosition}
 				show-toolbar={true}
 				locale={playerLocale}
 			></pie-section-player-vertical>
@@ -485,6 +489,7 @@
 				section={resolvedSectionForPlayer}
 				{toolRegistry}
 				toolbar-position="right"
+				card-toolbar-position={cardToolbarPosition}
 				show-toolbar={true}
 				locale={playerLocale}
 			></pie-section-player-splitpane>

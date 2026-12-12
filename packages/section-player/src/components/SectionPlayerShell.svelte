@@ -103,8 +103,8 @@ Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-posit
 	// The configured side, not the shown one, orders the toolbar against the
 	// content, so moving a collapsed `right` toolbar to the top changes only
 	// the grid area. Re-rendering it there tore down every open tool and the
-	// focus inside it whenever a viewport crossed the breakpoint. Where
-	// `reading-flow` is supported, keyboard order follows the shown side.
+	// focus inside it whenever a viewport crossed the breakpoint. Keyboard order
+	// follows the configured side.
 	const toolbarBeforeContent = $derived(
 		toolbarPosition === "left" || toolbarPosition === "top",
 	);
@@ -161,8 +161,9 @@ Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-posit
 	}
 
 	/* Grid areas place the toolbar, so moving it between sides never moves its
-	   node. `reading-flow` makes keyboard order follow the areas where it is
-	   supported; elsewhere it follows the configured side's DOM order. */
+	   node, and keyboard order follows the configured side's DOM order. No
+	   `reading-flow`: Chromium then leaves the slotted layout out of Tab order,
+	   so no item toolbar or item content was reachable by keyboard (PIE-1767). */
 	.pie-section-player-shell {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -172,7 +173,6 @@ Section toolbar shell that renders `<pie-section-toolbar>` at the `toolbar-posit
 		min-height: 0;
 		overflow: hidden;
 		background: var(--pie-background-dark, #ecedf1);
-		reading-flow: grid-rows;
 	}
 
 	.pie-section-player-shell--top {

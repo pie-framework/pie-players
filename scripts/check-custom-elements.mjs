@@ -7,7 +7,7 @@
 // rather than being skipped: skipping is how the dist checks passed every CI
 // run without reading anything, since a fresh checkout has no `dist`.
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
 	declaredTagNames,
@@ -17,9 +17,9 @@ import {
 } from "./lib/element-declarations.mjs";
 import { readJson } from "./lib/read-json.mjs";
 import { walkEveryFile, walkFiles, withExtensions } from "./lib/walk-files.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
-const PACKAGES_DIR = path.join(ROOT, "packages");
 const INVENTORY_PATH = path.join(ROOT, "docs", "CUSTOM_ELEMENTS_INVENTORY.md");
 
 const hasArg = (flag) => process.argv.includes(flag);
@@ -54,13 +54,11 @@ const getTagsFromSvelteFile = (filePath) => {
 	return [...new Set(tags)];
 };
 
+// The packaging contract is what a consumer installs, so only publishable
+// packages carry it.
 const discoverCustomElementPackages = () => {
 	const discovered = [];
-	for (const pkgName of readdirSync(PACKAGES_DIR)) {
-		const pkgDir = path.join(PACKAGES_DIR, pkgName);
-		const packageJsonPath = path.join(pkgDir, "package.json");
-		if (!existsSync(packageJsonPath)) continue;
-
+	for (const { dir: pkgDir, manifestPath: packageJsonPath } of listPublishablePackages(ROOT)) {
 		const customElementSvelteFiles = walkFiles(pkgDir, {
 			includeFile: withExtensions(".svelte"),
 		}).filter((filePath) => readText(filePath).includes("customElement={{"));
@@ -79,7 +77,7 @@ const discoverCustomElementPackages = () => {
 			tags,
 		});
 	}
-	return discovered.sort((a, b) => rel(a.pkgDir).localeCompare(rel(b.pkgDir)));
+	return discovered;
 };
 
 const validatePackageSource = (pkgInfo, pkg) => {
@@ -182,12 +180,7 @@ const validatePackageDist = (pkgInfo) => {
 const validateTagDeclarations = () => {
 	const failures = [];
 	let tagsChecked = 0;
-	for (const pkgName of readdirSync(PACKAGES_DIR).sort()) {
-		const pkgDir = path.join(PACKAGES_DIR, pkgName);
-		const packageJsonPath = path.join(pkgDir, "package.json");
-		if (!existsSync(packageJsonPath)) continue;
-		const pkg = readJson(packageJsonPath);
-		if (pkg.private) continue;
+	for (const { dir: pkgDir, manifest: pkg } of listPublishablePackages(ROOT)) {
 		const tags = manifestTagNames(pkgDir, pkg);
 		if (tags.length === 0) continue;
 		tagsChecked += tags.length;
@@ -251,10 +244,6 @@ const writeInventory = (entries) => {
 };
 
 const run = () => {
-	if (!existsSync(PACKAGES_DIR)) {
-		throw new Error(`Packages directory missing: ${PACKAGES_DIR}`);
-	}
-
 	const distMode = hasArg("--dist");
 	const cePackages = discoverCustomElementPackages();
 	if (cePackages.length === 0) {

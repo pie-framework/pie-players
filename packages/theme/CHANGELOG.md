@@ -1,12 +1,32 @@
 # @pie-players/pie-theme
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- ce7fddc: The built-in `rose-on-green` color scheme is now labelled "Dark Rose on Green", where it was "Rose on Green". Its text color `#3d0022` is a rose hue at 12% lightness, which reads as near-black at text size, and the old label made it easy to expect the pale pink of "Black on Rose" (`#ffccdd`). Only the display `name` changes: the `rose-on-green` id, the `data-color-scheme` value and every color stay the same, so a host that stores or sets the id needs no change.
+- 3e13cfc: The item player README documents how the player behaves inside a host's shadow root (PIE-1775): it adopts the content stylesheet into the root that holds it, leaves a root that already holds a copy alone, and leaves the styles elements inject at runtime (Emotion, MathJax, bundle CSS) in `document.head`. It also notes that `model-updated` can arrive before `load-complete` without an author edit. The `components.css` header no longer calls its confined selectors bare.
+- 6a6197e: Register `--pie-highlight`, the canonical fill behind marked text, set to `var(--pie-annotation-yellow-highlight)` in both base themes and every color scheme, so it follows the yellow annotation fill, a host palette's own included (PIE-1569).
+- 43397dd: Surfaces that mean "page" read `--pie-background` in place of `--pie-white`: the section split-divider grip, the spinner and content loading scrims, the legacy table cell borders and the calculator backing, so a host that sets only `--pie-background` gets its page colour on them. The section scroll-hint fade ends in `--pie-background-dark`, the pane it sits over, and its fallback button takes the `--pie-button-*` pair. The graph tool's toolbar sits on `--pie-surface` with its labels in `--pie-text`, and the pressed tool is `--pie-background` on `--pie-text`, which holds 4.5:1 in every theme. The DaisyUI mapping takes `--pie-black` from `base-content`, so shadows mixed from it darken on a light DaisyUI page (PIE-1570).
+- ce54d76: The colour-scheme definitions check their contrast pairs with the theme's own WCAG contrast maths instead of a second copy. No computed colour or ratio changes: the copy linearised a channel below 0.04045 where the maths uses WCAG's 0.03928, and no 8-bit channel falls between the two.
+- 3081d90: `--pie-tool-trigger-background` sets the resting fill of every tool button: the section, passage and item toolbars, the inline read-aloud, calculator and answer-eliminator triggers, and the NDS icon buttons the players render under `nds-icons`. It inherits, so one declaration on the player element reaches the section toolbar, which the player renders inside its own shadow root where no host selector reaches. Until now an NDS button's fill followed only `--pie-background-dark`, the token the section player also paints its backdrop from, so a host clearing that backdrop cleared the section toolbar's button fills with it. Unset, every button keeps the fill it has today.
+
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- effc992: Six registered tokens in the new `choice` category give each state of an answer the learner selects a fill, a text colour and an outline: `--pie-choice-hover-bg`, `-color` and `-outline`, and the same under `--pie-choice-selected-` (PIE-1664). `<pie-theme>` gains a `palette` attribute and property for the host's own token values, merged between the provider and the color scheme, so a scheme replaces them as it replaces a provider's while `variables` still holds under a scheme. Neither base theme sets any of the six, which leaves a page's states to the host, then the item's authored colours, then the element; a theme scope resets them, so one nested in a scheme or the other base theme does not inherit theirs. Every built-in scheme and a registered scheme that sets none of them show the selected answer as page on ink and outline the hovered one in the ink, over a provider's and a palette's states. A provider palette that sets none takes those inverted states over the base theme of the other polarity, and the DaisyUI mapping sets the fills and texts, and the outlines on a dark page. A registry entry's new `baseThemes` field names the base themes that set it, and an empty list neither. Under forced colors the selected outline maps to `Highlight` and the hover outline to `CanvasText`. A registered scheme now replaces a provider's annotation fills by its own polarity too, as a built-in does. The theme checks each state's text on its fill and each outline, unless `transparent`, on the page, and reports a pair whenever a layer sets a token either side takes from through `var()`. `ThemeContrastRelationship` gains a `skipWhenTransparent` flag for a cue whose foreground may be `transparent`, and `unsetAs`, the value components paint for a foreground the theme leaves unset. Emphasis and the annotation underline inside an authored shade fill take the fill's ink. Annotation highlight text takes the new `--pie-annotation-highlight-color` where a region swaps the ink, and an authored shade fill sets it to the page's ink, so a highlight there keeps the pair its fill is chosen for; elsewhere highlighted text keeps its own colour.
+- b11ff0d: On a dark DaisyUI theme, `--pie-annotation-underline`, `--pie-tool-annotation-toolbar-border` and `--pie-disabled-text` take the dark Base Theme's value, held to 3:1, 3:1 and 4.5:1 against the page. They had kept the light Base Theme's white-page values, the underline at 1.63:1 on `dracula`. Host R sees this on its dark DaisyUI themes. `--pie-disabled-text` also moves on DaisyUI's `dark` and `retro`, only as far as 4.5:1.
+- 00c8606: A registered custom scheme with a light page fills the tokens it leaves unset from the light Base Theme under `theme="dark"` too, the palette its registration receipt was measured over. Under the dark Base Theme it had taken that theme's dark controls and light inks. A page counts as light in any colour syntax a scheme preview keeps, and registration measures contrast in those syntaxes where it had reported `oklch()`, `hsl()` and most named colours unmeasurable.
+- 7a1a629: The read-along highlights keep the text being read at 4.5:1 under every base theme and color scheme (WCAG 2.2 SC 1.4.3), where the word fell short under eleven of the twelve, down to 1.8:1 under Purple on light green (PIE-1695). Their accent is the new registered `--pie-tts-highlight-accent` in place of `--pie-missing`, the colour that marks a missing answer: both base themes and eight schemes set amber, and Black on rose and Black on violet a darker amber. The highlight coordinator measures what it paints, the sentence band over the page and the word over the band, and picks their opacities so the text keeps 4.5:1 against both and the band holds 1.25:1 against the page; a host theme that sets the accent gets the same search, and a colour set through `updateTTSHighlightStyle` keeps the same floors. The five `--pie-tts-*` tokens and their `!important` override are unchanged, so Host A keeps its own colours, and every other host that reads aloud sees amber where it saw red. The TTS settings panel previews the word in the colour the coordinator paints.
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
 
 - 52dcb0a: The five annotation highlight fills are registered theme tokens that both base themes and every color scheme set by polarity, so a dark scheme paints dark fills whatever the operating system prefers and every fill holds 4.5:1 under the scheme's text (PIE-1577). The toolbar swatches paint those same fills and are paler than before, the light fills are now opaque, and a system request for more contrast no longer saturates them; Hosts R and S see all three. A provider palette or registered scheme that leaves the fills unset gets the set matching its page, so a dark DaisyUI theme over the light Base Theme paints the dark fills.
 - 0363533: The Desmos, GeoGebra and Cortex calculators follow the active PIE scheme and re-apply it on a scheme switch without a reload (PIE-1576). Desmos inverts its colours on a dark `--pie-background` and takes the calculator series tokens as its graphing palette on a light one. GeoGebra's graphing view takes its background, grid and axis colours from the theme and its border from `--pie-border` at load; its algebra view and keyboard stay light. Cortex's input field takes its caret, selection and highlight colours from the theme, and its card and screen resolve through `--pie-background`. A host's own `invertedColors`, `colors` or `borderColor` setting keeps precedence. The observer and reader the three share are exported from `@pie-players/pie-theme/theme-observer`.
-  
+
   Host A and Host R see their Desmos calculator inverted wherever the `--pie-background` it renders on is dark, and Host S's calculator does too if it is Desmos. No listed host selects Cortex, and none is recorded selecting GeoGebra.
 - 75750a7: `components.css` gives a control in `[data-pie-content]` that sets no focus style of its own a 2px keyboard focus ring from `--pie-focus-keyboard-outline`, falling back through the chain the elements read, in place of the browser's ring, which ignores the colour scheme (PIE-1564). Hosts V and M, which ship their own copy of `components.css`, get the ring when they refresh that copy.
 - c4b131c: Under `prefers-reduced-motion: reduce`, `components.css` ends every transition and animation inside `[data-pie-content]`, pseudo-elements included, so item content honours the setting (PIE-1563). Hosts V and M, which ship their own copy of `components.css`, get the backstop when they refresh that copy.
@@ -15,7 +35,7 @@
 - 40fb8eb: Under forced colors, `<pie-theme>` and the generated `tokens.css` map the focus-outline, border and disabled tokens to `Highlight`, `CanvasText` and `GrayText` (PIE-1565), so every host draws focus and selection in `Highlight` and disabled controls in `GrayText`; outside forced colors no token changes. Host A's border declarations on the section player's splitpane keep its own values, and Host R's contrast inspector reads system-color keywords for the mapped tokens.
 - e653c33: The assessment Back and Next buttons, the graph tool's grid slider, the ruler and protractor graphics and the tool window's resize grip now follow the color scheme, where they kept the browser's defaults, black marks on a white plate or a black alpha that vanished on dark schemes (PIE-1578); under the default theme the navigation buttons' border turns from `#d1d1d1` to `#8f8f8f` and their text to `#374151`, the slider from the browser's blue to `#3f51b5`, and the grip from 35% black to `#646464`. `--pie-scrim` is a new public token for a modal backdrop, which every scheme sets to the TTS settings backdrop's existing `rgba(0, 0, 0, 0.3)`.
 - e538ab6: A `.pie-table-scroll` wrapper with nothing to scroll no longer clips what a PIE element opens inside the table. Previously the keypad of a math-inline or math-templated answer field in a table was cut off at the table's bottom edge; in a table that fits its column it now opens in full. The theme makes the wrapper a scroll container only while it is a region. The live item player keeps it a region only while the table is wider than its column. Markup sanitized outside the player keeps the region, and the scroll, on every wrapper. The wrapper is `display: flow-root` instead of `block`, so the table lays out the same either way.
-  
+
   To decide whether a wrapper scrolls, the player now measures the wrapped table or image by its own width and inline-start margin, not by the wrapper's scroll width. An open keypad that reaches past the column therefore no longer reads as overflow and turns the wrapper back into a scroll container. Transformed content is still measured by the scroll width, which counts the transform. An image wrapper still scrolls as before. It no longer becomes a tab stop when the only thing past the edge is the image's empty end margin, or an overflow of 1px. A keypad in a table that does scroll is still clipped by it: escaping a scroll container is the element's to do, by positioning its popup `fixed`.
 
 ## 1.0.0-beta.11
@@ -35,7 +55,7 @@
   unselectable when the element re-renders its inputs. The NDS eliminator toggle
   and the NDS inline TTS trigger keep their accent when pressed, so
   `--pie-tool-trigger-active-color` no longer recolours either.
-  
+
   Strikethrough and cross draw SVG marks in the choice's container, over the
   content and outside its dim, so a strike keeps its full colour and reaches
   images and MathJax output, and the content's markup stays as the element
@@ -52,7 +72,6 @@
   default to `--pie-white`.
 - 46dd86e: The section player's `./browser` build exports `SECTION_PLAYER_PREFERRED_TOOL_PLACEMENT` and `createUniversalPersonalNeedsProfile`, so a page that loads the build reads the packaged placement and universal profile from the release it renders. `@pie-players/pie-theme` exports `PIE_THEME_CONTRAST_RELATIONSHIPS` and its `ThemeContrastRelationship` type, the pairs the theme's contrast diagnostics measure. Host R keeps local copies of all three and can adopt the exports.
 - 66477a7: Toolbar buttons follow one appearance contract (PIE-986).
-  
   - Under `ndsIcons`, every packaged tool's toolbar button now renders as `<pie-nds-icon-button>`, not only the calculator's: `pie-default-tool-loaders` gives each built-in icon name a FontAwesome glyph, so the toolbar is no longer a mix of circular NDS buttons and square framework buttons. The protractor takes `compass-drafting`, since FontAwesome draws no protractor.
   - An open tool's NDS toolbar button is now visibly on. The `tertiary` variant painted on and off alike, so the open state reached assistive tech only (WCAG 1.4.1, 1.4.11); it now takes the fill and glyph the plain button's on state paints.
   - The toolbar's on state, plain and NDS, honours `--pie-tool-trigger-active-background`, `-color` and `-border-color`, the hooks the inline TTS and calculator triggers already honour, so a host styles every open tool with one set. Unset, it paints what it painted before. Hovering an open plain button no longer swaps its glyph to the off-state hover colour.
@@ -72,13 +91,13 @@
 - cdedeb8: Every package now ships a `LICENSE` file, the published bundles keep the `@license` notices of the libraries they inline (DOMPurify, lit, MathJax, speech-rule-engine, MathLive, Compute Engine, JSXGraph), and every package that inlines third-party code ships a `THIRD-PARTY-LICENSES.txt` beside its bundles with each inlined package's version and full licence text; builds used to strip the notices. `@pie-players/pie-calculator-cortex`'s licence file is now the MIT text plus the third-party notices.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - da266bd: The content stylesheet no longer restyles a host page's own elements: the legacy content classes that are common words (`.abs`, `.variable`, `.whole`, `.noprint`, `.passage-title` and the rest) now match only inside `[data-pie-content]`, and only `kds-*`, `mjx-*`, `TEX-*` and `.frac` stay page-wide. Authored markup a host portals outside a `[data-pie-content]` subtree loses the confined rules.
-  
+
   The item player and the print player adopt the content stylesheet into the ShadowRoot they sit in, through the new `adoptContentStylesInto` in `@pie-players/pie-players-shared/ui/content-styles`, so content mounted in a host's shadow tree is styled. The NDS icon button loads when `ndsIcons` is on instead of at import. The toolkit's CSS highlight names are now `pie-tts-word`, `pie-tts-sentence` and `pie-annotation-<colour>`, and the colour-scheme registry is shared across module copies on a page like the provider registry. `check:event-names` fails on a new event outside the `pie-` namespace.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 
 ## 1.0.0-beta.9
@@ -150,9 +169,9 @@ No changes in this release.
 - aa9e608: A `.table.lrn_width_auto` in `components.css` sizes to its content again (PD-194). Migrated content Host P renders carries the class.
 - 7400511: The `.pie-image-scroll` wrapper is inline-block, so images keep their place in a line of text or a row of images instead of each taking a line of its own. An image an element lays out as a block keeps a block wrapper, so no gap opens below it. An image wider than its column still scrolls.
 - c6b509c: Each section-player input has one tier: `nds-icons`, `locale` and `tool-config-strictness` are layout attributes only, and `assessmentId`, `onFrameworkError`, `onStageChange`, `onLoadingComplete` and tool config are `runtime` keys only, so a host that sets `assessment-id` or a callback property on a layout element moves it into `runtime`. The toolkit's `pnp-enforcement` attribute is gone; set `tools.pnpEnforcement`. Layout elements drop `selectComposition`, `selectNavigation`, `selectReadiness` and the readiness-phase types; read `getSnapshot()` and listen for `pie-stage-change`. The section player's entries are the root, `./browser`, the splitpane component subpath, `./contracts/runtime-host-contract`, `./contracts/host-hooks`, `./policies` and `./item-section`; a host importing another component subpath imports the root. The layout-contract constants, `SECTION_PLAYER_PUBLIC_EVENTS`, `isPreloadEnabled` and `isTelemetryEnabled` are removed; read `resolveSectionPlayerPolicies(policies)`. The toolkit's `./runtime/engine` no longer exports `createReadinessDetail`, `resolveOnFrameworkError`, `DEFAULT_ASSESSMENT_ID` or `EffectiveRuntime`.
-  
+
   `ToolkitCoordinatorApi` drops `getServiceBundle`, `getInitStatus`, `isToolEnabled`, `registerToolContextResolver` and `setToolContextResolvers`, and the toolkit element drops `getServiceBundle()`; read the coordinator's service properties, `isReady()` and `getToolConfig()`, and pass resolvers as `runtime.toolContextResolvers`. A host-supplied coordinator must implement `onReadyChange`. `ToolkitInitStatus` and `ToolkitServiceBundle` are removed. `createEmptyPersonalNeedsProfile` moves to `@pie-players/pie-default-tool-loaders`, which drops `registerPackagedTools`, `registerDefaultToolModuleLoaders`, `PACKAGED_TOOL_ORDER`, `PACKAGED_TOOL_PLACEMENT`, `UNIVERSAL_SUPPORTS_PRESET` and the re-exported `ToolModuleLoader`. The policy source-tag types, `ToolPolicyEntry.sources` and `ToolPolicyDiagnostic.source` are removed; a decision's `rule` and a diagnostic's `details` carry attribution, and `"tts"` is no longer special-cased as a tool id. A profile's `prohibitedSupports` now outranks item and district requirements, so PNP precedence is one order: district block, `false` override, item restriction, prohibition, `true` override, item requirement, district requirement, profile support. `stimulusRefs` is removed from the shared types, and `toolConfigs` and `toolParameters` are object-valued records. `@pie-players/pie-tool-calculator-shared` drops its root entry; import `/calculator-element`. The PNP debugger and TTS settings panels dispatch `close` from the host element, without bubbling.
-  
+
   Text-to-speech names a server provider one way: `backend: "server"` with `serverProvider: "polly" | "google" | "custom"`, so a host setting `backend: "polly"` or `"google"` moves the name to `serverProvider`, and a string `provider` is rejected. Keys nested under `settings` are no longer read; move them, `mathSpeech` included, to the top level. `TextToSpeechToolProviderConfig` is closed and exported in place of `ToolConfig` and `TTSToolConfig`. `TTSFeature` and `ITTSProvider.supportsFeature` are removed; a custom provider deletes the method. `DEFAULT_TTS_SPEED_OPTIONS`, `normalizeTTSSpeedOptions`, `resolveRuntimeProvider`, `resolveTTSBackend`, `resolveTransportMode` and `BrowserVoiceTraits` leave `./tools/registration`. `TtsServiceApi.onStateChange(callback)` returns its unsubscribe function and `offStateChange` is removed, and `bindTtsAudioHandoff` drops `listenerId`. A custom highlight coordinator implements `highlightTTSWordElement` and `highlightTTSSentenceElements`; `clearAll` leaves the interface. `TTSService.initialize` rejects when its provider fails to start, and the coordinator owns the browser fallback, reported as `pie-tool-init-fallback`. `<pie-tool-tts-inline>` defaults `layoutMode` to `left-aligned`, and reads `--pie-button-border` and `--pie-button-hover-bg` in place of `--pie-button-border-color` and `--pie-button-hover-background-color`. The annotation toolbar offers read-aloud only when a toolbar hosts `textToSpeech`. `--pie-background-light` leaves the theme token registry, the assessment player's navigation reads `--pie-background` in its place, and the dictionary and picture-dictionary panels read `--pie-secondary-background`. `PieThemeTokenScope` drops `"unsupported"` and `PieThemeTokenStatus` drops `"intentional-gap"`, which no entry uses.
 - 240f300: `<pie-item-shell>` is removed. Section-player item cards render `<pie-item-scope>`, the toolkit's item element, which now takes `region-policy`; `data-pie-shell-root="item"` and the card's classes are unchanged, so a host selecting the tag selects `pie-item-scope` instead. The theme's font-size rules scale `pie-item-scope`, around a host's own item player too.
 - 880bb53: Under a color scheme, `components.css` overrides the colours authored into
@@ -170,7 +189,7 @@ No changes in this release.
   classes show text-coloured rules where they showed faint grey ones. Under a
   color scheme, the rules around a filled cell the scheme inverts take its page
   colour, so adjacent filled header cells stay apart.
-  
+
   Consumer impact: Host V loads its own copy, scoped to its item container. Its
   item tables get the stronger rules once it upgrades `pie-theme`; until then they
   keep the fixed `#dee2e6` grey used before 0.3.66.
@@ -201,7 +220,7 @@ No changes in this release.
   sat at 1.19:1 to 2.82:1 against `--pie-background` across the base themes and
   built-in schemes, and at 1.03:1 (`night`) to 1.37:1 (`aqua`) under the DaisyUI
   provider, so a hovered token was indistinguishable from its neighbours.
-  
+
   The fill keeps the page's own ink, so it has to clear 3:1 against the page and
   leave 4.5:1 for the text on it, which together need 13.5:1 of text on the page.
   Both base themes and Black on White, White on Black, Rose on Green, Yellow on
@@ -209,7 +228,7 @@ No changes in this release.
   Grey, Purple on Light Green, Black on Violet and Yellow on Navy are under 13.5:1,
   so their fill moves as far from the page as 4.5:1 text allows. The DaisyUI
   provider corrects `base-200` the same way, measured per theme.
-  
+
   The contract adds a `selectable hover text` relationship (`--pie-text` on
   `--pie-blue-grey-300`, 4.5:1). A registered palette that changes `--pie-text`
   without also supplying `--pie-blue-grey-300` now gets a contrast warning for it,
@@ -228,13 +247,13 @@ No changes in this release.
 ### Patch Changes
 
 - 249af7f: Publish `--pie-disabled-text`: a canonical token for text that is disabled but still has to be read
-  
+
   `--pie-disabled` is a state fill, correctly held to the 3:1 non-text minimum. Text that
   is disabled but still has to be read - a non-editable label rather than a control - has
   had no token to take, so it borrows that fill and lands under the 4.5:1 text minimum:
   measured against `--pie-background`, `--pie-disabled` is below 4.5:1 in seven of the
   twelve palettes, the default light theme among them at 3.95:1.
-  
+
   Registered like `--pie-dropdown-background` - canonical, required of every scheme, with a
   value in both base themes and all ten built-in schemes. Each value is derived from that
   palette's own text and background: the largest step toward the background that still
@@ -247,20 +266,20 @@ No changes in this release.
 ### Patch Changes
 
 - 10b34c8: Publish `--pie-surface` as a canonical, required Scheme Participant.
-  
+
   The raised-surface colour that `@pie-lib/drag`'s answer pools read through
   `color.surface()` was never declared by this package, so every consumer fell
   through to the hardcoded `#E0E1E6` in `pie-lib` — a light grey that stayed light
   grey on the dark, high-contrast, and coloured schemes. It now resolves from the
   theme, giving answer pools and inline TTS panels a surface that follows the
   active palette.
-  
+
   Declared in the light and dark Base Themes and all ten built-in schemes, mapped
   from a blend of DaisyUI `base-300` and `base-100`, and recorded in `token-registry.json` as
   `canonical-semantic` / `surface`. A host that was already setting
   `--pie-surface` keeps its override; a host that was not now inherits a
   scheme-correct value where it previously got `pie-lib`'s constant.
-  
+
   The initial dropdown tints failed text contrast in Purple on Light Green
   (4.13:1) and DaisyUI Valentine (4.17:1), and weakened the light base's focus ring
   to 2.82:1. Reuse existing accessible tints for those surfaces and also correct
@@ -268,7 +287,7 @@ No changes in this release.
   Built-in contrast diagnostics and the real TTS browser test now cover these
   relationships. Custom-scheme examples carry the raised surface and its control
   colours where an overlay changes the page's polarity.
-  
+
   Consumer impact: the recorded Host V and Host A token overrides remain valid;
   neither recorded set includes `--pie-surface`, so their fallback surfaces change
   on upgrade. Host R's stylesheet/managed-theme integration receives the new
@@ -287,7 +306,7 @@ No changes in this release.
   viewport, and paint above the question pane's scroll hint.
   Assessment demos scroll their diagnostic chrome when magnified instead of
   squeezing the nested player to zero height.
-  
+
   Remove the `@pie-players/pie-players-shared/ui/zoom-compensation` export
   and its internal Svelte wrapper. Retain `--pie-section-player-tab-zoom-comp` in
   the registry as deprecated; it no longer affects layout. Hosts A and R use the
@@ -306,7 +325,7 @@ No changes in this release.
   inline trigger, tests, documentation, and a section-player demo. Basic requests
   map to GeoGebra Scientific, while scientific and graphing use their matching
   embedded apps.
-  
+
   Move calculator lifecycle and UI into a provider-neutral shared package, keep
   vendor settings in their implementation packages, and select implementations
   through the same `provider.init`, `provider.runtime`, and `settings` schema.
@@ -314,19 +333,19 @@ No changes in this release.
   load and runtime `proxyEndpoint` initialization for existing clients. The
   packaged composition selects the GeoGebra element and lazy bundle from the same
   provider config used by the toolkit.
-  
+
   Document that PIE bundles only MIT-licensed adapter code, not either vendor
   application. Clarify the separate Desmos and GeoGebra license obligations,
   runtime credential boundary, attribution, and self-hosting restrictions.
 - 3deb7a2: Stop driving the split-pane pane backdrop from `--pie-passage-header-background` and read the canonical `--pie-background-dark` directly. The pane rule is a grouped selector covering the items pane as well, so a host that set the passage header hook to color a hosted passage-player's header also repainted both pane backdrops — including a pane that holds no passage header. `--pie-background-dark` is what the panes already resolved to whenever the hook was unset, so appearance is unchanged. The backdrop deliberately gets no pane-specific hook: it stays with the theme. `--pie-passage-header-background` keeps its documented job, the passage card bridging it to `--pie-section-player-card-header-background`.
 - 3017425: Publish the light Base Theme's `--pie-background` as opaque `#ffffff`.
-  
-  It shipped as `rgba(255, 255, 255, 0)` from the first commit so PIE content revealed whatever surface the host painted behind it. The cost outgrew the capability: components across `pie-players`, `pie-lib` and `pie-elements` read the token as an opaque surface fill, which produced see-through dropdown menus and bleeding passage headings (PIE-940, PIE-853), and the token registry itself describes it as a page *or component surface* background that component hooks may fall back through. Two declared contrast relationships, the annotation underline and the annotation toolbar boundary, were permanently `contrast-unmeasurable` because their effective contrast depended on a backdrop the theme could not see; both are certified now, and `parseOpaqueColor` no longer special-cases the value.
-  
+
+  It shipped as `rgba(255, 255, 255, 0)` from the first commit so PIE content revealed whatever surface the host painted behind it. The cost outgrew the capability: components across `pie-players`, `pie-lib` and `pie-elements` read the token as an opaque surface fill, which produced see-through dropdown menus and bleeding passage headings (PIE-940, PIE-853), and the token registry itself describes it as a page _or component surface_ background that component hooks may fall back through. Two declared contrast relationships, the annotation underline and the annotation toolbar boundary, were permanently `contrast-unmeasurable` because their effective contrast depended on a backdrop the theme could not see; both are certified now, and `parseOpaqueColor` no longer special-cases the value.
+
   `--pie-background` remains the page token. A host that wants its own surface to show through PIE content sets the token itself, which is the same override any other palette change uses. Hosts already setting it opaque, or painting an opaque surface behind PIE content, see no change — the value they resolve is unchanged in the dark base theme and in all ten colour schemes, which set it explicitly.
-  
+
   The change reaches the element repos with no edit there. `pie-lib` resolves `color.background()` to `var(--pie-background, …)` and every use of its own transparent default is that fallback rather than a literal, so roughly 150 call sites across `pie-lib` and `pie-elements` follow the theme, the inline-dropdown menu among them. `pie-lib`'s default still applies wherever PIE elements render with no `<pie-theme>` mounted.
-  
+
   Surfaces should still resolve through a surface role — `--pie-white`, `--pie-background-dark`, `--pie-dropdown-background`, `--pie-secondary-background` — rather than through the page token, since a host may point `--pie-background` anywhere. Component comments and docs that justified avoiding it by its transparency now state that role reason instead.
 
 ## 0.3.68
@@ -334,14 +353,14 @@ No changes in this release.
 ### Patch Changes
 
 - 55016b5: Fold the player error banners into the palette when a colour scheme asks for one.
-  
+
   The three banners — two in `players-shared`'s `PieItemPlayer`, one in
   `pie-item-player` — were painted with a pinned `#d32f2f` edge, `#ffebee` fill and
   `#c62828` ink. That was never a contrast failure, since fill and ink were pinned
   together and measure about 6.2:1 wherever they render. It was a palette failure: a
   learner on White on Black or Yellow on Navy met a pale pink box in the middle of
   the scheme they chose in order to be able to read the screen.
-  
+
   All three now use `--pie-fixed-hue-collapse`, exact at 0% for every Base Theme and
   folded at 100% for every scheme. The collapsed ink is `--pie-text`, not
   `--pie-incorrect`: the error hue against this tint drops to 4.14:1 under Black on
@@ -349,58 +368,58 @@ No changes in this release.
   pair is now a declared contrast relationship, `incorrect feedback surface text`, so
   `assertCanonicalThemeDefinitions` keeps it true for any scheme added later rather
   than it having been measured once.
-  
+
   `--pie-incorrect-secondary` is a tint of the page, roughly 1.1:1 from it, so the
   collapsed banner reads as a banner by its `--pie-incorrect` edge — which clears
   4.53:1 against every scheme's page. This is the division of labour the periodic
   table's collapsed cells already rely on.
-  
+
   The colours moved out of the inline `style` attributes into each component's
   `.pie-player-error` rule. An inline declaration outranks any stylesheet, so a host
   could not have restyled the banner without `!important`; it now behaves like the
   rest of the players' chrome.
 - 89688fc: Make the font size presets scale the players that actually render items.
-  
+
   `font-sizes.css` shipped, was exported, and scaled nothing this repo renders. Its
   rules targeted only `pie-player`, the externally loaded item wrapper some hosts
   render items through — so the section player's own content hosts
   (`pie-item-shell`, `pie-passage-shell`) and the standalone `pie-item-player` were
   never matched. The miss was invisible from the outside: `--pie-font-scale`
   resolved correctly at every preset, and no rule consumed it.
-  
+
   Selecting a preset was worse than not selecting one. The stylesheet forced
   `font-size: inherit !important` onto `*`, which collapses every heading, `<small>`
   and superscript in an item to body size — at 100% scale, before any accommodation
   takes effect. That blanket rule is gone; text now inherits from the content host,
   so elements keep their own relative sizing.
-  
+
   No consumer was hit by that. Every rule in the file is scoped under a
   `data-font-size` attribute and no recorded host sets it, so all three take only its
   `:root { --pie-font-scale: 1 }` default today — which is also why changing these
   rules is safe while renaming the file would not be. The consumer pad now records
   that asymmetry.
-  
+
   The rules are scoped under `[data-font-size]` so the declarations exist only once
   a host opts in, and no rule uses `!important` — a host has to be able to win
   through the normal cascade, which is why `pie-theme`'s base-theme adapter already
   keeps its own specificity low.
-  
+
   The four presets are unchanged (1 / 1.25 / 1.5 / 1.75, Learnosity's steps), and
   so is the `data-font-size` contract. A host driving `<pie-theme>` can set
   `--pie-font-scale` through `variables` instead and needs nothing from the
   stylesheet.
-  
+
   What scales is inherited text, because `font-size` inheritance crosses shadow
   boundaries. What does not is text whose own rule names `rem` or `px`: `rem`
   resolves against the document root, `px` against nothing, and no rule inside a
   subtree can change what either means. A host that needs those to follow scales
   the root font size itself. That is documented rather than worked around, and
   browser zoom is unaffected either way, so WCAG 2.2 1.4.4 does not rest on this.
-  
+
   The scale is applied as `calc(1rem * var(--pie-font-scale))` rather than an `em`
   factor because the content hosts nest — an `em` factor compounds, and a requested
   1.25 renders as 1.56 wherever an item shell sits inside a themed region.
-  
+
   No student-facing control ships here. Per PIE-478's own discussion the picker is
   host chrome; this package owns the token, the presets, and the rules that consume
   them. Nothing claims the `fontEnlargement` or `resizeText` PNP support ids yet
@@ -409,26 +428,26 @@ No changes in this release.
   settled.
 - c9e3404: Resolve provider variables from the theme being applied, so a theme change
   reaches `--pie-*` on the first pass.
-  
+
   `<pie-theme>` read its provider before the new theme reached the target.
   Provider adapters resolve by reading custom properties off that target —
   daisyUI's `--color-*`, selected by `data-theme` — so a read taken while the
   target still carried the outgoing theme returned the outgoing palette, and those
   values were written as the new PIE token set. Every `--pie-*` landed one
   selection behind.
-  
+
   Nothing corrected it afterwards. A host that writes only the attributes that
   changed triggers one `attributeChangedCallback`, so the stale set stood until an
   unrelated attribute moved, and switching again showed the theme before that one
   rather than catching up. The visible result is an app whose own chrome repaints
   instantly — daisyUI reads `data-theme` directly — while PIE content keeps the
   palette of the theme the user just left.
-  
+
   The same read ran on first connect, where the target may carry no `data-theme`
   at all and the provider resolves from whatever the page happens to inherit. A
   host that stamps its stored theme before hydration escaped that; one that leaves
   the first stamp to the element did not.
-  
+
   The incoming `data-theme` and `data-color-scheme` are now stamped on the target
   before the read and restored immediately after. Restoring rather than leaving
   them keeps two contracts intact: under `scope="document"` the ownership
@@ -436,7 +455,7 @@ No changes in this release.
   baseline needs the host's pre-existing value to have something to restore on
   disconnect. Stamp and restore happen in one synchronous pass, so the transient
   state is never painted.
-  
+
   `scope="self"` gains the behaviour it should always have had: a self-scoped host
   resolves its own theme's palette rather than the ambient one, because the probe
   stamps `data-theme` on the element the provider's rules match. A host with no
@@ -444,7 +463,7 @@ No changes in this release.
   palette, nothing resolves either way.
 - 9d3c500: Remove `@pie-players/pie-theme-daisyui`. The DaisyUI integration is the provider
   adapter in this package, and was already the only part of it that worked.
-  
+
   The package shipped `bridge.css` — the same slot mapping as static CSS on
   `:root, [data-theme]`, for a host wanting DaisyUI tokens without `<pie-theme>` —
   plus three JS mappers over the same table. `<pie-theme scope="document">` writes
@@ -452,25 +471,25 @@ No changes in this release.
   stylesheet with no `!important`, so inline won: every host that imported it also
   mounted the element, which made the import inert. The JS mappers had no consumer
   in this repo or in any host we read.
-  
+
   Nothing is lost that a host was using. The adapter resolves the same
   `DAISYUI_PIE_TOKEN_MAP`, and it is the side that can correct a slot which lands
   illegible, because it reads resolved colours through a canvas measure — the
   correction static CSS could never make. The parity test that held the two copies
   together goes with the copy; the assertions that were about the table rather than
   the CSS already live in `packages/theme/tests/daisyui-mapping.test.ts`.
-  
+
   A host wanting the zero-`<pie-theme>` path aliases DaisyUI's variables to
   `--pie-*` in its own stylesheet — the same twenty lines any non-DaisyUI design
   system needs, and the only shape that also reaches host chrome under
   `[data-color-scheme]`.
-  
+
   Published versions stay on npm, so a range pointing at the package still
   resolves; it stops receiving releases. One host still declares the dependency
   without importing it and should drop it.
 - 5a13755: Stamp `color-scheme` from a resolved colour scheme, so native controls follow the
   accommodation instead of the host's theme.
-  
+
   A scheme replaces every colour it participates in, but nothing in CSS infers
   polarity from custom properties. UA-styled controls — `input` and `select` text,
   scrollbars, native form widgets — paint from `color-scheme`, which stays whatever
@@ -479,13 +498,13 @@ No changes in this release.
   controls in the light-mode system colour: measured at roughly 1.1:1 for two
   version pickers on a `yellow-on-blue` page, black text on `#000066`. An
   accommodation that leaves a control unreadable has not been delivered.
-  
+
   `resolvePieTheme` now reports the keyword the palette implies as
   `ThemeResolution.colorScheme`, and `<pie-theme>` writes it to the target. Chosen
   by whether black or white contrasts better against the resolved
   `--pie-background`, which is the same test that picks a legible foreground
   elsewhere in this package.
-  
+
   Only a resolved scheme decides it. Without one — including a requested scheme
   that turned out unavailable — the value is `null` and the host keeps ownership,
   because a host's stylesheet already declared the polarity of its own themes and
@@ -493,19 +512,19 @@ No changes in this release.
   host that never asked for an accommodation. `null` restores rather than removes,
   so clearing a scheme returns the host's own declaration instead of deleting it,
   tracked through the same document baseline that already carries `data-theme`.
-  
+
   A background the resolver cannot read as an opaque colour also yields `null`: a
   translucent value, a `var()` reference out to a host property, or the transparent
   light base leave polarity dependent on the host's backdrop, which makes it the
   host's call rather than a guess.
 - e0f1134: Document and prove SchoolCity colour-scheme parity as host registration.
-  
+
   The SchoolCity parity report records "15 schemes against PIE's 10" as the
   remaining delta on PIE-472, which reads as eleven missing palettes. It is not one
   change of that size, and measuring it settled the shape: four of SchoolCity's 15
   are already built in (Black on White, White on Black, Black on Rose, Yellow on
   Blue), and the other eleven are registrable by a host today with no change here.
-  
+
   Adds a validated worked example, one scheme per cost class, and a README section
   carrying SchoolCity's own palette values. The cost is the finding: it scales with
   how far the background sits from white, because every semantic colour in the light
@@ -516,17 +535,17 @@ No changes in this release.
   green, dark gray — needs about 18, because neither the light inks nor the dark
   ones hold against it and the icons, control boundaries and focus rings all have to
   be re-chosen.
-  
+
   All 15 clear 4.5:1 for ordinary text, so the text pair is never what blocks a
   scheme; the other 24 enforced relationships are.
-  
+
   The example also pins the trap. Contrast diagnostics are warnings rather than
   errors, deliberately, because a registered palette is host-owned — so a two-token
   White on Blue registers successfully and returns fourteen warnings, and a host
   filtering on `severity === "error"` ships cyan links on a mid-blue page. A test
   holds that behavior so it cannot quietly become an error and break a host, or
   quietly disappear.
-  
+
   No new built-in schemes. A built-in is a full 48-token palette because a
   two-colour scheme is a promise the whole surface keeps, and which schemes a
   programme wants is unsettled on PIE-472 — the story was deferred out of the SB v1
@@ -536,7 +555,7 @@ No changes in this release.
   problems than the first sweep caught, concentrated in the TTS provider stack and
   the debugger-tool family. No public surface changes; behaviour fixes are called
   out explicitly.
-  
+
   **TTS rate and pitch.** Polly and Google both advertised `supportsRate` /
   `supportsPitch` while never reading `request.rate` / `request.pitch` — a caller
   asking for a different speech rate got normal-speed audio with no error.
@@ -544,13 +563,13 @@ No changes in this release.
   in an SSML `<prosody>` envelope on both providers; already-SSML input is left
   alone. `pitch` follows this repo's existing 0-2 multiplier convention (the TTS
   settings UI's `normalizePitch`), converted to SSML's relative percentage form.
-  
+
   **SchoolCity speech-mark timing.** `tts-client-server`'s custom-transport parser
   reimplemented SchoolCity's JSONL wire format from scratch, with none of the
   offset/time-unit corrections `SchoolCityServerProvider` applies — reproducing the
   mistiming bug that correction was built to fix. `normalizeSpeechMarks` moves to
   `tts-server-core` so both share one implementation.
-  
+
   **TTS error-mapping granularity.** Polly collapsed every AWS SDK error to
   `PROVIDER_ERROR`; SchoolCity did the same for every HTTP failure. Both now map
   to `TEXT_TOO_LONG` / `INVALID_REQUEST` / `RATE_LIMIT_EXCEEDED` /
@@ -559,13 +578,13 @@ No changes in this release.
   these four `TTSErrorCode` members onto HTTP responses, so Polly's
   `TextLengthExceededException` reaching `TEXT_TOO_LONG` is newly correct handling
   on a path that previously always fell through to a generic error.
-  
+
   **Rate-to-speedRate bucketing.** `SchoolCityServerProvider` and
   `ServerTTSProvider` each bucketed a numeric rate into `slow`/`medium`/`fast`
   with different thresholds, disagreeing for rate 1.1-1.49.
   `resolveSpeedRateBucket` in `tts-server-core` is now the one implementation,
   on the server's deliberate 0.95-1.5 tolerance band.
-  
+
   **Shadow-DOM-blind theme lookup.** `tool-color-scheme`'s host lookup called
   `closest('pie-theme')` from inside its own open shadow root, which
   `Element.closest()` can never cross — on any page with more than one
@@ -575,7 +594,7 @@ No changes in this release.
   canonical "resolve host, set scheme, persist" sequence, replacing both
   `tool-color-scheme`'s own copy and `apps/section-demos`' independently-drifted
   version.
-  
+
   **Debugger-panel subscription lifecycle.** `EventPanel` and `SectionSessionPanel`
   each reimplemented the same subscribe/detach/resubscribe scaffolding;
   `SectionSessionPanel`'s read and wrote reactive state directly inside a tracked
@@ -586,12 +605,12 @@ No changes in this release.
   `persistence-scope` / `persistence-panel-id` through for `PnpPanel` and
   `SectionSessionPanel`, which had neither despite `SharedFloatingPanel` supporting
   layout persistence and two sibling debuggers already exposing it.
-  
+
   **Pointer-drag tracking.** `tool-line-reader` and `tool-text-to-speech` each
   hand-rolled identical pointer-capture drag-position tracking.
   `createPointerDragController` in `players-shared/ui` covers the shared position
   math; `tool-line-reader`'s separate resize handling stays where it is.
-  
+
   **Custom-element registration.** `pie-print` bypassed its own package's guarded
   registry and called Lit's `@customElement` decorator directly, which throws an
   uncaught `NotSupportedError` on double-bundling where every other player
@@ -601,7 +620,7 @@ No changes in this release.
   one implementation, which incidentally fixes a latent bug where an
   already-registered tag not tracked locally hit a doomed wrapped-subclass retry
   instead of short-circuiting.
-  
+
   **Everything else.** `coerceBooleanLike` had three different, disagreeing
   implementations across `section-player` and `assessment-player` for the same
   attribute-coercion job; unified in `players-shared`. `sanitize-item-markup` and
@@ -1035,7 +1054,6 @@ No changes in this release.
   `CatalogCard.content` is a flat string, so a signing card could only hold a bare URL — no second source, no MIME type, no poster, no time range, all of which QTI 3 expresses inside `qti-card-entry`. `CatalogCard` gains an optional structured `payload`, and `players-shared` gains the media vocabulary it uses (`MediaAssetRef`, `MediaSource`, `TextTrackRef`, `TranscriptRef`, `MediaFragmentRange`, `SignLanguageCardPayload`).
 
   A card carries **either** `content` **or** `payload`, never both. QTI gives `qti-card` one content slot and names the type in `@support`, which PIE already models as `CatalogCard.catalog`; so `content` is the string form for types a string can express (SSML for `spoken`), `payload` is the structured form for types it cannot, and `catalog` is the only discriminator. Two consequences, both deliberate:
-
   - **`content` becomes optional.** A signing card has no string form at all. Nothing is projected or mirrored into `content`, so there is never a second copy of the payload's primary URL to fall out of sync with it — and no precedence rule silently deciding which copy wins. `ResolvedCatalog.content` is optional for the same reason; `TTSService` treats a card with no string form as "no catalog", falling through to generated speech.
   - **The payload carries no `kind` tag.** Restating `catalog` inside the payload would be a second source of truth for the type that can disagree with the first. Consumers select a card by catalog type and then validate the payload structurally, which they must do anyway for authored wire data.
 
@@ -1072,7 +1090,6 @@ No changes in this release.
   `SectionItemCard.svelte` gains a `data-region="media"` region beside its existing `header` and `content` regions, holding a resolved catalog card. Named for the slot rather than its first tenant — audio description is the same "docked alternate media, gated by PNP" shape.
 
   `item-player` needs no changes and learns nothing about signing.
-
   - **Fixed to the right of the content.** Not below: signing is re-checked _while_ an answer is being formed, so a bottom placement means scrolling between video and choices repeatedly. Side by side keeps both visible however long the item is, and the region is sticky within the card so it follows a long question down. Being parallel rather than sequential also sidesteps a problem an above/below split cannot solve, since `item-player` renders prompt and choices as one opaque block.
   - **Resizable** via a keyboard-accessible `role="separator"` divider following `SectionSplitDivider.svelte`'s shape rather than reusing it — that component is wired to the passage/items grid and converts a drag with a fixed 0.1%-per-pixel factor. Inside a card the same drag has to mean the same thing whether the card is wide or narrow, so the math here is container-relative.
   - **Sized for legibility** by an aspect-ratio target with a height floor, not a flat width percentage, which either wastes space on a short clip or crushes signing on a narrow device. Retunable via `--pie-section-player-item-media-aspect-ratio`, `--pie-section-player-item-media-min-height` and `--pie-section-player-item-media-max-height`. Below a 560px card width the region stacks and the divider withdraws.
@@ -1121,7 +1138,6 @@ No changes in this release.
 
   `@pie-players/pie-theme` then hands the last word back to palettes that do choose
   a boundary colour deliberately:
-
   - `[data-theme="dark"]` and `pie-theme[theme="dark"]` pin the dark arm,
     `#949494`. `light-dark()` keys off the declared `color-scheme`, which pie-theme
     does not set, so without this a pie-theme dark page would take the light arm.
@@ -1181,7 +1197,6 @@ No changes in this release.
 
   Two host overrides stop having their old effect, which is the point of the change
   rather than a side effect of it:
-
   - Setting `--pie-border` no longer recolours the annotation toolbar outline; set
     `--pie-tool-annotation-toolbar-border`.
   - Setting `--pie-primary` no longer recolours the annotation underline; set
@@ -1191,7 +1206,6 @@ No changes in this release.
 - c73c995: Add four built-in accessibility color schemes: Grey on Light Grey, Purple on Light Green, Black on Violet, and Yellow on Navy.
 
   Each scheme ships in both places a scheme has to exist to be usable:
-
   - a `[data-color-scheme="<id>"]` block in `color-schemes.css`, setting the full
     token set (text, primary/secondary/tertiary, backgrounds, borders, focus, and
     correct/incorrect/missing states) so a host can activate it with the attribute

@@ -1,11 +1,17 @@
 <script lang="ts">
 	import '@pie-players/pie-section-player';
-	import { DEFAULT_PLAYER, getUrlEnumParam, PLAYER_OPTIONS } from '#lib/demo-runtime/demo-page-helpers.js';
+	import {
+		CARD_TOOLBAR_OPTIONS,
+		DEFAULT_PLAYER,
+		getUrlEnumParam,
+		PLAYER_OPTIONS
+	} from '#lib/demo-runtime/demo-page-helpers.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
 	const playerType = getUrlEnumParam('player', PLAYER_OPTIONS, DEFAULT_PLAYER);
+	const cardToolbarPosition = getUrlEnumParam('cardToolbar', CARD_TOOLBAR_OPTIONS, 'top');
 
 	const sectionId = $derived(String(data.section?.identifier || 'custom-layout-section'));
 	const attemptId = 'custom-layout-attempt';
@@ -27,6 +33,7 @@
 		{sectionId}
 		{attemptId}
 		section={data.section}
+		card-toolbar-position={cardToolbarPosition}
 	>
 		<div class="custom-layout-columns">
 			<div class="custom-layout-column" data-custom-layout-column="items">

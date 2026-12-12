@@ -28,10 +28,10 @@ import ts from "typescript";
 import {
 	REPO_ROOT,
 	workspaceExports,
-	workspacePackages,
 } from "../test-support/workspace-sources.ts";
 import { markdownDocs } from "./lib/markdown-docs.mjs";
 import { walkFiles, withExtensions } from "./lib/walk-files.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const EXCLUDED_DIRS = ["docs/prds/"];
 
@@ -96,8 +96,7 @@ export function extractFences(markdown) {
 /** Ambient declarations the packages' sources rely on, such as `*.svelte` modules. */
 function ambientDeclarations(root) {
 	const found = [];
-	for (const { dir } of workspacePackages(root)) {
-		if (path.relative(root, path.dirname(dir)) !== "packages") continue;
+	for (const { dir } of listWorkspacePackages(root, { roots: ["packages"] })) {
 		const src = path.join(dir, "src");
 		if (existsSync(src)) {
 			found.push(...walkFiles(src, { includeFile: withExtensions(".d.ts") }));

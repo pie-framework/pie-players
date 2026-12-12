@@ -80,6 +80,7 @@ const he = {
 		itemsRegionA11y: "שאלות",
 		sectionToolsA11y: "כלי המקטע",
 		scrollDownA11y: "גלילה מטה",
+		scrollableContentA11y: "תוכן נגלל",
 		resizePanels: "שינוי גודל החלוניות",
 		resizePassagesAndItemsA11y: "שינוי גודל חלוניות הקטעים והשאלות",
 		resizeMediaRegion: "שינוי גודל אזור המדיה",
@@ -388,8 +389,12 @@ const he = {
 			description: "סימון אפשרויות תשובה בקו חוצה",
 			buttonA11y: "קו חוצה, השמטת אפשרויות תשובה",
 			tooltip: "קו חוצה",
+			maskingButtonA11y: "הסתרת תשובות, הסתרת אפשרויות תשובה",
+			maskingTooltip: "הסתרת תשובות",
 			toggleA11y: "להשמיט את {choice}",
 			eliminatedA11y: "(הושמטה)",
+			maskToggleA11y: "להסתיר את {choice}",
+			maskedA11y: "(מוסתרת)",
 			unlabeledChoice: "אפשרות ללא תווית",
 		},
 		highlighter: {
@@ -418,6 +423,9 @@ const he = {
 			highlightGreenA11y: "הדגשה ירוקה",
 			selectionAvailableA11y:
 				"סרגל כלים להערות זמין עבור “{text}”. לחצו על Shift+F10 לכלי ההערות.",
+			keyboardSelectionOnA11y:
+				"הוספת הערות במקלדת הופעלה. השתמשו בחצי המקלדת כדי לנוע בטקסט, החזיקו את Shift כדי לבחור, ולחצו על Tab לכלי ההערות. לחצו על Escape כדי להפסיק.",
+			keyboardSelectionOffA11y: "הוספת הערות במקלדת הושבתה",
 			highlightedYellowA11y: "“{text}” הודגש בצהוב",
 			highlightedPinkA11y: "“{text}” הודגש בורוד",
 			highlightedBlueA11y: "“{text}” הודגש בכחול",
@@ -473,6 +481,9 @@ const he = {
 				playA11y: "הפעלת הקריאה",
 				pauseA11y: "השהיית הקריאה",
 				resumeA11y: "חידוש הקריאה",
+			},
+			spoken: {
+				answerBlank: "מקום ריק",
 			},
 		},
 		signLanguage: {
@@ -605,6 +616,9 @@ const he = {
 			inlineSpeedButtons: "לחצני מהירות משולבים",
 			resetToDefaults: "איפוס לברירות המחדל",
 			mathHighlighting: "הדגשת מתמטיקה",
+			answerBlanks: "מקומות ריקים לתשובה",
+			answerBlanksSay: "לומר „מקום ריק”",
+			answerBlanksPause: "השהיה בלבד",
 			checkingAvailability: "בודק זמינות…",
 			recheck: "בדיקה מחדש",
 			voice: "קול",

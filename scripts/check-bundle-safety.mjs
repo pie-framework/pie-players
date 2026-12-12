@@ -19,6 +19,7 @@ import { readPublishPolicy } from "./lib/pack-inspection.mjs";
 import { scanScriptImports } from "./lib/package-import-graph.mjs";
 import { splitPackageSpecifier } from "./lib/package-specifier.mjs";
 import { readJson } from "./lib/read-json.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const EVAL_REQUIRE_PATTERN = /eval\((["'])require\1\)/;
@@ -488,13 +489,13 @@ export function hasSourceMapCommentText(content) {
 	return new RegExp(SOURCE_MAP_COMMENT_TEXT.source).test(content);
 }
 
+/**
+ * The `dist` of every package under `packages/`, built ones only. Not the apps'
+ * or tools' outputs: those are sites and a CLI, which no host loads as a bundle.
+ */
 function listPackageDistDirs() {
-	const absPackages = path.join(ROOT, PACKAGES_DIR);
-	if (!existsSync(absPackages)) return [];
-
-	return readdirSync(absPackages, { withFileTypes: true })
-		.filter((entry) => entry.isDirectory())
-		.map((entry) => path.join(absPackages, entry.name, "dist"))
+	return listWorkspacePackages(ROOT, { roots: [PACKAGES_DIR] })
+		.map(({ dir }) => path.join(dir, "dist"))
 		.filter((dir) => existsSync(dir));
 }
 
@@ -681,12 +682,8 @@ function checkSpeechRuleEngineBoundaries(failures) {
 	const componentsPrefix = `${path.posix.basename(TOOLKIT_CE_DIR)}/`;
 	let packagesChecked = 0;
 
-	for (const entry of readdirSync(path.join(ROOT, PACKAGES_DIR), {
-		withFileTypes: true,
-	})) {
-		const distDir = `${PACKAGES_DIR}/${entry.name}/dist`;
-		const absDist = path.join(ROOT, distDir);
-		if (!entry.isDirectory() || !existsSync(absDist)) continue;
+	for (const absDist of listPackageDistDirs()) {
+		const distDir = path.relative(ROOT, absDist).split(path.sep).join("/");
 
 		const files = collectJsFiles(absDist).map((filePath) => ({
 			path: path.relative(absDist, filePath).split(path.sep).join("/"),
@@ -975,7 +972,7 @@ function checkPromiseStatics(failures) {
 				readFileSync(filePath, "utf8"),
 			)) {
 				failures.push(
-					`[bundle-safety] ${path.relative(ROOT, filePath)} calls Promise.${member}, which a host's replacement Promise can lack (zone.js 0.9.1 does); use settleAll from @pie-players/pie-players-shared/promise or build on Promise.all`,
+					`[bundle-safety] ${path.relative(ROOT, filePath)} calls Promise.${member}, which a host's replacement Promise can lack (zone.js 0.9.1 does); use settleAll from @pie-players/pie-players-shared/promise or build on Promise.all, or for a bundled library's allSettled list settleAllInOutput() in the package's Vite build`,
 				);
 			}
 		}

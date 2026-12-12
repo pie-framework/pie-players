@@ -24,7 +24,8 @@
 				"$TURBO_ROOT$/scripts/check-svelte-type-imports.mjs",
 				"$TURBO_ROOT$/scripts/lib/package-import-graph.mjs",
 				"$TURBO_ROOT$/scripts/lib/package-specifier.mjs",
-				"$TURBO_ROOT$/scripts/lib/read-json.mjs"
+				"$TURBO_ROOT$/scripts/lib/read-json.mjs",
+				"$TURBO_ROOT$/scripts/lib/workspace-packages.mjs"
 			]
 		},
 		"test": {

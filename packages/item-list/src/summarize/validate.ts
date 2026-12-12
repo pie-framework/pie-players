@@ -1,3 +1,4 @@
+import { isPlainRecord } from "@pie-players/pie-players-shared/object";
 import type { ItemSummary } from "./summarize-item.js";
 
 const SOURCES = new Set(["summary", "prompt", "label"]);
@@ -8,14 +9,14 @@ const MEDIA_KINDS = new Set(["audio", "video"]);
  * fails is recomputed from the item config. Unknown fields are ignored.
  */
 export function isItemSummary(value: unknown): value is ItemSummary {
-	if (!isRecord(value) || value.schema !== 1) return false;
+	if (!isPlainRecord(value) || value.schema !== 1) return false;
 	if (!optional(value.stem, isString)) return false;
 	return Array.isArray(value.entries) && value.entries.every(isEntry);
 }
 
 function isEntry(value: unknown): boolean {
 	return (
-		isRecord(value) &&
+		isPlainRecord(value) &&
 		isString(value.id) &&
 		isString(value.pkg) &&
 		typeof value.source === "string" &&
@@ -42,7 +43,7 @@ function isPart(value: unknown): boolean {
 /** The fields a summary and its parts share. */
 function isBlock(value: unknown): value is Record<string, unknown> {
 	return (
-		isRecord(value) &&
+		isPlainRecord(value) &&
 		optional(value.prompt, isString) &&
 		optional(value.answer, isString) &&
 		optional(value.options, (options) => Array.isArray(options) && options.every(isOption))
@@ -51,7 +52,7 @@ function isBlock(value: unknown): value is Record<string, unknown> {
 
 function isOption(value: unknown): boolean {
 	return (
-		isRecord(value) &&
+		isPlainRecord(value) &&
 		isString(value.id) &&
 		isString(value.label) &&
 		optional(value.correct, (flag) => typeof flag === "boolean") &&
@@ -60,12 +61,12 @@ function isOption(value: unknown): boolean {
 }
 
 function isFigure(value: unknown): boolean {
-	return isRecord(value) && isString(value.src) && optional(value.alt, isString);
+	return isPlainRecord(value) && isString(value.src) && optional(value.alt, isString);
 }
 
 function isMedia(value: unknown): boolean {
 	return (
-		isRecord(value) &&
+		isPlainRecord(value) &&
 		typeof value.kind === "string" &&
 		MEDIA_KINDS.has(value.kind) &&
 		optional(value.src, isString) &&
@@ -79,8 +80,4 @@ function optional(value: unknown, check: (value: unknown) => boolean): boolean {
 
 function isString(value: unknown): value is string {
 	return typeof value === "string";
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
 }

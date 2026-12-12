@@ -49,6 +49,8 @@ export const buildGeneratedSpeechFromRoot = async (args: {
 	/** Request SRE SSML per equation (for the SSML playback format). */
 	produceSsml?: boolean;
 	resolveMathSpeech?: MathSpeechResolver;
+	/** The word said for an answer blank; null or omitted pauses alone. */
+	answerBlankWord?: string | null;
 }): Promise<BuildGeneratedSpeechResult> => {
 	const extracted = collectMathAwareTextAndMap(
 		args.contentRoot,
@@ -62,6 +64,7 @@ export const buildGeneratedSpeechFromRoot = async (args: {
 		mathSpeech: args.mathSpeech,
 		produceSsml: args.produceSsml,
 		resolveMathSpeech: args.resolveMathSpeech,
+		answerBlankWord: args.answerBlankWord,
 	});
 
 	const items: PlanItem<DomAnchor>[] = assembled.segments.map(

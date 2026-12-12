@@ -16,11 +16,13 @@
  * under another name, or inline in a module, is the reviewer's to catch.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { scanSourceImports } from "./lib/package-import-graph.mjs";
 import { walkFiles } from "./lib/walk-files.mjs";
+
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const DEFAULT_ROOT = process.cwd();
 // On top of the walker's defaults: tests, build scripts and a translation
@@ -63,14 +65,12 @@ function isSourceFile(filePath) {
 }
 
 export function checkLocaleLazyLoading(root = DEFAULT_ROOT) {
-	const packagesDir = path.join(root, "packages");
-	const files = readdirSync(packagesDir)
-		.sort()
-		.map((entry) => path.join(packagesDir, entry))
-		.filter((dir) => statSync(dir).isDirectory())
-		.flatMap((dir) =>
+	// The packages' source only: the demo apps are hosts, free to load a locale
+	// statically.
+	const files = listWorkspacePackages(root, { roots: ["packages"] }).flatMap(
+		({ dir }) =>
 			walkFiles(dir, { skipDirs: SKIPPED_DIRS, includeFile: isSourceFile }),
-		);
+	);
 	const violations = [];
 	for (const file of files) {
 		const text = readFileSync(file, "utf8");

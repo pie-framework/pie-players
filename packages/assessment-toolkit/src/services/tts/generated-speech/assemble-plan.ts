@@ -6,7 +6,11 @@ import {
 	type ResolvedMathSpeech,
 	type SREMathSpeechOptions,
 } from "../math-speech.js";
-import { normalizeTextForSpeech } from "../text-processing.js";
+import { speakableMathPartsOf } from "../math-box-blanks.js";
+import {
+	DRAWN_BLANK_BREAK_MS,
+	normalizeTextForSpeech,
+} from "../text-processing.js";
 import { segmentSentences as segmentTextToSentences } from "../text-segmentation.js";
 import type { AssembledSegment, AssembledSpeech } from "./types.js";
 
@@ -78,6 +82,11 @@ export const assembleGeneratedSpeech = async (args: {
 	/** Request SRE SSML per math equation (used by the SSML playback format). */
 	produceSsml?: boolean;
 	resolveMathSpeech?: MathSpeechResolver;
+	/**
+	 * The word said for an answer blank, between two pauses; null or omitted
+	 * pauses alone.
+	 */
+	answerBlankWord?: string | null;
 }): Promise<AssembledSpeech> => {
 	const resolveMathSpeech = args.resolveMathSpeech ?? defaultMathSpeechResolver;
 	const loadSre = createReadSreLoad(args.mathSpeech);
@@ -126,12 +135,75 @@ export const assembleGeneratedSpeech = async (args: {
 			continue;
 		}
 		const visibleSpan = nextVisibleSpan(chunk.fallbackText);
-		const generated = await resolveMathSpeech(chunk, {
-			language: args.language,
-			produceSsml: args.produceSsml,
-			mathSpeech: args.mathSpeech,
-			loadSre,
-		});
+		const speak = (mathml: string) =>
+			resolveMathSpeech(
+				{ ...chunk, mathml },
+				{
+					language: args.language,
+					produceSsml: args.produceSsml,
+					mathSpeech: args.mathSpeech,
+					loadSre,
+				},
+			);
+		// An answer blank math draws is read with the blank word in its place.
+		// With no word, it pauses, as one drawn in text does: the equation is
+		// read in parts around it, and whole when any part goes unread.
+		const parts = speakableMathPartsOf(chunk.mathml, args.answerBlankWord ?? null);
+		if (parts) {
+			// A blank read as space reads as the engine's "empty"; where the
+			// engine says nothing for it, the part reads it as a box, named.
+			const speakPart = async (
+				part: Extract<(typeof parts)[number], { mathml: string }>,
+			) => {
+				const [generated, unnamed] = await Promise.all([
+					speak(part.mathml),
+					part.named && part.unnamed ? speak(part.unnamed) : null,
+				]);
+				const named =
+					part.named && unnamed && generated.speechText === unnamed.speechText
+						? part.named
+						: null;
+				return named
+					? { mathml: named, ...(await speak(named)) }
+					: { mathml: part.mathml, ...generated };
+			};
+			const spoken = await Promise.all(
+				parts.map((part) => ("mathml" in part ? speakPart(part) : null)),
+			);
+			// A part read from its visible fallback would say the whole equation.
+			if (
+				spoken.every(
+					(generated) =>
+						generated === null ||
+						(generated.speechText && !generated.usedFallback),
+				)
+			) {
+				parts.forEach((part, partIndex) => {
+					const generated = spoken[partIndex];
+					if (!("mathml" in part) || !generated) {
+						// Parts are cut at a blank only where no word is said for it.
+						const previous = segments[segments.length - 1]?.segment;
+						if (previous) previous.pauseMsAfter = DRAWN_BLANK_BREAK_MS;
+						return;
+					}
+					segments.push({
+						sourceChunkIndex: index,
+						segment: {
+							kind: "math",
+							spokenText: generated.speechText,
+							mathml: generated.mathml,
+							fallbackText: chunk.fallbackText,
+							visibleSpan,
+							usedFallback: false,
+							ssml: generated.ssml,
+						},
+					});
+					speechParts.push(generated.speechText);
+				});
+				continue;
+			}
+		}
+		const generated = await speak(chunk.mathml);
 		const usedFallback = !generated.speechText;
 		const spokenText = generated.speechText || chunk.fallbackText;
 		segments.push({

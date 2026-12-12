@@ -22,44 +22,23 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { readJsonOrNull } from "./lib/read-json.mjs";
+
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const LABEL = "[sync-svelte-kit]";
-const WORKSPACE_ROOTS = ["apps", "packages", "tools"];
 
 /** Workspace directories that depend on @sveltejs/kit and so have a sync to run. */
 function discoverSvelteKitProjects() {
-	const projects = [];
-
-	for (const root of WORKSPACE_ROOTS) {
-		const rootDir = join(process.cwd(), root);
-		if (!existsSync(rootDir)) continue;
-
-		for (const entry of readdirSync(rootDir, { withFileTypes: true })) {
-			if (!entry.isDirectory()) continue;
-
-			const dir = join(rootDir, entry.name);
-			const manifestPath = join(dir, "package.json");
-			if (!existsSync(manifestPath)) continue;
-
-			const manifest = readJsonOrNull(manifestPath);
-			if (manifest === null) continue;
-
-			const dependsOnKit = [
+	return listWorkspacePackages(process.cwd())
+		.filter(({ manifest }) =>
+			[
 				manifest.dependencies,
 				manifest.devDependencies,
 				manifest.peerDependencies,
-			].some((section) => section?.["@sveltejs/kit"]);
-
-			if (dependsOnKit) {
-				projects.push(`${root}/${entry.name}`);
-			}
-		}
-	}
-
-	return projects.sort((a, b) => a.localeCompare(b));
+			].some((section) => section?.["@sveltejs/kit"]),
+		)
+		.map(({ relativeDir }) => relativeDir);
 }
 
 function main() {

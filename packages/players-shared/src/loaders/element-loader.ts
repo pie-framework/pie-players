@@ -21,6 +21,7 @@
  */
 
 import { DEFAULT_IIFE_BUNDLE_RETRY_CONFIG } from "../loader-config.js";
+import { isPlainObject } from "../object/plain-object.js";
 import { pieRegistry } from "../pie/registry.js";
 import { Status } from "../pie/types.js";
 import { parsePackageName } from "../pie/utils.js";
@@ -650,12 +651,6 @@ function normalizeForFingerprint(
 		);
 	}
 	return normalized;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-	if (!value || typeof value !== "object") return false;
-	const prototype = Object.getPrototypeOf(value);
-	return prototype === Object.prototype || prototype === null;
 }
 
 function getFunctionRefId(fn: Function): string {

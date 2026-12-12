@@ -115,8 +115,9 @@ describe("SchoolCity synthesis", () => {
 			new TextEncoder().encode(API_KEY),
 			{ issuer: ISSUER },
 		);
-		expect(protectedHeader.alg).toBe("HS256");
-		expect(payload.exp).toBeGreaterThan(payload.iat ?? 0);
+		expect(protectedHeader).toEqual({ alg: "HS256" });
+		expect(Object.keys(payload)).toEqual(["iss", "iat", "exp"]);
+		expect((payload.exp ?? 0) - (payload.iat ?? 0)).toBe(300);
 
 		expect(calls.map((call) => call.url)).toEqual([
 			BASE_URL,

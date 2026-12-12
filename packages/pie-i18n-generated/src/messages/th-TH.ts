@@ -77,6 +77,7 @@ const thTH = {
 		itemsRegionA11y: "ข้อสอบ",
 		sectionToolsA11y: "เครื่องมือของตอน",
 		scrollDownA11y: "เลื่อนลง",
+		scrollableContentA11y: "เนื้อหาที่เลื่อนได้",
 		resizePanels: "ปรับขนาดแผง",
 		resizePassagesAndItemsA11y: "ปรับขนาดแผงบทอ่านและแผงข้อสอบ",
 		resizeMediaRegion: "ปรับขนาดพื้นที่สื่อ",
@@ -371,8 +372,12 @@ const thTH = {
 			description: "ขีดฆ่าตัวเลือกคำตอบ",
 			buttonA11y: "ขีดฆ่า ตัดตัวเลือกคำตอบออก",
 			tooltip: "ขีดฆ่า",
+			maskingButtonA11y: "ปิดบังคำตอบ ปิดบังตัวเลือกคำตอบ",
+			maskingTooltip: "ปิดบังคำตอบ",
 			toggleA11y: "ขีดฆ่า {choice}",
 			eliminatedA11y: "(ขีดฆ่าแล้ว)",
+			maskToggleA11y: "ปิดบัง {choice}",
+			maskedA11y: "(ปิดบังแล้ว)",
 			unlabeledChoice: "ตัวเลือกที่ไม่มีป้ายกำกับ",
 		},
 		highlighter: {
@@ -401,6 +406,9 @@ const thTH = {
 			highlightGreenA11y: "เน้นสีเขียว",
 			selectionAvailableA11y:
 				"แถบเครื่องมือใส่หมายเหตุพร้อมใช้สำหรับ “{text}” กด Shift+F10 เพื่อเปิดเครื่องมือใส่หมายเหตุ",
+			keyboardSelectionOnA11y:
+				"เปิดการใส่หมายเหตุด้วยแป้นพิมพ์แล้ว ใช้ปุ่มลูกศรเพื่อเลื่อนไปในข้อความ กด Shift ค้างไว้เพื่อเลือก และกด Tab เพื่อเปิดเครื่องมือใส่หมายเหตุ กด Escape เพื่อหยุด",
+			keyboardSelectionOffA11y: "ปิดการใส่หมายเหตุด้วยแป้นพิมพ์แล้ว",
 			highlightedYellowA11y: "เน้น “{text}” ด้วยสีเหลืองแล้ว",
 			highlightedPinkA11y: "เน้น “{text}” ด้วยสีชมพูแล้ว",
 			highlightedBlueA11y: "เน้น “{text}” ด้วยสีน้ำเงินแล้ว",
@@ -454,6 +462,9 @@ const thTH = {
 				playA11y: "เริ่มอ่าน",
 				pauseA11y: "หยุดการอ่านชั่วคราว",
 				resumeA11y: "อ่านต่อ",
+			},
+			spoken: {
+				answerBlank: "ช่องว่าง",
 			},
 		},
 		signLanguage: {
@@ -585,6 +596,9 @@ const thTH = {
 			inlineSpeedButtons: "ปุ่มความเร็วในบรรทัด",
 			resetToDefaults: "รีเซ็ตเป็นค่าเริ่มต้น",
 			mathHighlighting: "การเน้นคณิตศาสตร์",
+			answerBlanks: "ช่องว่างคำตอบ",
+			answerBlanksSay: "พูดว่า “ช่องว่าง”",
+			answerBlanksPause: "หยุดเท่านั้น",
 			checkingAvailability: "กำลังตรวจสอบความพร้อมใช้งาน…",
 			recheck: "ตรวจสอบอีกครั้ง",
 			voice: "เสียง",

@@ -25,9 +25,9 @@ import path from "node:path";
 import {
 	REPO_ROOT,
 	workspaceExports,
-	workspacePackages,
 } from "../test-support/workspace-sources.ts";
 import { formatModuleExports, moduleExports } from "./lib/api-exports.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const REPORT_DIR = path.join(REPO_ROOT, "api-report");
 const HEADER =
@@ -44,8 +44,7 @@ export function renderReports(root = REPO_ROOT) {
 	);
 	const resolvePackage = (specifier) => sources.get(specifier);
 	const reports = new Map();
-	for (const { name, manifest } of workspacePackages(root)) {
-		if (manifest.private === true) continue;
+	for (const { name } of listPublishablePackages(root)) {
 		const entries = exportsList
 			.filter(
 				({ specifier, target }) =>

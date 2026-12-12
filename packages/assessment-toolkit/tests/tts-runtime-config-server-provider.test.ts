@@ -148,3 +148,21 @@ describe("runtime TTS config reaching ServerTTSProvider", () => {
 		expect(audio?.headers.Authorization).toBeUndefined();
 	});
 });
+
+describe("how read-aloud reads an answer blank", () => {
+	test.each(["say", "pause"] as const)(
+		"carries %s from the tool config to the service",
+		(answerBlanks) => {
+			expect(
+				buildRuntimeTTSConfig(resolveTTSRuntimeSettings({ answerBlanks }))
+					.answerBlanks,
+			).toBe(answerBlanks);
+		},
+	);
+
+	test("leaves the default, saying the word, to the service", () => {
+		expect(
+			"answerBlanks" in buildRuntimeTTSConfig(resolveTTSRuntimeSettings({})),
+		).toBe(false);
+	});
+});

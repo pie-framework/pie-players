@@ -79,6 +79,7 @@ const el = {
 		itemsRegionA11y: "Ερωτήσεις",
 		sectionToolsA11y: "Εργαλεία της ενότητας",
 		scrollDownA11y: "Κύλιση προς τα κάτω",
+		scrollableContentA11y: "Περιεχόμενο με κύλιση",
 		resizePanels: "Αλλαγή μεγέθους των πάνελ",
 		resizePassagesAndItemsA11y:
 			"Αλλαγή μεγέθους των πάνελ κειμένων και ερωτήσεων",
@@ -404,8 +405,12 @@ const el = {
 			description: "Διαγράμμιση των επιλογών απάντησης",
 			buttonA11y: "Διαγράμμιση, αποκλεισμός των επιλογών απάντησης",
 			tooltip: "Διαγράμμιση",
+			maskingButtonA11y: "Κάλυψη απαντήσεων, κάλυψη των επιλογών απάντησης",
+			maskingTooltip: "Κάλυψη απαντήσεων",
 			toggleA11y: "Αποκλεισμός της επιλογής {choice}",
 			eliminatedA11y: "(αποκλεισμένη)",
+			maskToggleA11y: "Κάλυψη της επιλογής {choice}",
+			maskedA11y: "(καλυμμένη)",
 			unlabeledChoice: "Επιλογή χωρίς ετικέτα",
 		},
 		highlighter: {
@@ -434,6 +439,10 @@ const el = {
 			highlightGreenA11y: "Πράσινη επισήμανση",
 			selectionAvailableA11y:
 				"Η γραμμή εργαλείων σχολιασμού κειμένου είναι διαθέσιμη για «{text}». Πατήστε Shift+F10 για τα εργαλεία σχολιασμού.",
+			keyboardSelectionOnA11y:
+				"Ενεργοποιήθηκε ο σχολιασμός με το πληκτρολόγιο. Χρησιμοποιήστε τα βέλη για να μετακινηθείτε στο κείμενο, κρατήστε πατημένο το Shift για επιλογή και πατήστε Tab για τα εργαλεία σχολιασμού. Πατήστε Escape για τερματισμό.",
+			keyboardSelectionOffA11y:
+				"Απενεργοποιήθηκε ο σχολιασμός με το πληκτρολόγιο",
 			highlightedYellowA11y: "Το «{text}» επισημάνθηκε με κίτρινο",
 			highlightedPinkA11y: "Το «{text}» επισημάνθηκε με ροζ",
 			highlightedBlueA11y: "Το «{text}» επισημάνθηκε με μπλε",
@@ -490,6 +499,9 @@ const el = {
 				playA11y: "Αναπαραγωγή της εκφώνησης",
 				pauseA11y: "Παύση της εκφώνησης",
 				resumeA11y: "Συνέχιση της εκφώνησης",
+			},
+			spoken: {
+				answerBlank: "κενό",
 			},
 		},
 		signLanguage: {
@@ -629,6 +641,9 @@ const el = {
 			inlineSpeedButtons: "Ενσωματωμένα κουμπιά ταχύτητας",
 			resetToDefaults: "Επαναφορά προεπιλογών",
 			mathHighlighting: "Επισήμανση μαθηματικών τύπων",
+			answerBlanks: "Κενά απάντησης",
+			answerBlanksSay: "Εκφώνηση «κενό»",
+			answerBlanksPause: "Μόνο παύση",
 			checkingAvailability: "Έλεγχος διαθεσιμότητας…",
 			recheck: "Νέος έλεγχος",
 			voice: "Φωνή",

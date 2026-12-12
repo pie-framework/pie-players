@@ -32,6 +32,12 @@ type SpeechCall = {
  * the wedged "speaking with no events" state — that only happens when
  * cancel()/resume() are abused around speak(), which the implementation no
  * longer does.
+ *
+ * It is not test-support's `installFakeSpeech`, because this spec tests which
+ * voice the engine speaks with. So it models what that fake leaves out on
+ * purpose: the voice an engine falls back to when none is assigned, two voices
+ * that share a name, a remote default, an engine that ends an utterance it never
+ * started, and boundary and end events the test fires itself.
  */
 async function installWebSpeechMock(
 	page: Page,

@@ -35,7 +35,7 @@ AssessmentEntity
     │
     └── toolParameters             # Feature parameters by support id
         ├── calculator: { type }
-        └── answerEliminator: { strategy }
+        └── answerEliminator: { strategy, interaction }
 
 AssessmentItemRef
 └── settings: ItemSettings         # Per-item rules, registered by the item's <pie-item-scope>
@@ -183,6 +183,8 @@ const itemRef: AssessmentItemRef = {
 ```
 
 Item authors and item-bank systems set these. Typical uses: block the calculator on mental math, require the graph tool on a graphing problem, block TTS on a reading-comprehension item.
+
+An item bank that records calculator availability as search metadata instead can have it answered on the item toolbar by [`calculatorResolverFromMetadata`](../../../docs/tools-and-accommodations/tool_provider_system.md#calculator-from-item-metadata). That resolver acts after these rules and leaves no record in the decision.
 
 #### Scope of item settings
 
@@ -366,7 +368,8 @@ Tool parameters are feature parameters keyed by support id, from three layers: t
 | Support id | Parameter | Effect |
 | --- | --- | --- |
 | `calculator` | `type` | The flavor it opens: `basic`, `scientific` or `graphing` |
-| `answerEliminator` | `strategy` | `strikethrough`, `cross` or `mask` |
+| `answerEliminator` | `strategy` | `strikethrough`, `cross`, `mask` or `hatch` |
+| `answerEliminator` | `interaction` | `toggle`, a toggle beside each choice, or `masking`, a masking mode in which the whole choice is the toggle and no choice can be selected while the tool is on |
 | `itemTranslation` | `language` | The language the learner reads items in; a host passes it to delivery as `requestedLanguages` |
 | `signLanguage` | `signLang` | The requested sign language |
 | `textToSpeech` | `rate` | Multiplies every speed the control offers; 1 is normal |
@@ -591,8 +594,9 @@ Check, in order:
 4. Does the profile list `screenReader`? It withholds `textToSpeech` under `support-conflict`, and the decision carries a `tool-policy.supportConflict` diagnostic.
 5. Is it placed at this level in `tools.placement`? A grant does not place a tool.
 6. Is [PNP enforcement](#pnp-enforcement) off for this decision? Then the profile grants nothing and the next check applies.
-7. Does the tool's `isVisibleInContext()` return false? A `required` or `alwaysAvailable` grant skips this check.
-8. Does the tool's `isApplicableToContent()` return false for this content, given its `tools.providers` entry? This check removes the tool even under a grant.
+7. Does a host `toolContextResolvers` entry answer `visible: false` for it? Its answer, either way, replaces the next two checks.
+8. Does the tool's `isVisibleInContext()` return false? A `required` or `alwaysAvailable` grant skips this check.
+9. Does the tool's `isApplicableToContent()` return false for this content, given its `tools.providers` entry? This check removes the tool even under a grant.
 
 ### Blocked tool still on a toolbar
 

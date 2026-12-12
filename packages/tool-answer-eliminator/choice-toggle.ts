@@ -8,6 +8,7 @@ export const TOGGLE_CLASS = "pie-answer-eliminator-toggle";
 const ACTIVE_CLASS = "pie-answer-eliminator-toggle--active";
 const PLAIN_CLASS = "pie-answer-eliminator-toggle--plain";
 const NDS_CLASS = "pie-answer-eliminator-toggle--nds";
+const COVER_CLASS = "pie-answer-eliminator-toggle--cover";
 const ICON_CLASS = "pie-answer-eliminator-toggle-icon";
 const NDS_TAG = "pie-nds-icon-button";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -25,7 +26,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
  */
 const NDS_PALETTE_BRIDGE = [
 	"--color-interactive-blue: var(--pie-button-color, var(--pie-text, #222));",
-	"--color-new-gray: var(--pie-background-dark, #f3f5f7);",
+	"--color-new-gray: var(--pie-tool-trigger-background, var(--pie-background-dark, #f3f5f7));",
 	"--color-primary-white: var(--pie-button-background-color, var(--pie-button-bg, var(--pie-white, #ffffff)));",
 	"--color-primary-black: var(--pie-text, #000000);",
 	"--color-focus-blue: var(--pie-button-focus-outline, #2b87ff);",
@@ -65,17 +66,27 @@ export const ndsToggleAvailable = (): boolean =>
 	typeof customElements !== "undefined" && !!customElements.get(NDS_TAG);
 
 /**
+ * `inline` is a toggle beside the choice's control; `cover` is a plain button
+ * laid over the whole choice, as in the masking mode, where the choice itself
+ * is the toggle.
+ */
+export type ToggleStyle = "inline" | "cover";
+
+/**
  * Creates a toggle, the NDS icon button when asked for and registered. Created
- * before registration, the element would take every attribute literally.
+ * before registration, the element would take every attribute literally. A
+ * cover is always the plain button.
  */
 export function createChoiceToggle(
 	nds: boolean,
 	choiceId: string,
 	events: ToggleEvents,
+	style: ToggleStyle = "inline",
 ): ChoiceToggle {
+	if (style === "cover") return createPlainToggle(choiceId, events, true);
 	return nds && ndsToggleAvailable()
 		? createNdsToggle(choiceId, events)
-		: createPlainToggle(choiceId, events);
+		: createPlainToggle(choiceId, events, false);
 }
 
 function setVisibility(element: HTMLElement, visibility: ToggleVisibility) {
@@ -129,13 +140,16 @@ function createIcon(): SVGSVGElement {
 function createPlainToggle(
 	choiceId: string,
 	events: ToggleEvents,
+	cover: boolean,
 ): ChoiceToggle {
 	const button = own(document.createElement("button"));
 	button.type = "button";
-	button.className = `${TOGGLE_CLASS} ${PLAIN_CLASS}`;
+	button.className = cover
+		? `${TOGGLE_CLASS} ${COVER_CLASS}`
+		: `${TOGGLE_CLASS} ${PLAIN_CLASS}`;
 	button.setAttribute("aria-pressed", "false");
 	button.setAttribute("data-choice-id", choiceId);
-	button.appendChild(createIcon());
+	if (!cover) button.appendChild(createIcon());
 	activateOnClick(button, events);
 	button.addEventListener("focus", events.focus);
 	button.addEventListener("blur", events.blur);

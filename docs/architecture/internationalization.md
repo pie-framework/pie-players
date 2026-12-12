@@ -216,6 +216,20 @@ read and seeds the content language wherever markup and the tool name none. A
 browser fallback drops `lang_id`, along with the rest of the custom transport's
 fields.
 
+Words read-aloud says itself are interface catalog strings looked up in the
+content language, whatever the interface locale:
+`tools.textToSpeech.spoken.answerBlank` is the word said at an answer blank.
+`PieAssessmentToolkit` hands its provider to the TTS service; a
+`ToolkitCoordinator` used without the element keeps the default English catalog,
+so only the built-in words apply. `speak` loads the content language's catalog
+through a `withLocale` view before it reads, inside the run, so a stop or a newer
+read still wins. It waits at most 1.5 s and loads each language once, a failed
+load included. A word the load does not deliver in time falls back to the
+built-in table, "blank" and "espacio en blanco", and in any other language
+read-aloud pauses without a word. A non-English catalog without the key resolves
+to the en-US string, which read-aloud treats as missing, so English is never said
+in another language's content.
+
 
 ## Standards
 

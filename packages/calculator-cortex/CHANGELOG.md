@@ -1,11 +1,23 @@
 # @pie-players/pie-calculator-cortex
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- @pie-players/pie-calculator@1.0.0-beta.14
+
+## 1.0.0-beta.13
+
+### Patch Changes
+
+- @pie-players/pie-calculator@1.0.0-beta.13
+
 ## 1.0.0-beta.12
 
 ### Patch Changes
 
 - 0363533: The Desmos, GeoGebra and Cortex calculators follow the active PIE scheme and re-apply it on a scheme switch without a reload (PIE-1576). Desmos inverts its colours on a dark `--pie-background` and takes the calculator series tokens as its graphing palette on a light one. GeoGebra's graphing view takes its background, grid and axis colours from the theme and its border from `--pie-border` at load; its algebra view and keyboard stay light. Cortex's input field takes its caret, selection and highlight colours from the theme, and its card and screen resolve through `--pie-background`. A host's own `invertedColors`, `colors` or `borderColor` setting keeps precedence. The observer and reader the three share are exported from `@pie-players/pie-theme/theme-observer`.
-  
+
   Host A and Host R see their Desmos calculator inverted wherever the `--pie-background` it renders on is dark, and Host S's calculator does too if it is Desmos. No listed host selects Cortex, and none is recorded selecting GeoGebra.
 - @pie-players/pie-calculator@1.0.0-beta.12
 
@@ -22,13 +34,13 @@
 - cdedeb8: Every package now ships a `LICENSE` file, the published bundles keep the `@license` notices of the libraries they inline (DOMPurify, lit, MathJax, speech-rule-engine, MathLive, Compute Engine, JSXGraph), and every package that inlines third-party code ships a `THIRD-PARTY-LICENSES.txt` beside its bundles with each inlined package's version and full licence text; builds used to strip the notices. `@pie-players/pie-calculator-cortex`'s licence file is now the MIT text plus the third-party notices.
 - cdedeb8: Every `exports` entry of every published package now lists a `default` condition straight after `import`, with the same target. `require.resolve` and any resolver that matches neither `import` nor `types` used to fail with `ERR_PACKAGE_PATH_NOT_EXPORTED` and now land on the ESM file. The packages stay ESM-only; none ships CommonJS, and `docs/install/packages.md` says so.
 - da266bd: The content stylesheet no longer restyles a host page's own elements: the legacy content classes that are common words (`.abs`, `.variable`, `.whole`, `.noprint`, `.passage-title` and the rest) now match only inside `[data-pie-content]`, and only `kds-*`, `mjx-*`, `TEX-*` and `.frac` stay page-wide. Authored markup a host portals outside a `[data-pie-content]` subtree loses the confined rules.
-  
+
   The item player and the print player adopt the content stylesheet into the ShadowRoot they sit in, through the new `adoptContentStylesInto` in `@pie-players/pie-players-shared/ui/content-styles`, so content mounted in a host's shadow tree is styled. The NDS icon button loads when `ndsIcons` is on instead of at import. The toolkit's CSS highlight names are now `pie-tts-word`, `pie-tts-sentence` and `pie-annotation-<colour>`, and the colour-scheme registry is shared across module copies on a page like the provider registry. `check:event-names` fails on a new event outside the `pie-` namespace.
 - ed88428: Published bundles are fully minified, whitespace included, about a fifth smaller across the suite; licence and `/*!` comments stay, and `/* @__PURE__ */` annotations go. The Cortex calculator ships one copy of Compute Engine, shared by the main bundle and its evaluation worker, which cuts the package from about 14 MB to 8.4 MB, and the worker keeps its blob wrapper for cross-origin pages. Packages publish only the declaration files a type entry reaches. `check:bundle-safety` fails any Vite bundle that is not minified, and `check:declaration-reachability` fails a package that ships an unreachable declaration.
 - c100692: The `@pie-players/pie-players-shared` root now lists its exports by name. The object helpers, attribute coercion and content styles are exported only from their subpaths (`/object`, `/ui/attribute-coercion`, `/ui/content-styles`), and the root no longer carries internal UI helpers that no published package or host imports from it: `createPointerRotateController`, `normalizeDegrees`, the safe-storage helpers, `isTabbable`, `scopeSelector`, the overlay geometry functions and placement step constants, and the pointer and overlay helper types. The test-only `resetContentStylesWarningForTesting` is gone from every entry.
-  
+
   Every package exports `./package.json`, so a tool can read the installed version through the `exports` map.
-  
+
   Only the four CDN entry points keep `unpkg` and `jsdelivr`. The section player's and the item list's now name their `dist/browser/` build, which is the file a CDN page loads; every other package drops both fields.
 - Updated dependencies [cdedeb8]
 - Updated dependencies [cdedeb8]
@@ -144,7 +156,7 @@
 - 598ac56: Published type declarations no longer import `svelte`, which a host without
   Svelte cannot resolve: under `skipLibCheck: false` its type-check failed with
   TS2307.
-  
+
   The section-player debugger and TTS settings panels, `tool-answer-eliminator`,
   the inline calculators and `tool-tts-inline` now declare nothing from their root
   entry, because importing one only registers its element. A TypeScript import of
@@ -183,7 +195,7 @@
 
 - 004d38e: Give every calculator the panel size its layout needs, and make the Cortex
   calculator fit the panel it is given instead of clipping.
-  
+
   A graphing calculator has never opened at the size it declares. `ItemToolBar`
   builds a tool shell from the first render and reads `initialWidth` once, but a
   registration that sizes itself from render params sees none on that pass:
@@ -197,7 +209,7 @@
   declared size is what `initialAlign` resolved against. A learner's own size wins:
   once the panel has been dragged or resized it is theirs, and a re-render must not
   snap it back.
-  
+
   Panel sizes are now per type, measured rather than assumed — 380x500 basic,
   380x560 scientific, 720x660 graphing. Basic asked for 560 and needed 398px of
   content, and the ~90px of blank above the entry line was that gap. The resize floor stays shared at
@@ -206,7 +218,7 @@
   never measured for it. Cortex below 42rem stacks the rail above the plot and needs
   701px there, which no spacing tier closes — it scrolls its own content instead,
   which is the contract every size below the opening one already relies on.
-  
+
   In the Cortex calculator itself, every fixed size is now a token, and the
   calculator measures its own box and re-declares them in three tiers. Keys keep
   the 44px of WCAG 2.5.5 at every size a panel opens at; below that they give up
@@ -217,7 +229,7 @@
   popovers among them. The `@media (max-height: 30rem)` rule this replaces asked the
   viewport, so it never fired for a 406px panel in a 900px window — and the tool
   wrapper's `height: 100% !important` had overridden its effect anyway.
-  
+
   Nothing is clipped now, at any size. Three separate causes: the calculator root
   was pinned to the panel's height inside an `overflow: hidden` wrapper, so the
   shell's own `overflow-y: auto` never saw anything to scroll; the keypad and the
@@ -231,11 +243,11 @@
   columns, so the readout cannot push the plot off the panel. The readout is never
   hidden or truncated either way — the board is `aria-hidden`, so that text is the
   graph for assistive technology and for read-aloud.
-  
+
   `Clear history` rendered 96x20 and was the one control in the tool under 2.5.8's
   24px; it now holds 28px. The keypad layer tabs wrap rather than running off a
   320px panel.
-  
+
   The panel is now drawn as one instrument rather than as controls arranged on a
   card, which is where the remaining space went. The visible `SCIENTIFIC CALCULATOR`
   eyebrow is gone: the tool shell's header already carries that exact string, and a
@@ -263,18 +275,18 @@
   legible face. The graphing view's remove-expression button takes the same clear
   icon; the viewport arrows and math signs stay as text, being code points every
   fallback font carries.
-  
+
   In the graphing view the same treatment. The angle mode is declared by the view
   that owns the setting and rendered in the expression rail, the layer tabs sit on
   the keypad's plane, and the expression list became a pane that takes the column's
   slack — sized to its rows it left ~140px of bare card between the keypad and the
   bottom of a 720x660 panel.
-  
+
   The graphing board's `ResizeObserver` resized the board synchronously inside its
   own callback, which raised an unhandled "ResizeObserver loop completed with
   undelivered notifications" on every host page that opened a graphing calculator,
   its `previousSize` guard notwithstanding. It is deferred a frame.
-  
+
   Section-demos gains a dedicated `calculator-desmos` demo, which the default
   provider had never had — it appeared only incidentally in demos about other
   things. It names `calculator-desmos` explicitly and shows the API key arriving
@@ -288,7 +300,7 @@
   type, which on a graphing calculator removes the expression list and leaves graph
   paper with no way to enter a function, so the demo locks down through Desmos' own
   `restrictedFunctions` and chrome flags instead.
-  
+
   The panel-fit test compared the root's scroll height against its client height and
   stopped there, which is why it passed while the shipped graphing panel cut off its
   readout: the surplus never reached the root, because the flex items above painted
@@ -305,7 +317,7 @@
   adapter narrows `CalculatorProviderInit`. Cortex already had all three and is the
   model; the rule is stated on the two contract interfaces so a host reading one
   adapter knows where to look in the others.
-  
+
   GeoGebra's `GeoGebraCalculatorProviderConfig` typed its `initialize()` argument
   while the identically-suffixed Desmos type typed `createCalculator()` -- the same
   name for opposite lifecycles in sibling packages a host picks between. It is now
@@ -315,18 +327,18 @@
   credential, so the narrowing is what says `apiKey` and `proxyEndpoint` cannot be
   honoured there, and narrowing `createCalculator` removed an
   `as GeoGebraCalculatorSettings` cast.
-  
+
   Desmos's `DesmosCalculatorConfig` is renamed `DesmosCalculatorSettings`, since it
   is the settings shape and the other two adapters already said so. It takes
   `CalculatorProviderInit` whole -- Desmos is the one adapter that needs a
   credential -- so it declares no init alias, and the contract records that as the
   rule rather than an omission.
-  
+
   Cortex exported `CortexCalculatorProviderInit` but typed `initialize()` with the
   un-narrowed contract type, so `initialize({ apiKey })` compiled against a local
   engine that has nothing to authenticate. The signature now uses the narrowed
   type.
-  
+
   No consumer breaks: verified against all three consumer checkouts on 2026-08-27,
   none of which imports any calculator type, and no checkout offers GeoGebra.
 - bacba85: Add a property-based arithmetic corpus suite. The corpus is GSM8K's inline
@@ -334,7 +346,7 @@
   executed by a calculator, over `0-9 + - * / . ( )` alone, which is exactly basic
   mode's capability set. 300 entries are committed; `bun run test:corpus`
   regenerates and runs the full 10770.
-  
+
   It asserts properties, not values, because a fixture of individual expectations at
   that size fails in ways nobody can act on: every outcome is a declared error code
   or an answer and never an undeclared throw, every answer matches its authored
@@ -345,7 +357,7 @@
 - f24e425: Make the Cortex calculator read and behave like a calculator: a display with a
   running tape, a keypad this package owns, and a layout that responds to its tool
   panel rather than to the window.
-  
+
   The layout is now the calculator's own container, not the viewport. The package's
   only size rules were `@media (max-width: 48rem)` and `@media (max-width: 20rem)`,
   and the shipped tool panel is 380px wide inside a viewport that is typically
@@ -354,7 +366,7 @@
   which sets `overflow-x: hidden`, clipped the right 229px including most of the
   plot, while the view stacked 1032px of content into 372px. Both are container
   queries now, and an e2e test asserts every mode fits its panel in both axes.
-  
+
   Basic and scientific gain a keypad; scientific had shipped with no scientific keys
   reachable without typing LaTeX. It is this package's keypad — real buttons with
   localized names, one tab stop with arrow-key movement, keys gated on
@@ -365,7 +377,7 @@
   and cannot be opened or operated by keyboard or switch access at all; under the
   previous `"auto"` policy it also auto-showed on any touch-capable device, landing
   across the bottom of the assessment instead of inside the tool panel.
-  
+
   Host theming now reaches the tool. Every colour resolves as
   `var(--pie-x, var(--cortex-x))` instead of being declared on the calculator
   element, where it overrode whatever an ancestor set — which silently defeated all
@@ -375,16 +387,15 @@
   and take `--pie-white` and `--pie-background-dark` with
   `--pie-calculator-surface{,-raised}` as host hooks. Controls gain hover and active
   states, which the package had none of.
-  
+
   Fixes a dark-theme contrast failure in the plot: JSXGraph was initialised with bare
   `axis: true` / `grid: true`, so it used its light defaults in every theme and put
   black tick labels on a `#1f2937` surface at 1.43:1 with axes at about 2.2:1. Axes,
   tick labels and grid are themed from the resolved tokens and re-applied when
   `theme: "auto"` follows the OS. The plot div is `aria-hidden`, so axe cannot see
   inside it and the contrast is asserted directly.
-  
+
   Also fixed, each found while restructuring:
-  
   - Backspace string-sliced LaTeX, turning `\pi` into `\p` and `\sqrt{2}` into
     `\sqrt{2}` before handing it back to MathLive. It now deletes a token.
   - A failed calculation left the previous answer on screen next to the `role="alert"`
@@ -410,7 +421,7 @@
   - The e2e contrast helper discarded alpha, so it would have scored a transparent
     surface as passing. It now rejects one, and the axe scan runs both themes rather
     than light only.
-  
+
   The tool shell grows to fit a keypad — 420px of height was chosen when this
   calculator was a text field and three buttons — and graphing gets the width its
   rail and plot both want. `tool-calculator-shared` stops painting a hardcoded white
@@ -422,14 +433,14 @@
   (simultaneous instances, focus and resize requests, history cap, angle mode,
   graph rows, viewport, state round trip and atomic import refusal, telemetry
   privacy), and the MathLive keyboard lease's handover between instances.
-  
+
   Every key the keypad ships is now proved to produce an expression the policy
   accepts and the engine evaluates, and a key with no such proof fails the suite
   — which is how the parenthesis and inverse-trigonometry defects surfaced. Two
   end-to-end tests were added for the keyboard graph trace and for graphing-mode
   telemetry, and one presses `(` and `)` on the shipped keypad and reads the
   answer.
-  
+
   A feature matrix and a set of session journeys cover what a learner enters and
   what the calculator answers: operator precedence, signs, percent, boundary values
   around zero, display formatting at both exponential thresholds, powers and roots,
@@ -442,7 +453,7 @@
   fresh calculator.
 - bacba85: Put the commit key on every keypad layer, punctuate a displayed answer for the
   locale, and pin the non-integer factorial.
-  
+
   The commit key was on the numeric layer alone, so a learner who built an
   expression from the scientific or graphing keys had to switch layers back to
   reach a key they could see. Enter always committed, but a pointer or
@@ -452,7 +463,7 @@
   it and render as a lone `=`. A new `KeypadKey.column` pins it to the fifth key
   column so it holds the same corner on a short row as on a full one; it replaces
   `span`, which was declared and never read.
-  
+
   A displayed answer now takes the locale's decimal separator, closing a split
   where an `nl-NL` calculator's keypad wrote `1,5`, its mathfield accepted `1,5`,
   and its answer came back `1.5`. `CortexCalculatorLocalization.formatResult`
@@ -465,12 +476,12 @@
   from `mathlive-runtime.ts` to `localization.ts` as `localeDecimalSeparator`, so
   the mathfield, the keypad's separator key and the answer share one source rather
   than two implementations of the same `Intl` probe.
-  
+
   `2.5!` answering `3.32335097` is now pinned as intended: the factorial is the
   Gamma continuation off the integers, which is what Desmos answers and what the
   Compute Engine computes, unlike a handheld's domain error. Still a domain error
   at the negative integers, where Gamma has poles.
-  
+
   The keypad's sizing note cited a 380x372 panel, which no calculator type ships.
   Corrected, along with the reasoning: row count is a layout budget rather than a
   target-size one, so a row costs panel height. Four rows is the budget and the
@@ -481,7 +492,7 @@
   `calculator-panel-fit-and-density`.
 - af438ca: Answer with the exact value where one exists, and stop showing an answer that
   belongs to a previous expression.
-  
+
   Evaluation went straight to the numeric approximation, which converts degrees to
   radians first: `cos(90°)` answered `6.123233996e-17` and `sin(30°)` answered
   `0.5000000000000008` — the second only looked right at the default 10-digit
@@ -489,19 +500,19 @@
   Engine's exact evaluation is tried first and answers `0` and `1/2`; expressions
   with no exact form, including `sqrt(2)` and `sin(Pi)` in degree mode, still take
   the numeric path.
-  
+
   Exponential display no longer pads the mantissa with digits the result does not
   have: `12345678901234` reads `1.23456789e+13` rather than `1.234567890e+13`.
   Only an all-zero mantissa was trimmed before, so two formats were reachable from
   one formatter.
-  
+
   Editing the expression clears the displayed answer. The result line sits directly
   under the input, so a stale number stood beside fresh input as though it answered
   it. It also restores the result announcement for a repeated answer, which the
   view fires on a change of result and therefore skipped the second time.
 - af438ca: Fix four classes of expression the Cortex calculator refused, three of them
   reachable from its own keypad.
-  
+
   Parentheses were rejected in every mode: the Compute Engine parses `(4+5)` as
   `["Delimiter", …]`, which the capability allowlist did not permit, so `(2+3)×4`
   failed while the numeric layer shipped `(` and `)` keys. Implicit multiplication
@@ -513,30 +524,30 @@
   accepted only under its canonical spelling `ExponentialE`, so both the `e` key
   and the `e^x` key failed, and `e^x` resolved to the `power` capability instead
   of `exponential`.
-  
+
   Grouping and implicit multiplication grant no capability that `Multiply` did
   not; operands are still validated recursively, so a narrowed `allowedFunctions`
   still refuses the functions it excludes. Function application is permitted only
   for the three inverse-trigonometry heads, not for an arbitrary head.
-  
+
   `busy` no longer stays set after a keystroke supersedes a calculation in
   flight. The view announces `calculating` on the transition into busy, so a
   stuck flag silenced that announcement for every later calculation.
 - af438ca: Give the graphing calculator keyboard-operable pan, zoom and reset, and make
   reset work at all.
-  
+
   JSXGraph moves its viewport only from pointer bindings — drag, wheel, pinch — so
   a keyboard-only or switch-access learner could read the default window and
   nothing outside it; the keyboard trace moves within the sampled window and
   cannot leave it. Six controls now sit beside `Reset view`, each a real button
   with a text accessible name.
-  
+
   `Reset view` itself never worked. It called `setBoundingBox`, which recomputes
   the units and moves the origin but does not commit, and whose default third
   argument resets the zoom factors — so the next board update recomputed the
   previous window. Every viewport control now calls the board's own navigation
   methods, which are what its (hidden) navigation bar calls.
-  
+
   The keyboard trace advances a fixed fraction of the series rather than one
   sampled point. The sampler takes one point per pixel, up to 1,200, so traversing
   the plot previously cost as many presses as it was wide.
@@ -546,7 +557,7 @@
   base worked except the one a learner reaches for after 10. `Lb` now maps to the
   same `common-log` capability, and a host revoking `common-log` still loses every
   base at once.
-  
+
   Add typing-sequence coverage: an end-to-end test types into the real mathfield
   and asserts only the answer, since what an editor builds from raw keystrokes is
   MathLive's behaviour, while the LaTeX it hands to `validateExpression` is this
@@ -555,7 +566,7 @@
   Doenet's `math-expressions`.
 - bacba85: Split base-n logarithms into their own `log-base-n` capability, and add keypad
   keys for a base-n logarithm and a stacked fraction.
-  
+
   `log-base-n` exists because it could not otherwise be declined. The Compute
   Engine parses `\log_{3}(9)` as `["Log", 9, 3]` -- the same operator that carries
   base 10 -- so an arbitrary base was admitted by `common-log` from the beginning
@@ -565,7 +576,7 @@
   revoking `common-log` no longer takes base-n with it. It ships in the default
   scientific and graphing sets, matching the reference implementations; basic mode
   has no logarithms at all.
-  
+
   Both new keys go in a fourth row on the scientific layer, within the four-row
   budget that keeps keys at 44px. Each inserts a template with a single
   placeholder, because a second one would be unreachable: `ArrowRight` leaves a
@@ -574,13 +585,13 @@
   stop. The logarithm's base fills and its argument follows the subscript, and the
   fraction takes what precedes it as the numerator through `#@`, the idiom the
   `nth-root` key already uses.
-  
+
   No sign key. A handheld separates the sign from the subtraction operator because
   there they are different operations; in a mathfield `-` is contextual, so
   pressing Minus on an empty expression negates. That path is now pinned by a test
   rather than assumed.
 - af438ca: Restore the page's own mathfield configuration when a Cortex calculator closes.
-  
+
   `MathfieldElement.locale` and `.decimalSeparator` are static properties of the
   element class, so they are shared with every other mathfield on the page. The
   calculator set them and never put them back: a `nl-NL` calculator left every
@@ -588,7 +599,7 @@
   The lease that already existed for MathLive's virtual keyboard now covers them —
   first acquirer captures, each later one takes ownership, only the current owner's
   release restores.
-  
+
   The virtual-keyboard half of that lease is deleted. This package renders its own
   keypad because MathLive's is a viewport-fixed singleton containing no focusable
   elements, and every call site turned the layout swapping off, so the code that
@@ -599,7 +610,7 @@
   wrappers, package-owned isolated mode demos, typed English/Dutch localization
   with host message overrides and RTL support, canonical theme-token consumption,
   themeable graph series, and opt-in default-tool-loader composition.
-  
+
   Move registration of the generic `pie-tool-calculator` element into the shared,
   provider-neutral package while retaining the Desmos compatibility entry and
   Desmos as the default provider.

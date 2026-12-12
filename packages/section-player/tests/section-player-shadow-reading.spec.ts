@@ -1,4 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+	forceBrowserTtsRuntime,
+	installFakeSpeech,
+	spokenTexts,
+	spokenUtterances,
+} from "../../../test-support/browser-speech";
 
 /**
  * Read-aloud, highlighting and the annotation toolbar over content an element
@@ -18,62 +24,7 @@ const READING_ITEM = "shadow-reading-content";
 const LANGUAGE_ITEM = "shadow-reading-language";
 const MATH_ITEM = "shadow-reading-math";
 
-type SpokenUtterance = { text: string; lang: string };
 type HighlightRecord = { inShadowRoot: boolean; text: string };
-
-/**
- * Silent stand-in for browser speech synthesis that records each utterance's
- * text and language. Duplicated from the other TTS specs, which is this suite's
- * convention: each spec is self-contained.
- */
-async function recordSpeech(page: Page): Promise<void> {
-	await page.addInitScript(() => {
-		if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-		const spoken: Array<{ text: string; lang: string }> = [];
-		(window as unknown as { __pieSpoken: typeof spoken }).__pieSpoken = spoken;
-		const original = window.speechSynthesis;
-		let speaking = false;
-		let active: SpeechSynthesisUtterance | null = null;
-		const fake: SpeechSynthesis = {
-			...original,
-			getVoices: () => original.getVoices(),
-			speak: (utterance: SpeechSynthesisUtterance) => {
-				spoken.push({
-					text: String(utterance.text || ""),
-					lang: String(utterance.lang || ""),
-				});
-				active = utterance;
-				speaking = true;
-				utterance.onstart?.(new Event("start") as SpeechSynthesisEvent);
-				window.setTimeout(() => {
-					speaking = false;
-					active?.onend?.(new Event("end") as SpeechSynthesisEvent);
-					active = null;
-				}, 50);
-			},
-			cancel: () => {
-				active?.onend?.(new Event("end") as SpeechSynthesisEvent);
-				active = null;
-				speaking = false;
-			},
-			pause: () => {},
-			resume: () => {},
-			get speaking() {
-				return speaking;
-			},
-			get paused() {
-				return false;
-			},
-			get pending() {
-				return false;
-			},
-		};
-		Object.defineProperty(window, "speechSynthesis", {
-			configurable: true,
-			value: fake,
-		});
-	});
-}
 
 /** Records every range added to a CSS custom highlight, and the tree it lies in. */
 async function recordHighlights(page: Page): Promise<void> {
@@ -96,15 +47,7 @@ async function recordHighlights(page: Page): Promise<void> {
 	});
 }
 
-const spoken = (page: Page) =>
-	page.evaluate(
-		() =>
-			(window as unknown as { __pieSpoken?: SpokenUtterance[] }).__pieSpoken ||
-			[],
-	);
-
-const spokenText = async (page: Page) =>
-	(await spoken(page)).map((utterance) => utterance.text).join(" | ");
+const spokenText = async (page: Page) => (await spokenTexts(page)).join(" | ");
 
 const highlights = (page: Page) =>
 	page.evaluate(
@@ -112,21 +55,6 @@ const highlights = (page: Page) =>
 			(window as unknown as { __pieHighlights?: HighlightRecord[] })
 				.__pieHighlights || [],
 	);
-
-async function forceBrowserTtsRuntime(page: Page): Promise<void> {
-	await page.evaluate(async () => {
-		const coordinator = (
-			window as unknown as { __pieDemoToolkitCoordinator?: any }
-		).__pieDemoToolkitCoordinator;
-		if (!coordinator?.updateToolConfig) return;
-		coordinator.updateToolConfig("textToSpeech", {
-			enabled: true,
-			backend: "browser",
-			transportMode: "pie",
-		});
-		await coordinator?.ensureTTSReady?.();
-	});
-}
 
 function itemCard(page: Page, itemId: string): Locator {
 	return page
@@ -139,7 +67,7 @@ function strip(page: Page): Locator {
 }
 
 async function gotoDemo(page: Page): Promise<void> {
-	await recordSpeech(page);
+	await installFakeSpeech(page);
 	await recordHighlights(page);
 	await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 	await page.waitForSelector("pie-section-player-splitpane", {
@@ -371,7 +299,7 @@ test.describe("annotation toolbar over open shadow roots", () => {
 		await expect
 			.poll(
 				async () =>
-					(await spoken(page)).find((utterance) =>
+					(await spokenUtterances(page)).find((utterance) =>
 						utterance.text.includes("El agua hierve"),
 					)?.lang ?? null,
 				{
@@ -396,7 +324,7 @@ test.describe("annotation toolbar over open shadow roots", () => {
 		await expect
 			.poll(
 				async () =>
-					(await spoken(page)).find((utterance) =>
+					(await spokenUtterances(page)).find((utterance) =>
 						utterance.text.includes("Words inside"),
 					)?.lang ?? null,
 				{

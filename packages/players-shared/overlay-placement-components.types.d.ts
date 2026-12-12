@@ -19,6 +19,19 @@ export declare const OverlayRotateHandle: Component<
 	{}
 >;
 
+/** `src/components/overlay-placement/live-announcer.ts`; its test checks the two agree. */
+export declare const LIVE_ANNOUNCEMENT_MS: number;
+
+export interface LiveAnnouncer {
+	announce(message: string): void;
+	dispose(): void;
+}
+
+export declare function createLiveAnnouncer(
+	show: (text: string) => void,
+	clearAfterMs?: number,
+): LiveAnnouncer;
+
 export declare const OverlayPlacementControls: Component<
 	{
 		controller: OverlayTapTarget;

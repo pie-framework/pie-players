@@ -35,6 +35,7 @@ without dragging.
 	import { resolveInterfaceI18n } from '@pie-players/pie-players-shared/i18n/provider';
 	import { createOverlayPlacement } from '@pie-players/pie-players-shared';
 	import {
+		createLiveAnnouncer,
 		OverlayPlacementControls,
 		OverlayRotateHandle,
 	} from '@pie-players/pie-players-shared/components/overlay-placement';
@@ -56,6 +57,11 @@ without dragging.
 	// before the catalog loaded is replaced rather than pinned.
 	const interfaceI18n = $derived(resolveInterfaceI18n(runtimeContext));
 	let announceText = $state('');
+	// The live region's timing, shared with the other tools placed over content.
+	const liveRegion = createLiveAnnouncer((text) => {
+		announceText = text;
+	});
+	const announce = liveRegion.announce;
 	let unit = $state<'inches' | 'cm'>('inches');
 	let controlsEl = $state<HTMLDivElement | undefined>();
 
@@ -77,19 +83,6 @@ without dragging.
 	});
 
 	let currentRuler = $derived(unit === 'inches' ? rulerInches : rulerCm);
-
-	// One timer for the live region, so an earlier announcement's clear cannot
-	// blank a later one.
-	let announceTimer: ReturnType<typeof setTimeout> | null = null;
-
-	function announce(message: string) {
-		if (announceTimer !== null) clearTimeout(announceTimer);
-		announceText = message;
-		announceTimer = setTimeout(() => {
-			announceText = '';
-			announceTimer = null;
-		}, 1000);
-	}
 
 	function setUnit(next: 'inches' | 'cm') {
 		unit = next;
@@ -142,7 +135,7 @@ without dragging.
 	onMount(() => {
 		const disconnect = placement.connect();
 		return () => {
-			if (announceTimer !== null) clearTimeout(announceTimer);
+			liveRegion.dispose();
 			disconnect();
 			registration.release();
 		};

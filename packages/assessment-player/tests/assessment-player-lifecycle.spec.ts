@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-import { checkMedia, mediaDisabledAxeRules } from "../../../test-support/a11y-media";
+import { checkMedia } from "../../../test-support/a11y-media";
+import { axeBuilder } from "../../../test-support/axe";
 import type { ToolkitCoordinator } from "@pie-players/pie-assessment-toolkit";
 import type {
 	AssessmentControllerHandle,
@@ -246,7 +246,7 @@ for (const failure of ["plan", "load"] as const) {
 			controller: null, waited: null, phase: "error", ready: [], hooks: [], errors: 1,
 			errorHooks: [failure === "plan" ? "delivery-plan-create" : "session-load"],
 		});
-		const axe = await new AxeBuilder({ page }).include("[data-pie-assessment-fixture]").disableRules(mediaDisabledAxeRules()).analyze();
+		const axe = await axeBuilder(page).include("[data-pie-assessment-fixture]").analyze();
 		await checkMedia(page, "[data-pie-assessment-fixture]");
 		expect(axe.violations).toEqual([]);
 		await host.screenshot({ path: test.info().outputPath(`${failure}-error.png`) });
@@ -409,4 +409,54 @@ test("a session property resumes without a load, and an echo of it is a no-op", 
 			ready: state.readyEvents.length,
 		};
 	})).toEqual({ same: true, ready: 2 });
+});
+
+test("a session that refers to itself resumes, and an echo of it is a no-op", async ({ page }) => {
+	const pageErrors: string[] = [];
+	page.on("pageerror", (error) => pageErrors.push(error.message));
+	const host = await mountHost(page);
+	const position = host.locator(".pie-assessment-player-current-position");
+	await expect(position).toHaveText("Section 1 of 2");
+	await host.getByRole("button", { name: "Next", exact: true }).click();
+	await expect(position).toHaveText("Section 2 of 2");
+	await page.evaluate(() => {
+		// A host's own back-reference: the copy and the comparison both meet the cycle.
+		const session = window.assessmentLifecycle.host.session as AssessmentSession & { host?: unknown };
+		session.host = session;
+		(window as any).resumed = session;
+	});
+	await host.getByRole("button", { name: "Back", exact: true }).click();
+	await expect(position).toHaveText("Section 1 of 2");
+
+	await page.evaluate(() => {
+		const state = window.assessmentLifecycle;
+		state.firstController = state.host.getAssessmentController();
+		state.host.session = (window as any).resumed;
+	});
+	await expect(position).toHaveText("Section 2 of 2");
+	expect(await page.evaluate(() => {
+		const state = window.assessmentLifecycle;
+		const session = state.host.session as AssessmentSession & { host?: unknown };
+		return {
+			rebuilt: state.host.getAssessmentController() !== state.firstController,
+			cycleKept: session.host === session,
+			ready: state.readyEvents.length,
+		};
+	})).toEqual({ rebuilt: true, cycleKept: true, ready: 2 });
+
+	await page.evaluate(() => {
+		const state = window.assessmentLifecycle;
+		state.firstController = state.host.getAssessmentController();
+		const echo = state.host.session;
+		state.host.session = echo;
+	});
+	await page.waitForTimeout(300);
+	expect(await page.evaluate(() => {
+		const state = window.assessmentLifecycle;
+		return {
+			same: state.host.getAssessmentController() === state.firstController,
+			ready: state.readyEvents.length,
+		};
+	})).toEqual({ same: true, ready: 2 });
+	expect(pageErrors).toEqual([]);
 });

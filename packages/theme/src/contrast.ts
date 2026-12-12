@@ -43,13 +43,17 @@ export const UNMEASURED_NON_TEXT_HUE_WEIGHT = 35;
 
 const HUE_WEIGHT_STEP = 5;
 
+/** The channels the WCAG maths reads. Alpha is not one of them. */
+type Rgb = Pick<Srgb, "r" | "g" | "b">;
+
 function channelLuminance(channel: number): number {
 	const c = channel / 255;
+	// WCAG 2.x gives 0.03928. sRGB's 0.04045 decides every 8-bit channel the same way.
 	return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
 /** WCAG relative luminance. Alpha is ignored; composite before calling. */
-export function relativeLuminance(color: Srgb): number {
+export function relativeLuminance(color: Rgb): number {
 	return (
 		0.2126 * channelLuminance(color.r) +
 		0.7152 * channelLuminance(color.g) +
@@ -57,7 +61,8 @@ export function relativeLuminance(color: Srgb): number {
 	);
 }
 
-export function contrastRatio(foreground: Srgb, background: Srgb): number {
+/** WCAG contrast ratio, from 1 to 21, whichever colour is the foreground. Alpha is ignored. */
+export function contrastRatio(foreground: Rgb, background: Rgb): number {
 	const a = relativeLuminance(foreground);
 	const b = relativeLuminance(background);
 	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);

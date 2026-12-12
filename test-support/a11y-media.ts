@@ -4,7 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 /**
  * The checks an axe test adds in the `a11y-*` Playwright projects, which
  * `scripts/lib/playwright-media-projects.mjs` defines. In every other project both
- * are no-ops, so a test calls them unconditionally.
+ * are no-ops, so they run unconditionally: a test calls `checkMedia`, and
+ * `axeBuilder` in `axe.ts` applies `mediaDisabledAxeRules` to every scan.
  */
 
 function emulatedMedia() {

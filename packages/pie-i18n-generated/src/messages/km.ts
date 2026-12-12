@@ -83,6 +83,7 @@ const km = {
 		itemsRegionA11y: "សំណួរ",
 		sectionToolsA11y: "ឧបករណ៍ផ្នែក",
 		scrollDownA11y: "រំកិលចុះក្រោម",
+		scrollableContentA11y: "ខ្លឹមសារដែលរំកិលបាន",
 		resizePanels: "កែទំហំបន្ទះ",
 		resizePassagesAndItemsA11y: "កែទំហំបន្ទះអត្ថបទ និង សំណួរ",
 		resizeMediaRegion: "កែទំហំតំបន់មេឌៀ",
@@ -387,8 +388,12 @@ const km = {
 			description: "គូសបន្ទាត់ឆ្លងកាត់ជម្រើសចម្លើយ",
 			buttonA11y: "គូសបន្ទាត់ឆ្លងកាត់, ដកជម្រើសចម្លើយចេញ",
 			tooltip: "គូសបន្ទាត់ឆ្លងកាត់",
+			maskingButtonA11y: "បិទបាំងចម្លើយ, បិទបាំងជម្រើសចម្លើយ",
+			maskingTooltip: "បិទបាំងចម្លើយ",
 			toggleA11y: "ដក {choice} ចេញ",
 			eliminatedA11y: "(បានដកចេញ)",
+			maskToggleA11y: "បិទបាំង {choice}",
+			maskedA11y: "(បានបិទបាំង)",
 			unlabeledChoice: "ជម្រើសគ្មានឈ្មោះ",
 		},
 		highlighter: {
@@ -417,6 +422,9 @@ const km = {
 			highlightGreenA11y: "ការបន្លិចពណ៌បៃតង",
 			selectionAvailableA11y:
 				"របារឧបករណ៍សម្គាល់អត្ថបទអាចប្រើបានសម្រាប់ “{text}”។ ចុច Shift+F10 ដើម្បីប្រើឧបករណ៍សម្គាល់អត្ថបទ។",
+			keyboardSelectionOnA11y:
+				"បានបើកការសម្គាល់ដោយប្រើក្តារចុច។ ប្រើគ្រាប់ចុចទ្រនិចព្រួញដើម្បីផ្លាស់ទីក្នុងអត្ថបទ, សង្កត់ Shift ឱ្យជាប់ដើម្បីជ្រើសរើស, និងចុច Tab ដើម្បីប្រើឧបករណ៍សម្គាល់អត្ថបទ។ ចុច Escape ដើម្បីបញ្ឈប់។",
+			keyboardSelectionOffA11y: "បានបិទការសម្គាល់ដោយប្រើក្តារចុច",
 			highlightedYellowA11y: "បានបន្លិច “{text}” ជាពណ៌លឿង",
 			highlightedPinkA11y: "បានបន្លិច “{text}” ជាពណ៌ស្វាយចន្ទី",
 			highlightedBlueA11y: "បានបន្លិច “{text}” ជាពណ៌ខៀវ",
@@ -471,6 +479,9 @@ const km = {
 				playA11y: "អាន",
 				pauseA11y: "ផ្អាកការអាន",
 				resumeA11y: "បន្តការអាន",
+			},
+			spoken: {
+				answerBlank: "កន្លែងទំនេរ",
 			},
 		},
 		signLanguage: {
@@ -608,6 +619,9 @@ const km = {
 			inlineSpeedButtons: "គ្រាប់ចុចល្បឿននៅក្នុងជួរ",
 			resetToDefaults: "កំណត់ដូចដើមវិញ",
 			mathHighlighting: "ការបន្លិចរូបមន្ត",
+			answerBlanks: "កន្លែងទំនេរសម្រាប់ចម្លើយ",
+			answerBlanksSay: "និយាយ “កន្លែងទំនេរ”",
+			answerBlanksPause: "ផ្អាកតែប៉ុណ្ណោះ",
 			checkingAvailability: "កំពុងពិនិត្យភាពអាចប្រើបាន…",
 			recheck: "ពិនិត្យម្តងទៀត",
 			voice: "សំឡេង",

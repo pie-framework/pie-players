@@ -21,6 +21,8 @@ Tag: `pie-tool-line-reader`
 
 - Clear window pane inside an obscuring frame, at a host-configured opacity
 - Drag anywhere on the frame to reposition
+- Clicks, taps and text selection inside the window pane reach the content beneath it,
+  so a student can choose an answer or select text to highlight without moving the tool
 - Three controls on the frame:
   - **Close** (top right) hides the tool through `ToolCoordinator.hideTool`, which also
     deactivates its toolbar button
@@ -75,6 +77,20 @@ fill rather than a hook worth setting alone: the control glyphs sit on the frame
 default to white to pair with a dark scrim, so a light fill needs a new glyph color
 with it, keeping 3:1 against the fill (WCAG 2.2 SC 1.4.11). The controls stay fully
 opaque whatever the frame opacity is, so the fill alone decides that ratio.
+
+### Learnosity look
+
+The window's geometry, shadow and control placement follow Learnosity's line
+reader, and only the fill differs. These two values reproduce Learnosity's, and
+mask slightly more strongly than the defaults; the `learnosity-tools` section demo
+applies them:
+
+```css
+:root {
+  --pie-tool-line-reader-frame-color: #1a1a1a;
+  --pie-tool-line-reader-frame-opacity: 0.88;
+}
+```
 
 ## Color schemes
 

@@ -24,6 +24,10 @@ const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 /** Output module in `dist`, and the source bundled into it. */
 const VENDORED_MODULES = [
 	{ output: "loaders/module-shim.js", source: "es-module-shims" },
+	{
+		output: "security/private-hosts.js",
+		source: "./src/security/private-hosts.ts",
+	},
 ];
 
 const DYNAMIC_IMPORT = /(?<![\w$.])import\((?!\/\* webpackIgnore)/g;

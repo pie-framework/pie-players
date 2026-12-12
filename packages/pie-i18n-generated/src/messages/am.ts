@@ -85,6 +85,7 @@ const am = {
 		itemsRegionA11y: "ጥያቄዎች",
 		sectionToolsA11y: "የክፍል መሣሪያዎች",
 		scrollDownA11y: "ወደ ታች ሸራተፍ",
+		scrollableContentA11y: "ሊሸበለል የሚችል ይዘት",
 		resizePanels: "የሰሌዳዎችን መጠን ቀይር",
 		resizePassagesAndItemsA11y: "የጽሑፎችና ጥያቄዎች ሰሌዳዎች መጠን ቀይር",
 		resizeMediaRegion: "የሚዲያ አካባቢ መጠን ቀይር",
@@ -390,8 +391,12 @@ const am = {
 			description: "የመልስ ምርጫዎችን በመስመር መሻገር",
 			buttonA11y: "በመስመር መሻገር፣ የመልስ ምርጫዎችን ማስወጋት",
 			tooltip: "በመስመር መሻገር",
+			maskingButtonA11y: "መልስ መሸፈን፣ የመልስ ምርጫዎችን መሸፈን",
+			maskingTooltip: "መልስ መሸፈን",
 			toggleA11y: "{choice}ን አስወጋ",
 			eliminatedA11y: "(የተወጋ)",
+			maskToggleA11y: "{choice}ን ሸፍን",
+			maskedA11y: "(የተሸፈነ)",
 			unlabeledChoice: "ያልተሰየመ ምርጫ",
 		},
 		highlighter: {
@@ -425,6 +430,9 @@ const am = {
 			// carries sentence punctuation.
 			selectionAvailableA11y:
 				"ለ“{text}” የማስታወሻ አሞሌ ይገኛል። ለማስታወሻ መሣሪያዎች Shift+F10 ይጫኑ።",
+			keyboardSelectionOnA11y:
+				"የቁልፍ ሰሌዳ ማስታወሻ በርቷል። በጽሑፉ ውስጥ ለመንቀሳቀስ ምስማር ቁልፎችን ይጠቀሙ፣ ለመምረጥ Shift ተጭነው ይያዙ እና ለማስታወሻ መሣሪያዎች Tab ይጫኑ። ለማቆም Escape ይጫኑ።",
+			keyboardSelectionOffA11y: "የቁልፍ ሰሌዳ ማስታወሻ ጠፍቷል",
 			highlightedYellowA11y: "“{text}” በቢጫ ተስደመቀ",
 			highlightedPinkA11y: "“{text}” በሮዝ ተስደመቀ",
 			highlightedBlueA11y: "“{text}” በሰማያዊ ተስደመቀ",
@@ -479,6 +487,9 @@ const am = {
 				playA11y: "ማንበብን ጀምር",
 				pauseA11y: "ለጊዜው አቁም",
 				resumeA11y: "ማንበብን ቀጥል",
+			},
+			spoken: {
+				answerBlank: "ባዶ ቦታ",
 			},
 		},
 		signLanguage: {
@@ -617,6 +628,9 @@ const am = {
 			inlineSpeedButtons: "በቀጥታ የተቀመጡ የፍጥነት አዝራሮች",
 			resetToDefaults: "ወደ ነባሮች መልስ",
 			mathHighlighting: "የሒሳብ ማስደመቅ",
+			answerBlanks: "የመልስ ባዶ ቦታዎች",
+			answerBlanksSay: "“ባዶ ቦታ” በል",
+			answerBlanksPause: "ቆም ማለት ብቻ",
 			checkingAvailability: "መገኘትን በመመርመር ላይ…",
 			recheck: "እንደገና ምርመራ",
 			voice: "ድምፅ",

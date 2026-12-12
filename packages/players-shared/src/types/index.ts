@@ -142,6 +142,11 @@ export interface ItemEntity extends VersionEntity, ConfigContainerEntity {
 	curriculumStandards?: CurriculumStandard[];
 	/** DOK and Bloom's classifications, on the same terms. No player reads it. */
 	skillLevels?: SkillLevel[];
+	/**
+	 * Search metadata, as PIE stores it with the item. No player reads it; a host's
+	 * tool context resolver can, as `calculatorResolverFromMetadata` does.
+	 */
+	searchMetaData?: Record<string, unknown>;
 	retired?: boolean;
 	published?: boolean;
 	configuration?: any;
@@ -708,7 +713,15 @@ export interface AssessmentSettings {
  */
 export interface ToolParameterMap {
 	calculator: { type?: "basic" | "scientific" | "graphing" };
-	answerEliminator: { strategy?: "strikethrough" | "cross" | "mask" };
+	/**
+	 * `strategy` paints an eliminated choice; `interaction: "masking"` makes the
+	 * tool a masking mode, where the whole choice is the toggle and no choice
+	 * can be selected while it is on.
+	 */
+	answerEliminator: {
+		strategy?: "strikethrough" | "cross" | "mask" | "hatch";
+		interaction?: "toggle" | "masking";
+	};
 	signLanguage: { signLang?: string };
 	/**
 	 * `language` is the BCP 47 content language the learner reads items in. A

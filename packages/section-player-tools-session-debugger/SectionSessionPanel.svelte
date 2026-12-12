@@ -26,6 +26,7 @@ Developer panel for the section player demos that shows the session state of one
 		connectToolRuntimeContext,
 	} from "@pie-players/pie-assessment-toolkit/tools/registration";
 	import { resolveInterfaceI18n } from "@pie-players/pie-players-shared/i18n/provider";
+	import { cloneSnapshot } from "@pie-players/pie-players-shared/object";
 	import { SharedFloatingPanel } from "@pie-players/pie-section-player-tools-shared";
 	import {
 		createSectionControllerSubscriptionManager,
@@ -72,19 +73,6 @@ Developer panel for the section player demos that shows the session state of one
 	});
 	let controllerAvailable = $state(false);
 
-	function cloneSessionSnapshot<T>(value: T): T {
-		try {
-			return structuredClone(value);
-		} catch {
-			try {
-				return JSON.parse(JSON.stringify(value)) as T;
-			} catch {
-				// Keep debugger resilient if a session payload contains non-serializable values.
-				return value;
-			}
-		}
-	}
-
 	function getController(): SectionControllerLike | undefined {
 		return (
 			getSectionControllerFromCoordinator(
@@ -112,7 +100,7 @@ Developer panel for the section player demos that shows the session state of one
 				typeof sectionSlice?.currentItemId === 'string' && sectionSlice.currentItemId
 					? sectionSlice.currentItemId
 					: null,
-			visitedItemIdentifiers: cloneSessionSnapshot(sectionSlice?.visitedItemIdentifiers || []),
+			visitedItemIdentifiers: cloneSnapshot(sectionSlice?.visitedItemIdentifiers || []),
 			loadingComplete: sectionSlice?.loadingComplete === true,
 			totalRegistered: typeof sectionSlice?.totalRegistered === 'number' ? sectionSlice.totalRegistered : 0,
 			totalLoaded: typeof sectionSlice?.totalLoaded === 'number' ? sectionSlice.totalLoaded : 0,
@@ -121,7 +109,7 @@ Developer panel for the section player demos that shows the session state of one
 			totalItems: typeof sectionSlice?.totalItems === 'number' ? sectionSlice.totalItems : 0,
 			updatedAt: meta?.updatedAt || Date.now(),
 			lastChangedItemId: meta?.itemId || null,
-			itemSessions: cloneSessionSnapshot(
+			itemSessions: cloneSnapshot(
 				sectionSlice?.itemSessions || persistedSlice?.itemSessions || {}
 			)
 		};
@@ -320,7 +308,7 @@ Developer panel for the section player demos that shows the session state of one
 		   the PNP panel for why not `--pie-white` or `--pie-background`. */
 		background: var(--pie-background-dark, #ecedf1);
 		border-radius: 0.5rem;
-		box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+		box-shadow: 0 25px 50px -12px color-mix(in srgb, var(--pie-shadow, #000) 25%, transparent);
 		border: 2px solid var(--pie-border, #8f8f8f);
 		color: var(--pie-text, #111827);
 	}

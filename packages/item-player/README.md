@@ -88,11 +88,12 @@ specificity. Installation is idempotent: several player packages, or several
 copies of one, yield a single copy.
 
 Content rules apply inside a `[data-pie-content]` element only. The player sets
-the attribute on the root it renders into, so the stylesheet's bare `h1`–`h6`,
-`table`, `th`, `.table` and `.center` selectors do not restyle the page around
-it. Each selector is wrapped in `:where()`, which keeps its specificity. A host
-that renders authored markup itself, outside a player, puts `data-pie-content` on
-that container to give it the same styles.
+the attribute on the root it renders into, and the stylesheet writes each
+generic selector, such as `h1`–`h6`, `table`, `th`, `.table` and `.center`, as
+`:where([data-pie-content]) <selector>`, so none of them restyles the page
+around the player. `:where()` adds no specificity. A host that renders authored
+markup itself, outside a player, puts `data-pie-content` on that container to
+give it the same styles.
 
 Rules whose selector requires a `kds-*` or `Kds*` class, MathJax output
 (`mjx-*`, `TEX-*`) or the legacy `.frac` fraction stay document-wide. Elements
@@ -102,13 +103,39 @@ MathJax glyph fixes there. The other legacy content classes (`.variable`,
 `.whole`, `.noprint` and the rest) are common words, so they apply inside
 `[data-pie-content]` only.
 
+### Shadow roots
+
+A document stylesheet does not reach into a shadow tree. When
+`<pie-item-player>` sits inside a ShadowRoot, as it does in a custom element
+that renders its UI there, the player also adopts the content stylesheet into
+the nearest root that holds it, once per root and first among its
+`adoptedStyleSheets`. Every copy of the player on a page shares one constructed
+sheet. Adopted sheets follow a root's `<style>` and `<link>` elements in the
+cascade, so inside that root a content rule beats a host rule of equal
+specificity, the reverse of the document order. A host that mounts the player in
+a shadow root needs no copy of its own.
+
+The player leaves a root alone when the document sets
+`data-pie-content-styles="host"`, or when a `<style>`, `<link>` or adopted sheet
+in the root already declares the `--pie-content-styles` sentinel, inside
+`@scope` or `@layer` included. It checks as it mounts: a host copy added to the
+root later does not remove the player's, and both then apply.
+
+The player has no shadow root of its own and renders elements in light DOM
+under its own element, so element markup lives in the host's root. Styles the
+elements inject at runtime are not covered: Emotion in MUI-based elements,
+MathJax, legacy bundle CSS and the CSS of pie-elements-ng browser builds
+(`<style data-pie-css>`) are written to `document.head`, and no player option
+sends them to a shadow root. Inside a shadow root they do not apply unless the
+host copies them in.
+
 ### Upgrading from a manual import
 
 An app that already imports `@pie-players/pie-theme/components.css`, scoped or
 not, keeps working unchanged. The player detects a host copy by its
 `--pie-content-styles` sentinel: when one is present it installs nothing, and
-when one arrives after the player installed its own, the player removes its
-copy. The host's copy is then the only one in effect, in the position the host
+when one arrives in the document after the player installed its own, the player
+removes its copy. The host's copy is then the only one in effect, in the position the host
 chose.
 
 ### Taking ownership of the stylesheet
@@ -148,7 +175,10 @@ rendering, since every `var(--pie-*)` in `components.css` has a fallback.
   - Description: a floating, draggable panel showing the live session, the
     environment and the controller-filtered models. Set its `hosted` to the
     player's: the panel runs no controller over a hosted player's models. The
-    entry installs the content stylesheet itself.
+    entry installs the content stylesheet itself. It takes the player's
+    `locale` and `i18n` and follows the player's rules for them, so a catalog
+    that fails to load dispatches a recoverable `framework-error`
+    (`i18n-locale-load`) on the panel.
 
 `definePieItemPlayer(tagName?)` from the root entry registers the player under
 another tag. An already-registered tag is left alone, so a second copy of the
@@ -432,7 +462,11 @@ A backend method rejects its promise on failure and dispatches no
   its model; `update` is that model, with its `id`. The player applies it to
   its own copy of the config and leaves the host's object as it was: a host
   that keeps the config merges `update` into the model with the same `id`,
-  replacing the model when `reset` is true.
+  replacing the model when `reset` is true. What a configure element announces
+  while it receives its model and configuration is not forwarded. An
+  announcement after that, such as a model the element normalizes once its
+  editor renders, is forwarded whether or not the author changed anything, and
+  can arrive before `load-complete`.
 - `model-loaded`: `{ models, configuration }`, author mode. Emitted once per
   renderer initialization, after the configure elements receive their models
   and configuration.

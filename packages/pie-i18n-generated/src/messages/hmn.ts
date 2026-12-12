@@ -85,6 +85,7 @@ const hmn = {
 		itemsRegionA11y: "Cov kev nug",
 		sectionToolsA11y: "Cov khoom siv ntawm feem",
 		scrollDownA11y: "Scroll mus qab",
+		scrollableContentA11y: "Cov ntsiab lus uas scroll tau",
 		resizePanels: "Hloov qhov loj ntawm cov panel",
 		resizePassagesAndItemsA11y: "Hloov qhov loj ntawm cov panel tsab xovntawv thiab kev nug",
 		resizeMediaRegion: "Hloov qhov loj ntawm qhov chaw media",
@@ -389,8 +390,12 @@ const hmn = {
 			description: "Ua kab hla cov xaiv lus teb",
 			buttonA11y: "Ua kab hla, tshem cov xaiv lus teb",
 			tooltip: "Ua Kab Hla",
+			maskingButtonA11y: "Npog lus teb, npog cov xaiv lus teb",
+			maskingTooltip: "Npog Lus Teb",
 			toggleA11y: "Tshem {choice}",
 			eliminatedA11y: "(tshem lawm)",
+			maskToggleA11y: "Npog {choice}",
+			maskedA11y: "(npog lawm)",
 			unlabeledChoice: "Xaiv uas tsis muaj npe",
 		},
 		highlighter: {
@@ -419,6 +424,9 @@ const hmn = {
 			highlightGreenA11y: "Kev ua xim ntsuab",
 			selectionAvailableA11y:
 				"Cov khoom siv sau cim ntawv siv tau rau “{text}”. Nias Shift+F10 rau cov khoom siv sau cim.",
+			keyboardSelectionOnA11y:
+				"Kev sau cim nrog keyboard qhib lawm. Siv arrow keys tsav mus hauv cov ntawv, tuav Shift cia los xaiv, thiab nias Tab rau cov khoom siv sau cim. Nias Escape kom nres.",
+			keyboardSelectionOffA11y: "Kev sau cim nrog keyboard kaw lawm",
 			highlightedYellowA11y: "“{text}” ua xim daj lawm",
 			highlightedPinkA11y: "“{text}” ua xim liab lawm",
 			highlightedBlueA11y: "“{text}” ua xim xiav lawm",
@@ -473,6 +481,9 @@ const hmn = {
 				playA11y: "Tso kev nyeem",
 				pauseA11y: "Nres kev nyeem",
 				resumeA11y: "Rov nyeem",
+			},
+			spoken: {
+				answerBlank: "qhov khoob",
 			},
 		},
 		signLanguage: {
@@ -610,6 +621,9 @@ const hmn = {
 			inlineSpeedButtons: "Cov pob kev ceev nyob hauv kab",
 			resetToDefaults: "Rov teeb dua li qub",
 			mathHighlighting: "Kev ua xim xam zauv",
+			answerBlanks: "Qhov khoob teb",
+			answerBlanksSay: "Hais “qhov khoob”",
+			answerBlanksPause: "Nres xwb",
 			checkingAvailability: "Tab tom kuaj muaj…",
 			recheck: "Kuaj dua",
 			voice: "Suab Hais",

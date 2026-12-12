@@ -2,7 +2,7 @@
 /** Reject build-machine paths in every publishable package's built artifacts. */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { getPublishablePackages } from "./lib/pack-inspection.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const EXTENSIONS = new Set([".js", ".mjs", ".cjs", ".map", ".css", ".json"]);
 // Handle both JSON-escaped Windows paths and escaped POSIX separators.
@@ -22,9 +22,9 @@ export function inspectBuildPaths(root = process.cwd()) {
 	const violations = [];
 	const missingOutputs = [];
 	let files = 0;
-	const packages = getPublishablePackages({ root });
+	const packages = listPublishablePackages(root).sort(byName);
 	if (!packages.length) missingOutputs.push("no publishable packages found");
-	for (const { dir, pkg } of packages) {
+	for (const { dir, name } of packages) {
 		const before = files;
 		const collect = (directory) => {
 			for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -40,7 +40,7 @@ export function inspectBuildPaths(root = process.cwd()) {
 		};
 		const dist = path.join(dir, "dist");
 		if (existsSync(dist)) collect(dist);
-		if (files === before) missingOutputs.push(`${pkg.name}: no built artifacts; run bun run build first`);
+		if (files === before) missingOutputs.push(`${name}: no built artifacts; run bun run build first`);
 	}
 	return { files, violations, missingOutputs };
 }

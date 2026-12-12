@@ -5,6 +5,7 @@ import type {
 } from "@pie-element/shared-types";
 import { withoutAnswers } from "../summarize/answers.js";
 import { hasContent } from "../summarize/markup.js";
+import { isPlainRecord } from "@pie-players/pie-players-shared/object";
 
 export { hasContent, promptOf } from "../summarize/markup.js";
 
@@ -42,9 +43,8 @@ function compactPart(part: Model): Model {
 	);
 }
 
-export function isRecord(value: unknown): value is Model {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+/** A non-null object that is not an array. */
+export const isRecord: (value: unknown) => value is Model = isPlainRecord;
 
 export function records(value: unknown): Model[] {
 	return Array.isArray(value) ? value.filter(isRecord) : [];

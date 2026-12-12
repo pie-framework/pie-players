@@ -30,6 +30,10 @@ const stubGlobal = (name: string, value: unknown) => {
 
 // The page background the theme resolves to, as computed style reports it.
 let pageBackground = "#ffffff";
+// A theme moves the ink with the page: dark text on a dark page fails 4.5:1
+// before any highlight, which leaves the coordinator nothing to adapt to.
+const inkFor = (background: string) =>
+	background === "#ffffff" ? "#111827" : "#f9fafb";
 const coordinators: HighlightCoordinator[] = [];
 const coordinator = () => {
 	const created = new HighlightCoordinator();
@@ -58,7 +62,11 @@ beforeEach(() => {
 	stubGlobal("getComputedStyle", () => ({
 		backgroundColor: "",
 		getPropertyValue: (name: string) =>
-			name === "--pie-background" ? pageBackground : "",
+			name === "--pie-background"
+				? pageBackground
+				: name === "--pie-text"
+					? inkFor(pageBackground)
+					: "",
 	}));
 	pageBackground = "#ffffff";
 });

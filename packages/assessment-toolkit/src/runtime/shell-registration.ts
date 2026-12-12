@@ -3,7 +3,7 @@ import {
 	type CatalogSourceEntity,
 	catalogSourceSignature,
 } from "../services/catalog-owner.js";
-import { structurallyEqual } from "../utils/structural-equality.js";
+import { structurallyEqual } from "@pie-players/pie-players-shared/object";
 import {
 	PIE_REGISTER_EVENT,
 	PIE_UNREGISTER_EVENT,

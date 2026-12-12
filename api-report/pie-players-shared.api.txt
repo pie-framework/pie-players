@@ -161,6 +161,7 @@
   addRubricIfNeeded
   aggregateElements
   alignPreloadedElementVersions
+  applyDebugAttribute
   applyElementOverrides
   applyElementVersionOverridesPreserveTags
   assertElementPackagesAllowed
@@ -195,6 +196,8 @@
   encodeElementPackageSpecs
   ensureHostSessionEntries
   ensureRegistered
+  escapeMarkupAttribute
+  escapeMarkupText
   extractPackageInfo
   findOrAddSession
   findPieController
@@ -493,9 +496,12 @@
   NdsIconButton
 
 ./object
+  type StructuralEqualityOptions
   cloneDeep
+  cloneSnapshot
   isPlainRecord
   mergeObjectsIgnoringNullUndefined
+  structurallyEqual
 
 ./pie
   ASSESSMENT_INSTRUMENTATION_EVENT_MAP
@@ -555,6 +561,7 @@
   addMarkupForPackage
   addOrUpdateOverrideInUrl
   addRubricIfNeeded
+  applyDebugAttribute
   applyElementOverrides
   applyElementVersionOverridesPreserveTags
   assertPieConfigContract
@@ -644,6 +651,8 @@
   type TrustedTypesDefaultPolicyOptions
   buildAuthoringAllowList
   createDefaultItemMarkupSanitizer
+  escapeMarkupAttribute
+  escapeMarkupText
   installTrustedTypesDefaultPolicy
   isOverwideImageWrapMutation
   isOverwideTableWrapMutation

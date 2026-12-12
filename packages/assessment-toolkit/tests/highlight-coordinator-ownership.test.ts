@@ -135,7 +135,7 @@ describe("HighlightCoordinator theme refresh", () => {
 		const coordinator = new HighlightCoordinator();
 		const word = textIn("green");
 		(word.parentElement as HTMLElement).style.setProperty(
-			"--pie-missing",
+			"--pie-tts-highlight-accent",
 			"rgb(0, 128, 0)",
 		);
 
@@ -172,7 +172,7 @@ describe("HighlightCoordinator theme refresh", () => {
 			const idle = new HighlightCoordinator();
 			const word = textIn("green");
 			(word.parentElement as HTMLElement).style.setProperty(
-				"--pie-missing",
+				"--pie-tts-highlight-accent",
 				"rgb(0, 128, 0)",
 			);
 			reading.highlightTTSWord([rangeOver(word)]);

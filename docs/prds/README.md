@@ -110,6 +110,10 @@ unbuilt framework-completing capabilities.
   [autoplay policy PRD](./audio-autoplay-policy.md); the decision channel has
   shipped even while that PRD awaits acceptance. Integrator guide:
   [accessibility catalogs integration guide](../accessibility/accessibility-catalogs-integration-guide.md).
+- [`audio-transcript-completion.md`](./audio-transcript-completion.md) - `Draft`.
+  A `transcript` grant releases `completeAudioEnabled` through a second item
+  feature, `completeAudio`, so an accommodated learner completes an item without
+  playing its audio; records what already works for adaptive early-literacy delivery.
 - [`audio-autoplay-policy.md`](./audio-autoplay-policy.md) - `Draft`.
   `autoplayAudio` decided per item scope from existing policy inputs, carried
   to the item player by a context from `<pie-item-scope>`, and held only on

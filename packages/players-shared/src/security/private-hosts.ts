@@ -12,6 +12,9 @@
  * Teredo), all count. `ipaddr.js` also reads the numeric IPv4 forms (`2130706433`,
  * `0x7f000001`, `0177.0.0.1`) and unmaps IPv4-mapped IPv6.
  *
+ * The build inlines `ipaddr.js` into this module's `dist` file
+ * (`scripts/bundle-vendored-modules.mjs`), so hosts install nothing for it.
+ *
  * Only the literal is checked. A public name that resolves to a private address
  * passes; guarding that takes a check of the resolved address at connect time.
  *

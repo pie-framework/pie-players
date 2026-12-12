@@ -5,10 +5,10 @@ import path from "node:path";
 
 import {
 	defaultConditionViolations,
-	getWorkspaceDirs,
 	readPublishPolicy,
 } from "./lib/pack-inspection.mjs";
 import { readJson } from "./lib/read-json.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const ROOT_PACKAGE_JSON = path.join(ROOT, "package.json");
@@ -38,20 +38,18 @@ const hasLicenseFile = (dir) =>
 const run = () => {
 	const policy = readPublishPolicy(ROOT);
 	const rootPackage = readJson(ROOT_PACKAGE_JSON);
-	const workspaceDirs = getWorkspaceDirs({
-		workspaceRoots: policy.workspaceRoots ?? ["packages"],
+	const packages = listPublishablePackages(ROOT, {
+		roots: policy.workspaceRoots ?? ["packages"],
 	});
 
 	const failures = [];
-	let checked = 0;
 
-	for (const dir of workspaceDirs) {
-		const packageJsonPath = path.join(dir, "package.json");
-		const pkg = readJson(packageJsonPath);
-		if (pkg.private) continue;
-		checked += 1;
-
-		const relDir = path.relative(ROOT, dir).replaceAll("\\", "/");
+	for (const {
+		dir,
+		relativeDir: relDir,
+		manifestPath: packageJsonPath,
+		manifest: pkg,
+	} of packages) {
 		const missing = [];
 
 		for (const field of policy.requiredFields ?? []) {
@@ -171,7 +169,7 @@ const run = () => {
 	}
 
 	console.log(
-		`[check-package-metadata] OK: validated ${checked} publishable package(s)`,
+		`[check-package-metadata] OK: validated ${packages.length} publishable package(s)`,
 	);
 };
 

@@ -17,13 +17,14 @@
  * see and argue with, rather than a silent gap.
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { scanSourceImports } from "./lib/package-import-graph.mjs";
 import { toPackageName } from "./lib/package-specifier.mjs";
 import { stripComments } from "./lib/strip-comments.mjs";
 import { walkFiles } from "./lib/walk-files.mjs";
+import { listWorkspacePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const PACKAGES_DIR = path.join(ROOT, "packages");
@@ -67,6 +68,7 @@ const ALIAS_DECLARATIONS = new Map([
 const ALIASED_SOURCE_SUBPATHS = new Set([
 	"@pie-players/pie-players-shared/components",
 	"@pie-players/pie-players-shared/components/overlay-placement",
+	"@pie-players/pie-players-shared/components/split-divider",
 	"@pie-players/pie-players-shared/ui/interface-i18n",
 	"@pie-players/pie-players-shared/ui/use-promise",
 	"@pie-players/pie-tool-calculator-shared/components",
@@ -77,11 +79,8 @@ const rel = (p) => path.relative(ROOT, p).replaceAll("\\", "/");
 /** name -> Set of declared subpath specifiers, for every workspace package. */
 function collectDeclaredSubpaths() {
 	const declared = new Map();
-	for (const entry of readdirSync(PACKAGES_DIR)) {
-		const manifestPath = path.join(PACKAGES_DIR, entry, "package.json");
-		if (!existsSync(manifestPath)) continue;
-		const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-		if (!manifest.name) continue;
+	for (const { name, manifest } of listWorkspacePackages(ROOT)) {
+		if (!name) continue;
 		// The bare name resolves only when the package exports its root.
 		const exportsRoot =
 			typeof manifest.exports !== "object" || "." in manifest.exports;
@@ -102,17 +101,19 @@ function collectDeclaredSubpaths() {
 /**
  * Every `resolve.alias` entry for an aliased-source subpath, as
  * `{ config, subpath, target }`, from the Vite configs that spell one out.
+ * Read under `packages/` only: a target is compared as a path from a sibling
+ * of the owning package, which is where every config that spells one out sits.
  */
 function collectViteAliases() {
 	const found = [];
-	for (const entry of readdirSync(PACKAGES_DIR)) {
-		const configPath = path.join(PACKAGES_DIR, entry, "vite.config.ts");
+	for (const { dir } of listWorkspacePackages(ROOT, { roots: ["packages"] })) {
+		const configPath = path.join(dir, "vite.config.ts");
 		if (!existsSync(configPath)) continue;
 		const source = stripComments(readFileSync(configPath, "utf8"));
 		for (const subpath of ALIASED_SOURCE_SUBPATHS) {
 			// `"<subpath>": resolve(__dirname, "<target>")`
 			const pattern = new RegExp(
-				`["']${subpath.replace(/[/\-]/g, "\\$&")}["']\\s*:\\s*resolve\\(\\s*__dirname\\s*,\\s*["']([^"']+)["']`,
+				`["']${subpath.replace(/[\\/\-]/g, "\\$&")}["']\\s*:\\s*resolve\\(\\s*__dirname\\s*,\\s*["']([^"']+)["']`,
 			);
 			const match = pattern.exec(source);
 			if (match) {
@@ -189,7 +190,7 @@ function main() {
 			const bare = specifier.split("?")[0];
 			const owner = toPackageName(bare);
 			const ownerSubpaths = declared.get(owner);
-			// Not a workspace package (or not one in packages/): out of scope.
+			// Not a workspace package: out of scope.
 			if (!ownerSubpaths) continue;
 			if (ownerSubpaths.has(bare)) continue;
 			if (ALIASED_SOURCE_SUBPATHS.has(bare)) continue;

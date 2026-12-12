@@ -12,12 +12,8 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import {
-	getWorkspaceDirs,
-	mapConcurrent,
-	readPublishPolicy,
-} from "./lib/pack-inspection.mjs";
-import { readJson } from "./lib/read-json.mjs";
+import { mapConcurrent, readPublishPolicy } from "./lib/pack-inspection.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const ATTW_PARSE_RETRIES = 1;
@@ -231,14 +227,9 @@ const checkPackage = async ({ dir, pkg }, suppressedCounts) => {
 };
 
 const run = async () => {
-	const packages = getWorkspaceDirs({ workspaceRoots: WORKSPACE_ROOTS })
-		.map((dir) => ({ dir, pkg: readJson(path.join(dir, "package.json")) }))
-		.filter(
-			({ pkg }) =>
-				!pkg.private &&
-				typeof pkg.name === "string" &&
-				pkg.name.startsWith("@pie-players/"),
-		);
+	const packages = listPublishablePackages(ROOT, {
+		roots: WORKSPACE_ROOTS,
+	}).map(({ dir, manifest }) => ({ dir, pkg: manifest }));
 	const checked = packages.length;
 	const suppressedCounts = new Map();
 	const failures = (

@@ -1,16 +1,6 @@
-export { default as PanelWindowControls } from "./PanelWindowControls.svelte";
-export { default as PanelResizeHandle } from "./PanelResizeHandle.svelte";
-export { default as SharedFloatingPanel } from "./SharedFloatingPanel.svelte";
+export { SharedFloatingPanel } from "@pie-players/pie-players-shared/components/floating-panel";
 export { default as SessionDbPanel } from "./SessionDbPanel.svelte";
 export { default as DebugPanelToggles } from "./DebugPanelToggles.svelte";
-export {
-	createFloatingPanelPointerController,
-	computePanelSizeFromViewport,
-	claimNextFloatingPanelZIndex,
-	type FloatingPanelPointerController,
-	type FloatingPanelState,
-	type FloatingPanelViewportSizing,
-} from "./floating-panel.js";
 export {
 	getSectionControllerFromCoordinator,
 	isMatchingSectionControllerLifecycleEvent,

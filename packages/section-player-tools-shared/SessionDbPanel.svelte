@@ -2,7 +2,7 @@
 	import type { I18nProvider } from "@pie-players/pie-players-shared/i18n/types";
 	import { resolveInterfaceI18n } from "@pie-players/pie-players-shared/i18n/provider";
 	import { onMount } from "svelte";
-	import SharedFloatingPanel from "./SharedFloatingPanel.svelte";
+	import { SharedFloatingPanel } from "@pie-players/pie-players-shared/components/floating-panel";
 
 	type PanelMode = "section" | "assessment";
 	type DbTableName = "attempt_sessions" | "section_sessions" | "item_sessions" | "assessment_sessions";

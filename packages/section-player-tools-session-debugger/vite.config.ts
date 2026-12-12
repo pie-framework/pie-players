@@ -3,6 +3,7 @@ import { resolve } from "path";
 import { defineConfig } from "vite";
 import dts from "vite-plugin-dts";
 import { guardSvelteCustomElementDefines } from "../players-shared/svelte-custom-element-guard.js";
+import { playersSharedSvelteSourceAliases } from "../players-shared/svelte-source-aliases.js";
 import { svelteRootDir } from "../players-shared/svelte-root-dir.js";
 import { preserveLegalComments } from "../players-shared/legal-comments.mjs";
 import { minifyChunks } from "../players-shared/minify-chunks.mjs";
@@ -31,6 +32,11 @@ export default defineConfig({
 	],
 	resolve: {
 		alias: {
+			// tools-shared compiles the floating panel from players-shared source.
+			...playersSharedSvelteSourceAliases(
+				resolve(__dirname, "../players-shared"),
+				resolve,
+			),
 			"@pie-players/pie-section-player-tools-shared": resolve(
 				__dirname,
 				"../section-player-tools-shared/index.ts",

@@ -5,6 +5,7 @@ import dts from "vite-plugin-dts";
 import { svelteRootDir } from "../players-shared/svelte-root-dir.js";
 import { preserveLegalComments } from "../players-shared/legal-comments.mjs";
 import { minifyChunks } from "../players-shared/minify-chunks.mjs";
+import { settleAllInOutput } from "../players-shared/promise-statics.mjs";
 
 const WORKER_SOURCE = resolve(import.meta.dirname, "src/evaluation-worker.ts");
 const WORKER_URL = 'new URL("./evaluation-worker.ts", import.meta.url)';
@@ -47,6 +48,7 @@ export default defineConfig({
 		evaluationWorkerEntry(),
 		preserveLegalComments(),
 		minifyChunks(),
+		settleAllInOutput(),
 		svelte({
 			compilerOptions: { rootDir: svelteRootDir(import.meta.dirname) },
 			emitCss: false,

@@ -1,5 +1,28 @@
 # @pie-players/pie-tool-tts-inline
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 3081d90: `--pie-tool-trigger-background` sets the resting fill of every tool button: the section, passage and item toolbars, the inline read-aloud, calculator and answer-eliminator triggers, and the NDS icon buttons the players render under `nds-icons`. It inherits, so one declaration on the player element reaches the section toolbar, which the player renders inside its own shadow root where no host selector reaches. Until now an NDS button's fill followed only `--pie-background-dark`, the token the section player also paints its backdrop from, so a host clearing that backdrop cleared the section toolbar's button fills with it. Unset, every button keeps the fill it has today.
+- ced9cff: `ToolbarContext.ui.position` gives a tool the side its toolbar sits on. In a `right` item or passage toolbar the packaged text-to-speech registration opens its panel as `left-aligned`, beside the trigger, where the row and floating modes had covered the tools below it. The `left-aligned` panel opens toward the inline start: of the toolbar's direction when other tools share the trigger's row, and of its overlay boundary's direction (the card's) otherwise. A top bar under a right-to-left interface, and the rail of a right-to-left card, now open it to the trigger's right, where it had covered tools or dropped below the trigger. When a layout change moves the panel to the trigger's other side, focus inside the tool returns to the trigger.
+- Updated dependencies [268468c]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [44b7249]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [801fb61]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [2c47ede]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

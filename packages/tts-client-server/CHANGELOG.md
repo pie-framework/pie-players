@@ -1,5 +1,19 @@
 # @pie-players/tts-client-server
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 2700860: Server read-aloud on the custom transport sends a read's speech-plan segments in one request and plays them as one clip, each structural pause an SSML `<break>` and `&` and `<` escaped. It used to request and play every segment separately, so a read with many blocks waited a synthesis round trip between them, and where every word is its own block it played word by word. A read is split under the transport's 3000-character limit, with a first request of at most 500 spoken characters so playback starts as soon as before, and the next request is fetched while one plays. The pie transport keeps one request per segment, since its servers apply rate and pitch to plain text only, and now fetches the next segment while one plays. A provider that speaks the plan itself now has each word highlighted where it reports it: every word after the first used to land as far past its place as the previous word's offset. `TTSPlaybackStart` gains an optional `planRange`, the plan offsets a playback voices, which the toolkit highlights when that playback has no speech marks.
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [2700860]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/pie-tts@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

@@ -50,6 +50,12 @@ export {
 	calculatorToolRegistration,
 	createCalculatorToolRegistration,
 } from "./registrations/calculator.js";
+// The calculator's host resolver, from item search metadata.
+export {
+	type CalculatorChoice,
+	type CalculatorMetadataOptions,
+	calculatorResolverFromMetadata,
+} from "./registrations/calculator-resolver.js";
 export {
 	createDictionaryToolRegistration,
 	createPictureDictionaryToolRegistration,

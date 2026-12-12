@@ -92,6 +92,7 @@ const ko = {
 		itemsRegionA11y: "문항",
 		sectionToolsA11y: "섹션 도구",
 		scrollDownA11y: "아래로 스크롤",
+		scrollableContentA11y: "스크롤 가능한 콘텐츠",
 		resizePanels: "패널 크기 조절",
 		resizePassagesAndItemsA11y: "지문 및 문항 패널 크기 조절",
 		resizeMediaRegion: "미디어 영역 크기 조절",
@@ -376,8 +377,12 @@ const ko = {
 			description: "답안 선택지에 취소선 표시",
 			buttonA11y: "취소선, 답안 선택지 제외",
 			tooltip: "취소선",
+			maskingButtonA11y: "답안 가리기, 답안 선택지 가리기",
+			maskingTooltip: "답안 가리기",
 			toggleA11y: "{choice}에 취소선 표시",
 			eliminatedA11y: "(제외됨)",
+			maskToggleA11y: "{choice} 가리기",
+			maskedA11y: "(가려짐)",
 			unlabeledChoice: "레이블 없는 선택지",
 		},
 		highlighter: {
@@ -406,6 +411,9 @@ const ko = {
 			highlightGreenA11y: "초록색 형광펜",
 			selectionAvailableA11y:
 				"“{text}”에 주석 도구 모음을 사용할 수 있습니다. 주석 도구를 사용하려면 Shift+F10을 누르세요.",
+			keyboardSelectionOnA11y:
+				"키보드 주석이 켜졌습니다. 화살표 키로 텍스트 안에서 이동하고, Shift 키를 누른 채 선택하고, Tab 키를 눌러 주석 도구를 사용하세요. 중지하려면 Escape 키를 누르세요.",
+			keyboardSelectionOffA11y: "키보드 주석이 꺼졌습니다",
 			highlightedYellowA11y: "“{text}”을(를) 노란색으로 강조했습니다",
 			highlightedPinkA11y: "“{text}”을(를) 분홍색으로 강조했습니다",
 			highlightedBlueA11y: "“{text}”을(를) 파란색으로 강조했습니다",
@@ -459,6 +467,9 @@ const ko = {
 				playA11y: "읽기 재생",
 				pauseA11y: "읽기 일시 중지",
 				resumeA11y: "읽기 재개",
+			},
+			spoken: {
+				answerBlank: "빈칸",
 			},
 		},
 		signLanguage: {
@@ -592,6 +603,9 @@ const ko = {
 			inlineSpeedButtons: "인라인 속도 버튼",
 			resetToDefaults: "기본값으로 초기화",
 			mathHighlighting: "수식 강조",
+			answerBlanks: "답 빈칸",
+			answerBlanksSay: "“빈칸”이라고 읽기",
+			answerBlanksPause: "쉬기만 하기",
 			checkingAvailability: "가용성 확인 중…",
 			recheck: "다시 확인",
 			voice: "음성",

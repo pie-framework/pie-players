@@ -92,6 +92,7 @@ const pt = {
 		itemsRegionA11y: "Perguntas",
 		sectionToolsA11y: "Ferramentas da seção",
 		scrollDownA11y: "Rolar para baixo",
+		scrollableContentA11y: "Conteúdo rolável",
 		resizePanels: "Redimensionar painéis",
 		resizePassagesAndItemsA11y:
 			"Redimensionar os painéis de textos e perguntas",
@@ -398,8 +399,12 @@ const pt = {
 			description: "Riscar alternativas de resposta",
 			buttonA11y: "Riscar, eliminar alternativas de resposta",
 			tooltip: "Riscar",
+			maskingButtonA11y: "Cobrir respostas, cobrir alternativas de resposta",
+			maskingTooltip: "Cobrir respostas",
 			toggleA11y: "Riscar {choice}",
 			eliminatedA11y: "(riscada)",
+			maskToggleA11y: "Cobrir {choice}",
+			maskedA11y: "(coberta)",
 			unlabeledChoice: "Alternativa sem rótulo",
 		},
 		highlighter: {
@@ -428,6 +433,9 @@ const pt = {
 			highlightGreenA11y: "Realce verde",
 			selectionAvailableA11y:
 				"Barra de ferramentas de anotação disponível para “{text}”. Pressione Shift+F10 para as ferramentas de anotação.",
+			keyboardSelectionOnA11y:
+				"A anotação pelo teclado foi ativada. Use as setas para percorrer o texto, mantenha a tecla Shift pressionada para selecionar e pressione Tab para as ferramentas de anotação. Pressione Escape para parar.",
+			keyboardSelectionOffA11y: "A anotação pelo teclado foi desativada",
 			highlightedYellowA11y: "“{text}” realçado em amarelo",
 			highlightedPinkA11y: "“{text}” realçado em rosa",
 			highlightedBlueA11y: "“{text}” realçado em azul",
@@ -484,6 +492,9 @@ const pt = {
 				playA11y: "Reproduzir a leitura",
 				pauseA11y: "Pausar a leitura",
 				resumeA11y: "Retomar a leitura",
+			},
+			spoken: {
+				answerBlank: "lacuna",
 			},
 		},
 		signLanguage: {
@@ -625,6 +636,9 @@ const pt = {
 			inlineSpeedButtons: "Botões de velocidade embutidos",
 			resetToDefaults: "Restaurar os padrões",
 			mathHighlighting: "Realce de fórmulas",
+			answerBlanks: "Lacunas de resposta",
+			answerBlanksSay: "Dizer “lacuna”",
+			answerBlanksPause: "Apenas pausar",
 			checkingAvailability: "Verificando a disponibilidade…",
 			recheck: "Verificar novamente",
 			voice: "Voz",

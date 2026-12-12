@@ -77,6 +77,7 @@ const vi = {
 		itemsRegionA11y: "Các câu hỏi",
 		sectionToolsA11y: "Công cụ của phần",
 		scrollDownA11y: "Cuộn xuống",
+		scrollableContentA11y: "Nội dung có thể cuộn",
 		resizePanels: "Điều chỉnh kích thước bảng",
 		resizePassagesAndItemsA11y: "Điều chỉnh kích thước bảng bài đọc và bảng câu hỏi",
 		resizeMediaRegion: "Điều chỉnh kích thước vùng đa phương tiện",
@@ -371,8 +372,12 @@ const vi = {
 			description: "Gạch ngang các phương án trả lời",
 			buttonA11y: "Gạch ngang, loại bỏ các phương án trả lời",
 			tooltip: "Gạch ngang",
+			maskingButtonA11y: "Che đáp án, che các phương án trả lời",
+			maskingTooltip: "Che đáp án",
 			toggleA11y: "Loại bỏ {choice}",
 			eliminatedA11y: "(đã loại bỏ)",
+			maskToggleA11y: "Che {choice}",
+			maskedA11y: "(đã che)",
 			unlabeledChoice: "Phương án không có nhãn",
 		},
 		highlighter: {
@@ -401,6 +406,9 @@ const vi = {
 			highlightGreenA11y: "Tô sáng màu xanh lá",
 			selectionAvailableA11y:
 				"Thanh công cụ chú thích sẵn có cho “{text}”. Nhấn Shift+F10 để mở công cụ chú thích.",
+			keyboardSelectionOnA11y:
+				"Đã bật chú thích bằng bàn phím. Dùng các phím mũi tên để di chuyển trong văn bản, giữ Shift để chọn và nhấn Tab để mở công cụ chú thích. Nhấn Escape để dừng.",
+			keyboardSelectionOffA11y: "Đã tắt chú thích bằng bàn phím",
 			highlightedYellowA11y: "Đã tô sáng “{text}” màu vàng",
 			highlightedPinkA11y: "Đã tô sáng “{text}” màu hồng",
 			highlightedBlueA11y: "Đã tô sáng “{text}” màu xanh dương",
@@ -454,6 +462,9 @@ const vi = {
 				playA11y: "Phát bài đọc",
 				pauseA11y: "Tạm dừng bài đọc",
 				resumeA11y: "Tiếp tục bài đọc",
+			},
+			spoken: {
+				answerBlank: "chỗ trống",
 			},
 		},
 		signLanguage: {
@@ -587,6 +598,9 @@ const vi = {
 			inlineSpeedButtons: "Nút tốc độ nội tuyến",
 			resetToDefaults: "Đặt lại về mặc định",
 			mathHighlighting: "Tô sáng công thức",
+			answerBlanks: "Chỗ trống trả lời",
+			answerBlanksSay: "Đọc “chỗ trống”",
+			answerBlanksPause: "Chỉ ngắt nghỉ",
 			checkingAvailability: "Đang kiểm tra khả dụng…",
 			recheck: "Kiểm tra lại",
 			voice: "Giọng đọc",

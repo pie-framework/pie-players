@@ -659,13 +659,14 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		return resolved;
 	});
 
-	// Passes 2 and 3, in decision order. A host that resolved a tool's visibility
-	// keeps that answer: it may own an adapter this content works with. The
-	// registry decides the rest, and a granted accommodation survives relevance
-	// there.
+	// Passes 2 and 3, in decision order. A host resolver that answered a tool's
+	// visibility keeps that answer: it may own an adapter this content works
+	// with. The registry decides the rest, including a tool whose resolver left
+	// `visible` out, and a granted accommodation survives relevance there.
 	const visibleToolIds = $derived.by(() => {
 		void elementDefinitionVersion;
 		const hostResolved = hostResolvedToolContextById;
+		const hostVisible = (toolId: string) => hostResolved[toolId]?.visible;
 		const entries = (
 			decidedTools ??
 			allowedToolIds.map((toolId) => ({
@@ -674,7 +675,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				alwaysAvailable: false,
 				activateAtInit: false
 			}))
-		).filter((entry) => !hostResolved[effectiveToolRegistry.normalizeToolId(entry.toolId)]);
+		).filter((entry) => hostVisible(effectiveToolRegistry.normalizeToolId(entry.toolId)) === undefined);
 		const contexts = !contentReady ? [] : toolContext ? [toolContext, ...elementContexts] : elementContexts;
 		const reportCallbackFailure: ToolCallbackFailureHandler = (toolId, phase, error) =>
 			reportToolFailure(runtimeContext?.toolkitCoordinator, toolId, phase, error);
@@ -683,7 +684,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 				runtimeContext?.toolkitCoordinator?.getToolConfig?.(toolId) ?? null
 			)
 		);
-		return allowedToolIds.filter((toolId) => visible.has(toolId) || hostResolved[toolId]?.visible);
+		return allowedToolIds.filter((toolId) => hostVisible(toolId) ?? visible.has(toolId));
 	});
 	// Re-decide visibility when an element the content names is defined late.
 	$effect(() => {
@@ -712,7 +713,12 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 	);
 	const toolbarVisibleToolIds = $derived.by(() => {
 		const failed = failedToolModules?.registry === effectiveToolRegistry ? failedToolModules.toolIds : null;
-		const toolIds = effectiveToolRegistry.filterToolIdsByActivation(visibleToolIds, 'toolbar-toggle');
+		// A selection gateway renders its toolbar button here too: the button is the
+		// keyboard route to a selection, which the gateway itself only reacts to.
+		const toolIds = effectiveToolRegistry.filterToolIdsByActivation(visibleToolIds, [
+			'toolbar-toggle',
+			'selection-gateway'
+		]);
 		return failed ? toolIds.filter((toolId) => !failed.has(toolId)) : toolIds;
 	});
 
@@ -883,6 +889,24 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 		...nativeToolbarItems,
 		...normalizedHostButtons
 	]);
+
+	/**
+	 * Run a button's `onClick` with focus on the button.
+	 *
+	 * WebKit leaves focus where it was when a pointer presses a button, so a tool
+	 * that returns focus to what invoked it, as the hosted shell and keyboard
+	 * selection do, would find the page. The pressed button takes focus first, as
+	 * the other engines give it.
+	 */
+	function activateToolbarButton(event: MouseEvent, onClick: (() => void) | undefined) {
+		const pressed = event
+			.composedPath()
+			.find((node): node is HTMLButtonElement => node instanceof HTMLButtonElement);
+		let active: Element | null = document.activeElement;
+		while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+		if (pressed && pressed !== active) pressed.focus({ preventScroll: true });
+		onClick?.();
+	}
 	type MountedToolElement = {
 		key: string;
 		toolId: string;
@@ -2568,7 +2592,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 							button-aria-label={item.ariaLabel || item.label}
 							title={item.tooltip || item.label}
 							disabled={item.disabled}
-							onclick={item.onClick}
+							onclick={(event: MouseEvent) => activateToolbarButton(event, item.onClick)}
 						></pie-nds-icon-button>
 					</span>
 				{:else if isToolbarLinkItem(item)}
@@ -2596,7 +2620,7 @@ The toolbar for an item, passage or section, rendering a button for each tool th
 						type="button"
 						class="item-toolbar__button"
 						class:item-toolbar__button--active={isToolbarItemActive(item)}
-						onclick={item.onClick}
+						onclick={(event) => activateToolbarButton(event, item.onClick)}
 						aria-label={item.ariaLabel || item.label}
 						aria-pressed={isToolbarItemActive(item)}
 						title={item.tooltip || item.label}

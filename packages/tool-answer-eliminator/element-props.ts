@@ -10,9 +10,19 @@ export interface AnswerEliminatorProps {
 	/**
 	 * How an eliminated choice is painted: `strikethrough` strikes its text and
 	 * crosses out its images and math, `cross` draws an X over block content and
-	 * a line through inline content, and `mask` dims and blurs it.
+	 * a line through inline content, `mask` dims and blurs it, and `hatch` lays
+	 * a hatched box over the whole choice with its text greyed.
 	 */
-	strategy?: 'strikethrough' | 'cross' | 'mask';
+	strategy?: 'strikethrough' | 'cross' | 'mask' | 'hatch';
+	/**
+	 * How the learner eliminates: `toggle` gives each choice its own toggle
+	 * beside its control, and `masking` makes the tool a masking mode, where the
+	 * whole choice is the toggle and no choice can be selected until the tool
+	 * is turned off. In `masking`, an eliminated choice can be restored only with
+	 * the tool on. With `alwaysOn` the tool takes `toggle`, since the mode could
+	 * never be turned off.
+	 */
+	interaction?: 'toggle' | 'masking';
 	alwaysOn?: boolean;
 	elementStateKeys?: ElementStateKeys;
 	/**
@@ -23,3 +33,5 @@ export interface AnswerEliminatorProps {
 }
 
 export type EliminationStrategyName = NonNullable<AnswerEliminatorProps['strategy']>;
+
+export type EliminationInteraction = NonNullable<AnswerEliminatorProps['interaction']>;

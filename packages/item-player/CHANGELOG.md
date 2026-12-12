@@ -1,5 +1,20 @@
 # @pie-players/pie-item-player
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- fcefc87: Item and passage content wider than its column now scrolls sideways inside the player instead of being cut off by the section player's panes or spilling out of the item player (WCAG 1.4.10 Reflow at 400% zoom). The item player makes its item and passage containers a focusable group named "Scrollable content" (new interface-locale key `player.scrollableContentA11y`, translated in every generated catalog) only while in-flow content or text overflows them: an authored `min-width`, preformatted text, a long URL, a fixed-width element layout. Tables and images keep their own scroll wrappers, and a container that fits stays a plain block. While a container scrolls, it reserves room below its content for a popup an element opens inside the item, such as a math keypad, so the popup shows whole and scrolls sideways with the content.
+- 3e13cfc: The item player README documents how the player behaves inside a host's shadow root (PIE-1775): it adopts the content stylesheet into the root that holds it, leaves a root that already holds a copy alone, and leaves the styles elements inject at runtime (Emotion, MathJax, bundle CSS) in `document.head`. It also notes that `model-updated` can arrive before `load-complete` without an author edit. The `components.css` header no longer calls its confined selectors bare.
+- 8f89743: The item player's session debugger, `<pie-item-player-session-debugger>`, now follows the item player's rules for its `locale` and `i18n`: an interface-locale catalog that fails to load dispatches a recoverable `framework-error` (`kind: "i18n-locale-load"`) on the panel, where the failure was ignored, and a provider whose owner already asked for that locale is not asked again. The item player itself behaves as before.
+- 4b4386d: The section player's passages and items divider now follows a pen or touch drag, where it answered only a mouse, and stays under the pointer at any width, where it moved 0.1% of the split per pixel. Under a right-to-left locale, where the passages pane sits on the right, its arrow keys and drag move it the way they point; the section card's media divider now does the same, as the item player's passage divider already did. All three dividers now share this behaviour: Escape during a drag puts the divider back wherever focus is, where it worked only on a focused divider and not at all on the passages divider, and Escape with no drag in progress is left alone. Their classes, attributes and keyboard bounds are unchanged.
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4af3527]
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

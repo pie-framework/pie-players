@@ -1,5 +1,28 @@
 # @pie-players/pie-tool-line-reader
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 82df3be: A click, tap or text selection inside the line reader's reading window now reaches the content beneath it, so a student can choose an answer or select text to highlight without moving the tool out of the way (PIE-1747). Until now the whole panel, window included, took every press and turned it into a drag. Only the frame around the window moves the panel now; its close and resize controls, the keyboard and the tap controls work as before.
+- df00a99: The ruler, protractor, magnifier and line reader time their screen-reader announcements with one shared helper instead of four copies of it. What they announce, and when an announcement clears, are unchanged.
+- Updated dependencies [268468c]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [44b7249]
+- Updated dependencies [fcefc87]
+- Updated dependencies [43397dd]
+- Updated dependencies [801fb61]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [2c47ede]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

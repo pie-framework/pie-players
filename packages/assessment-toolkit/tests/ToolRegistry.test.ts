@@ -624,6 +624,18 @@ describe("ToolRegistry", () => {
 			);
 			expect(gatewayTools).toEqual(["annotationToolbar"]);
 		});
+
+		test("filters by several activations, keeping the given order", () => {
+			registry.register(mockCalculatorTool);
+			registry.register(mockSelectionGatewayTool);
+			registry.register(mockRegionTool);
+			expect(
+				registry.filterToolIdsByActivation(
+					["annotationToolbar", "hostAlternateMedia", "calculator"],
+					["toolbar-toggle", "selection-gateway"],
+				),
+			).toEqual(["annotationToolbar", "calculator"]);
+		});
 	});
 
 	describe("ensureToolModulesLoaded", () => {

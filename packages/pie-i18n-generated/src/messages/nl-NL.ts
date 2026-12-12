@@ -86,6 +86,7 @@ const nlNL = {
 		itemsRegionA11y: "Vragen",
 		sectionToolsA11y: "Hulpmiddelen voor dit onderdeel",
 		scrollDownA11y: "Omlaag scrollen",
+		scrollableContentA11y: "Scrollbare inhoud",
 		resizePanels: "Panelen verkleinen of vergroten",
 		resizePassagesAndItemsA11y:
 			"Panelen met teksten en vragen verkleinen of vergroten",
@@ -397,8 +398,12 @@ const nlNL = {
 			description: "Antwoordopties doorstrepen",
 			buttonA11y: "Doorstrepen, antwoordopties wegstrepen",
 			tooltip: "Doorstrepen",
+			maskingButtonA11y: "Antwoorden afdekken, antwoordopties afdekken",
+			maskingTooltip: "Antwoorden afdekken",
 			toggleA11y: "{choice} wegstrepen",
 			eliminatedA11y: "(weggestreept)",
+			maskToggleA11y: "{choice} afdekken",
+			maskedA11y: "(afgedekt)",
 			unlabeledChoice: "Keuze zonder label",
 		},
 		highlighter: {
@@ -427,6 +432,9 @@ const nlNL = {
 			highlightGreenA11y: "Groen markeren",
 			selectionAvailableA11y:
 				"Werkbalk voor aantekeningen beschikbaar voor “{text}”. Druk op Shift+F10 voor de aantekeninghulpmiddelen.",
+			keyboardSelectionOnA11y:
+				"Aantekenen met toetsenbord aan. Beweeg met de pijltoetsen door de tekst, houd Shift ingedrukt om te selecteren en druk op Tab voor de aantekeninghulpmiddelen. Druk op Escape om te stoppen.",
+			keyboardSelectionOffA11y: "Aantekenen met toetsenbord uit",
 			highlightedYellowA11y: "“{text}” geel gemarkeerd",
 			highlightedPinkA11y: "“{text}” roze gemarkeerd",
 			highlightedBlueA11y: "“{text}” blauw gemarkeerd",
@@ -481,6 +489,9 @@ const nlNL = {
 				playA11y: "Voorlezen starten",
 				pauseA11y: "Voorlezen pauzeren",
 				resumeA11y: "Voorlezen hervatten",
+			},
+			spoken: {
+				answerBlank: "lege plek",
 			},
 		},
 		signLanguage: {
@@ -615,6 +626,9 @@ const nlNL = {
 			inlineSpeedButtons: "Snelheidsknoppen in de balk",
 			resetToDefaults: "Standaardwaarden herstellen",
 			mathHighlighting: "Formules markeren",
+			answerBlanks: "Invulplekken",
+			answerBlanksSay: "„lege plek” zeggen",
+			answerBlanksPause: "Alleen pauzeren",
 			checkingAvailability: "Beschikbaarheid controleren…",
 			recheck: "Opnieuw controleren",
 			voice: "Stem",

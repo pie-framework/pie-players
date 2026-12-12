@@ -122,7 +122,7 @@
 		transform: translate(-50%, -50%);
 		width: 2px;
 		height: 20px;
-		background: var(--pie-white, white);
+		background: var(--pie-background, white);
 		border-radius: 1px;
 		opacity: 0.8;
 	}

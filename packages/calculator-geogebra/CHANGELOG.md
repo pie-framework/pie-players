@@ -1,5 +1,18 @@
 # @pie-players/pie-calculator-geogebra
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- Updated dependencies [ce7fddc]
+- Updated dependencies [3e13cfc]
+- Updated dependencies [6a6197e]
+- Updated dependencies [43397dd]
+- Updated dependencies [ce54d76]
+- Updated dependencies [3081d90]
+  - @pie-players/pie-theme@1.0.0-beta.14
+  - @pie-players/pie-calculator@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

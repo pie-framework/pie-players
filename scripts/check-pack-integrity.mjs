@@ -7,7 +7,6 @@ import {
 	assertPublishablePackagesChecked,
 	collectDeclaredTargets,
 	ENTRY_FIELDS,
-	getPublishablePackages,
 	isPackedMatch,
 	mapConcurrent,
 	readJson,
@@ -20,6 +19,7 @@ import {
 	collectManifestSurfaceViolations,
 	collectPackedFileSurfaceViolations,
 } from "./lib/publish-surface.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const MAX_DETAILS_PER_PACKAGE = 30;
@@ -135,7 +135,7 @@ const collectSourcemapSourceViolations = (dir, packedFiles) => {
 	return violations;
 };
 
-const checkPackage = async ({ dir, pkg }, forbiddenPublicExports) => {
+const checkPackage = async ({ dir, manifest: pkg }, forbiddenPublicExports) => {
 	const violations = collectManifestSurfaceViolations(
 		pkg,
 		forbiddenPublicExports,
@@ -180,10 +180,9 @@ const run = async () => {
 	const forbiddenPublicExports = new Map(
 		Object.entries(policy.forbiddenPublicExports || {}),
 	);
-	const packages = getPublishablePackages({
-		root: ROOT,
-		workspaceRoots: policy.workspaceRoots ?? ["packages"],
-	});
+	const packages = listPublishablePackages(ROOT, {
+		roots: policy.workspaceRoots ?? ["packages"],
+	}).sort(byName);
 	const checked = packages.length;
 	const failures = (
 		await mapConcurrent(packages, (entry) =>

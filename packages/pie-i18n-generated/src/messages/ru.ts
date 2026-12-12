@@ -81,6 +81,7 @@ const ru = {
 		itemsRegionA11y: "Задания",
 		sectionToolsA11y: "Инструменты раздела",
 		scrollDownA11y: "Прокрутите вниз",
+		scrollableContentA11y: "Прокручиваемое содержимое",
 		resizePanels: "Изменить размер панелей",
 		resizePassagesAndItemsA11y: "Изменить размер панелей текстов и заданий",
 		resizeMediaRegion: "Изменить размер области медиафайлов",
@@ -399,8 +400,12 @@ const ru = {
 			description: "Зачёркивание вариантов ответа",
 			buttonA11y: "Зачёркивание, исключение вариантов ответа",
 			tooltip: "Зачеркнуть",
+			maskingButtonA11y: "Скрытие ответов, скрытие вариантов ответа",
+			maskingTooltip: "Скрыть ответы",
 			toggleA11y: "Зачеркнуть вариант: {choice}",
 			eliminatedA11y: "(зачёркнут)",
+			maskToggleA11y: "Скрыть вариант: {choice}",
+			maskedA11y: "(скрыт)",
 			unlabeledChoice: "Вариант без подписи",
 		},
 		highlighter: {
@@ -432,6 +437,9 @@ const ru = {
 			// полную славянскую четвёрку, как в triesLeft.
 			selectionAvailableA11y:
 				"Доступна панель аннотирования для «{text}». Нажмите Shift+F10, чтобы открыть инструменты аннотирования.",
+			keyboardSelectionOnA11y:
+				"Включено аннотирование с клавиатуры. Перемещайтесь по тексту стрелками, удерживайте Shift, чтобы выделить, и нажмите Tab, чтобы открыть инструменты аннотирования. Нажмите Escape, чтобы завершить.",
+			keyboardSelectionOffA11y: "Выключено аннотирование с клавиатуры",
 			highlightedYellowA11y: "«{text}» выделено жёлтым",
 			highlightedPinkA11y: "«{text}» выделено розовым",
 			highlightedBlueA11y: "«{text}» выделено синим",
@@ -488,6 +496,9 @@ const ru = {
 				playA11y: "Начать чтение",
 				pauseA11y: "Приостановить чтение",
 				resumeA11y: "Возобновить чтение",
+			},
+			spoken: {
+				answerBlank: "пропуск",
 			},
 		},
 		signLanguage: {
@@ -632,6 +643,9 @@ const ru = {
 			inlineSpeedButtons: "Встроенные кнопки скорости",
 			resetToDefaults: "Сбросить к значениям по умолчанию",
 			mathHighlighting: "Выделение формул",
+			answerBlanks: "Пропуски для ответа",
+			answerBlanksSay: "Говорить «пропуск»",
+			answerBlanksPause: "Только пауза",
 			checkingAvailability: "Проверка доступности…",
 			recheck: "Проверить снова",
 			voice: "Голос",

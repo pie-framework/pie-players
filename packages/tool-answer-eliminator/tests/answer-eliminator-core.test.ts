@@ -373,6 +373,47 @@ const refreshed = async () => {
 	await nextFrame();
 };
 
+// MathJax 3's output with assistive MathML, as the legacy renderer leaves it.
+const halfExpression =
+	'<mjx-container class="MathJax" jax="CHTML"><mjx-math aria-hidden="true"><mjx-mfrac><mjx-mn>1</mjx-mn><mjx-mn>2</mjx-mn></mjx-mfrac></mjx-math><mjx-assistive-mml unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn><mn>2</mn></mfrac></math></mjx-assistive-mml></mjx-container>';
+
+test("a choice's toggle takes the speech its math is labelled with after the toggle renders", async () => {
+	const root = document.createElement("multiple-choice");
+	root.innerHTML = legacyMuiChoice("a", "A", `Add ${halfExpression} cup`);
+	document.body.append(root);
+	core = new AnswerEliminatorCore();
+	core.disableStateRestoration();
+	core.initializeForQuestion(root);
+	const toggle = root.querySelector<HTMLButtonElement>(
+		"button.pie-answer-eliminator-toggle",
+	);
+
+	// The toolkit labels math inside a control with its speech once SRE answers.
+	root.querySelector("mjx-container")?.setAttribute("aria-label", "1 over 2");
+	await refreshed();
+
+	expect(toggle?.getAttribute("aria-label")).toBe("Eliminate Add 1 over 2 cup");
+	expect(root.querySelector("button.pie-answer-eliminator-toggle")).toBe(toggle);
+});
+
+test("a choice's toggle drops text the element hides from assistive technology", async () => {
+	const root = document.createElement("multiple-choice");
+	root.innerHTML = legacyMuiChoice("a", "A", 'Alpha<span class="hint"> (hint)</span>');
+	document.body.append(root);
+	core = new AnswerEliminatorCore();
+	core.disableStateRestoration();
+	core.initializeForQuestion(root);
+	const toggle = root.querySelector<HTMLButtonElement>(
+		"button.pie-answer-eliminator-toggle",
+	);
+	expect(toggle?.getAttribute("aria-label")).toBe("Eliminate Alpha (hint)");
+
+	root.querySelector(".hint")?.setAttribute("aria-hidden", "true");
+	await refreshed();
+
+	expect(toggle?.getAttribute("aria-label")).toBe("Eliminate Alpha");
+});
+
 /** Renders the inputs as legacy multiple choice does on a mode change. */
 const renderMode = (root: HTMLElement, mode: "gather" | "evaluate") => {
 	for (const input of root.querySelectorAll("input")) {

@@ -79,6 +79,7 @@ const uk = {
 		itemsRegionA11y: "Завдання",
 		sectionToolsA11y: "Інструменти розділу",
 		scrollDownA11y: "Прокрутіть вниз",
+		scrollableContentA11y: "Прокручуваний вміст",
 		resizePanels: "Змінити розмір панелей",
 		resizePassagesAndItemsA11y: "Змінити розмір панелей текстів і завдань",
 		resizeMediaRegion: "Змінити розмір області медіа",
@@ -397,8 +398,12 @@ const uk = {
 			description: "Закреслення варіантів відповідей",
 			buttonA11y: "Закреслення, відкидання варіантів відповідей",
 			tooltip: "Закреслити",
+			maskingButtonA11y: "Приховування відповідей, приховування варіантів відповідей",
+			maskingTooltip: "Приховати відповіді",
 			toggleA11y: "Закреслити відповідь: {choice}",
 			eliminatedA11y: "(закреслена)",
+			maskToggleA11y: "Приховати відповідь: {choice}",
+			maskedA11y: "(прихована)",
 			unlabeledChoice: "Відповідь без підпису",
 		},
 		highlighter: {
@@ -427,6 +432,9 @@ const uk = {
 			highlightGreenA11y: "Зелене виділення",
 			selectionAvailableA11y:
 				"Для «{text}» доступна панель анотування тексту. Натисніть Shift+F10, щоб відкрити інструменти анотування.",
+			keyboardSelectionOnA11y:
+				"Увімкнено анотування з клавіатури. Використовуйте стрілки, щоб переміщатися текстом, утримуйте Shift, щоб виділити, і натисніть Tab, щоб відкрити інструменти анотування. Натисніть Escape, щоб завершити.",
+			keyboardSelectionOffA11y: "Вимкнено анотування з клавіатури",
 			highlightedYellowA11y: "«{text}» виділено жовтим",
 			highlightedPinkA11y: "«{text}» виділено рожевим",
 			highlightedBlueA11y: "«{text}» виділено синім",
@@ -483,6 +491,9 @@ const uk = {
 				playA11y: "Читати вголос",
 				pauseA11y: "Призупинити читання",
 				resumeA11y: "Відновити читання",
+			},
+			spoken: {
+				answerBlank: "пропуск",
 			},
 		},
 		signLanguage: {
@@ -620,6 +631,9 @@ const uk = {
 			inlineSpeedButtons: "Вбудовані кнопки швидкості",
 			resetToDefaults: "Скинути до типових значень",
 			mathHighlighting: "Виділення формул",
+			answerBlanks: "Пропуски для відповіді",
+			answerBlanksSay: "Казати «пропуск»",
+			answerBlanksPause: "Лише пауза",
 			checkingAvailability: "Перевірка доступності…",
 			recheck: "Перевірити ще раз",
 			voice: "Голос",

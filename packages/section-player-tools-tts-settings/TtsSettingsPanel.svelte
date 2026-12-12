@@ -134,6 +134,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 	let preservedObjectSpeedOptions = $state<TTSSpeedOption[] | undefined>(undefined);
 	let preservedObjectSpeedOptionsText = $state("");
 	let mathTokenHighlighting = $state(true);
+	let answerBlanks = $state<"say" | "pause">("say");
 
 	let pollyApiEndpoint = $state("");
 	let pollyLanguage = $state("en-US");
@@ -474,6 +475,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 		const defaultEngine = source?.engine === "standard" ? "standard" : "neural";
 		const sourceProviderOptions = (source?.providerOptions || {}) as Record<string, unknown>;
 		mathTokenHighlighting = source?.mathTokenHighlighting !== false;
+		answerBlanks = source?.answerBlanks === "pause" ? "pause" : "say";
 		const runtimeForSpeed = resolveTTSRuntimeSettings(
 			source && typeof source === "object" ? (source as Record<string, unknown>) : undefined,
 		);
@@ -1442,6 +1444,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 			layoutMode,
 			speedOptions: resolveAppliedSpeedOptions(),
 			mathTokenHighlighting,
+			answerBlanks,
 		};
 		const applied = {
 			enabled: true,
@@ -1635,6 +1638,13 @@ Developer dialog for the section player demos that configures the toolkit's text
 							: interfaceI18n.t("debug.tts.mathHighlightBlock")}
 					</span>
 				</div>
+			</div>
+			<div class="pie-tts-field">
+				<label class="pie-tts-label" for="tts-answer-blanks">{interfaceI18n.t("debug.tts.answerBlanks")}</label>
+				<select id="tts-answer-blanks" class="pie-tts-select" bind:value={answerBlanks}>
+					<option value="say">{interfaceI18n.t("debug.tts.answerBlanksSay")}</option>
+					<option value="pause">{interfaceI18n.t("debug.tts.answerBlanksPause")}</option>
+				</select>
 			</div>
 		</div>
 
@@ -1969,7 +1979,7 @@ Developer dialog for the section player demos that configures the toolkit's text
 		color: var(--pie-text, #111827);
 		border: 1px solid var(--pie-border, #8f8f8f);
 		border-radius: 0.75rem;
-		box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
+		box-shadow: 0 24px 48px color-mix(in srgb, var(--pie-shadow, #000) 22%, transparent);
 		padding: 0.75rem;
 		display: flex;
 		flex-direction: column;

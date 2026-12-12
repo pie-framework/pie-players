@@ -32,9 +32,9 @@ import ts from "typescript";
 import {
 	REPO_ROOT,
 	workspaceExports,
-	workspacePackages,
 } from "../../test-support/workspace-sources.ts";
 import { moduleExports, resolveRelative } from "./api-exports.mjs";
+import { listPublishablePackages } from "./workspace-packages.mjs";
 
 export const SCHEMA_VERSION = "2.1.0";
 export const MANIFEST_FILE = "custom-elements.json";
@@ -1590,7 +1590,7 @@ export function buildManifests(root = REPO_ROOT) {
 	const problems = [];
 	const notices = [];
 	const index = new SourceIndex(root);
-	const packages = workspacePackages(root).filter(({ manifest }) => !manifest.private);
+	const packages = listPublishablePackages(root);
 	const exportsBySpecifier = workspaceExports(root);
 	const resolvePackage = (specifier) => index.packageSources.get(specifier);
 

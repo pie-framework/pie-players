@@ -51,6 +51,16 @@ class AcmeChoices extends HTMLElement {
 }
 customElements.define("acme-choices", AcmeChoices);
 
+/** Names each choice from its content, as select-text names a token. */
+class AcmeSpoken extends AcmeChoices {
+	pieSupportTargets(term: string) {
+		return super
+			.pieSupportTargets(term)
+			.map((target) => ({ ...target, label: target.content.textContent ?? "" }));
+	}
+}
+customElements.define("acme-spoken", AcmeSpoken);
+
 /** Two declaring parts whose choices the outer element supplies, ids prefixed. */
 class AcmePair extends HTMLElement {
 	static pieSupports = ["answer-masking"];
@@ -416,6 +426,29 @@ test("turning the tool on again leaves tracked choices as they are", async () =>
 	expect(toggles(element)).toEqual(before);
 	expect(element.calls).toEqual([]);
 	expect(toggle(element, "x").getAttribute("aria-pressed")).toBe("true");
+});
+
+test("a choice named from its content keeps its name once its announcement is there", async () => {
+	const element = (document.createElement("acme-spoken") as AcmeSpoken).render([
+		"a",
+		"b",
+	]);
+	document.body.append(element);
+	start(element);
+
+	toggle(element, "b").click();
+	await settle();
+	// Markup of the element's own, as a typeset, has the choices read again.
+	element.append(document.createElement("span"));
+	await settle();
+
+	expect(element.querySelector('[data-id="b"] .text')?.textContent).toBe(
+		"Choice b (eliminated)",
+	);
+	expect(toggle(element, "b").getAttribute("aria-label")).toBe(
+		"Eliminate Choice b",
+	);
+	expect(toggle(element, "b").getAttribute("aria-pressed")).toBe("true");
 });
 
 test("a choice its element stops supplying is restored there", async () => {

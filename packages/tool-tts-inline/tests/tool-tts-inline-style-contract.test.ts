@@ -158,7 +158,7 @@ describe("tool-tts-inline overlay redesign contract", () => {
 			"background:var(--pie-tts-selected-bg,var(--pie-surface,var(--pie-white,#fff)))",
 		);
 		expect(stripped).toContain(
-			"box-shadow:var(--pie-tts-menu-shadow,01px5px0rgba(0,0,0,0.3))",
+			"box-shadow:var(--pie-tts-menu-shadow,01px5px0color-mix(insrgb,var(--pie-shadow,#000)30%,transparent))",
 		);
 		// The black shadow disappears on a dark surface, so the card keeps a
 		// text-derived hairline that reads on either, with a hook to opt out.
@@ -194,7 +194,7 @@ describe("tool-tts-inline overlay redesign contract", () => {
 
 	test("compact stacked card carries the Figma elevation shadow", () => {
 		expect(stripped).toContain(
-			"box-shadow:var(--pie-tts-menu-shadow,01px5px0rgba(0,0,0,0.3))",
+			"box-shadow:var(--pie-tts-menu-shadow,01px5px0color-mix(insrgb,var(--pie-shadow,#000)30%,transparent))",
 		);
 	});
 });

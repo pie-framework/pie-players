@@ -10,7 +10,6 @@ import path from "node:path";
 
 import {
 	assertPublishablePackagesChecked,
-	getPublishablePackages,
 	mapConcurrent,
 	readPublishPolicy,
 	runPackDryRun,
@@ -20,6 +19,7 @@ import {
 	collectManifestSurfaceViolations,
 	collectPackedFileSurfaceViolations,
 } from "./lib/publish-surface.mjs";
+import { byName, listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 const ROOT = process.cwd();
 const MAX_DETAILS_PER_PACKAGE = 20;
@@ -28,10 +28,9 @@ const policy = readPublishPolicy(ROOT);
 const forbiddenPublicExports = new Map(
 	Object.entries(policy.forbiddenPublicExports || {}),
 );
-const packages = getPublishablePackages({
-	root: ROOT,
-	workspaceRoots: policy.workspaceRoots ?? ["packages"],
-});
+const packages = listPublishablePackages(ROOT, {
+	roots: policy.workspaceRoots ?? ["packages"],
+}).sort(byName);
 try {
 	assertPublishablePackagesChecked(packages.length);
 } catch (error) {
@@ -39,7 +38,7 @@ try {
 	process.exit(1);
 }
 
-const checkPackage = async ({ dir, pkg }) => {
+const checkPackage = async ({ dir, manifest: pkg }) => {
 	const violations = collectManifestSurfaceViolations(
 		pkg,
 		forbiddenPublicExports,

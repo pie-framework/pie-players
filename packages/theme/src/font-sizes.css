@@ -1,8 +1,8 @@
 /* PIE font size scaling.
  *
- * Four presets on `--pie-font-scale`, selected by `data-font-size` on any
+ * Five presets on `--pie-font-scale`, selected by `data-font-size` on any
  * ancestor of the player — matching Learnosity's font-size accommodation
- * (100/125/150/175%), which is the scale K-12 programs already specify against.
+ * (75/100/125/150/175%), which is the scale K-12 programs already specify against.
  *
  *   <html data-font-size="large">          host owns the whole page
  *   <div data-font-size="large">           host scopes it to a region
@@ -32,6 +32,10 @@
  * whether a host loads this file, `tokens.css`, or drives `<pie-theme>`. */
 :root {
 	--pie-font-scale: 1;
+}
+
+[data-font-size="small"] {
+	--pie-font-scale: 0.75;
 }
 
 [data-font-size="normal"] {

@@ -33,6 +33,14 @@ to `rgba(0, 0, 0, 0.3)`. It stays a dark translucent veil on dark palettes too,
 because a scrim that follows `--pie-text` or `--pie-black` lightens a dark page
 instead of receding it. Hosts override it the same way as `--pie-surface`.
 
+`--pie-shadow` is a registered, public `canonical-semantic` token for the colour
+of elevation shadows: menus, dropdowns, dialogs, floating panels and the lift on
+hover. Its scheme participation is `required`: both base themes and every
+built-in scheme set it to `#000000`, for the same reason as `--pie-scrim`. A
+component mixes it to its own strength, for example
+`color-mix(in srgb, var(--pie-shadow, #000) 20%, transparent)`, so a host sets the
+colour once for every shadow. Hosts override it the same way as `--pie-surface`.
+
 `--pie-highlight` is a registered, public `canonical-semantic` token for the
 fill behind marked text that keeps the page's own ink, such as select-text's
 predefined tokens in authoring. Its scheme participation is `required`: both
@@ -439,8 +447,8 @@ that state under `forced-color-adjust: none`
 
 ## Font size scaling
 
-`font-sizes.css` carries four presets on `--pie-font-scale` — `normal` (1),
-`large` (1.25), `xlarge` (1.5), `xxlarge` (1.75). They are Learnosity's steps,
+`font-sizes.css` carries five presets on `--pie-font-scale` — `small` (0.75),
+`normal` (1), `large` (1.25), `xlarge` (1.5), `xxlarge` (1.75). They are Learnosity's steps,
 which K-12 accommodation profiles are already written against, so the numbers are
 a contract: changing one changes what `large` means for every learner assigned it.
 

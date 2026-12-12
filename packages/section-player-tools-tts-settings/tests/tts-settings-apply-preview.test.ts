@@ -234,6 +234,20 @@ test("a Polly apply sends top-level engine fields and keeps only shared provider
 	expect(stored).not.toHaveProperty("googleVoiceType");
 });
 
+test("an apply sends and stores how read-aloud reads answer blanks", async () => {
+	const coordinator = createCoordinator({ ...pollyConfig(), answerBlanks: "pause" });
+	const panel = await mountPanel(coordinator);
+	const select = panel.querySelector<HTMLSelectElement>("#tts-answer-blanks");
+	expect(select?.value).toBe("pause");
+
+	select!.value = "say";
+	select!.dispatchEvent(new Event("change", { bubbles: true }));
+	await apply(panel);
+
+	expect(coordinator.updates[0]).toMatchObject({ answerBlanks: "say" });
+	expect(storedSettings()).toMatchObject({ answerBlanks: "say" });
+});
+
 test("a Google apply leaves an unlisted voice to the server and stores the voice-list filters", async () => {
 	const coordinator = createCoordinator({
 		backend: "server",

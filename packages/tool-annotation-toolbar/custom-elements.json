@@ -7,7 +7,7 @@
 			"declarations": [
 				{
 					"kind": "class",
-					"description": "Toolbar that appears at a text selection, offering four highlight colours, underline, read-aloud, removal, clear-all and the host's `selectionActions`. Annotations are drawn through the runtime context's highlight coordinator and recorded per section and attempt in its element tool state store; read-aloud uses the context's TTS service. Under `<pie-assessment-toolkit>` the capability's registration supplies `enabled` and `selectionActions`.",
+					"description": "Toolbar that appears at a text selection, offering four highlight colours, underline, read-aloud, removal, clear-all and the host's `selectionActions`. Annotations are drawn through the runtime context's highlight coordinator and recorded per section and attempt in its element tool state store; read-aloud uses the context's TTS service. Under `<pie-assessment-toolkit>` the capability's registration supplies `enabled` and `selectionActions`. It claims `pie-keyboard-selection-request` from a content region in its scope and runs keyboard annotation there.",
 					"name": "ToolAnnotationToolbar",
 					"tagName": "pie-tool-annotation-toolbar",
 					"customElement": true,
@@ -49,6 +49,15 @@
 							"default": "null",
 							"description": "Actions on the current selection, supplied by whoever mounts this gateway. This strip does not know what they do — it renders the buttons and hands each one the selection. Pairing an action to a capability is the composer's job, which is what keeps a highlighter from naming a dictionary and lets a host contribute an action for a capability PIE does not ship.",
 							"fieldName": "selectionActions"
+						}
+					],
+					"events": [
+						{
+							"name": "pie-keyboard-selection-change",
+							"type": {
+								"text": "CustomEvent<{ active: boolean }>"
+							},
+							"description": "On the content region, bubbling and composed, when keyboard annotation starts or stops there; the region carries `data-pie-keyboard-selection` while it is on."
 						}
 					],
 					"cssProperties": [

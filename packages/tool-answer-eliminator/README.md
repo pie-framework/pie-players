@@ -5,7 +5,8 @@ Test-taking strategy tool that allows students to eliminate answer choices they 
 ## Features
 
 - **Element-Level State**: Answer eliminations tracked per PIE element (not per item)
-- **Visual Feedback**: Strikethrough, cross-out or mask styling for eliminated choices
+- **Visual Feedback**: Strikethrough, cross-out, mask or hatch styling for eliminated choices
+- **Masking mode**: An opt-in interaction where the whole choice is the toggle, for parity with Learnosity's Response Masking
 - **Global Uniqueness**: Uses composite keys for state management across sections
 - **Separate from session data**: Eliminations never enter the PIE session; the coordinator's `saveToolState` hook persists them ([Persistence Integration](#persistence-integration))
 - **ElementToolStateStore Integration**: Works with Assessment Toolkit's state management
@@ -87,8 +88,9 @@ For a custom layout inside the toolkit. The tool detects choices under the item 
 | Property | Attribute | Type | Default | Description |
 |----------|-----------|------|---------|-------------|
 | `visible` | `visible` | `boolean` | `false` | Shows the elimination buttons; the toolbar toggle sets it |
+| `interaction` | `interaction` | `'toggle' \| 'masking'` | `'toggle'` | How the learner eliminates ([Masking mode](#5-masking-mode)); any other value, or `alwaysOn`, uses `toggle`. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.interaction`, which overrides the attribute |
 | `alwaysOn` | `always-on` | `boolean` | `false` | Shows the buttons regardless of `visible`, for a profile-based accommodation |
-| `strategy` | `strategy` | `'strikethrough' \| 'cross' \| 'mask'` | `'strikethrough'` | Elimination styling ([Visual Feedback](#3-visual-feedback)); any other value uses `strikethrough`. A change repaints eliminated choices in place, with the tool on or off. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.strategy` in the profile, the assessment's `settings` or the item's `settings` ([PNP configuration](../assessment-toolkit/docs/PNP_CONFIGURATION.md)), which overrides the attribute |
+| `strategy` | `strategy` | `'strikethrough' \| 'cross' \| 'mask' \| 'hatch'` | `'strikethrough'` | Elimination styling ([Visual Feedback](#3-visual-feedback)); any other value uses `strikethrough`. A change repaints eliminated choices in place, with the tool on or off. Placed through the toolbar, the tool takes it from `toolParameters.answerEliminator.strategy` in the profile, the assessment's `settings` or the item's `settings` ([PNP configuration](../assessment-toolkit/docs/PNP_CONFIGURATION.md)), which overrides the attribute |
 | `elementStateKeys` | | `Record<string, string>` | `{}` | Composite key `assessmentId:sectionId:attemptId:itemId:elementId` per PIE element, by model id, into the runtime context's element tool state store. A choice is tracked under its nearest ancestor with a listed id and persists under that key; choices outside a listed element are kept in memory only |
 | `elementIds` | | `string[]` | unset | Model ids of the PIE elements whose choices take a toggle; unset, every element's do. A choice belongs to an element when that element or one of its ancestors up to the item has a listed id. The toolbar sets it from the host's element list |
 
@@ -208,16 +210,16 @@ Every field is required, and a choice missing one is skipped with a console warn
 | Field | Contract |
 | --- | --- |
 | `id` | Unique within the element and stable across renders: eliminations persist by it. |
-| `label` | The choice's accessible name; the toggle is named "Eliminate `label`". |
-| `container` | Takes the toggle as its last child, in flow, so the element's own layout places it, and carries `data-pie-answer-eliminated`. The `strikethrough` and `cross` strategies position their marks in it, setting `position: relative` while a choice is eliminated if the container is static. An inline container, such as a token in running text, takes the toggle in the line. |
+| `label` | The choice's name in its toggle, "Eliminate `label`", or "Mask `label`" in the masking mode: plain text, which may be the choice's key where its content holds math. A label read from `content` may end with the tool's announcement, which the tool drops. |
+| `container` | Takes the toggle as its last child, in flow, so the element's own layout places it, and carries `data-pie-answer-eliminated`. The `strikethrough`, `cross` and `hatch` strategies position their marks or layer in it, setting `position: relative` while a choice is eliminated if the container is static. An inline container, such as a token in running text, takes the toggle in the line. The masking mode covers the container, positioning it unless the element does; an inline or `display: contents` container has no single box to cover, so it passes a click anywhere on it to its visually hidden toggle instead. |
 | `content` | What the strategy paints and the dim reaches: the choice's text and media, without the selection control or the toggle. It must be inside `container` and differ from it. |
 | `isSelected()` | Whether the learner has chosen it. A selected choice hides its toggle, keeping its space, and is never eliminated. |
-| `isEliminable()` | False in evaluate and view modes, and for disabled or selected choices. It answers for an eliminated choice as for any other: where it is false, the toggle cannot restore the choice either. |
-| `setEliminated(eliminated)` | Blocks or restores the learner's selection of the choice. The element owns this: the tool never disables controls it did not render. A call with the value the choice already has changes nothing. |
+| `isEliminable()` | False in evaluate and view modes, and for disabled or selected choices. It answers for an eliminated choice as for any other: where it is false, the toggle cannot restore the choice either. It does not read the block `setEliminated` sets: the masking mode blocks every choice, so an `isEliminable()` that turned false under that block would leave no toggle live. |
+| `setEliminated(eliminated)` | Blocks or restores the learner's selection of the choice. The element owns this: the tool never disables controls it did not render. A call with the value the choice already has changes nothing. The masking mode blocks the selected choice too, and the block keeps its selection: it stops the learner changing it. |
 
 The toolbar reads the same `static pieSupports` declaration to decide whether to offer the eliminator, so an element built outside this repository needs no change here. A declaration that omits `answer-masking`, including `[]`, means the element takes no eliminator.
 
-An element may replace its choices' markup on any render, as select-text does, and may render choices after the tool starts. When a container leaves the document, or the element adds or removes markup of its own, the tool asks for the choices again. A choice whose container, content and label are unchanged keeps its toggle and its paint; a replaced one keeps its elimination by id, and focus moves to its new toggle. The tool does not call `setEliminated` again on the same element instance, so an element that re-renders from `setEliminated` settles; a new instance is asked to block its eliminated choices, and a choice no longer supplied is restored.
+An element may replace its choices' markup on any render, as select-text does, and may render choices after the tool starts. When a container leaves the document, the element adds or removes markup of its own, or an attribute a name is read from (`aria-label`, `aria-hidden`, `alt`, `role` or `data-pie-math-name`) changes anywhere under the item, as when the toolkit labels math with its speech, the tool asks for the choices again and renames a toggle whose label has changed. `pieSupportTargets` writes none of those attributes, since each write starts another rescan. A choice whose container, content and label are unchanged keeps its toggle and its paint; a replaced one keeps its elimination by id, and focus moves to its new toggle. The tool does not call `setEliminated` again on the same element instance, so an element that re-renders from `setEliminated` settles; a new instance is asked to block its eliminated choices, and a choice no longer supplied is restored.
 
 The outermost declaring element under the item owns its subtree: an element composed of declaring parts answers for them, prefixing ids with the part where they would collide, as EBSR does with `a-` and `b-`. Eliminations persist under the key of the nearest element listed in `elementStateKeys`, starting from the declaring element.
 
@@ -251,17 +253,20 @@ Eliminated choices are stored by choice ID:
 
 ### 3. Visual Feedback
 
-The core owns the eliminated state: it sets `data-pie-answer-eliminated="true"` on the container and appends a visually hidden "(eliminated)" announcement, in the interface language, to the content. It sets no `aria-disabled`: the container holds the toggle, which stays operable, and the element blocks selection itself through `setEliminated`. The container is never `aria-hidden` either (WCAG 4.1.2). A pluggable `EliminationStrategy` only paints, and three ship:
+The core owns the eliminated state: it sets `data-pie-answer-eliminated="true"` on the container and appends a visually hidden "(eliminated)" announcement, in the interface language, to the content. It sets no `aria-disabled`: the container holds the toggle, which stays operable, and the element blocks selection itself through `setEliminated`. The container is never `aria-hidden` either (WCAG 4.1.2). A pluggable `EliminationStrategy` only paints, and four ship:
 
 | `strategy` | Paint |
 | --- | --- |
 | `strikethrough` (default) | A line through each line of text, an X over each image, and a line or an X over rendered math |
 | `cross` | An X corner to corner over block content, and a line through each line box of inline content |
 | `mask` | Dims and blurs the content |
+| `hatch` | A hatched box over the whole choice, control included, with its text dimmed further outside a colour scheme |
 
 Every strategy also dims the content, so elimination survives a strike colour the learner cannot tell from the text. The dim stops at the content, so the toggle and its focus ring keep their contrast; under a colour scheme it is lighter, since the scheme certifies a contrast a full dim breaks.
 
 `strikethrough` and `cross` draw SVG marks in the container, ahead of the toggle and outside the dimmed content, so the strike keeps its full colour and the element's markup stays as it rendered it. The marks follow the content's layout: a `ResizeObserver` on the container and the content, or on the nearest box of an inline one, a late web font, and the element's own changes to its markup move them. Each `cross` mark wipes in from the inline start once, mirrored for right-to-left content.
+
+`hatch` lays a layer of its own over the container, ahead of the toggle, so the hatch shows above any background the element paints inside the choice; a plain toggle stays above it. An inline container takes the hatch as its own background instead, behind each of its line fragments. `strikethrough`, `cross` and `hatch` position a static container `relative` while its choice is eliminated.
 
 `strikethrough` measures the text line by line and lays one line over each, through fragments that share a line, whatever elements they sit in. Text the learner does not see is not struck: hidden by `visibility`, transparent, or clipped to a pixel as screen-reader-only text is. Each `img` takes an X, each diagonal over a wider light casing (`--pie-answer-eliminator-image-strike-casing-color`, package-private with no compatibility guarantee) so it stays legible over dark artwork.
 
@@ -283,6 +288,12 @@ Each choice gets a toggle (class `pie-answer-eliminator-toggle`) appended as its
 The plain toggle (`pie-answer-eliminator-toggle--plain`) is sized in `em` of the surrounding text, 28px at a 16px base, and paints from the shared trigger tokens: `--pie-tool-trigger-background` then `--pie-button-background-color`, `--pie-button-color`, `--pie-button-border` and `--pie-button-focus-outline` at rest, `--pie-button-hover-background-color` and a border and ring in `--pie-button-hover-border` on hover, and, pressed, the calculator and TTS triggers' `--pie-tool-trigger-active-background`, `--pie-tool-trigger-active-border-color` and `--pie-tool-trigger-active-color`. The pressed glyph defaults to `--pie-white`, which every theme pairs with `--pie-primary`, and a pressed toggle darkens to `--pie-primary-dark` on hover. With `ndsIcons` set in the runtime context, the `nds-icons` attribute on the players, the toggle is the NDS icon button (`pie-answer-eliminator-toggle--nds`), loaded on first use, with its palette bridged to the same tokens. It keeps its accent when pressed, as in the NDS design: the turned glyph and `aria-pressed` carry the state, and the button owns the fill the pressed tokens are chosen against. Disabled, the plain toggle takes the NDS button's treatment, half opacity and a `not-allowed` cursor. Forced colours fill a pressed toggle with `Highlight` and paint a disabled one `GrayText`. The toggle's transitions and the cross wipe run only under `prefers-reduced-motion: no-preference`.
 
 The toggle's accessible name ("Eliminate {choice}", the same pressed or not, with "Unlabeled choice" standing in for a choice without text) and the "(eliminated)" announcement come from the players' catalog under `tools.answerEliminator`, in the interface locale of the runtime context. Both carry that locale's `lang` and `dir` while the choice content keeps its own, and a locale change relabels them in place without dropping eliminations.
+
+### 5. Masking mode
+
+`interaction="masking"` makes the tool a masking mode, the interaction of Learnosity's Response Masking, for hosts that want parity with it; with `strategy="hatch"` it also takes that look. It is opt-in: the default is a toggle beside each choice.
+
+While the tool is on, each choice's toggle is a transparent button laid over the whole choice (`pie-answer-eliminator-toggle--cover`, in a container marked `data-pie-answer-eliminator-cover="block"`), so a click anywhere on the choice eliminates or restores it, and hover outlines the choice. An inline container, such as a token that wraps across lines, has no single box to cover: it takes the clicks on the choice itself and passes them to its visually hidden toggle, and outlines the choice on hover and while the toggle has focus. It is marked `data-pie-answer-eliminator-cover="inline"`, and `"inline-off"` while its toggle is hidden or disabled. The toggle is named "Mask {choice}", with `aria-pressed` for its state, a masked choice is announced "(masked)" (`maskToggleA11y` and `maskedA11y` in the catalog), and the choices stay in the accessibility tree. The tool blocks selecting every choice through `setEliminated(true)`, so the learner answers with the tool off; a selected choice offers no toggle, as in toggle mode. Turning the tool off lifts the block from the choices that are not eliminated and removes every toggle: an eliminated choice stays blocked and is restored only with the tool on again. The cover is always the plain button, `nds-icons` included. Under `always-on` the tool takes `toggle`, since a mode that is never turned off would leave no choice selectable.
 
 ## Cleanup
 

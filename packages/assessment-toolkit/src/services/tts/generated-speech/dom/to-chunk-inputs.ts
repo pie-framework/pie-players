@@ -1,11 +1,7 @@
 import { createCatalogSpanAlignment } from "../../catalog-span-alignment.js";
 import { createRangeFromVisibleMap } from "../../highlight-pipeline/visible-map-range.js";
 import { createMathAwareAlignment } from "../../math-alignment/index.js";
-import type {
-	GeneratedSpeechPlan,
-	MathSegment,
-	ProseSegment,
-} from "../types.js";
+import type { GeneratedSpeechPlan, MathSegment } from "../types.js";
 import type { DomAnchor, GeneratedSpeechChunk } from "./types.js";
 
 export interface PlanToChunksOptions {
@@ -19,25 +15,23 @@ export interface PlanToChunksOptions {
 	format?: "plain" | "ssml";
 }
 
-const buildProseChunk = (
-	segment: ProseSegment,
+/** A prose chunk speaking `text`, whose characters `anchor.visibleMap` maps from 0. */
+export const buildProseChunk = (
+	text: string,
 	anchor: DomAnchor,
 ): GeneratedSpeechChunk => {
 	const alignment = createCatalogSpanAlignment({
-		speechText: segment.spokenText,
-		visibleText: segment.spokenText,
+		speechText: text,
+		visibleText: text,
 	});
 	return {
-		speechText: segment.spokenText,
-		visibleText: segment.visibleText,
+		speechText: text,
+		visibleText: text,
 		sourceElement: anchor.sourceElement,
 		regionElement: anchor.regionElement,
 		regionRange:
-			createRangeFromVisibleMap(
-				anchor.visibleMap,
-				0,
-				segment.visibleText.length,
-			) ?? undefined,
+			createRangeFromVisibleMap(anchor.visibleMap, 0, text.length) ??
+			undefined,
 		speechMatchesVisibleText: true,
 		playbackMode: alignment.playbackMode,
 		alignment,
@@ -101,9 +95,13 @@ export const planToCompositionChunkInputs = (
 	options: PlanToChunksOptions = {},
 ): GeneratedSpeechChunk[] =>
 	plan.items.map(({ segment, anchor }) => {
-		if (segment.kind === "prose") return buildProseChunk(segment, anchor);
-		if (options.format === "ssml" && segment.ssml) {
-			return buildSsmlMathChunk(segment, anchor, segment.ssml);
-		}
-		return buildPlainMathChunk(segment, anchor);
+		const chunk =
+			segment.kind === "prose"
+				? buildProseChunk(segment.spokenText, anchor)
+				: options.format === "ssml" && segment.ssml
+					? buildSsmlMathChunk(segment, anchor, segment.ssml)
+					: buildPlainMathChunk(segment, anchor);
+		return segment.pauseMsAfter
+			? { ...chunk, pauseMsAfter: segment.pauseMsAfter }
+			: chunk;
 	});

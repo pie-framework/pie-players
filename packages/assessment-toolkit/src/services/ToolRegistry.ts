@@ -179,11 +179,23 @@ export interface ToolContextResolverContext {
 }
 
 export interface ToolContextResolverResult {
+	/**
+	 * `true` shows the tool and `false` hides it, in place of the toolbar's own
+	 * relevance and applicability checks. Omitted leaves the tool to those
+	 * checks, under which a required or always-available grant survives
+	 * relevance.
+	 */
 	visible?: boolean;
+	/** Reach the tool through `getToolRenderParams`, whatever `visible` says. */
 	params?: Record<string, unknown>;
 	reason?: string;
 }
 
+/**
+ * Runs for a tool policy placed on the toolbar, so blocks and prohibitions have
+ * already applied. Returning nothing leaves the tool to the toolbar, as an
+ * omitted `visible` does.
+ */
 export type ToolContextResolver = (
 	context: ToolContextResolverContext,
 ) => ToolContextResolverResult | null | undefined;
@@ -195,7 +207,8 @@ export type ToolContextResolverMap = Record<
 
 export interface ResolvedToolContext {
 	toolId: string;
-	visible: boolean;
+	/** Absent when the resolver left visibility to the toolbar. */
+	visible?: boolean;
 	params: Record<string, unknown>;
 	reason?: string;
 }
@@ -567,7 +580,10 @@ export interface ToolRegistration {
 	/**
 	 * Activation model for this tool.
 	 * - toolbar-toggle: rendered as a toolbar button (default)
-	 * - selection-gateway: rendered as a singleton selection-driven gateway
+	 * - selection-gateway: rendered as a section-singleton gateway over the
+	 *   learner's selection, and as its `renderToolbar` button on toolbars;
+	 *   `annotationToolbar`'s starts the gateway's keyboard selection in the
+	 *   toolbar's content region
 	 * - region: rendered into a host surface, with no toolbar button
 	 */
 	activation?: ToolActivation;
@@ -1102,14 +1118,16 @@ export class ToolRegistry {
 	}
 
 	/**
-	 * Filter tool IDs by activation type.
+	 * Filter tool IDs by activation type, or by any of several.
 	 */
 	filterToolIdsByActivation(
 		toolIds: string[],
-		activation: ToolActivation,
+		activation: ToolActivation | readonly ToolActivation[],
 	): string[] {
-		return toolIds.filter(
-			(toolId) => this.getToolActivation(toolId) === activation,
+		const accepted: readonly ToolActivation[] =
+			typeof activation === "string" ? [activation] : activation;
+		return toolIds.filter((toolId) =>
+			accepted.includes(this.getToolActivation(toolId)),
 		);
 	}
 

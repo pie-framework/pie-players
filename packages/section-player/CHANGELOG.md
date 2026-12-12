@@ -1,5 +1,39 @@
 # @pie-players/pie-section-player
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- 7a7479c: The section player layouts and `<pie-section-player-kernel-host>` take `card-toolbar-position`: `top` keeps each item and passage card's toolbar in its header row, as before, and `right` lays it out as a rail along the card's trailing edge, which flips under a right-to-left direction. On a card narrower than 480px the rail shows at the top, and it returns once the card would be 544px wide in the rail. Each card's frame reports the position it shows in `data-pie-card-toolbar-position`. While the rail shows, the card header is `display: contents`, so host rules written against `.pie-section-player-content-card-header`'s own box (its background, border or padding) stop applying; style the heading and the rail through `--pie-section-player-card-header-background` instead.
+- fcefc87: Item and passage content wider than its column now scrolls sideways inside the player instead of being cut off by the section player's panes or spilling out of the item player (WCAG 1.4.10 Reflow at 400% zoom). The item player makes its item and passage containers a focusable group named "Scrollable content" (new interface-locale key `player.scrollableContentA11y`, translated in every generated catalog) only while in-flow content or text overflows them: an authored `min-width`, preformatted text, a long URL, a fixed-width element layout. Tables and images keep their own scroll wrappers, and a container that fits stays a plain block. While a container scrolls, it reserves room below its content for a popup an element opens inside the item, such as a math keypad, so the popup shows whole and scrolls sideways with the content.
+- 43397dd: Surfaces that mean "page" read `--pie-background` in place of `--pie-white`: the section split-divider grip, the spinner and content loading scrims, the legacy table cell borders and the calculator backing, so a host that sets only `--pie-background` gets its page colour on them. The section scroll-hint fade ends in `--pie-background-dark`, the pane it sits over, and its fallback button takes the `--pie-button-*` pair. The graph tool's toolbar sits on `--pie-surface` with its labels in `--pie-text`, and the pressed tool is `--pie-background` on `--pie-text`, which holds 4.5:1 in every theme. The DaisyUI mapping takes `--pie-black` from `base-content`, so shadows mixed from it darken on a light DaisyUI page (PIE-1570).
+- 1b772be: Two section players on one page no longer share element ids. A card's heading and its lead and docked-media regions, and the splitpane and tabbed layouts' panes, tabs and tab panels, now take ids that are unique on the page, where they were built from the item, passage or section id. A second player showing the same item or section repeated the first player's ids, so its media resize handle, passages divider and tabs named the first player's regions to assistive technology. The ids keep their prefixes and endings; classes and attributes are unchanged.
+- 43c71db: In Chromium-based browsers, Tab again reaches each item's toolbar and the item's own controls, such as multiple-choice answers. Since 1.0.0-beta.13 the only stops inside the section player were the section toolbar's, so keyboard-only users could neither answer nor open an item tool. Keyboard order follows the section toolbar's configured side, as it does in other browsers, including where the narrow layout shows a `right` toolbar at the top.
+- 4b4386d: The section player's passages and items divider now follows a pen or touch drag, where it answered only a mouse, and stays under the pointer at any width, where it moved 0.1% of the split per pixel. Under a right-to-left locale, where the passages pane sits on the right, its arrow keys and drag move it the way they point; the section card's media divider now does the same, as the item player's passage divider already did. All three dividers now share this behaviour: Escape during a drag puts the divider back wherever focus is, where it worked only on a focused divider and not at all on the passages divider, and Escape with no drag in progress is left alone. Their classes, attributes and keyboard bounds are unchanged.
+- 3081d90: `--pie-tool-trigger-background` sets the resting fill of every tool button: the section, passage and item toolbars, the inline read-aloud, calculator and answer-eliminator triggers, and the NDS icon buttons the players render under `nds-icons`. It inherits, so one declaration on the player element reaches the section toolbar, which the player renders inside its own shadow root where no host selector reaches. Until now an NDS button's fill followed only `--pie-background-dark`, the token the section player also paints its backdrop from, so a host clearing that backdrop cleared the section toolbar's button fills with it. Unset, every button keeps the fill it has today.
+- Updated dependencies [268468c]
+- Updated dependencies [1cc2fb1]
+- Updated dependencies [44b7249]
+- Updated dependencies [fcefc87]
+- Updated dependencies [3e13cfc]
+- Updated dependencies [43397dd]
+- Updated dependencies [801fb61]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [8f89743]
+- Updated dependencies [2c47ede]
+- Updated dependencies [4b4386d]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+  - @pie-players/pie-players-shared@1.0.0-beta.14
+  - @pie-players/pie-item-player@1.0.0-beta.14
+  - @pie-players/pie-default-tool-loaders@1.0.0-beta.14
+  - @pie-players/pie-context@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

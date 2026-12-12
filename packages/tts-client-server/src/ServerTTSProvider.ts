@@ -408,7 +408,12 @@ const resolveSupportsSSML = (
 	return SSML_CAPABLE_PIE_PROVIDERS.has(provider);
 };
 
-const trimTrailingSlash = (value: string): string => value.replace(/\/+$/, "");
+// A loop, not `/\/+$/`, which backtracks quadratically on long runs of "/".
+const trimTrailingSlash = (value: string): string => {
+	let end = value.length;
+	while (end > 0 && value[end - 1] === "/") end--;
+	return value.slice(0, end);
+};
 
 // Polly and Google probe their provider route first, then the generic
 // `${apiEndpoint}/voices` the integration guides have hosts create.

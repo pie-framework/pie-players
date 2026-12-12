@@ -12,13 +12,14 @@
 
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { REPO_ROOT, workspacePackages } from "../test-support/workspace-sources.ts";
+import { REPO_ROOT } from "../test-support/workspace-sources.ts";
 import {
 	buildManifests,
 	formatManifest,
 	MANIFEST_FILE,
 	surfaceKeys,
 } from "./lib/custom-elements-manifest.mjs";
+import { listPublishablePackages } from "./lib/workspace-packages.mjs";
 
 /**
  * Package name -> { file, text } for each manifest, with the problems that
@@ -30,8 +31,7 @@ export function renderManifests(root = REPO_ROOT) {
 	for (const [name, { dir, manifest }] of manifests) {
 		files.set(name, { file: path.join(dir, MANIFEST_FILE), text: formatManifest(manifest) });
 	}
-	for (const { name, dir, manifest } of workspacePackages(root)) {
-		if (manifest.private) continue;
+	for (const { name, dir, manifest } of listPublishablePackages(root)) {
 		const published = files.has(name);
 		const declared = manifest.customElements;
 		const listed = (manifest.files ?? []).includes(MANIFEST_FILE);

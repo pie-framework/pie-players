@@ -95,6 +95,7 @@ const cy = {
 		itemsRegionA11y: "Cwestiynau",
 		sectionToolsA11y: "Offer yr adran",
 		scrollDownA11y: "Sgrolio i lawr",
+		scrollableContentA11y: "Cynnwys y gellir ei sgrolio",
 		resizePanels: "Newid maint y paneli",
 		resizePassagesAndItemsA11y: "Newid maint paneli'r testunau a'r cwestiynau",
 		resizeMediaRegion: "Newid maint y rhanbarth cyfryngau",
@@ -400,8 +401,12 @@ const cy = {
 			description: "Taro'r opsiynau ateb drwodd",
 			buttonA11y: "Taro Trwodd, dileu opsiynau ateb",
 			tooltip: "Taro Trwodd",
+			maskingButtonA11y: "Cuddio Atebion, cuddio opsiynau ateb",
+			maskingTooltip: "Cuddio Atebion",
 			toggleA11y: "Taro {choice} drwodd",
 			eliminatedA11y: "(wedi'i daro trwodd)",
+			maskToggleA11y: "Cuddio {choice}",
+			maskedA11y: "(wedi'i guddio)",
 			unlabeledChoice: "Dewis heb label",
 		},
 		highlighter: {
@@ -430,6 +435,9 @@ const cy = {
 			highlightGreenA11y: "Amlygu gwyrdd",
 			selectionAvailableA11y:
 				"Mae'r bar offer anodi ar gael ar gyfer “{text}”. Pwyswch Shift+F10 i gael yr offer anodi.",
+			keyboardSelectionOnA11y:
+				"Trowyd anodi â'r bysellfwrdd ymlaen. Defnyddiwch y saeth i symud drwy'r testun. Daliwch Shift i lawr i ddewis. Pwyswch Tab i gael yr offer anodi. Pwyswch Escape i stopio.",
+			keyboardSelectionOffA11y: "Diffoddwyd anodi â'r bysellfwrdd",
 			highlightedYellowA11y: "Amlygwyd “{text}” mewn melyn",
 			highlightedPinkA11y: "Amlygwyd “{text}” mewn pinc",
 			highlightedBlueA11y: "Amlygwyd “{text}” mewn glas",
@@ -488,6 +496,9 @@ const cy = {
 				playA11y: "Chwarae darllen",
 				pauseA11y: "Oedi darllen",
 				resumeA11y: "Ailddechrau darllen",
+			},
+			spoken: {
+				answerBlank: "bwlch",
 			},
 		},
 		signLanguage: {
@@ -624,6 +635,9 @@ const cy = {
 			inlineSpeedButtons: "Botymau cyflymder mewn-llinell",
 			resetToDefaults: "Ailosod i'r rhagosodiadau",
 			mathHighlighting: "Amlygu mathemateg",
+			answerBlanks: "Bylchau ateb",
+			answerBlanksSay: "Dweud “bwlch”",
+			answerBlanksPause: "Saib yn unig",
 			checkingAvailability: "Yn gwirio argaeledd…",
 			recheck: "Ail-wirio",
 			voice: "Llais",

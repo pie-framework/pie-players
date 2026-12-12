@@ -1,5 +1,21 @@
 # @pie-players/pie-section-player-tools-session-debugger
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- Updated dependencies [268468c]
+- Updated dependencies [44b7249]
+- Updated dependencies [801fb61]
+- Updated dependencies [2700860]
+- Updated dependencies [2f88a73]
+- Updated dependencies [3081d90]
+- Updated dependencies [ced9cff]
+- Updated dependencies [4af3527]
+- Updated dependencies [8d28c4a]
+- Updated dependencies [0b452c8]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.14
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

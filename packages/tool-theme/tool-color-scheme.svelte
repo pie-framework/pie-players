@@ -515,7 +515,7 @@ itself there once a scheme is chosen.
 		background-color: var(--pie-background, white);
 		border: 2px solid var(--pie-border, #ccc);
 		border-radius: 0.5rem;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		box-shadow: 0 4px 12px color-mix(in srgb, var(--pie-shadow, #000) 15%, transparent);
 		overflow-y: auto;
 		overflow-x: hidden;
 	}

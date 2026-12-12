@@ -1,5 +1,16 @@
 # @pie-players/pie-theme
 
+## 1.0.0-beta.14
+
+### Patch Changes
+
+- ce7fddc: The built-in `rose-on-green` color scheme is now labelled "Dark Rose on Green", where it was "Rose on Green". Its text color `#3d0022` is a rose hue at 12% lightness, which reads as near-black at text size, and the old label made it easy to expect the pale pink of "Black on Rose" (`#ffccdd`). Only the display `name` changes: the `rose-on-green` id, the `data-color-scheme` value and every color stay the same, so a host that stores or sets the id needs no change.
+- 3e13cfc: The item player README documents how the player behaves inside a host's shadow root (PIE-1775): it adopts the content stylesheet into the root that holds it, leaves a root that already holds a copy alone, and leaves the styles elements inject at runtime (Emotion, MathJax, bundle CSS) in `document.head`. It also notes that `model-updated` can arrive before `load-complete` without an author edit. The `components.css` header no longer calls its confined selectors bare.
+- 6a6197e: Register `--pie-highlight`, the canonical fill behind marked text, set to `var(--pie-annotation-yellow-highlight)` in both base themes and every color scheme, so it follows the yellow annotation fill, a host palette's own included (PIE-1569).
+- 43397dd: Surfaces that mean "page" read `--pie-background` in place of `--pie-white`: the section split-divider grip, the spinner and content loading scrims, the legacy table cell borders and the calculator backing, so a host that sets only `--pie-background` gets its page colour on them. The section scroll-hint fade ends in `--pie-background-dark`, the pane it sits over, and its fallback button takes the `--pie-button-*` pair. The graph tool's toolbar sits on `--pie-surface` with its labels in `--pie-text`, and the pressed tool is `--pie-background` on `--pie-text`, which holds 4.5:1 in every theme. The DaisyUI mapping takes `--pie-black` from `base-content`, so shadows mixed from it darken on a light DaisyUI page (PIE-1570).
+- ce54d76: The colour-scheme definitions check their contrast pairs with the theme's own WCAG contrast maths instead of a second copy. No computed colour or ratio changes: the copy linearised a channel below 0.04045 where the maths uses WCAG's 0.03928, and no 8-bit channel falls between the two.
+- 3081d90: `--pie-tool-trigger-background` sets the resting fill of every tool button: the section, passage and item toolbars, the inline read-aloud, calculator and answer-eliminator triggers, and the NDS icon buttons the players render under `nds-icons`. It inherits, so one declaration on the player element reaches the section toolbar, which the player renders inside its own shadow root where no host selector reaches. Until now an NDS button's fill followed only `--pie-background-dark`, the token the section player also paints its backdrop from, so a host clearing that backdrop cleared the section toolbar's button fills with it. Unset, every button keeps the fill it has today.
+
 ## 1.0.0-beta.13
 
 ### Patch Changes

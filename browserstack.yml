@@ -12,8 +12,9 @@
 # tag when what it checks depends on the device: Safari and iPadOS rendering,
 # real speech or audio, the system's fonts. It must use only what BrowserStack
 # drives on iOS: one page, so no `test.use` of context options such as a
-# viewport; no CDP session; no request listening beyond navigations; taps rather
-# than multi-touch drags.
+# viewport; no CDP session; no request listening beyond navigations; no
+# `networkidle` wait, which iPadOS 26 can miss on a fully rendered page; taps
+# rather than multi-touch drags.
 projectName: pie-players
 buildName: ${BROWSERSTACK_BUILD_NAME}
 buildIdentifier: "#${BUILD_NUMBER}"

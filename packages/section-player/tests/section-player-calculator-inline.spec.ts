@@ -12,10 +12,7 @@ test("inline calculator button inside an item shell opens the item's calculator"
 	page,
 }) => {
 	test.setTimeout(120_000);
-	await page.goto(
-		"/calculator-cortex?mode=candidate&layout=splitpane",
-		{ waitUntil: "networkidle" },
-	);
+	await page.goto("/calculator-cortex?mode=candidate&layout=splitpane");
 	await expectDemoChromeReady(page);
 
 	const card = page.locator("pie-section-player-item-card").first();

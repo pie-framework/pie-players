@@ -7,7 +7,7 @@ type PaneSelector =
 	| ".pie-section-player-items-pane[role='main']";
 
 async function gotoDemo(page: Page) {
-	await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
+	await page.goto(DEMO_PATH);
 	await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
 	await expect(
 		page.locator(".pie-section-player-passages-pane[role='complementary']"),

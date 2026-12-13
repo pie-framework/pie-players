@@ -18,14 +18,27 @@ projectName: pie-players
 buildName: ${BROWSERSTACK_BUILD_NAME}
 buildIdentifier: "#${BUILD_NUMBER}"
 
-# The open-source plan allows five parallel sessions. Each tagged test takes
-# one per platform, and the script refuses more tests than parallelsPerPlatform.
+# Each tagged test takes one session per platform, and the script refuses more
+# tests than parallelsPerPlatform. The open-source plan runs five sessions at
+# once and queues the rest.
+#
+# Every platform runs in landscape: the tagged specs assume the split pane, so
+# the viewport must be wider than the section player's 1100px narrow-layout
+# breakpoint (an iPad Pro 13 is 1376px in landscape, 1032px in portrait).
+# Desktop Safari is absent: BrowserStack drives macOS through Playwright's own
+# WebKit build, which the CI webkit projects already run.
 platforms:
   - browserName: safari
     deviceName: iPad Pro 13 2024
     osVersion: 27
-    # 1376px wide, above the section player's 1100px narrow-layout breakpoint,
-    # which the tagged specs assume; portrait (1032px) collapses to tabs.
+    deviceOrientation: landscape
+  - browserName: safari
+    deviceName: iPad Pro 13 2025
+    osVersion: 26
+    deviceOrientation: landscape
+  - browserName: chrome
+    deviceName: Samsung Galaxy Tab S11
+    osVersion: "16.0"
     deviceOrientation: landscape
 parallelsPerPlatform: 5
 

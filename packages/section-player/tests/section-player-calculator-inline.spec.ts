@@ -8,15 +8,12 @@ const inlineModule = `/@fs${repoRoot}/packages/tool-calculator-inline-desmos/dis
 // The inline calculator button is placed by the host inside an item shell. It
 // resolves the item's calculator from the shell context and toggles that tool,
 // so it stays visible and opens the calculator the item toolbar opens.
-test("inline calculator button inside an item shell opens the item's calculator", async ({
+test("inline calculator button inside an item shell opens the item's calculator", { tag: "@real-device" }, async ({
 	page,
 }) => {
 	test.setTimeout(120_000);
-	await page.goto(
-		"/calculator-cortex?mode=candidate&layout=splitpane",
-		{ waitUntil: "networkidle" },
-	);
-	await expectDemoChromeReady(page);
+	await page.goto("/calculator-cortex?mode=candidate&layout=splitpane");
+	await expectDemoChromeReady(page, { timeout: 30_000 });
 
 	const card = page.locator("pie-section-player-item-card").first();
 	const toolbarButton = card.locator("pie-item-toolbar").getByRole("button", {

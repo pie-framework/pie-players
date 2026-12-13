@@ -480,6 +480,18 @@ The item-player and section-player configs run Firefox and WebKit projects besid
 Chromium, so a local run needs all three:
 `bunx playwright install chromium firefox webkit`.
 
+### Real-Device Tests
+
+A Playwright test tagged `@real-device` also runs on BrowserStack's devices. Read
+[`docs/development/device-testing.md`](docs/development/device-testing.md) before
+tagging, untagging or changing one: iOS supports less of Playwright than CI's
+browsers do. When a tagged test fails on one device only, report it as a device
+finding; never untag it to get a green run.
+
+BrowserStack credentials come from the environment. Never print them, and never
+attach, upload or paste the SDK's `log/` directory, which holds the access key
+whenever the tunnel fails to start.
+
 ### Unit Test Resolution
 
 Unit tests resolve every `@pie-players/*` workspace sibling to its source, so a suite

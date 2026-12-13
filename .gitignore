@@ -44,6 +44,8 @@ yarn-error.log*
 # playwright
 test-results/
 playwright-report/
+# browserstack-node-sdk run logs
+/log/
 .playwright-browsers/
 playwright-report-*/
 blob-report/

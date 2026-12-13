@@ -75,7 +75,7 @@ async function assertPaneHasStableScrollbarStyling(
 }
 
 test.describe("section player splitpane scrollbars", () => {
-	test("keeps pane scrollbar styling stable whenever pane content is scrollable", async ({
+	test("keeps pane scrollbar styling stable whenever pane content is scrollable", { tag: "@real-device" }, async ({
 		page,
 	}) => {
 		await gotoDemo(page);

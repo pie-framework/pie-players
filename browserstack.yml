@@ -6,11 +6,13 @@
 # environment; never write them here.
 #
 # The SDK replaces a config's projects with one per platform below, dropping
-# their grep, so the scripts pass `--grep @real-device`. A test earns the tag
-# when what it checks depends on the device: Safari and iPadOS rendering, real
-# speech or audio, the system's fonts. It must use only what BrowserStack drives
-# on iOS: one context and one page, no CDP session, taps rather than multi-touch
-# drags.
+# their grep, so the scripts pass `--grep @real-device`, and `--timeout 120000`
+# since the device handshake, about 20s, runs inside each test's timeout. A test
+# earns the tag when what it checks depends on the device: Safari and iPadOS
+# rendering, real speech or audio, the system's fonts. It must use only what
+# BrowserStack drives on iOS: one context and one page, so no `test.use` of
+# context options such as a viewport; no CDP session; no request listening
+# beyond navigations; taps rather than multi-touch drags.
 projectName: pie-players
 buildName: ${BROWSERSTACK_BUILD_NAME}
 buildIdentifier: "#${BUILD_NUMBER}"

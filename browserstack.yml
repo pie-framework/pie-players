@@ -20,6 +20,9 @@ platforms:
   - browserName: safari
     deviceName: iPad Pro 13 2024
     osVersion: 27
+    # 1376px wide, above the section player's 1100px narrow-layout breakpoint,
+    # which the tagged specs assume; portrait (1032px) collapses to tabs.
+    deviceOrientation: landscape
 parallelsPerPlatform: 1
 
 # The specs' Vite servers listen on loopback. iOS Safari reaches the tunnel only

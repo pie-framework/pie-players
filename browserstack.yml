@@ -4,6 +4,13 @@
 #
 # Credentials come from BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY in the
 # environment; never write them here.
+#
+# The SDK replaces a config's projects with one per platform below, dropping
+# their grep, so the scripts pass `--grep @real-device`. A test earns the tag
+# when what it checks depends on the device: Safari and iPadOS rendering, real
+# speech or audio, the system's fonts. It must use only what BrowserStack drives
+# on iOS: one context and one page, no CDP session, taps rather than multi-touch
+# drags.
 projectName: pie-players
 buildName: ${BROWSERSTACK_BUILD_NAME}
 buildIdentifier: "#${BUILD_NUMBER}"
@@ -12,7 +19,7 @@ buildIdentifier: "#${BUILD_NUMBER}"
 platforms:
   - browserName: safari
     deviceName: iPad Pro 13 2024
-    osVersion: 18
+    osVersion: 27
 parallelsPerPlatform: 1
 
 # The specs' Vite servers listen on localhost.

@@ -5,30 +5,13 @@
 # Credentials come from BROWSERSTACK_USERNAME and BROWSERSTACK_ACCESS_KEY in the
 # environment; never write them here.
 #
-# The SDK replaces a config's projects with one per platform below, dropping
-# their grep, so `scripts/run-browserstack.mjs` passes `--grep @real-device`.
-# iOS allows one context per session and the SDK keeps one session per worker,
-# so the script gives every test and platform its own worker. A test earns the
-# tag when what it checks depends on the device: Safari and iPadOS rendering,
-# real speech or audio, the system's fonts. It must use only what BrowserStack
-# drives on iOS: one page, so no `test.use` of context options such as a
-# viewport; no CDP session; no request listening beyond navigations; no
-# `networkidle` wait, which iPadOS 26 can miss on a fully rendered page, so the
-# first assertion after navigating carries a 30s timeout for the tunnelled load;
-# taps rather than multi-touch drags.
+# Which tests carry the @real-device tag, what they may use on iOS, and the
+# session budget: docs/development/device-testing.md.
 projectName: pie-players
 buildName: ${BROWSERSTACK_BUILD_NAME}
 buildIdentifier: "#${BUILD_NUMBER}"
 
-# Each tagged test takes one session per platform, and the script refuses more
-# tests than parallelsPerPlatform. The open-source plan runs five sessions at
-# once and queues the rest.
-#
-# Every platform runs in landscape: the tagged specs assume the split pane, so
-# the viewport must be wider than the section player's 1100px narrow-layout
-# breakpoint (an iPad Pro 13 is 1376px in landscape, 1032px in portrait).
-# Desktop Safari is absent: BrowserStack drives macOS through Playwright's own
-# WebKit build, which the CI webkit projects already run.
+# Landscape everywhere: the tagged specs assume the section player's split pane.
 platforms:
   - browserName: safari
     deviceName: iPad Pro 13 2024

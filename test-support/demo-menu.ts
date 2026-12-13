@@ -18,9 +18,16 @@ export async function openDemoMenuIfCollapsed(page: Page): Promise<void> {
 	await expect(closeButton).toHaveAttribute("aria-expanded", "true");
 }
 
-export async function expectDemoChromeReady(page: Page): Promise<void> {
+/**
+ * `timeout` bounds the wait for the page to render; a real device loading
+ * through the BrowserStack tunnel can need far more than the default.
+ */
+export async function expectDemoChromeReady(
+	page: Page,
+	{ timeout }: { timeout?: number } = {},
+): Promise<void> {
 	await expect(
 		page.getByRole("navigation", { name: "Demo controls" }),
-	).toBeVisible();
+	).toBeVisible({ timeout });
 	await openDemoMenuIfCollapsed(page);
 }

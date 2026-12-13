@@ -8,7 +8,11 @@ type PaneSelector =
 
 async function gotoDemo(page: Page) {
 	await page.goto(DEMO_PATH);
-	await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
+	// A real device loads the demo through the BrowserStack tunnel, which can
+	// take well past the default expect timeout.
+	await expect(page.getByRole("main", { name: "Items" })).toBeVisible({
+		timeout: 30_000,
+	});
 	await expect(
 		page.locator(".pie-section-player-passages-pane[role='complementary']"),
 	).toBeVisible();

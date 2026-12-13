@@ -12,7 +12,9 @@
 # rendering, real speech or audio, the system's fonts. It must use only what
 # BrowserStack drives on iOS: one context and one page, so no `test.use` of
 # context options such as a viewport; no CDP session; no request listening
-# beyond navigations; taps rather than multi-touch drags.
+# beyond navigations; taps rather than multi-touch drags. The SDK keeps one
+# session per worker and iOS allows one context per session, so a worker's
+# second test fails to open its context.
 projectName: pie-players
 buildName: ${BROWSERSTACK_BUILD_NAME}
 buildIdentifier: "#${BUILD_NUMBER}"

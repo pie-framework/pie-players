@@ -9,8 +9,8 @@ import { viteListeningOn } from "../lib/playwright-web-server.mjs";
 const REPO_ROOT = path.resolve(import.meta.dir, "../..");
 
 /** Vite's ready line as it writes it to a pipe, port in bold. */
-function viteLocalLine(origin, port) {
-	return `  \u001b[32m➜\u001b[39m  \u001b[1mLocal\u001b[22m:   \u001b[36m${origin}:\u001b[1m${port}\u001b[22m/\u001b[39m\n`;
+function viteLocalLine(origin, port, label = "Local") {
+	return `  \u001b[32m➜\u001b[39m  \u001b[1m${label}\u001b[22m:   \u001b[36m${origin}:\u001b[1m${port}\u001b[22m/\u001b[39m\n`;
 }
 
 /** What Playwright matches `wait.stdout` against. */
@@ -22,6 +22,16 @@ describe("viteListeningOn", () => {
 	test("matches vite's Local line for the base URL's host and port", () => {
 		const wait = viteListeningOn("http://127.0.0.1:5400");
 		expect(matches(wait, viteLocalLine("http://127.0.0.1", 5400))).toBe(true);
+	});
+
+	test("matches vite's Network line for a host name such as bs-local.com", () => {
+		const wait = viteListeningOn("http://bs-local.com:5400");
+		expect(
+			matches(wait, viteLocalLine("http://bs-local.com", 5400, "Network")),
+		).toBe(true);
+		expect(
+			matches(wait, viteLocalLine("http://bs-local.com", 5401, "Network")),
+		).toBe(false);
 	});
 
 	test("does not match a server on another port", () => {

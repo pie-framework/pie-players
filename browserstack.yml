@@ -22,7 +22,9 @@ platforms:
     osVersion: 27
 parallelsPerPlatform: 1
 
-# The specs' Vite servers listen on localhost.
+# The specs' Vite servers listen on loopback. iOS Safari reaches the tunnel only
+# as bs-local.com, which resolves to 127.0.0.1, so the scripts set
+# SECTION_DEMOS_HOST=bs-local.com.
 browserstackLocal: true
 
 debug: false

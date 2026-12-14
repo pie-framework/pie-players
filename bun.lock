@@ -8,7 +8,7 @@
         "@sveltejs/kit": "^3.4.1",
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
-        "vite": "8.4.1",
+        "vite": "8.4.2",
       },
       "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.5",
@@ -57,7 +57,7 @@
         "svelte-check": "^4.7.8",
         "tailwindcss": "^4.2.2",
         "typescript": "^6.0.0",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
       },
     },
     "apps/backend-demos": {
@@ -81,7 +81,7 @@
         "svelte-check": "^4.7.8",
         "tailwindcss": "^4.2.2",
         "typescript": "^6.0.0",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
       },
     },
     "apps/demo-ui": {
@@ -146,7 +146,7 @@
         "svelte-check": "^4.7.8",
         "tailwindcss": "^4.2.2",
         "typescript": "^6.0.0",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
       },
     },
     "apps/item-demos": {
@@ -183,7 +183,7 @@
         "svelte-check": "^4.7.8",
         "tailwindcss": "^4.2.2",
         "typescript": "^6.0.0",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
       },
     },
     "apps/local-esm-cdn": {
@@ -222,7 +222,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^6.0.0",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
       },
     },
     "apps/section-demos": {
@@ -278,7 +278,7 @@
         "svelte-check": "^4.7.8",
         "tailwindcss": "^4.2.2",
         "typescript": "^6.0.0",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
       },
     },
     "packages/assessment-player": {
@@ -294,7 +294,7 @@
         "@happy-dom/global-registrator": "^21.0.4",
         "@playwright/test": "^1.65.2",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -341,7 +341,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -414,7 +414,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -436,7 +436,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -502,7 +502,7 @@
         "esbuild": "^0.28.2",
         "lit": "^3.3.3",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
       },
     },
     "packages/section-player": {
@@ -525,7 +525,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -540,7 +540,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -555,7 +555,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -572,7 +572,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -589,7 +589,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -602,7 +602,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -620,7 +620,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -645,7 +645,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -662,7 +662,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -678,7 +678,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -695,7 +695,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -714,7 +714,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -730,7 +730,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -747,7 +747,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -764,7 +764,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -781,7 +781,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -797,7 +797,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -813,7 +813,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -830,7 +830,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -847,7 +847,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -864,7 +864,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -882,7 +882,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -899,7 +899,7 @@
         "svelte": "^5.60.2",
         "svelte-check": "^4.7.8",
         "typescript": "^5.9.3",
-        "vite": "^8.4.1",
+        "vite": "^8.4.2",
         "vite-plugin-dts": "^5.1.2",
       },
     },
@@ -981,7 +981,7 @@
       "dependencies": {
         "@oclif/core": "^5.1.15",
         "@pie-players/pie-players-shared": "workspace:*",
-        "vite": "8.4.1",
+        "vite": "8.4.2",
       },
       "devDependencies": {
         "@types/node": "^26.6.11",
@@ -1360,127 +1360,127 @@
 
     "@oxc-project/types": ["@oxc-project/types@0.156.0", "", {}, "sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw=="],
 
-    "@pie-element/categorize": ["@pie-element/categorize@14.1.1-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/categorize": "3.0.7-next.20261208072727", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-wBP+5j8qAvZBGdyH59wQBnsf5zEDQjKNj/E7yLoAguDmQh3dgnzbOozqwXUdxM/SMZZwFtfa25b10Dx/5qDt1g=="],
+    "@pie-element/categorize": ["@pie-element/categorize@14.1.3-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/categorize": "3.0.9-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-KhE2xFjD6q4+d92MkufQD0jJ6u8cAlVfE7V04DLsGeMWcGMm8AO8GrUbXdaV1G/BgPGMEGGnU5Umzn0ToG4IwQ=="],
 
-    "@pie-element/charting": ["@pie-element/charting@13.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/charting": "8.0.12-next.20261208075857", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-4OIU/cj1ZXGw1Sjd/ZIsrD4jHG2Q7krH5QcYEd8F4Mx5kLg1ucl+UqOxvtO22Ii+EGMq8HRtPnNAivvzUdqoEA=="],
+    "@pie-element/charting": ["@pie-element/charting@13.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/charting": "8.0.14-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-JzeL+Ql6uHNgC++gIiZLPbPdXWxSve+6VOn3r2YuFquqEazas4jveaGVT/+WLx8KJ/ZnD5JX2YHN0cuXSzXX4Q=="],
 
-    "@pie-element/complex-rubric": ["@pie-element/complex-rubric@8.0.13-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/multi-trait-rubric": "9.0.13-next.20261208075857", "@pie-element/rubric": "9.0.12-next.20261208075857", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "@pie-lib/rubric": "3.0.12-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-AP2G6DAe+jIhAMKaqKGNqWc/NCBNvE6JrFcMo62UdPLuhY5HE9qts4MmbLbP67OkHw1kGdbdR5jlsmfG6oIINA=="],
+    "@pie-element/complex-rubric": ["@pie-element/complex-rubric@8.0.15-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/multi-trait-rubric": "9.0.15-next.20261214131001", "@pie-element/rubric": "9.0.14-next.20261214131001", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@pie-lib/rubric": "3.0.14-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-hga4vcqPx/kPdAdMjOMBPPsVUrx+hm8FooyX2hvTEV8q0dzPBEII3/Bqwr2i5Tj8/yX7Zo/iERMwVxF8gGsXVg=="],
 
-    "@pie-element/drag-in-the-blank": ["@pie-element/drag-in-the-blank@11.1.2-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/mask-markup": "4.2.2-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-P90Dt6MX29Jx5XoPGbVbyUlq9iV8uQnn+hAmaxXuuetoQS/wWVhufEV4XRZticqXF/1egm0AwlIRbT5alQ4AyQ=="],
+    "@pie-element/drag-in-the-blank": ["@pie-element/drag-in-the-blank@11.1.4-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/mask-markup": "4.2.4-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-eUje2yyGxoykgYqMUGGao3aQt6NtA8nSv6/XQi6/3ZX3uZW8g5AsFUTY41tJ/EyVXOmkmelG7RQsVWuz77nbKw=="],
 
-    "@pie-element/drawing-response": ["@pie-element/drawing-response@13.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "konva": "10.13.0", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-konva": "^18.2.14" } }, "sha512-9yvtIrpqvcjqwa8uCNiDmZ1J17leaqbS6CNAUX3KK+hz48ThvOqebf/yuZ39n1rWf8D6VvjExOCVMI4NWOxEOQ=="],
+    "@pie-element/drawing-response": ["@pie-element/drawing-response@13.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "konva": "10.13.0", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-konva": "^18.2.14" } }, "sha512-82Avn4VrGq5ve7s5EW2hqZ16B48Wb0oBKTWGhHhB3DhjOPExsrB+3M5buX8nLRXHL5HuTIiEZBsMs4YHTdtCLA=="],
 
-    "@pie-element/ebsr": ["@pie-element/ebsr@15.1.1-next.20261208075857", "", { "dependencies": { "@mui/material": "^7.3.11", "@pie-element/multiple-choice": "14.1.1-next.20261208075857", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-FuDYv3Mq9cMlHN68j/dKtGLOEC+vO8dvQfxS2ewBqfj4Mc+jqvqhhckHDx/7qv7tfxsAaM1iACFxBVIulPkZ0A=="],
+    "@pie-element/ebsr": ["@pie-element/ebsr@15.1.3-next.20261214131001", "", { "dependencies": { "@mui/material": "^7.3.11", "@pie-element/multiple-choice": "14.1.3-next.20261214131001", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-enjqy5ZSEiZr1YB8jvGjKvl2dvWc7A1IdOH0B9mFON7i38g1x+s30ozFXJlISSv8/i1TGCIeSPtqER5U9XHNFg=="],
 
-    "@pie-element/explicit-constructed-response": ["@pie-element/explicit-constructed-response@12.2.1-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/mask-markup": "4.2.2-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "he": "^2.0.0", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-Dm17z7cDXihWmZvnK3Tfvr1QkQjYc3CAjgDWKfHKoXhKdudvEzCcRvFQi6PhOYpOpuc+Dgj2k0J8LrTCujh7jw=="],
+    "@pie-element/explicit-constructed-response": ["@pie-element/explicit-constructed-response@12.2.3-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/mask-markup": "4.2.4-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "he": "^2.0.0", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-kNAfHxkiNJiTQnBbZz5sGCy2ENj29LnDIi0Sd8aOYo/LY7mv31KjG08dpptMVmKdRwBtu5hy7vma9/d82XHcGA=="],
 
-    "@pie-element/extended-text-entry": ["@pie-element/extended-text-entry@16.2.1-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-hIq2Znmp007QeaauMd0cZzeJ5LfFeKeBCj/IjOIcrDcQJlY+aWT5vE3E4/ByfRdOfW0p7/rCoY3LdsQkVHMTqw=="],
+    "@pie-element/extended-text-entry": ["@pie-element/extended-text-entry@16.2.3-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-XHIzUBL9fMQdIkrnLwrmHiAeHXjmgIWRxpSAiIk3lbEvBSbARg9nc3Gr0f/BzHueAvgX94X29q+ISb08Ghzimw=="],
 
-    "@pie-element/fraction-model": ["@pie-element/fraction-model@7.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-is": "^18.3.1", "recharts": "^3.11.3" } }, "sha512-9KFlkXXWKcGpOBStoJn99AYZf4+zMd2J0H02NcXeCzzgkq/1pd5DobCKvbw0GjxlX0MCRLQVpOGDRmh73yzcUw=="],
+    "@pie-element/fraction-model": ["@pie-element/fraction-model@7.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-is": "^18.3.1", "recharts": "^3.11.3" } }, "sha512-lhl4jbMMfQ5KndW7d4Ob89uKbFklWQNA9VjsBPxlptgn8wQxrwWI7gd7RgWBkXa2jVg5Czv++A5zx5BQ9oPxJg=="],
 
-    "@pie-element/graphing": ["@pie-element/graphing@11.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/graphing": "5.0.12-next.20261208075857", "@pie-lib/graphing-utils": "4.0.7-next.20261208072727", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-Ku/9PMmJeRr0qYSOYtMbRxf0ow2KMZI6biziYIKqQeHoqRQG9gVroIBbNLo+q1PkLQLwV+vV0HBoXYFPwDnzPA=="],
+    "@pie-element/graphing": ["@pie-element/graphing@11.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/graphing": "5.0.14-next.20261214131001", "@pie-lib/graphing-utils": "4.0.9-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-4d8YpqWxLQFOS8FK4w0N8Mpwk7bf0p+z22rSSOMDCONWDu7BS9pSj+57SPEvpdqI1GhG8UaH2RYIiz7MUxe8Yg=="],
 
-    "@pie-element/graphing-solution-set": ["@pie-element/graphing-solution-set@7.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/graphing-solution-set": "5.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-NufE6AG5xyeMAuiUGmPZ6jPXlwCbBxcyg+ZhGuCh/wItz5mV/FfvrYhp6WiPvl6P+Ho1BwWhaahpbCWX6axi0w=="],
+    "@pie-element/graphing-solution-set": ["@pie-element/graphing-solution-set@7.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/graphing-solution-set": "5.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-GWztpaic0Dy5BZiTjoYPuqlWmbVUnQJidujogGWiZYEZ0ALl3rHY++426E/g6/ElNEkb89OEU/9LlNiAZ+jTGg=="],
 
-    "@pie-element/hotspot": ["@pie-element/hotspot@12.1.4-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "konva": "10.13.0", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-konva": "^18.2.14" } }, "sha512-HQ/u03D33a4rjmD9h04pTSUzokiIlz1ug+ClIxr4YZVH9Q8ZZae7EUkp3qb74L/YtDu11qJgLklpimi3Mo5ckQ=="],
+    "@pie-element/hotspot": ["@pie-element/hotspot@12.1.6-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "konva": "10.13.0", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-konva": "^18.2.14" } }, "sha512-nNhbjnIDusPcBtli68daoXBElBu2/K8fsiKJ3HWIA4yvcrZi3IHWIONPF0Fl/J9fTQ3IVPANTnRxszNGwcSGNg=="],
 
-    "@pie-element/image-cloze-association": ["@pie-element/image-cloze-association@11.1.2-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-transition-group": "^4.4.5" } }, "sha512-6qdqHM0wo93+wuHgosE7OxagdVO0ao63R4WUY5syEilOKLYtacAo0AaFmD5g1/Dr1Btli105nQpYDvl7HgczlQ=="],
+    "@pie-element/image-cloze-association": ["@pie-element/image-cloze-association@11.1.4-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-transition-group": "^4.4.5" } }, "sha512-7vFngx2RZCjmKLedtVeqCLhmrRTrpcqpNNdgeZTSsMVbkdMnLsGHG6fPC38ZWV/6KZQ/TyyjDC9QajrxRTZU/w=="],
 
-    "@pie-element/inline-dropdown": ["@pie-element/inline-dropdown@11.1.1-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/mask-markup": "4.2.2-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-0M9c1TxuMpWbDjoT99nYfk96ktjvlFrsC008/AOreaL65slQETcw+/Xc0xJ0tnGQ9je8lzZAfAkokk5jCrD7sg=="],
+    "@pie-element/inline-dropdown": ["@pie-element/inline-dropdown@11.1.3-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/mask-markup": "4.2.4-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-IohxkAs2dG3rbZDvSPA2dqMfOZ+vIn4gzFC2UspbbLVqZPgbaAkQI6Wqouv9i6uJJ9LX2iclYUwkuS6xMOS8pg=="],
 
-    "@pie-element/likert": ["@pie-element/likert@5.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-w06ljxTdxnBRfRqvKMLR9mzJqaEeczPj2LjKGg69+wnIJJ+NqC52rcLrjWF19PDaSNSXDK1FOEd+Gsyvi1RRRA=="],
+    "@pie-element/likert": ["@pie-element/likert@5.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-X4GVMoQgksHPz1+V3myIVnZp6B7At7lwafSCHCfsO+qaV3y4ewClAWzZ01e/s0NaoyDjmhnPIqN5XtBsdtk31Q=="],
 
-    "@pie-element/match": ["@pie-element/match@13.0.12-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-5UkOcVvjBnvNlwUPFiZDCTyVTl8jP2Wjn03M40TBuJMme6yUSQ/J+CjIRGOblGZXNFEniYM3IOd9bkWwTqjPEQ=="],
+    "@pie-element/match": ["@pie-element/match@13.0.14-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-lP8b2t1xBZSjfxTQop4WVi1yay3dcaisLnr853D4ALgrL2+pMp14y+XHlO2tQYfT+6q3rO2TPkLooUhy2WIkrw=="],
 
-    "@pie-element/match-list": ["@pie-element/match-list@8.1.4-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-jLBARFF8xmA7DZiayZK7SbWEK9rukXXqHhId7X2O3P/kB79pNgVT/r0f2p3ZFcnVsBXv8g+qwsl40WbddPphDQ=="],
+    "@pie-element/match-list": ["@pie-element/match-list@8.1.6-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-OTiyEcDAeTyGNkOcYDZyT4Mat5h00IuJ3TE7RiMkr5CEk5syrqQLFacLbx1ErSetjrfoM8W2IEoupw7ImMc6uQ=="],
 
-    "@pie-element/math-inline": ["@pie-element/math-inline@13.1.1-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-framework/math-validation": "2.0.4-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/math-input-mathlive": "2.0.5-next.20261208075857", "@pie-lib/math-toolbar": "4.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-6AEBlAsQNzANfWLnS7GVnI7TPn3XF/TayLZyTWDkoEi4Puvz/lu+VhbXJMVoKZEcdKHuVk9qrL28xPiHsqC4IQ=="],
+    "@pie-element/math-inline": ["@pie-element/math-inline@13.1.3-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-framework/math-validation": "2.0.6-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/math-input-mathlive": "2.0.7-next.20261214131001", "@pie-lib/math-toolbar": "4.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-prcPNfkddCYWcERT0UMNZHCgaRJjPVkZQhae3fmssYTq3zhJMrBC/0Obibz/j8/dH99Ftm/UNtWJvLS6IpuwBg=="],
 
-    "@pie-element/math-templated": ["@pie-element/math-templated@8.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-framework/math-validation": "2.0.4-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/mask-markup": "4.2.2-next.20261208075857", "@pie-lib/math-input-mathlive": "2.0.5-next.20261208075857", "@pie-lib/math-toolbar": "4.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-v6oYqaGT8ncpDsVDBuhaSM0AOeXnfYWEtD/aV3F1lLoEBuq3Byd5goU4zX4Atj8YVyyGB+5zCB/6S4Nq8Vrerw=="],
+    "@pie-element/math-templated": ["@pie-element/math-templated@8.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-framework/math-validation": "2.0.6-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/mask-markup": "4.2.4-next.20261214131001", "@pie-lib/math-input-mathlive": "2.0.7-next.20261214131001", "@pie-lib/math-toolbar": "4.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-gbzb2AG7IzWJE4/u2o2qmt03H/At253A8z26AFLFFNp/l+BmoGjxs6CAqUVaR7myhRkjXONhB0UkD+F3yLsigg=="],
 
-    "@pie-element/matrix": ["@pie-element/matrix@5.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-6UO391YrS6HTrqtHaMtUBZndsoHsaK+aC9A6BJod8tpVE4tarCqDKlh9JyG+7JtyDGyz3jgMCBTNtmOaGDRq8A=="],
+    "@pie-element/matrix": ["@pie-element/matrix@5.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-vb+WESZiLwTPU++2aZaEMi2L9DghlYm9thuZD6i0u1Z90Z39cQjmPXDrpH8Q8QvjmRm8BQIBs55Sz6D1ULjwKg=="],
 
-    "@pie-element/mc-populated-blank": ["@pie-element/mc-populated-blank@0.4.1-next.20261208075857", "", { "dependencies": { "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/delivery-events-svelte": "0.2.7-next.20261208062212" } }, "sha512-6u/oWWXDvyWMCxUCRLkHax8ILchGekN82vyO3wI7b0cX6ZJsEk+4Y4/Ryi7Oj5JS8lrMkgYQMj0PB+QK+HfACw=="],
+    "@pie-element/mc-populated-blank": ["@pie-element/mc-populated-blank@0.4.3-next.20261214131001", "", { "dependencies": { "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/delivery-events-svelte": "0.2.8-next.20261209130825" } }, "sha512-9Gjr9wqMWld8tvJJ2wHisv8Q+KmUzpI/PTRqLu2CJ0AmwezcUMKjf8KwFTr2NXQELuGnlpWgEW2dAse86Egqrw=="],
 
-    "@pie-element/multi-trait-rubric": ["@pie-element/multi-trait-rubric@9.0.13-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-aAikjC0yClPHa3QaU8KgCI6zOKDmGtUY/Qht/mPA7P8T7CLZSIXOUH4jOUv7oOrf5n1+1Mpf7XcO49A961Wrew=="],
+    "@pie-element/multi-trait-rubric": ["@pie-element/multi-trait-rubric@9.0.15-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-/qSogEMiI12PrsSSXf7s8SVR5rOKZbAG/6K1Z78bvY+pjgyggQ5M+g9JHaNFfqrcVBX0kQZz+bxpNeaC5t4bGA=="],
 
-    "@pie-element/multiple-choice": ["@pie-element/multiple-choice@14.1.1-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-transition-group": "^4.4.5" } }, "sha512-kCHcvUfq8D+NvBMgXQhCFT61OXLiKnb0k0wGHCTueB/OPSaOh1xAzxOOU4zwvRjBCkMJ/RfTvZ37xDN6z0yjPQ=="],
+    "@pie-element/multiple-choice": ["@pie-element/multiple-choice@14.1.3-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-transition-group": "^4.4.5" } }, "sha512-VsLjuZ5rdhIFlKVQNre6V1swxKszsrW4eAuy17gPyQuPsvdUtqEoaDqbS0bFlOD5TUVokitFMhxtJQ4HXseHMw=="],
 
-    "@pie-element/number-line": ["@pie-element/number-line@14.0.12-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/icons": "5.0.7-next.20261208072727", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "mathjs": "^13.2.3", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-transition-group": "^4.4.5" } }, "sha512-3mlnTUAMlT1PdyKbpgHJXnnNCkMQ0LgId8jwc4MqfCgAqVUy+gne4wFVhGVlDK4oc3liahzIvCbB++TmPRS8JQ=="],
+    "@pie-element/number-line": ["@pie-element/number-line@14.0.14-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/icons": "5.0.8-next.20261214124217", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "mathjs": "^13.2.3", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-transition-group": "^4.4.5" } }, "sha512-UApnmJMr5h6yGY3mONKlBV+xgMcquMj0L5tKwLgg80THgRuDtKLeHz86GqamEICwte0pOPMXhj9RoU9R9bNFuQ=="],
 
-    "@pie-element/passage": ["@pie-element/passage@8.1.1-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-VXuy4E+2JlvfCq73FKoPSSHhaZoHz+p+dwnSJ5/9S4Ap4kW4UXCGIFcjDYVd4ksis2gbkNb5fNkoy2VK5buCAw=="],
+    "@pie-element/passage": ["@pie-element/passage@8.1.3-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-MxTgVx3pQASEG9wis8nruPpvXKV1PS4p8IuyM4Nr0VRyrioTvUvmeSI90x7JZDbdWEKoN7rwBfUUxY7L21ZDEA=="],
 
-    "@pie-element/placement-ordering": ["@pie-element/placement-ordering@15.1.4-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-transition-group": "^4.4.5" } }, "sha512-c0PeLM9qA9h95BlCI1KDZUcADUFUN4T7HzN/H3PRU+JXG4vn0OyNwwF9FdP5urE84V1+qOS/Nab9QDot2WQ39Q=="],
+    "@pie-element/placement-ordering": ["@pie-element/placement-ordering@15.1.6-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0", "react-transition-group": "^4.4.5" } }, "sha512-E5yM4pon4apq4fVxRAjv788CxCMaHmg54rNqxaLfuIOKcavSRT98I9mb4OcPuGstYTh3MpyfQGcTZ4blEYDWIA=="],
 
-    "@pie-element/rubric": ["@pie-element/rubric@9.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "@pie-lib/rubric": "3.0.12-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-vfRVACHXNi3rMglD+ski5Pl4IPlhuSwuUQ1Leu2df8YK6eu5HNECtQYnP71NB9GfSZ4LAbNVpSbnYVdt9fDgzA=="],
+    "@pie-element/rubric": ["@pie-element/rubric@9.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@pie-lib/rubric": "3.0.14-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-S97s6GoaSxgi7mRrrypB5LFeRn/QBnay6CDn544aWhxCtXzpc4e8uaxNH45fY4TQVd1xew+DW+YdhPglfaOGNA=="],
 
-    "@pie-element/select-text": ["@pie-element/select-text@14.1.5-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261204112605", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-player-events": "0.2.6-next.20261208062212", "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/correct-answer-toggle": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "@pie-lib/text-select": "4.0.12-next.20261208075857", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-C/8Vu9EF1KMKR+/xYRnqbOAwOSaAcFMUIkcTEeRnWTtOjeB8eEUvDHqLkjHvdxB0MHOHZzlIbxd1iuul+KIfJA=="],
+    "@pie-element/select-text": ["@pie-element/select-text@14.1.7-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-configure-events": "0.1.7-next.20261204112605", "@pie-element/shared-controller-utils": "0.2.1-next.20261214131001", "@pie-element/shared-feedback": "0.1.8-next.20261204112605", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-player-events": "0.2.7-next.20261209130825", "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/correct-answer-toggle": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@pie-lib/text-select": "4.0.14-next.20261214131001", "prop-types": "^15.8.1", "react": "^18.2.0", "react-dom": "^18.2.0" } }, "sha512-dSsc1JyupKWOMm3oatDTGmtF06Q691MA97K3m6oOT+V/lmQrRFGMp8M643WjDzkUKI1riA6BQ6wmRlB0jcg8mA=="],
 
     "@pie-element/shared-configure-events": ["@pie-element/shared-configure-events@0.1.7-next.20261204112605", "", {}, "sha512-202zlQbDbkfiLbbjGfhtO6uxkcnV50ko7roiYUHRYbGjAoS/cQLO9ulPMx4qzx3Wor4KBq/lHJOdubQfoAkpPg=="],
 
-    "@pie-element/shared-controller-utils": ["@pie-element/shared-controller-utils@0.2.1-next.20261204112605", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "@pie-players/pie-language-tags": "1.0.0-beta.9" } }, "sha512-rgcBwVXIDTgWN5d4JtFAhLnA+9JkC+5q6uB7Qh7WACGBkp2Ta5XlXsq7XsejB4Uw7gydtZJGQzW4eJfoo3LJJg=="],
+    "@pie-element/shared-controller-utils": ["@pie-element/shared-controller-utils@0.2.1-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "@pie-players/pie-language-tags": "1.0.0-beta.9" } }, "sha512-YCdvX3Zl57nYZ972tbj0Czlq1g1FfqsM9I19a3YVMY8vGWFEa8Mafq0sZaOB3ZkeI92mJKEt37zqJJ3t4S10GQ=="],
 
     "@pie-element/shared-feedback": ["@pie-element/shared-feedback@0.1.8-next.20261204112605", "", {}, "sha512-jzsKhezF09flDwxMFIqblZmYhPnb5utUIdyNxlnTxet+aIw3vJ/7JaKjYLdW+vFlQ+UNkEYkLTKxx5R/pw4l/w=="],
 
-    "@pie-element/shared-i18n": ["@pie-element/shared-i18n@0.2.1-next.20261208062212", "", { "dependencies": { "@pie-players/pie-context": "1.0.0-beta.12", "@pie-players/pie-language-tags": "1.0.0-beta.9" } }, "sha512-NKDtxDYlknkVa/2s8OQ6TreEjfpp3lTP4NUwTVJ0vSETuziTXdx0k1UapTQQlFQWNwpqpffGJHtuJaDIp3FGNg=="],
+    "@pie-element/shared-i18n": ["@pie-element/shared-i18n@0.2.2-next.20261209130825", "", { "dependencies": { "@pie-players/pie-context": "1.0.0-beta.12", "@pie-players/pie-language-tags": "1.0.0-beta.9" } }, "sha512-dFRtJgSwUplVbIwVXwoKxUhTNfwi7LRJofS9FjZG3L2KCZdFMT0zlXAkDcC+EW57hRUNLxNv1emxBZt2SYUoWg=="],
 
     "@pie-element/shared-lodash": ["@pie-element/shared-lodash@0.1.8-next.20261204112605", "", {}, "sha512-kL8aU9HoadRcYytBbZmmXl8dHoj9jatWr7OLvr0r2jycNtfVIOiV4h+ZGx7fB+tWWrBO4vFoj/ZUVNf2Dt0hug=="],
 
     "@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.12", "", {}, "sha512-FAkkM52Osi3Mw61ZQRfEKh47Q81C+ZRrugW40SvOXFSXndiyhK2WyYVMYaPeTXXFyU+X1XDQh+WAXWNIRRb4zw=="],
 
-    "@pie-element/shared-player-events": ["@pie-element/shared-player-events@0.2.6-next.20261208062212", "", {}, "sha512-w2/ENwhgmGkXWwTdIU0NCO2UA8jkKDqvfeIJ2iNSM8GKz9TZtdJZntakYFYiJDZjla1rbjVJSSL9KcaKj+MBiw=="],
+    "@pie-element/shared-player-events": ["@pie-element/shared-player-events@0.2.7-next.20261209130825", "", {}, "sha512-JbgksZa7r5B4ixoTtS+fDY3nqdrYLTqyo5dVYAGC5qVgpungb9+wAX27cGQTpxj3Tn6/FmoDeWcUwbH403pQkA=="],
 
     "@pie-element/shared-types": ["@pie-element/shared-types@0.2.7", "", {}, "sha512-DgqV5gvPZjEFTrjDwWdluVI/fpbxxmnpK9Rrl4Ki27T4GW8MQR7hRNj9fEhCL3MpdmzIbbjnhgJ6rWsGqwlS0Q=="],
 
     "@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.10", "", { "dependencies": { "@pie-element/shared-types": "0.2.7", "dompurify": "^3.4.18" } }, "sha512-Q3f27RqS66McDwyy1BdfhojpvCgITHV5S7snY2uN/4XMzZRlou5eoahfb+YWlhJ//KsRtOzufhRmg1H4kSO2Bg=="],
 
-    "@pie-framework/math-validation": ["@pie-framework/math-validation@2.0.4-next.20261208065234", "", { "dependencies": { "@pie-element/shared-utils": "0.1.11-next.20261208065234", "mathjs": "^9.4.2" } }, "sha512-CEb5blZsT55wAo2jNS0J43UZnJ0C3ft5IOckfWfMeqcQn0rqSeg2Iwzr8xMyS0ljmy8eFwvcGn1NxAxfqIW50Q=="],
+    "@pie-framework/math-validation": ["@pie-framework/math-validation@2.0.6-next.20261214131001", "", { "dependencies": { "@pie-element/shared-utils": "0.1.13-next.20261214131001", "mathjs": "^9.4.2" } }, "sha512-T+Z9JKNpF3AfnxcmNgRr78OA+UAmc/HJmh748iYspEs5tIidWhxEZsTjjsTu5L4YThSqCFGrbQ56cbqWv2wPBw=="],
 
     "@pie-framework/mathml-to-latex": ["@pie-framework/mathml-to-latex@1.4.4", "", { "dependencies": { "@xmldom/xmldom": "^0.8.10" } }, "sha512-jXOUH2NsfUEK+D8d5kVgIj3FANth9soCw6fXTLDDCss8IGnQ1RlFgXv9ReNfRnt9uCFYhlqRbNyU+k+c6J8nAA=="],
 
     "@pie-framework/parse-english": ["@pie-framework/parse-english@1.0.0", "", { "dependencies": { "nlcst-to-string": "^2.0.0", "parse-latin": "^4.0.0", "unist-util-modify-children": "^1.0.0", "unist-util-visit-children": "^1.0.0" } }, "sha512-LL2DTekKtT36af5Li+qWOZidXJMap6BECEZ7fSR82PgTZe38ktzK4TUw5m1UbyDyr1fONOZ3u8vhEi8UqbvG/g=="],
 
-    "@pie-lib/categorize": ["@pie-lib/categorize@3.0.7-next.20261208072727", "", { "dependencies": { "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234" } }, "sha512-9JoHDhxCZmtifpk77my98w8Yf+n+VtvpzwZy/8wYfKzGqV1bdaDVgvTNw4BqIWS40ljpn0MqHjh0W7oQ7sUQdw=="],
+    "@pie-lib/categorize": ["@pie-lib/categorize@3.0.9-next.20261214131001", "", { "dependencies": { "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001" } }, "sha512-v1u2TA8nLVuE06u6BancEvflkaIWevL8SbNKxzV9CjiAYfytbbdoSBiypO7lnR3lGkExT94eeisPZiXXW9ppdA=="],
 
-    "@pie-lib/charting": ["@pie-lib/charting@8.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/plot": "5.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "@visx/axis": "^4.0.0", "@visx/grid": "^4.0.0", "@visx/group": "^4.0.0", "@visx/scale": "^4.0.0", "@visx/shape": "^4.0.0", "clsx": "^2.1.1", "d3-interpolate": "^3.0.2", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "d3-shape": "^3.2.1", "d3-time": "^3.1.1", "prop-types": "^15.8.1", "react-draggable": "^4.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-JCDjQ7SgX6I7nsLtr5B325oXU7hfQAZDiWmtfEj2mNxDR/3/ALjupYlYVyytRfz8Hr2e1nHoqgZHaBM2EDwxtg=="],
+    "@pie-lib/charting": ["@pie-lib/charting@8.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/plot": "5.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@visx/axis": "^4.0.0", "@visx/grid": "^4.0.0", "@visx/group": "^4.0.0", "@visx/scale": "^4.0.0", "@visx/shape": "^4.0.0", "clsx": "^2.1.1", "d3-interpolate": "^3.0.2", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "d3-shape": "^3.2.1", "d3-time": "^3.1.1", "prop-types": "^15.8.1", "react-draggable": "^4.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-mUxkUk5L+8oYRQkjUqYtYrCCtobCAUatKVm/8AQEU1yz5U/BeLDu3ZCGCsP7CV8EZ8+WhmfEwcmmUUIOVeLuqQ=="],
 
-    "@pie-lib/config-ui": ["@pie-lib/config-ui@14.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/icons": "5.0.7-next.20261208072727", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.6.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-542ddu0sE+zM2JBkTilxht7dakmBurHxP8f6oX0h8d+bNtphVe2qpomKD+m8cvKNyZCixBvIufqVStSKky/fXg=="],
+    "@pie-lib/config-ui": ["@pie-lib/config-ui@14.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/icons": "5.0.8-next.20261214124217", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.6.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-957r4dT95MYSKYJyc1a2elYdoUbDOgMu3jHt8jomElF7bMKrtij19R7D0epGWZ8oOfXuIvdH3s1jsSt5J1EsFw=="],
 
-    "@pie-lib/correct-answer-toggle": ["@pie-lib/correct-answer-toggle@5.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-lib/icons": "5.0.7-next.20261208072727", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.6.2", "react-transition-group": "^4.4.5" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-qXex6W/urUi2GP5mWocfrSwqq8lA9GypHbmkibXGAdxtrtFon76/H7odZrGjUpTLyFVBTrT0gfKkm+++L/pf/w=="],
+    "@pie-lib/correct-answer-toggle": ["@pie-lib/correct-answer-toggle@5.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-lib/icons": "5.0.8-next.20261214124217", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.6.2", "react-transition-group": "^4.4.5" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-jIPHP37+gBDZVn6BYxn6jTukO0ZajcXVkKME3wsFhCjwYyIKfC1lDrBky+irwnFYOUFQc/Tyh4eVz52onHffBA=="],
 
-    "@pie-lib/delivery-events-svelte": ["@pie-lib/delivery-events-svelte@0.2.7-next.20261208062212", "", { "dependencies": { "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-player-events": "0.2.6-next.20261208062212" } }, "sha512-i1kPwS30NY+/t51qHRi2qfGIY8QFjV1AbPjyA0kEiMsjOxQeou3/KTWCgmNpxh20SI1asWTD6HV4an4WdtUy0g=="],
+    "@pie-lib/delivery-events-svelte": ["@pie-lib/delivery-events-svelte@0.2.8-next.20261209130825", "", { "dependencies": { "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-player-events": "0.2.7-next.20261209130825" } }, "sha512-bIvz1gme8Sy/loQC//EGD6KsgYSu9NvZUoSrTQ17fdayqwGtDzMMmIL+zxYE2n37I1OoOiobrrcNXzixUMAebw=="],
 
-    "@pie-lib/drag": ["@pie-lib/drag@5.0.12-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/sortable": "10.0.0", "@dnd-kit/utilities": "3.2.2", "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-+xNJpYv0Hwi+AAYzBjKtfL+wxbllmgnA3E1aub5yCLI9Jw67gd+LrMlsqEb0fmTCnhMp9CUYIBlCTCS3WZY79g=="],
+    "@pie-lib/drag": ["@pie-lib/drag@5.0.14-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/sortable": "10.0.0", "@dnd-kit/utilities": "3.2.2", "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-9S18R+91tyqD7ick7Kjb02NL9Ov63n+7TarWcCUhY3f2Wo0RvT2oT0nafAsg9kGh42gY85ouEyKYq7jFCLssTQ=="],
 
-    "@pie-lib/editable-html-tip-tap": ["@pie-lib/editable-html-tip-tap@3.2.1-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@dnd-kit/utilities": "3.2.2", "@floating-ui/dom": "^1.8.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-framework/mathml-to-latex": "1.4.4", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/math-input-mathlive": "2.0.5-next.20261208075857", "@pie-lib/math-toolbar": "4.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "@tiptap/core": "3.35.1", "@tiptap/extension-bubble-menu": "3.35.1", "@tiptap/extension-character-count": "3.35.1", "@tiptap/extension-color": "3.35.1", "@tiptap/extension-floating-menu": "3.35.1", "@tiptap/extension-list": "3.35.1", "@tiptap/extension-list-item": "3.35.1", "@tiptap/extension-placeholder": "3.35.1", "@tiptap/extension-subscript": "3.35.1", "@tiptap/extension-superscript": "3.35.1", "@tiptap/extension-table": "3.35.1", "@tiptap/extension-table-cell": "3.35.1", "@tiptap/extension-table-header": "3.35.1", "@tiptap/extension-table-row": "3.35.1", "@tiptap/extension-text-align": "3.35.1", "@tiptap/extension-text-style": "3.35.1", "@tiptap/extensions": "3.35.1", "@tiptap/pm": "3.35.1", "@tiptap/react": "3.35.1", "@tiptap/starter-kit": "3.35.1", "@types/react": "^18.2.0", "@types/react-dom": "^18.2.0", "clsx": "^2.1.1", "prop-types": "^15.6.2", "prosemirror-state": "^1.4.4" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-Lk2nFxzxo1cvWw7W44nMomXODojctA2lq59GzFpfcjQeyVMT/XXqsiNsFRiERH/F/Yfux9lKDdic0pF84u49yg=="],
+    "@pie-lib/editable-html-tip-tap": ["@pie-lib/editable-html-tip-tap@3.2.3-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "6.3.1", "@dnd-kit/modifiers": "9.0.0", "@dnd-kit/utilities": "3.2.2", "@floating-ui/dom": "^1.8.0", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-framework/mathml-to-latex": "1.4.4", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/math-input-mathlive": "2.0.7-next.20261214131001", "@pie-lib/math-toolbar": "4.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@tiptap/core": "3.35.1", "@tiptap/extension-bubble-menu": "3.35.1", "@tiptap/extension-character-count": "3.35.1", "@tiptap/extension-color": "3.35.1", "@tiptap/extension-floating-menu": "3.35.1", "@tiptap/extension-list": "3.35.1", "@tiptap/extension-list-item": "3.35.1", "@tiptap/extension-placeholder": "3.35.1", "@tiptap/extension-subscript": "3.35.1", "@tiptap/extension-superscript": "3.35.1", "@tiptap/extension-table": "3.35.1", "@tiptap/extension-table-cell": "3.35.1", "@tiptap/extension-table-header": "3.35.1", "@tiptap/extension-table-row": "3.35.1", "@tiptap/extension-text-align": "3.35.1", "@tiptap/extension-text-style": "3.35.1", "@tiptap/extensions": "3.35.1", "@tiptap/pm": "3.35.1", "@tiptap/react": "3.35.1", "@tiptap/starter-kit": "3.35.1", "@types/react": "^18.2.0", "@types/react-dom": "^18.2.0", "clsx": "^2.1.1", "prop-types": "^15.6.2", "prosemirror-state": "^1.4.4" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-CKj3f09vCQodD94mpM6RHCTACo6SBqw0XqocjJHzFqabL4kxx90457+4n8IvLTKHUtn0vF4U5dejQH0XeRFhVw=="],
 
-    "@pie-lib/graphing": ["@pie-lib/graphing@5.0.12-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@dnd-kit/sortable": "10.0.0", "@dnd-kit/utilities": "^3.2.2", "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/graphing-utils": "4.0.7-next.20261208072727", "@pie-lib/plot": "5.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "@visx/axis": "^4.0.0", "@visx/curve": "^4.0.0", "@visx/grid": "^4.0.0", "@visx/group": "^4.0.0", "@visx/shape": "^4.0.0", "clsx": "^2.1.1", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "d3-shape": "^3.2.1", "prop-types": "^15.7.2", "react-draggable": "^4.7.2", "react-redux": "^9.3.1", "redux": "^5.0.1", "redux-undo": "^1.1.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-02XbDVT5/ToqRlkiiqwaa4L55ORRsDPRnXxsVIwKPSqtmCThIgcx7Whu589LWIt1IaG82S8FRvbL+/9BPeyd9Q=="],
+    "@pie-lib/graphing": ["@pie-lib/graphing@5.0.14-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@dnd-kit/sortable": "10.0.0", "@dnd-kit/utilities": "^3.2.2", "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/graphing-utils": "4.0.9-next.20261214131001", "@pie-lib/plot": "5.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@visx/axis": "^4.0.0", "@visx/curve": "^4.0.0", "@visx/grid": "^4.0.0", "@visx/group": "^4.0.0", "@visx/shape": "^4.0.0", "clsx": "^2.1.1", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "d3-shape": "^3.2.1", "prop-types": "^15.7.2", "react-draggable": "^4.7.2", "react-redux": "^9.3.1", "redux": "^5.0.1", "redux-undo": "^1.1.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-uoLBb/AS6gZsJ16TwT4Eic5O9sQvVwikREuCOX6d1VL2giPnqoYYfbZedlA/fwsNyablJxTOr8YQCTTXFE+dsA=="],
 
-    "@pie-lib/graphing-solution-set": ["@pie-lib/graphing-solution-set@5.0.12-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@dnd-kit/sortable": "10.0.0", "@dnd-kit/utilities": "^3.2.2", "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/graphing-utils": "4.0.7-next.20261208072727", "@pie-lib/plot": "5.0.12-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "@pie-lib/tools": "3.0.7-next.20261208072727", "@visx/axis": "^4.0.0", "@visx/curve": "^4.0.0", "@visx/grid": "^4.0.0", "@visx/group": "^4.0.0", "@visx/shape": "^4.0.0", "clsx": "^2.1.1", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "d3-shape": "^3.2.1", "prop-types": "^15.7.2", "react-draggable": "^4.7.2", "react-redux": "^9.3.1", "redux": "^5.0.1", "redux-undo": "^1.1.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-R2zFpS/c9rqLjOEK52zg4dWyEzIJW4Z0vspJK+xiCqbSlqpmnL/OzF5kGGm8xYysu55S5lnOxM3wuQ2EidbDLA=="],
+    "@pie-lib/graphing-solution-set": ["@pie-lib/graphing-solution-set@5.0.14-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@dnd-kit/sortable": "10.0.0", "@dnd-kit/utilities": "^3.2.2", "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/graphing-utils": "4.0.9-next.20261214131001", "@pie-lib/plot": "5.0.14-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@pie-lib/tools": "3.0.9-next.20261214131001", "@visx/axis": "^4.0.0", "@visx/curve": "^4.0.0", "@visx/grid": "^4.0.0", "@visx/group": "^4.0.0", "@visx/shape": "^4.0.0", "clsx": "^2.1.1", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "d3-shape": "^3.2.1", "prop-types": "^15.7.2", "react-draggable": "^4.7.2", "react-redux": "^9.3.1", "redux": "^5.0.1", "redux-undo": "^1.1.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-ZqS4DP52cZIQhcRo/tUdijinaaFJy69egmUrDs75wBfBF/vWA5cAHZOAjO0jWYKWOZoKl12x2HRIQ+307DzODg=="],
 
-    "@pie-lib/graphing-utils": ["@pie-lib/graphing-utils@4.0.7-next.20261208072727", "", { "dependencies": { "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234" } }, "sha512-nQ9jayx4pegwI7aylzq64B4n3d0yaIdJLxiCTAVD9OH+i+wCL3YzEhq+4m+Uw7+B6ALZ7eP0gJx1OezX+KQb9Q=="],
+    "@pie-lib/graphing-utils": ["@pie-lib/graphing-utils@4.0.9-next.20261214131001", "", { "dependencies": { "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001" } }, "sha512-1NWc9yKrN3binGm72CM2ik6N8TRdClChOHOZ4Lik5OGhRvlIqE56nOMtVQz8zwKjkGTKN4FkrjW6l5pCAHEcZA=="],
 
-    "@pie-lib/icons": ["@pie-lib/icons@5.0.7-next.20261208072727", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "prop-types": "^15.6.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-w3TZmiXhfcEwgWf1AlKNVUdj8XCzftMBaLVp8ksxfLeWs8qpsqyaqbZ2CwuHGTaH7/dTWNzh6SxcEdO70HdA2A=="],
+    "@pie-lib/icons": ["@pie-lib/icons@5.0.8-next.20261214124217", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "prop-types": "^15.6.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-weKO5WYfLY5RM0jvwTrCKebsiLEggfWlEJkgdh33/dqUyQ1RfV78WHvD7HDGZJowksFdOslJnMMzNkb6IW2WYQ=="],
 
-    "@pie-lib/mask-markup": ["@pie-lib/mask-markup@4.2.2-next.20261208075857", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/drag": "5.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "clsx": "^2.1.1", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-u0+bPwAKrAN38z/Zx047a+6lGXGdMDS1mBCWWkPhGo4BsbQeJomkoXb9FmZmFG+crdjMqRSeoeQiU8sbezA9vQ=="],
+    "@pie-lib/mask-markup": ["@pie-lib/mask-markup@4.2.4-next.20261214131001", "", { "dependencies": { "@dnd-kit/core": "^6.3.1", "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/drag": "5.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "clsx": "^2.1.1", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-5K1lOtQNM7qgQDUWvuslWl1P/ju68QDNeFx19M3FZwxvQHY0XEP8FTGYgSPzIslThZqCXKChWrZuKPRKsmk4Ug=="],
 
-    "@pie-lib/math-input-mathlive": ["@pie-lib/math-input-mathlive@2.0.5-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "mathlive": "0.111.4", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-L5AHCm6JxnClUy06j4o1XCq5q10f4ns2bo96UkKVUvwidImhpK/jAunGTw/wr3jwobXykXj4GzJu30qzI5GpUw=="],
+    "@pie-lib/math-input-mathlive": ["@pie-lib/math-input-mathlive@2.0.7-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "mathlive": "0.111.4", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-Pr5X6FYltrbgZq4EC33XfAkqVVYWz9MmXT7MzaPZQRQJjDtnKe6RQ68vV/TEx/30iYXejIRTFvzUqw0becQBfQ=="],
 
     "@pie-lib/math-rendering-module": ["@pie-lib/math-rendering-module@6.0.0", "", {}, "sha512-qXI7z1E8blazVDijE3ul5S25hWZGx0fRAEpuPUuNhs0R4usFJzPbg2DrAX0pEPd4Fxuz6yQkCknVtIqYWPXbSQ=="],
 
-    "@pie-lib/math-toolbar": ["@pie-lib/math-toolbar@4.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/math-input-mathlive": "2.0.5-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-IIfNXdJ8OAqy/ErnJ0ZMZjsO+jSRuXzprgJEa+P+rKJ7Jjr2wAo96+vRZbPVqNylxIsKYWfql7bxDy8M8FZQfw=="],
+    "@pie-lib/math-toolbar": ["@pie-lib/math-toolbar@4.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/math-input-mathlive": "2.0.7-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-BKJ6yahEr3lJrUQQYYOfxyhheNj980GdyEtw7r10Nshve7L5yy0nycPCvjzczpNO7XGjSElhHP/68kWjBhEuxg=="],
 
-    "@pie-lib/plot": ["@pie-lib/plot@5.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "prop-types": "^15.7.2", "react-draggable": "^4.7.2", "react-redux": "^9.3.1", "redux": "^5.0.1" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-zZBO+1F/0ywT4Go3bg/xamOx+WibeicKgLQ7QrsodsUEmF5uamSlmNZmgdota9CWbJAH6uJh6zfM+3iKFA9CYw=="],
+    "@pie-lib/plot": ["@pie-lib/plot@5.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "d3-scale": "^4.0.3", "d3-selection": "^3.0.0", "prop-types": "^15.7.2", "react-draggable": "^4.7.2", "react-redux": "^9.3.1", "redux": "^5.0.1" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-g19o6aB4RH5UDSY3ZgFk+7Ftb+1sAeV+wFW/CmJRqBe3FOq9jBx98DPIeq6cdv1MZusPq9MdjaBwSnUno0IhMw=="],
 
-    "@pie-lib/render-ui": ["@pie-lib/render-ui@8.1.1-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.13-next.20261208075857", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/icons": "5.0.7-next.20261208072727", "prop-types": "^15.7.2", "react-transition-group": "^4.4.5" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-Gmm1bSgoHQDUroSQ4w0aVy1rrqOvSnM+I2s2orp17+KQCKpANLXlBFbH8w3KJWTu1ztXaAjB307TeaKxBJQeXw=="],
+    "@pie-lib/render-ui": ["@pie-lib/render-ui@8.1.3-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-math-rendering-mathjax": "0.1.14-next.20261214124217", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/icons": "5.0.8-next.20261214124217", "prop-types": "^15.7.2", "react-transition-group": "^4.4.5" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-6P6qePYJChhv5FX4d/5Cr1TIUR1luE5zeVTZhSQZAIEzhWcnmZk5mLYXvpMRn45QvRvLf1H/5i7e2zqmvTvxLw=="],
 
-    "@pie-lib/rubric": ["@pie-lib/rubric@3.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@hello-pangea/dnd": "^18.0.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/config-ui": "14.0.12-next.20261208075857", "@pie-lib/editable-html-tip-tap": "3.2.1-next.20261208075857", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-U5V0dQ5mkzFH8L7GRcJfIJl4ryzAW2yk/XBbFUWErfoy9mOy4U+1t8mfVliZ9NAebc37pB2+e2dVQfUAMKxsxg=="],
+    "@pie-lib/rubric": ["@pie-lib/rubric@3.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@hello-pangea/dnd": "^18.0.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/config-ui": "14.0.14-next.20261214131001", "@pie-lib/editable-html-tip-tap": "3.2.3-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-rsKMav2YQ061dqaXW8UwKqRRF0gJVjwQTiyprLwqUq/keJ7HNMwMbVUneP2FFN/WiyolD+IaqbZ9blpL9FQPpw=="],
 
-    "@pie-lib/style-utils": ["@pie-lib/style-utils@3.0.6-next.20261208072727", "", {}, "sha512-jbOft2vW9rq3VGozIZEq37Hx+yFBIp44MhPSGqKQz3sPxsrb9rBwqQuKB/Da4+FDX9mzQIcsyqdH+mPakJ4fsQ=="],
+    "@pie-lib/style-utils": ["@pie-lib/style-utils@3.0.7-next.20261209130825", "", {}, "sha512-mDicCSFyiPjtmk6wrghWvFqR0Fn7p+cLyyaCBCBnDG78R8eQpb0F+Qu+2tqpVOtrxtLvWxTILZ0HM+Nt8+bl4w=="],
 
-    "@pie-lib/text-select": ["@pie-lib/text-select@4.0.12-next.20261208075857", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.1-next.20261208062212", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-framework/parse-english": "^1.0.0", "@pie-lib/render-ui": "8.1.1-next.20261208075857", "@pie-lib/style-utils": "3.0.6-next.20261208072727", "clsx": "^2.1.1", "prop-types": "^15.6.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-ByKqj0n0M8ALLf9kp1IZvaIyz5CmKF66hTwc7mUT3+VvODv1AxJeC3xqnRL3Kp5ZIf8zmmNCG3/WY/S3mukrjQ=="],
+    "@pie-lib/text-select": ["@pie-lib/text-select@4.0.14-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-i18n": "0.2.2-next.20261209130825", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-framework/parse-english": "^1.0.0", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@pie-lib/style-utils": "3.0.7-next.20261209130825", "clsx": "^2.1.1", "prop-types": "^15.6.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-nQn/SZ4Zp+Wof2d+Qv+SPn8NX0qrbLHFbfVsK/7Obyj+QipOt0kixnRZJh9WyIuF5r9F9r96tefPWec/wgqzxQ=="],
 
-    "@pie-lib/tools": ["@pie-lib/tools@3.0.7-next.20261208072727", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.11-next.20261208065234", "@pie-lib/style-utils": "3.0.6-next.20261208072727", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-fSKOYCsBn7KPvyiq0WDW8OagHxKl68a5jfoS0tmSZE1EPQIS4h86d53X6+PGXP+gC7yjSZKAeorvLGP9634tOQ=="],
+    "@pie-lib/tools": ["@pie-lib/tools@3.0.9-next.20261214131001", "", { "dependencies": { "@emotion/react": "^11.14.0", "@emotion/styled": "^11.14.1", "@mui/icons-material": "^7.3.4", "@mui/material": "^7.3.4", "@pie-element/shared-lodash": "0.1.8-next.20261204112605", "@pie-element/shared-utils": "0.1.13-next.20261214131001", "@pie-lib/render-ui": "8.1.3-next.20261214131001", "@pie-lib/style-utils": "3.0.7-next.20261209130825", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0" } }, "sha512-+aVsl9zeRAfbjtfmehvaKXpA+lwYRNp2p9PWqw8VlhikKlB78quHCTUQA7aJpQeXIncGeOAOy4VjXIwoHrGSLQ=="],
 
     "@pie-players/assessment-demos": ["@pie-players/assessment-demos@workspace:apps/assessment-demos"],
 
@@ -2938,169 +2938,169 @@
 
     "@oclif/plugin-warn-if-update-available/undici": ["undici@7.30.2", "", {}, "sha512-mLyPQnHwUxaM/rideoK/+KL8DaAJLRl4aBCfmX444aCSLnIaomqPLtNRe2jdCYcsk5wZzXrDIQC8ZeYNRAYyIA=="],
 
-    "@pie-element/categorize/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/categorize/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/categorize/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/categorize/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/categorize/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/categorize/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/charting/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/charting/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/charting/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/charting/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/charting/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/charting/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/complex-rubric/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/complex-rubric/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/complex-rubric/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/complex-rubric/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/drag-in-the-blank/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/drag-in-the-blank/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/drag-in-the-blank/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/drag-in-the-blank/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/drag-in-the-blank/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/drag-in-the-blank/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/drawing-response/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/drawing-response/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/drawing-response/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/drawing-response/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/drawing-response/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/drawing-response/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/ebsr/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/ebsr/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/ebsr/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/ebsr/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/explicit-constructed-response/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/explicit-constructed-response/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/explicit-constructed-response/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/explicit-constructed-response/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/explicit-constructed-response/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/explicit-constructed-response/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/extended-text-entry/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/extended-text-entry/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/extended-text-entry/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/extended-text-entry/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/extended-text-entry/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/extended-text-entry/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/fraction-model/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/fraction-model/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/fraction-model/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/fraction-model/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/fraction-model/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/fraction-model/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/graphing/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/graphing/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/graphing/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/graphing/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/graphing/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/graphing/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/graphing-solution-set/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/graphing-solution-set/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/graphing-solution-set/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/graphing-solution-set/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/graphing-solution-set/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/graphing-solution-set/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/hotspot/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/hotspot/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/hotspot/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/hotspot/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/hotspot/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/hotspot/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/image-cloze-association/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/image-cloze-association/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/image-cloze-association/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/image-cloze-association/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/image-cloze-association/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/image-cloze-association/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/inline-dropdown/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/inline-dropdown/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/inline-dropdown/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/inline-dropdown/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/inline-dropdown/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/inline-dropdown/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/likert/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/likert/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/likert/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/likert/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/likert/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/likert/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/match/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/match/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/match/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/match/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/match/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/match/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/match-list/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/match-list/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/match-list/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/match-list/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/match-list/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/match-list/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/math-inline/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/math-inline/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/math-inline/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/math-inline/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/math-inline/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/math-inline/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/math-templated/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/math-templated/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/math-templated/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/math-templated/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/math-templated/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/math-templated/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/matrix/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/matrix/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/matrix/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/matrix/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/matrix/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/matrix/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/mc-populated-blank/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/mc-populated-blank/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/mc-populated-blank/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/mc-populated-blank/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/multi-trait-rubric/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/multi-trait-rubric/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/multi-trait-rubric/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/multi-trait-rubric/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/multi-trait-rubric/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/multi-trait-rubric/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/multiple-choice/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/multiple-choice/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/multiple-choice/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/multiple-choice/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/multiple-choice/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/multiple-choice/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/number-line/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/number-line/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/number-line/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/number-line/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/number-line/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/number-line/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/passage/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/passage/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/passage/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/passage/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/passage/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/passage/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/placement-ordering/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/placement-ordering/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/placement-ordering/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/placement-ordering/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/placement-ordering/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/placement-ordering/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/rubric/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/rubric/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/rubric/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/rubric/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/rubric/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/rubric/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/select-text/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-element/select-text/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-element/select-text/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/select-text/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-element/select-text/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-element/select-text/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-element/shared-controller-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-element/shared-controller-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
     "@pie-element/shared-controller-utils/@pie-players/pie-language-tags": ["@pie-players/pie-language-tags@1.0.0-beta.9", "", {}, "sha512-PEnS9LeqgZeNb+Qp07s0doUrUxu/80l3aS9WPAJZDnzLnEJhg1D4CRApLqKQvaoMiFtkymSV+qJhzta0t+6sQQ=="],
 
@@ -3108,51 +3108,51 @@
 
     "@pie-element/shared-i18n/@pie-players/pie-language-tags": ["@pie-players/pie-language-tags@1.0.0-beta.9", "", {}, "sha512-PEnS9LeqgZeNb+Qp07s0doUrUxu/80l3aS9WPAJZDnzLnEJhg1D4CRApLqKQvaoMiFtkymSV+qJhzta0t+6sQQ=="],
 
-    "@pie-framework/math-validation/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-framework/math-validation/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
     "@pie-framework/math-validation/mathjs": ["mathjs@9.5.2", "", { "dependencies": { "@babel/runtime": "^7.15.4", "complex.js": "^2.0.15", "decimal.js": "^10.3.1", "escape-latex": "^1.2.0", "fraction.js": "^4.1.1", "javascript-natural-sort": "^0.7.1", "seedrandom": "^3.0.5", "tiny-emitter": "^2.1.0", "typed-function": "^2.0.0" }, "bin": { "mathjs": "bin/cli.js" } }, "sha512-c0erTq0GP503/Ch2OtDOAn50GIOsuxTMjmE00NI/vKJFSWrDaQHRjx6ai+16xYv70yBSnnpUgHZGNf9FR9IwmA=="],
 
     "@pie-framework/mathml-to-latex/@xmldom/xmldom": ["@xmldom/xmldom@0.8.15", "", {}, "sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA=="],
 
-    "@pie-lib/categorize/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/categorize/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/charting/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-lib/charting/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-lib/charting/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/charting/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/config-ui/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/config-ui/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/drag/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-lib/drag/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-lib/editable-html-tip-tap/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-lib/editable-html-tip-tap/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-lib/editable-html-tip-tap/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/editable-html-tip-tap/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/graphing/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/graphing/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/graphing-solution-set/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/graphing-solution-set/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/graphing-utils/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/graphing-utils/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/mask-markup/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-lib/mask-markup/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-lib/mask-markup/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/mask-markup/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/math-input-mathlive/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/math-input-mathlive/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/math-toolbar/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/math-toolbar/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/plot/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/plot/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/render-ui/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.13-next.20261208075857", "", {}, "sha512-fUKsgtcrAkwsAFULHXCEQDqrxexHT0IfE6yXo69dzET9pKvBSjG249jNz962ukXI0kZ+rQGAhd9aRasr0M1e7w=="],
+    "@pie-lib/render-ui/@pie-element/shared-math-rendering-mathjax": ["@pie-element/shared-math-rendering-mathjax@0.1.14-next.20261214124217", "", {}, "sha512-YRyAUnFWbLAYr5DBdU87cdSyWa/GRhrkAsaWmopI9XBskpqYpHMsNYj0+d2WcVgADJ5OWLDCiIoqM18OZ5i9Gw=="],
 
-    "@pie-lib/render-ui/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/render-ui/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/rubric/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/rubric/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/text-select/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/text-select/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
-    "@pie-lib/tools/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.11-next.20261208065234", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261204112605", "dompurify": "^3.4.18" } }, "sha512-C+CXzFvkwBffs5hza3BCl5howRkISlv5A6GDLNjSGVZilbUofoXulTLT6cks83SGlZ5HOIITqtCHwQN+skM2Jw=="],
+    "@pie-lib/tools/@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.13-next.20261214131001", "", { "dependencies": { "@pie-element/shared-types": "0.2.8-next.20261214131001", "dompurify": "^3.4.18" } }, "sha512-iOpeCjxwsFDmuF0Ra6vhcFD4uodWT7iH8YwKpbNFzIadAFbtHeW72Y39Zrf/wfhYcKUrGqXytsrW/QgYDByDWA=="],
 
     "@pie-players/assessment-demos/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
@@ -3338,39 +3338,39 @@
 
     "@inquirer/search/@inquirer/core/wrap-ansi": ["wrap-ansi@6.2.0", "", { "dependencies": { "ansi-styles": "^4.0.0", "string-width": "^4.1.0", "strip-ansi": "^6.0.0" } }, "sha512-r6lPcBGxZXlIcymEu7InxDMhdW0KDxpLgoFLcguasxCaJ/SOIZwINatK9KY/tf+ZrlywOKU0UDj3ATXUBfxJXA=="],
 
-    "@pie-framework/math-validation/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-framework/math-validation/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
     "@pie-framework/math-validation/mathjs/typed-function": ["typed-function@2.1.0", "", {}, "sha512-bctQIOqx2iVbWGDGPWwIm18QScpu2XRmkC19D8rQGFsjKSgteq/o1hTZvIG/wuDq8fanpBDrLkLq+aEN/6y5XQ=="],
 
-    "@pie-lib/categorize/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/categorize/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/charting/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/charting/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/config-ui/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/config-ui/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/editable-html-tip-tap/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/editable-html-tip-tap/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/graphing-solution-set/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/graphing-solution-set/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/graphing-utils/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/graphing-utils/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/graphing/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/graphing/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/mask-markup/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/mask-markup/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/math-input-mathlive/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/math-input-mathlive/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/math-toolbar/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/math-toolbar/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/plot/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/plot/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/render-ui/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/render-ui/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/rubric/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/rubric/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/text-select/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/text-select/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
-    "@pie-lib/tools/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261204112605", "", {}, "sha512-UYaM94nNiWsAQh0UldWRxp+ZmiEPG1Q/69Q8R2Bk/rzcqdAHhpW4Zl3r7xfWYX6q/nBENHdwOo+YIBqgNMcDVQ=="],
+    "@pie-lib/tools/@pie-element/shared-utils/@pie-element/shared-types": ["@pie-element/shared-types@0.2.8-next.20261214131001", "", {}, "sha512-5dEH6e+43dIeUuPdwupz8uFPr++aDKQqzdfd2MeElyr0nkjkI4gnASMk94rR0JdA7Vaoqh4vXk1s6rSrANBZOg=="],
 
     "@sveltejs/vite-plugin-svelte/magic-string/@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.5.5", "", {}, "sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og=="],
 

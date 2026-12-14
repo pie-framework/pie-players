@@ -318,3 +318,126 @@ test("the masking mode covers each choice, blocks selecting, and names its butto
 	await expect(item.getByRole("radio", { name: /Oxygen/ })).toBeDisabled();
 	await expect(mask(item, "Oxygen")).toBeHidden();
 });
+
+const MASKING = "Answer Masking, mask answer choices";
+
+async function openMasking(page: Page, itemId: string): Promise<Locator> {
+	const trigger = page
+		.getByTestId(itemId)
+		.locator("pie-item-toolbar")
+		.getByRole("button", { name: MASKING });
+	await expect(trigger).toBeVisible({ timeout: 60_000 });
+	await trigger.click();
+	await expect(trigger).toHaveAttribute("aria-pressed", "true");
+	return trigger;
+}
+
+/**
+ * What navigating away from an item and back does to it: its scope leaves the
+ * document, taking the toolbar, the eliminator and the element with it, and a
+ * new one is rendered. The toolkit's tool state store outlives them.
+ */
+async function leaveAndReturn(page: Page, itemId: string): Promise<void> {
+	await page.evaluate(async (id) => {
+		const scope = document.querySelector(`pie-item-scope[item-id="${id}"]`);
+		const parent = scope?.parentNode;
+		if (!scope || !parent) throw new Error(`no scope for ${id}`);
+		const next = scope.nextSibling;
+		parent.removeChild(scope);
+		await new Promise((resolve) => setTimeout(resolve, 300));
+		parent.insertBefore(scope, next);
+	}, itemId);
+}
+
+test("a masked choice is still masked and blocked after the learner leaves the item and returns", async ({
+	page,
+}) => {
+	test.setTimeout(120_000);
+	await page.goto("/answer-eliminator?strategy=hatch&interaction=masking", {
+		waitUntil: "networkidle",
+	});
+	// The current element renders a multiple-select question.
+	for (const [itemId, role] of [
+		["ae-legacy-mc", "radio"],
+		["ae-current-mc", "checkbox"],
+	] as const) {
+		const item = page.getByTestId(itemId);
+		const trigger = await openMasking(page, itemId);
+		const choice = item.locator("[data-pie-answer-eliminator-cover]").nth(1);
+		await choice.click({ position: { x: 8, y: 8 } });
+		await expect(item.getByText("(masked)")).toHaveCount(1);
+		await trigger.click();
+		await expect(trigger).toHaveAttribute("aria-pressed", "false");
+
+		await leaveAndReturn(page, itemId);
+
+		const options = item.getByRole(role);
+		await expect(options.nth(0)).toBeVisible({ timeout: 60_000 });
+		await expect(item.getByText("(masked)")).toHaveCount(1, { timeout: 30_000 });
+		await expect(item.locator(".pie-answer-eliminator-hatched")).toHaveCount(1);
+		await expect(options.nth(1)).toBeDisabled();
+		await expect(options.nth(0)).toBeEnabled();
+		await expect(
+			item.locator("pie-item-toolbar").getByRole("button", { name: MASKING }),
+		).toHaveAttribute("aria-pressed", "false");
+		await expect(item.locator("button.pie-answer-eliminator-toggle--cover:visible")).toHaveCount(0);
+		// The masked option cannot be selected, by its label either.
+		await item.locator("[data-pie-answer-eliminator-label]").nth(1).click({ force: true });
+		await expect(options.nth(1)).not.toBeChecked();
+	}
+});
+
+test("outside gather mode the masking mode is withheld and no choice shows masked", async ({
+	page,
+}) => {
+	test.setTimeout(120_000);
+	await page.goto("/answer-eliminator?strategy=hatch&interaction=masking", {
+		waitUntil: "networkidle",
+	});
+	const itemId = "ae-current-mc";
+	const item = page.getByTestId(itemId);
+	const trigger = await openMasking(page, itemId);
+	await item.locator("[data-pie-answer-eliminator-cover]").nth(1).click({ position: { x: 8, y: 8 } });
+	await expect(item.getByText("(masked)")).toHaveCount(1);
+
+	for (const mode of ["Evaluate", "View"]) {
+		await controls(page).getByLabel(mode, { exact: true }).check();
+		await expect(trigger).toBeDisabled();
+		await expect(trigger).toHaveAttribute("aria-pressed", "false");
+		await expect(item.getByText("(masked)")).toHaveCount(0);
+		await expect(item.locator(".pie-answer-eliminator-hatched")).toHaveCount(0);
+		await expect(item.locator("[data-pie-answer-eliminated]")).toHaveCount(0);
+		await expect(item.locator("button.pie-answer-eliminator-toggle:visible")).toHaveCount(0);
+	}
+
+	await controls(page).getByLabel("Gather", { exact: true }).check();
+	await expect(trigger).toBeEnabled();
+	await expect(item.getByText("(masked)")).toHaveCount(1);
+	await expect(item.locator(".pie-answer-eliminator-hatched")).toHaveCount(1);
+	await expect(item.getByRole("checkbox").nth(1)).toBeDisabled();
+	await expect(item.getByRole("checkbox").nth(0)).toBeEnabled();
+});
+
+test("a keyboard-focused Mask toggle keeps its focus ring under the pointer", async ({ page }) => {
+	test.setTimeout(120_000);
+	await page.goto("/answer-eliminator?strategy=hatch&interaction=masking", {
+		waitUntil: "networkidle",
+	});
+	const item = page.getByTestId("ae-legacy-mc");
+	const trigger = await openMasking(page, "ae-legacy-mc");
+	const cover = mask(item, "Oxygen");
+	await trigger.focus();
+	for (let step = 0; step < 12; step++) {
+		await page.keyboard.press("Tab");
+		if (await cover.evaluate((button) => button === document.activeElement)) break;
+	}
+	await expect(cover).toBeFocused();
+	const ring = () =>
+		cover.evaluate((button) => {
+			const style = getComputedStyle(button);
+			return `${style.outlineStyle} ${style.outlineWidth}`;
+		});
+	expect(await ring()).toBe("solid 2px");
+	await cover.hover();
+	expect(await ring()).toBe("solid 2px");
+});

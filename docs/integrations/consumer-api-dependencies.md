@@ -574,6 +574,20 @@ classes, the `pie-answer-eliminator-hatch` layer, the
 `ToolParameterMap`, or styles an eliminator hook. Hosts R and S place the
 eliminator and keep the default strikethrough toggle unchanged.
 
+The answer eliminator's tracking with the tool off and its withheld masking mode
+were assessed on 2026-12-14 against every recorded checkout, Hosts P and S on their
+preloaded-player branches, and do not advance the verification date. A tool that
+mounts off now restores and blocks its item's stored eliminations, so a learner
+returning to an item finds them still struck: Hosts R and S place the eliminator
+through the toolbar with the default toggle interaction, and their learners now see
+struck choices kept, each with the toggle that restores it. The element adds a
+reflected `data-available` attribute and a non-bubbling
+`pie-answer-eliminator-availability-change` event, the choice contract gains an
+optional `setEliminatedText` and the element contract an optional
+`pieSupportMode`, and the masking cover's hover rule in `components.css` no longer
+matches a focused cover. No host source reads the new names, supplies eliminator
+choices or styles an eliminator hook.
+
 Keyboard annotation was assessed on 2026-12-10 against every recorded checkout,
 Hosts P and S on their preloaded-player branches, and does not advance the
 verification date. Item toolbars now render a `selection-gateway` tool's button,

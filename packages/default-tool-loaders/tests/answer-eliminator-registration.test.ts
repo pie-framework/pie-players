@@ -101,6 +101,90 @@ test("the masking interaction names and draws the toolbar button for masking", (
 	expect(masking?.faIconName).toBe("eye-slash");
 });
 
+describe("outside gather mode", () => {
+	/**
+	 * The toolbar's view of one rendered eliminator: its overlay, which reports
+	 * availability as `<pie-tool-answer-eliminator>` does, its button after each
+	 * sync, and the toggles it asked for.
+	 */
+	const mount = (interaction: "toggle" | "masking") => {
+		const overlay = document.createElement("div");
+		let visible = false;
+		const toggled: string[] = [];
+		const toolbarContext = {
+			scope: { level: "item", scopeId: "i1" },
+			itemId: "i1",
+			catalogId: "i1",
+			i18n: resolveInterfaceI18n(null),
+			toolCoordinator: null,
+			toolkitCoordinator: null,
+			getToolParameters: (toolId: string) =>
+				toolId === "answerEliminator" ? { interaction } : null,
+			toggleTool: (toolId: string) => {
+				toggled.push(toolId);
+				visible = !visible;
+			},
+			isToolVisible: () => visible,
+			subscribeVisibility: null,
+			componentOverrides: {
+				toolTagMap: PACKAGED_TOOL_TAG_MAP,
+				toolComponentFactories: { answerEliminator: () => overlay },
+			},
+		} as unknown as ToolbarContext;
+		const rendered = answerEliminatorToolRegistration.renderToolbar?.(
+			context,
+			toolbarContext,
+		);
+		const notified: boolean[] = [];
+		rendered?.subscribeActive?.((active) => {
+			notified.push(active);
+			rendered.sync?.();
+		});
+		const report = (available: boolean) => {
+			overlay.setAttribute("data-available", String(available));
+			overlay.dispatchEvent(
+				new CustomEvent("pie-answer-eliminator-availability-change", {
+					detail: { available },
+				}),
+			);
+		};
+		const open = () => {
+			visible = true;
+			rendered?.sync?.();
+		};
+		return { button: rendered?.button, report, open, toggled, notified };
+	};
+
+	test("the masking mode is withheld while the item offers nothing to mask", () => {
+		const { button, report, notified } = mount("masking");
+		report(false);
+		expect(notified).toEqual([false]);
+		expect(button?.disabled).toBe(true);
+		report(true);
+		expect(button?.disabled).toBe(false);
+	});
+
+	test("a masking mode on as the item leaves gather mode ends", () => {
+		const { button, report, open, toggled, notified } = mount("masking");
+		open();
+		expect(button?.active).toBe(true);
+		report(false);
+		expect(toggled).toEqual(["answerEliminator"]);
+		expect(notified).toEqual([false]);
+		expect(button?.active).toBe(false);
+		expect(button?.disabled).toBe(true);
+	});
+
+	test("the toggle interaction keeps its button", () => {
+		const { button, report, open, toggled } = mount("toggle");
+		open();
+		report(false);
+		expect(button?.disabled).toBe(false);
+		expect(button?.active).toBe(true);
+		expect(toggled).toEqual([]);
+	});
+});
+
 function itemContext(config: Record<string, unknown>): ToolContext {
 	return {
 		level: "item",

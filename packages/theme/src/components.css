@@ -1156,7 +1156,9 @@ mjx-c.mjx-c27 {
 	cursor: pointer;
 }
 
-:where([data-pie-content]) .pie-answer-eliminator-toggle--cover:hover:not(:disabled) {
+/* Not while focused: the hover outline would replace the focus ring (SC 2.4.7). */
+:where([data-pie-content])
+	.pie-answer-eliminator-toggle--cover:hover:not(:disabled, :focus-visible) {
 	outline: 1px solid var(--pie-text, #333);
 	outline-offset: -1px;
 }

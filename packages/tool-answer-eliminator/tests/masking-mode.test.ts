@@ -19,6 +19,12 @@ class ModeChoices extends HTMLElement {
 	rerenderOnSet = false;
 	/** Render each choice as an inline box, as select-text renders its tokens. */
 	inline = false;
+	/** False outside gather mode, where no choice can be eliminated. */
+	gather = true;
+	/** Name each choice apart from its content, as a drag tile's `aria-label` does. */
+	named = false;
+	texts: Array<[string, string]> = [];
+	modes: boolean[] = [];
 
 	render(ids = this.ids): this {
 		this.ids = ids;
@@ -43,16 +49,43 @@ class ModeChoices extends HTMLElement {
 				container: row,
 				content: row.querySelector(".text") as Element,
 				isSelected: () => this.selected.has(id),
-				isEliminable: () => !this.selected.has(id),
+				isEliminable: () => this.gather && !this.selected.has(id),
 				setEliminated: (eliminated: boolean) => {
 					this.calls.push([id, eliminated]);
 					if (this.rerenderOnSet) this.render();
 				},
+				...(this.named && {
+					setEliminatedText: (text: string) => {
+						this.texts.push([id, text]);
+						if (this.rerenderOnSet) this.render();
+					},
+				}),
 			};
 		});
 	}
+
+	pieSupportMode(term: string, active: boolean) {
+		if (term === "answer-masking") this.modes.push(active);
+	}
 }
 customElements.define("mode-choices", ModeChoices);
+
+const STATE_KEY = "assessment:section:attempt:item:mc1";
+
+/** An element tool state store holding `eliminated` for the element `mc1`. */
+const storeHolding = (eliminated: string[]) => {
+	const states = new Map<string, unknown>([
+		[`${STATE_KEY}|answerEliminator`, { eliminatedChoices: eliminated }],
+	]);
+	return {
+		getState: (key: string, toolId: string) => states.get(`${key}|${toolId}`),
+		setState: (key: string, toolId: string, state: unknown) => {
+			states.set(`${key}|${toolId}`, state);
+		},
+	};
+};
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 let core: InstanceType<typeof AnswerEliminatorCore> | null = null;
 
@@ -274,4 +307,238 @@ test("switching the interaction replaces the toggles and keeps the eliminations"
 	]);
 	expect(inputs()).toEqual([false, true]);
 	expect(core?.getEliminatedCount()).toBe(1);
+});
+
+test("a tool mounting off shows and blocks the masks its store holds, and offers no toggle", () => {
+	const element = (document.createElement("mode-choices") as ModeChoices).render([
+		"a",
+		"b",
+		"c",
+	]);
+	element.id = "mc1";
+	document.body.append(element);
+	core = new AnswerEliminatorCore("hatch");
+	core.setInteraction("masking");
+	core.setStoreIntegration(storeHolding(["b"]), { mc1: STATE_KEY });
+
+	core.initializeForQuestion(element, false);
+
+	const rows = Array.from(element.querySelectorAll<HTMLElement>(".row"));
+	expect(rows.map((row) => row.classList.contains("pie-answer-eliminator-hatched"))).toEqual([
+		false,
+		true,
+		false,
+	]);
+	expect(rows[1].getAttribute("data-pie-answer-eliminated")).toBe("true");
+	// Only the masked choice is blocked: the mode itself is off.
+	expect(element.calls).toEqual([["b", true]]);
+	expect(element.modes).toEqual([]);
+	expect(element.querySelectorAll("button.pie-answer-eliminator-toggle")).toHaveLength(0);
+
+	element.calls = [];
+	core.initializeForQuestion(element);
+	expect(element.calls).toEqual([
+		["a", true],
+		["c", true],
+	]);
+	expect(element.modes).toEqual([true]);
+	const covers = element.querySelectorAll<HTMLButtonElement>("button.pie-answer-eliminator-toggle--cover");
+	expect(Array.from(covers, (cover) => cover.getAttribute("aria-pressed"))).toEqual([
+		"false",
+		"true",
+		"false",
+	]);
+});
+
+test("a masked legacy choice cannot be selected once the tool mounts off", () => {
+	const root = document.createElement("multiple-choice");
+	root.id = "mc1";
+	root.innerHTML = choiceMarkup("a", "Alpha") + choiceMarkup("b", "Beta");
+	document.body.append(root);
+	core = new AnswerEliminatorCore("hatch");
+	core.setInteraction("masking");
+	core.setStoreIntegration(storeHolding(["b"]), { mc1: STATE_KEY });
+
+	core.initializeForQuestion(root, false);
+
+	expect(Array.from(root.querySelectorAll("input"), (input) => input.disabled)).toEqual([
+		false,
+		true,
+	]);
+	expect(root.querySelector(".pie-answer-eliminator-sr-announcement")?.textContent).toBe(
+		" (masked)",
+	);
+});
+
+test("with the toggle interaction, a struck choice comes back struck with the toggle that restores it", () => {
+	const element = (document.createElement("mode-choices") as ModeChoices).render([
+		"a",
+		"b",
+	]);
+	element.id = "mc1";
+	document.body.append(element);
+	core = new AnswerEliminatorCore();
+	core.setStoreIntegration(storeHolding(["b"]), { mc1: STATE_KEY });
+
+	core.initializeForQuestion(element, false);
+
+	expect(element.calls).toEqual([["b", true]]);
+	const toggles = element.querySelectorAll<HTMLButtonElement>("button.pie-answer-eliminator-toggle");
+	// As turning the tool off leaves it: the struck choice keeps its toggle.
+	expect(toggles).toHaveLength(1);
+	expect(toggles[0].getAttribute("aria-label")).toBe("Eliminate Choice b");
+	expect(toggles[0].getAttribute("aria-pressed")).toBe("true");
+	expect(toggles[0].style.display).toBe("");
+});
+
+test("outside gather mode the masking mode is withheld and no choice shows masked", async () => {
+	const element = (document.createElement("mode-choices") as ModeChoices).render([
+		"a",
+		"b",
+		"c",
+	]);
+	document.body.append(element);
+	core = new AnswerEliminatorCore("hatch");
+	core.setInteraction("masking");
+	core.disableStateRestoration();
+	const availability: boolean[] = [];
+	core.setAvailabilityListener((available) => availability.push(available));
+	core.initializeForQuestion(element);
+	const rows = Array.from(element.querySelectorAll<HTMLElement>(".row"));
+	const covers = () =>
+		Array.from(element.querySelectorAll<HTMLButtonElement>("button.pie-answer-eliminator-toggle--cover"));
+	covers()[1].click();
+	expect(element.modes).toEqual([true]);
+
+	// The element leaves gather mode, as evaluate does, with the mode still on.
+	element.calls = [];
+	element.gather = false;
+	element.setAttribute("data-mode", "evaluate");
+	await settle();
+
+	expect(core.isAvailable()).toBe(false);
+	expect(availability).toEqual([false]);
+	expect(rows.some((row) => row.classList.contains("pie-answer-eliminator-hatched"))).toBe(false);
+	expect(rows.some((row) => row.hasAttribute("data-pie-answer-eliminated"))).toBe(false);
+	expect(element.querySelector(".pie-answer-eliminator-sr-announcement")).toBe(null);
+	expect(element.calls.toSorted()).toEqual([
+		["a", false],
+		["b", false],
+		["c", false],
+	]);
+	expect(element.modes).toEqual([true, false]);
+	expect(covers().map((cover) => cover.style.display)).toEqual(["none", "none", "none"]);
+	// The mask is kept, for the item's return to gather mode.
+	expect(core.getEliminatedCount()).toBe(1);
+
+	element.calls = [];
+	element.gather = true;
+	element.setAttribute("data-mode", "gather");
+	await settle();
+
+	expect(core.isAvailable()).toBe(true);
+	expect(availability).toEqual([false, true]);
+	expect(rows.map((row) => row.classList.contains("pie-answer-eliminator-hatched"))).toEqual([
+		false,
+		true,
+		false,
+	]);
+	expect(element.calls.toSorted()).toEqual([
+		["a", true],
+		["b", true],
+		["c", true],
+	]);
+	expect(element.modes).toEqual([true, false, true]);
+	expect(covers()[1].getAttribute("aria-pressed")).toBe("true");
+});
+
+test("the toggle interaction keeps its struck choices on show outside gather mode", async () => {
+	const element = (document.createElement("mode-choices") as ModeChoices).render([
+		"a",
+		"b",
+	]);
+	document.body.append(element);
+	core = new AnswerEliminatorCore();
+	core.disableStateRestoration();
+	core.initializeForQuestion(element);
+	const toggles = () =>
+		Array.from(element.querySelectorAll<HTMLButtonElement>("button.pie-answer-eliminator-toggle"));
+	toggles()[1].click();
+
+	element.gather = false;
+	element.setAttribute("data-mode", "evaluate");
+	await settle();
+
+	const rows = element.querySelectorAll<HTMLElement>(".row");
+	expect(rows[1].getAttribute("data-pie-answer-eliminated")).toBe("true");
+	expect(toggles()[1].disabled).toBe(true);
+	expect(toggles()[1].getAttribute("aria-pressed")).toBe("true");
+	expect(element.calls).toEqual([["b", true]]);
+	expect(element.modes).toEqual([]);
+});
+
+test("an element naming its choices apart from their content takes the state's wording", async () => {
+	const element = document.createElement("mode-choices") as ModeChoices;
+	element.named = true;
+	element.render(["a", "b"]);
+	document.body.append(element);
+	core = new AnswerEliminatorCore("hatch");
+	core.setInteraction("masking");
+	core.disableStateRestoration();
+	core.initializeForQuestion(element);
+	const covers = () =>
+		Array.from(element.querySelectorAll<HTMLButtonElement>("button.pie-answer-eliminator-toggle--cover"));
+
+	covers()[1].click();
+	expect(element.texts).toEqual([["b", "(masked)"]]);
+	expect(element.querySelector(".pie-answer-eliminator-sr-announcement")).toBe(null);
+
+	core.setInteraction("toggle");
+	expect(element.texts).toEqual([
+		["b", "(masked)"],
+		["b", "(eliminated)"],
+	]);
+	core.setInteraction("masking");
+
+	element.texts = [];
+	element.gather = false;
+	element.setAttribute("data-mode", "evaluate");
+	await settle();
+	expect(element.texts).toEqual([["b", ""]]);
+
+	element.gather = true;
+	element.setAttribute("data-mode", "gather");
+	await settle();
+	expect(element.texts).toEqual([
+		["b", ""],
+		["b", "(masked)"],
+	]);
+
+	element.texts = [];
+	covers()[1].click();
+	expect(element.texts).toEqual([["b", ""]]);
+});
+
+test("an element re-rendering from each call is told the wording and the mode once", async () => {
+	const element = document.createElement("mode-choices") as ModeChoices;
+	element.named = true;
+	element.rerenderOnSet = true;
+	element.render(["a", "b"]);
+	document.body.append(element);
+	core = new AnswerEliminatorCore("hatch");
+	core.setInteraction("masking");
+	core.disableStateRestoration();
+	core.initializeForQuestion(element);
+	await settle();
+
+	(element.querySelectorAll<HTMLButtonElement>("button.pie-answer-eliminator-toggle--cover")[1]).click();
+	await settle();
+	await settle();
+
+	expect(element.texts).toEqual([["b", "(masked)"]]);
+	expect(element.modes).toEqual([true]);
+	expect(element.querySelectorAll(".pie-answer-eliminator-hatched")).toHaveLength(1);
+
+	core.cleanup();
+	expect(element.modes).toEqual([true, false]);
 });

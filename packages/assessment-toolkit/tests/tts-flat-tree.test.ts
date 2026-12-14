@@ -104,6 +104,16 @@ describe("flat tree walk", () => {
 		expect(words(content)).toBe("keptshell content");
 	});
 
+	test("leaves out the fallback text of audio and video", () => {
+		const content = document.createElement("div");
+		content.innerHTML =
+			'<p><audio controls><source src="a.mp3" type="audio/mpeg">Your browser does not support the audio element.</audio></p><p>Select the clock.</p><video><track kind="captions">No video.</video>';
+		document.body.appendChild(content);
+
+		expect(words(content)).toBe("Select the clock.");
+		expect(flatQuerySelectorAll(content, "audio, video")).toHaveLength(2);
+	});
+
 	test("keeps an aria-hidden element that is not a shadow root's own child", () => {
 		const content = document.createElement("div");
 		document.body.appendChild(content);

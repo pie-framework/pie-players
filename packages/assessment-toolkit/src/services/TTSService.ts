@@ -3163,10 +3163,7 @@ export class TTSService {
 		const chunks: SpeechCompositionChunk[] = [];
 		let textParts: Array<{ node: Text; start: number; text: string }> = [];
 		const flushTextBuffer = () => {
-			const visibleText = normalizeTextForSpeech(
-				textParts.map((part) => ` ${part.text}`).join(""),
-			);
-			const mapped = normalizeTextPartsWithMap(textParts);
+			const { text: visibleText, map } = normalizeTextPartsWithMap(textParts);
 			textParts = [];
 			if (!visibleText) return;
 			chunks.push({
@@ -3174,7 +3171,7 @@ export class TTSService {
 				visibleText,
 				sourceElement: null,
 				speechMatchesVisibleText: true,
-				speechTextMap: mapped.text === visibleText ? mapped.map : undefined,
+				speechTextMap: map,
 			});
 		};
 		// A docked node's spoken alternate can be a reading script, a recording, or

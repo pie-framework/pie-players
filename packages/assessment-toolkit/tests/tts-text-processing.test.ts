@@ -6,6 +6,7 @@ import {
 	isNodeExcludedFromSpeech,
 	isNodeSuppressedForTTS,
 	normalizeTextForSpeech,
+	normalizeTextPartsWithMap,
 	TTS_SUPPRESS_ATTRIBUTE,
 } from "../src/services/tts/text-processing";
 
@@ -65,6 +66,18 @@ describe("tts text-processing", () => {
 
 	test("normalizes whitespace consistently", () => {
 		expect(normalizeTextForSpeech("  A\n\nB\t C  ")).toBe("A B C");
+	});
+
+	test("reads punctuation after a space with the word before it, keeping its map", () => {
+		const first = { data: "and wild " } as Text;
+		const second = { data: " . It is .5 m , ok" } as Text;
+		const { text, map } = normalizeTextPartsWithMap([
+			{ node: first, start: 0, text: first.data },
+			{ node: second, start: 0, text: second.data },
+		]);
+		expect(text).toBe("and wild. It is .5 m, ok");
+		expect(map.get(text.indexOf("."))).toEqual({ node: second, offset: 1 });
+		expect(map.get(text.indexOf(","))).toEqual({ node: second, offset: 14 });
 	});
 
 	test("excludes hidden helper content from visible extraction", () => {
@@ -219,6 +232,6 @@ describe("read-aloud suppression", () => {
 		(globalThis as any).window = undefined;
 
 		const { text } = collectVisibleTextAndMap(mockContent(nodes));
-		expect(text).toBe("Which word rhymes with ?");
+		expect(text).toBe("Which word rhymes with?");
 	});
 });

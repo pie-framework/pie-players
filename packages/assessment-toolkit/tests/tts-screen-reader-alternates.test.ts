@@ -178,8 +178,8 @@ describe("screen-reader alternates in read-aloud", () => {
 		const segments = speechPlanOf(root);
 		expect(segments.map((segment) => segment.text)).toEqual([
 			"Miss Smith",
-			"us. It is ,",
-			"I think .",
+			"us. It is,",
+			"I think.",
 		]);
 		expect(segments[0].pauseMsAfter).toBe(600);
 		expect(segments[1].pauseMsAfter).toBe(600);
@@ -245,8 +245,8 @@ describe("screen-reader alternates in read-aloud", () => {
 			"<p>Bees live in a ______&nbsp;. They make ______, and honey.</p>",
 		);
 		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
-			"Bees live in a .",
-			"They make ,",
+			"Bees live in a.",
+			"They make,",
 			"and honey.",
 		]);
 	});
@@ -373,7 +373,7 @@ describe("screen-reader alternates in read-aloud", () => {
 		const root = render(
 			'<p>Which word is <span aria-label="f e d"><span aria-hidden="true">fed</span></span>?</p>',
 		);
-		expect(textOf(root)).toBe("Which word is ?");
+		expect(textOf(root)).toBe("Which word is?");
 	});
 
 	test.each([

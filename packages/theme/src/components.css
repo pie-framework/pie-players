@@ -1388,7 +1388,8 @@ mjx-c.mjx-c27 {
    The ink and page are captured on the element that declares the scheme's
    tokens, so the swap inside a fill reads them without a cycle, and a fill
    nested in a fill inverts once. Controls inside a fill read the swapped
-   neutral tokens, and emphasis and the annotation underline take the fill's
+   neutral tokens, including the one-step-off surface and its border, so a
+   hover or pressed state there sits a step off the fill's ink; emphasis and the annotation underline take the fill's
    ink; accent and feedback tokens keep their page values. An annotation
    highlight paints its fill by the page's polarity, so inside a fill its text
    takes the page's ink.
@@ -1427,7 +1428,13 @@ mjx-c.mjx-c27 {
 	--pie-text: var(--pie-scheme-page);
 	--pie-black: var(--pie-scheme-page);
 	--pie-border: var(--pie-scheme-page);
+	--pie-border-dark: var(--pie-scheme-page);
 	--pie-background: var(--pie-scheme-ink);
+	--pie-background-dark: color-mix(
+		in srgb,
+		var(--pie-scheme-page) 20%,
+		var(--pie-scheme-ink)
+	);
 	--pie-white: var(--pie-scheme-ink);
 	--pie-content-emphasis: var(--pie-scheme-page);
 	--pie-annotation-underline: var(--pie-scheme-page);
@@ -1461,4 +1468,18 @@ mjx-c.mjx-c27 {
 		var(--pie-content-image-backing, #fff)
 	);
 	color: light-dark(currentcolor, Canvas);
+}
+
+/* Inside a shade fill the backing follows the fill's polarity, the inverse of
+   the page's: on a light scheme the fill is the scheme's dark ink and an image
+   there takes the white backing; on a dark scheme the fill is light and the
+   image stays as authored. Its alt text takes the canvas ink on the backing.
+   The rule follows the image light-fill rule above so it wins for an image
+   carrying both. */
+[data-color-scheme] [data-pie-authored-fill="shade"] img {
+	background-color: light-dark(
+		var(--pie-content-image-backing, #fff),
+		transparent
+	) !important;
+	color: light-dark(CanvasText, var(--pie-text)) !important;
 }

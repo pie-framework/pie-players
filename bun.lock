@@ -467,7 +467,7 @@
       "name": "@pie-players/pie-players-shared",
       "version": "1.0.0-beta.14",
       "dependencies": {
-        "@pie-element/shared-utils": "0.1.10",
+        "@pie-element/shared-utils": "0.1.12",
         "@pie-lib/math-rendering-module": "6.0.0",
         "@pie-players/pie-language-tags": "workspace:*",
         "dompurify": "^3.5.0",
@@ -1430,7 +1430,7 @@
 
     "@pie-element/shared-types": ["@pie-element/shared-types@0.2.7", "", {}, "sha512-DgqV5gvPZjEFTrjDwWdluVI/fpbxxmnpK9Rrl4Ki27T4GW8MQR7hRNj9fEhCL3MpdmzIbbjnhgJ6rWsGqwlS0Q=="],
 
-    "@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.10", "", { "dependencies": { "@pie-element/shared-types": "0.2.7", "dompurify": "^3.4.18" } }, "sha512-Q3f27RqS66McDwyy1BdfhojpvCgITHV5S7snY2uN/4XMzZRlou5eoahfb+YWlhJ//KsRtOzufhRmg1H4kSO2Bg=="],
+    "@pie-element/shared-utils": ["@pie-element/shared-utils@0.1.12", "", { "dependencies": { "@pie-element/shared-types": "0.2.7", "dompurify": "^3.4.18" } }, "sha512-ppK2yjCSDPjBFTuU6f+sR47aquZLOS5dihOdokHI30nu4hlj2MZp0aYgWuHMThAlEu/ZyVqx4naZUkMr9d2m3g=="],
 
     "@pie-framework/math-validation": ["@pie-framework/math-validation@2.0.6-next.20261214131001", "", { "dependencies": { "@pie-element/shared-utils": "0.1.13-next.20261214131001", "mathjs": "^9.4.2" } }, "sha512-T+Z9JKNpF3AfnxcmNgRr78OA+UAmc/HJmh748iYspEs5tIidWhxEZsTjjsTu5L4YThSqCFGrbQ56cbqWv2wPBw=="],
 

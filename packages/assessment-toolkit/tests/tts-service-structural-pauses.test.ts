@@ -380,8 +380,8 @@ describe("TTSService structural pauses", () => {
 			`<p>I am going to ${emptyBlank}, then home. Next ${emptyBlank}.</p>`,
 		);
 		expect(segments.map((segment) => segment.text)).toEqual([
-			"I am going to ,",
-			"then home. Next .",
+			"I am going to,",
+			"then home. Next.",
 		]);
 		expect(segments[0].pauseMsAfter).toBe(600);
 	});
@@ -413,7 +413,7 @@ describe("TTSService structural pauses", () => {
 			`<p>I am going to${emptyBlank} . Next one.</p>`,
 		);
 		expect(segments.map((segment) => segment.text)).toEqual([
-			"I am going to .",
+			"I am going to.",
 			"Next one.",
 		]);
 	});
@@ -423,10 +423,47 @@ describe("TTSService structural pauses", () => {
 			`<p>The colors are ${emptyBlank}, ${emptyBlank}, and ${emptyBlank}.</p>`,
 		);
 		expect(segments.map((segment) => segment.text)).toEqual([
-			"The colors are , ,",
-			"and .",
+			"The colors are,,",
+			"and.",
 		]);
 		expect(segments[0].pauseMsAfter).toBe(600);
+	});
+
+	// mc-populated-blank draws a space on each side of its blank and splits the
+	// template's `<p>` around it, so a sentence that ends at the blank leaves
+	// ` .` after it, which a voice reads as "dot" (PIE-1821).
+	const blankSentence = (blank: string) =>
+		`<div><p style="display:inline">The coach spoke, and wild </p>${blank} .<p style="display:inline"></p></div>`;
+
+	test("reads a spaced period after an empty blank with the words before it", () => {
+		const segments = speechPlanOf(blankSentence(emptyBlank));
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"The coach spoke, and wild.",
+		]);
+	});
+
+	test("reads a spaced period after a filled blank with its answer", () => {
+		const segments = speechPlanOf(
+			blankSentence("<span><span>gesticulating</span></span>"),
+		);
+		expect(segments.map((segment) => segment.text)).toEqual([
+			"The coach spoke, and wild gesticulating.",
+		]);
+	});
+
+	test("maps a period it reads with the word before it to that period", () => {
+		const root = realDocument.createElement("div");
+		root.innerHTML = "<p>Bees live in a hive . It is .5 metres tall.</p>";
+		realDocument.body.append(root);
+		try {
+			const { text, map } = collectVisibleTextAndMap(root);
+			expect(text).toBe("Bees live in a hive. It is .5 metres tall.");
+			const node = root.querySelector("p")?.firstChild as Text;
+			expect(map.get(text.indexOf("."))).toEqual({ node, offset: 20 });
+			expect(map.get(text.indexOf("It"))).toEqual({ node, offset: 22 });
+		} finally {
+			root.remove();
+		}
 	});
 
 	test("keeps a block holding only a mark as its own segment", () => {

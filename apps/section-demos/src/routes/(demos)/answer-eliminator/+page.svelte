@@ -44,7 +44,8 @@
 	] as const;
 	const MODES = [
 		{ value: 'gather', label: 'Gather' },
-		{ value: 'evaluate', label: 'Evaluate' }
+		{ value: 'evaluate', label: 'Evaluate' },
+		{ value: 'view', label: 'View' }
 	] as const;
 	type Strategy = (typeof STRATEGIES)[number]['value'];
 	type Mode = (typeof MODES)[number]['value'];

@@ -42,6 +42,14 @@ const normalizeEliminationInteraction = (value: unknown): "toggle" | "masking" =
 const ANSWER_MASKING = "answer-masking";
 
 /**
+ * The eliminator element reports here whether its item offers a choice to
+ * eliminate, as `<pie-tool-answer-eliminator>` documents. Repeated rather than
+ * imported: the element's module loads only once the tool is used.
+ */
+const AVAILABLE_ATTR = "data-available";
+const AVAILABILITY_CHANGE_EVENT = "pie-answer-eliminator-availability-change";
+
+/**
  * The answer eliminator's `tools.providers.answerEliminator` entry.
  */
 export interface AnswerEliminatorToolConfig extends ToolProviderConfig {
@@ -253,6 +261,11 @@ export const answerEliminatorToolRegistration: ToolRegistration = {
 		// The masking mode hides choices rather than striking them, and the
 		// button is the learner's only control over it.
 		const masking = interaction === "masking";
+		// Outside gather mode no choice can be masked, so the mode is withheld,
+		// as Learnosity refuses it in review and preview. The toggle interaction
+		// keeps its button: its eliminations stay on show, struck.
+		const maskingWithheld = () =>
+			masking && overlay.getAttribute(AVAILABLE_ATTR) === "false";
 
 		const icon = masking
 			? "eye-slash"
@@ -289,6 +302,7 @@ export const answerEliminatorToolRegistration: ToolRegistration = {
 					overlay,
 					isActive: visibility.isActive,
 				});
+				button.disabled = maskingWithheld();
 				overlay.elementStateKeys = resolveElementStateKeys(
 					context,
 					toolbarContext,
@@ -301,7 +315,21 @@ export const answerEliminatorToolRegistration: ToolRegistration = {
 						? undefined
 						: answerMaskingElementIds(context, config);
 			},
-			subscribeActive: visibility.subscribeActive,
+			subscribeActive: (callback) => {
+				const unsubscribe = visibility.subscribeActive?.(callback);
+				const relay = () => {
+					// A mode on as the item leaves gather mode ends with it.
+					if (maskingWithheld() && visibility.isActive()) {
+						toolbarContext.toggleTool(this.toolId);
+					}
+					callback(visibility.isActive());
+				};
+				overlay.addEventListener(AVAILABILITY_CHANGE_EVENT, relay);
+				return () => {
+					overlay.removeEventListener(AVAILABILITY_CHANGE_EVENT, relay);
+					unsubscribe?.();
+				};
+			},
 		};
 	},
 };

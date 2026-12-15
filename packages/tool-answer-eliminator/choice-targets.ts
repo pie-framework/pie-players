@@ -32,6 +32,12 @@ export interface ChoiceTarget {
 	canEliminate(): boolean;
 	/** Blocks or restores the learner's selection of the choice. */
 	setEliminated(eliminated: boolean): void;
+	/**
+	 * Takes the eliminated state's wording while the choice is marked
+	 * eliminated, and `""` once it is not, for an element whose choice is named
+	 * apart from `content`. Absent, the tool writes the wording into `content`.
+	 */
+	setEliminatedText?(text: string): void;
 }
 
 export interface FoundChoice {
@@ -84,7 +90,8 @@ function declaredTarget(candidate: unknown): ChoiceTarget | null {
 	if (!candidate || typeof candidate !== "object") return null;
 	const declared = candidate as Record<string, unknown>;
 	const { id, label, container, content } = declared;
-	const { isSelected, isEliminable, setEliminated } = declared;
+	const { isSelected, isEliminable, setEliminated, setEliminatedText } =
+		declared;
 	if (typeof id !== "string" || !id || typeof label !== "string") return null;
 	if (!(container instanceof HTMLElement) || !(content instanceof Element)) {
 		return null;
@@ -118,7 +125,30 @@ function declaredTarget(candidate: unknown): ChoiceTarget | null {
 				"setEliminated",
 			),
 	};
+	if (typeof setEliminatedText === "function") {
+		target.setEliminatedText = (text) =>
+			guarded(
+				() => setEliminatedText.call(candidate, text),
+				undefined,
+				"setEliminatedText",
+			);
+	}
 	return target;
+}
+
+/**
+ * Tells a declaring element whether the masking mode is on, through its
+ * optional `pieSupportMode`: the mode blocks every choice the element
+ * supplies, and the element blocks what else takes an answer.
+ */
+export function setSupportMode(owner: HTMLElement, active: boolean): void {
+	const notify = (owner as { pieSupportMode?: unknown }).pieSupportMode;
+	if (typeof notify !== "function") return;
+	guarded(
+		() => notify.call(owner, ANSWER_MASKING, active),
+		undefined,
+		`<${owner.localName}>.pieSupportMode`,
+	);
 }
 
 function setHook(element: Element, name: string): void {

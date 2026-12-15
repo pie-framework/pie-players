@@ -138,7 +138,7 @@ The `@pie-players/*` packages release together under one version number, written
 </script>
 ```
 
-The section lists its items in `assessmentItemRefs`, each an `identifier` and an `item` whose `config` is an item config. A passage is a rubric block of class `stimulus` carrying a `passage` of the same shape, and `view: ["candidate"]` shows it to the learner. Items load their elements under the default `iife` strategy, so `elements` can name any published element version.
+The section lists its items in `assessmentItemRefs`, each an `identifier` and an `item` whose `config` is an item config. A passage is a rubric block of class `stimulus` carrying a `passage` of the same shape, and `view: ["candidate"]` shows it to the learner. Items load their elements under the default `iife` strategy, so `elements` can name any published element version. A production host installs the elements from npm, registers them with `registerPreloadedElements` and sets `runtime.playerType: "preloaded"` ([content loading](section-player/integration-guide.md#4-content-loading)); this page keeps the default as a no-build quick look.
 
 `<pie-section-player-splitpane>` sets the passages beside the items with a resizable divider, and collapses to tabs at a viewport width of 1100 px or less. `<pie-section-player-vertical>` and `<pie-section-player-tabbed>` take the same inputs apart from the split-pane attributes, and a host arranges its own layout on `<pie-section-player-kernel-host>`. `runtime`, `section` and `session` are properties; `attempt-id` and `show-toolbar` are attributes. Set `runtime` no later than `section`.
 

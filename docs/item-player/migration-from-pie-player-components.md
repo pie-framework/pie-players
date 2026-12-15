@@ -14,7 +14,7 @@ reference.
 | `<pie-player>` from [`@pie-framework/pie-player-components`](https://github.com/pie-framework/pie-player-components) | `<pie-item-player>` from `@pie-players/pie-item-player` |
 | `<pie-author>` from `@pie-framework/pie-player-components` | `<pie-item-player mode="author">` ([Authoring](#authoring)) |
 | `<pie-api-player>`, `<pie-api-author>` | `<pie-item-player>` with the `backend` property ([PIE API backend](#pie-api-backend)) |
-| `<pie-fixed-player>` from `@pie-framework/pie-fixed-player-static` | `<pie-item-player strategy="preloaded">` with a generated preloaded build ([Fixed player](#fixed-player)) |
+| `<pie-fixed-player>` from `@pie-framework/pie-fixed-player-static` | A hosted `<pie-item-player strategy="preloaded">` with elements registered from npm, or a generated preloaded build as a stopgap ([Fixed player](#fixed-player)) |
 | `<pie-print>` from `@pie-framework/pie-print` | `<pie-print>` from `@pie-players/pie-print-player` ([Print player](#print-player)) |
 
 One element serves delivery and authoring, and `mode` defaults to `"view"`:
@@ -69,15 +69,17 @@ kebab-case (`add-correct-response`).
 and serves bundles of the element packages an item names, and registered the
 elements from `window.pie`. `<pie-item-player>` takes a `strategy`:
 
-- `iife`, the default, loads the same bundles from the same bundle host. The
-  bundles populate `window.pie`, and the IIFE adapter registers the elements
-  from it.
-- `esm` imports each element's browser ESM build from an npm CDN. Only
-  pie-elements-ng packages publish one.
-- `preloaded` loads nothing: the host registers the elements with
-  `registerPreloadedElements` before the player renders. A tag the host did not
-  register fails the load with `player-error`, where `disableBundler` rendered
-  the item without it.
+- `iife`, the default, loads the same bundles from the same bundle host, which
+  keeps a legacy host running while it migrates. The bundles populate
+  `window.pie`, and the IIFE adapter registers the elements from it.
+- `esm` imports each element's browser ESM build from an npm CDN, for testing
+  and quick looks. Only pie-elements-ng packages publish one.
+- `preloaded`, the migration target, loads nothing: the host installs
+  pie-elements-ng packages from npm and registers them with
+  `registerPreloadedElements` before the player renders
+  ([Registering elements from npm](./loading-strategies.md#registering-elements-from-npm)).
+  A tag the host did not register fails the load with `player-error`, where
+  `disableBundler` rendered the item without it.
 
 Nothing populates `window.pie` under `esm` and `preloaded`, so host code that
 reads it works under `iife` alone. A host that evaluates IIFE bundles itself
@@ -265,13 +267,20 @@ events replace the legacy ones ([Backend support](./backend-support.md)).
 
 ## Fixed player
 
-A host on `<pie-fixed-player>` installs a generated
-`@pie-players/pie-preloaded-player` build, which bundles a fixed set of
-elements with the item player, and renders `<pie-item-player strategy="preloaded">`
-in its place. The build announces its load with the fixed player's signal, the
-`PiePlayerLoadEvent` on `document`. `<pie-fixed-player>` trusted that the
-elements were registered; `<pie-item-player>` checks, and fails if it mounts
-before the build has finished importing
+A host on `<pie-fixed-player>` renders a hosted
+`<pie-item-player strategy="preloaded">` in its place. The target installs the
+pie-elements-ng packages its items use from npm and registers their
+`./browser/delivery` modules with `registerPreloadedElements`, without
+controllers, since the hosted player renders server-processed models as
+`<pie-fixed-player>` did
+([Registering elements from npm](./loading-strategies.md#registering-elements-from-npm)).
+`<pie-fixed-player>` trusted that the elements were registered;
+`<pie-item-player>` checks, and fails if it mounts before registration.
+
+A host that cannot bundle yet installs a generated
+`@pie-players/pie-preloaded-player` build as a stopgap. It bundles a fixed set
+of elements with the item player and announces its load with the fixed player's
+signal, the `PiePlayerLoadEvent` on `document`
 ([Upgrading from pie-fixed-player-static](../preloaded-player/readme.md#upgrading-from-pie-fixed-player-static)).
 
 ## Print player
@@ -290,8 +299,9 @@ changes:
 The default resolver loads each element's `dist/browser/print/index.js`, which
 only pie-elements-ng packages publish. `@pie-framework/pie-print` loaded
 `module/print.js`, which the legacy pie-elements packages publish. A host whose
-items name pie-elements versions moves them to pie-elements-ng versions, or
-resolves those packages to `module/print.js`, which loads without a `loader`:
+items name pie-elements versions moves them to pie-elements-ng versions. As a
+stopgap until then, it resolves those packages to `module/print.js`, which
+loads without a `loader`:
 
 ```javascript
 player.resolve = (tagName, pkg) =>

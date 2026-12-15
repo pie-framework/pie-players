@@ -1244,8 +1244,9 @@ next install.
 
 Host M pins a prerelease build exactly (`0.3.74-dev.1` at last read) of
 `pie-item-player`, `pie-theme` and `pie-players-shared`, installed from tarballs,
-because the `./preloaded` subpath and its `controller` field are in no release
-yet (`latest` is `0.3.73`). That build predates the 2026-10-02 embed fixes —
+made before the `./preloaded` subpath and its `controller` field were released.
+Both have shipped since `0.3.74`; defaulting an entry's `tag`, `package` and
+`version` from `piePackage` comes with the `1.0.0-beta` line. That build predates the 2026-10-02 embed fixes —
 content-style scoping, `recoverable`, the tag-name map and the page-wide provider
 registry — so its move to a release takes all four at once.
 
@@ -1467,13 +1468,14 @@ bundle evaluates, so renaming an entry field or no longer accepting a module
 namespace for `element` or `controller` stops the remote loading. Skipping
 alignment for a registered package fails that item's load.
 
-Host M passes no second argument, so it sets no MathJax asset root. From
-`@pie-element/shared-math-rendering-mathjax` 0.1.3, the adapter version the
-item player imports, the player's own MathJax and the copy in any element built
-on that version load fonts and speech only from the URLs in `math.assetUrls`,
+Host M passes no second argument, so it sets no MathJax asset URLs or root.
+From `@pie-element/shared-math-rendering-mathjax` 0.1.3 (the item player
+imports 0.1.13), the player's own MathJax and the copy in any element built on
+0.1.3 or later load fonts and speech only from the URLs in `math.assetUrls`,
 the root in `math.assetRoot` or the page options, or the npm root of their own
 module URL, which a bundle does not have. Without one they render without web
-fonts or speech and warn once.
+fonts or speech and warn once. The remedy is `math: { assetUrls }` from the
+adapter's `./assets` export.
 Its element is on an adapter from before 0.1.3, which keeps loading from
 jsDelivr.
 
@@ -2526,8 +2528,10 @@ on a shell page without its own MathJax the element adapter sets
 jsDelivr, whose default startup typesets the whole shell page: `$`-delimited
 text outside the remote renders as math. With the shell's MathJax on the page
 the element uses that copy and nothing else is typeset. Elements on adapter
-0.1.3 or later set `startup.typeset: false` and load only from an asset root,
-which Host M passes as `registerPreloadedElements(elements, { math: { assetRoot } })`.
+0.1.3 or later set `startup.typeset: false` and load only from the asset URLs
+or root the registration gives. Host M passes none (see the item-player
+section); `registerPreloadedElements(elements, { math: { assetUrls } })` gives
+them.
 
 ## Two item-player copies on one page (Host S)
 

@@ -29,7 +29,7 @@ decisions behind the current contracts, including implemented ones, under the
 - [Loading from a CDN](./install/cdn.md): the browser builds, pinning and Content Security Policy for a page without a build step
 - [Loading strategies](./item-player/loading-strategies.md): where element code comes from under `iife`, `esm` and `preloaded`
 - [Math rendering](./item-player/math-rendering.md): MathJax under each strategy, its assets, and one MathJax version per page
-- [Preloaded player](./preloaded-player/readme.md): the generated package that bundles a fixed element set with the item player
+- [Preloaded player](./preloaded-player/readme.md): the transitional generated package that bundles a fixed element set with the item player
 
 ## Item player
 

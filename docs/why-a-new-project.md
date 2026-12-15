@@ -11,7 +11,7 @@ The legacy player solved item rendering. It shipped separate delivery and author
 | Area | Legacy player | PIE Players |
 | --- | --- | --- |
 | Delivery and authoring | Separate `<pie-player>` and `<pie-author>` elements | One `<pie-item-player>` for delivery, evaluation and authoring, switched by mode |
-| Loading | IIFE bundles injected as scripts | Three strategies: `iife` for deployed content, `esm` for static browser builds, `preloaded` for elements the host bundles |
+| Loading | IIFE bundles injected as scripts | Three strategies: `preloaded` for elements the host installs from npm and bundles, the production path; `esm` for testing and quick looks; `iife`, the default, for existing hosts |
 | Session handling | Logic inside the player implementation | Item and section controllers, plus the toolkit's assessment-session helpers, own responses, navigation and persistence snapshots |
 | Composition | Each host built its own item-plus-passage and assessment shells | The section player composes a section; the toolkit keeps the assessment-session state above it; the host builds the multi-section shell and owns its policy |
 | Tools and accommodations | Outside the player | The assessment toolkit coordinates tools, accommodations, text-to-speech, highlighting, accessibility catalogs and tool state |
@@ -45,9 +45,9 @@ Players own runtime mechanics. Hosts own durable data and product policy: authen
 
 The item player loads element code in one of three ways, and the section and assessment players pass the choice through to every item player they embed:
 
-- **`iife`** loads pre-built element bundles from the bundle host (the `bundleHost` option). It is the default and the path for deployed PIE content.
-- **`esm`** imports static browser builds of the elements from a CDN, with browser module caching.
-- **`preloaded`** uses elements the host registered before the player renders, with no runtime fetch. It suits fixed element sets, CI-built sets and test harnesses.
+- **`preloaded`** uses elements the host registered before the player renders, with no runtime fetch. It is the production path: the host installs pie-elements-ng packages from npm and registers their `./browser/delivery` modules with `registerPreloadedElements`, on a hosted player whose models arrive server-processed. The generated `@pie-players/pie-preloaded-player` is transitional, for hosts that cannot bundle yet.
+- **`esm`** imports static browser builds of the elements from a CDN, with browser module caching. It serves testing and quick looks.
+- **`iife`** loads pre-built element bundles from the bundle host (the `bundleHost` option). It is the default and remains supported for existing hosts.
 
 [Loading strategies](./item-player/loading-strategies.md) compares them.
 

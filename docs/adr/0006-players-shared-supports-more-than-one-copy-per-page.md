@@ -4,6 +4,9 @@ Status: Accepted, 2026-11-08
 
 Owner: PIE Players maintainers
 
+Read with: [Update, 2026-12-15](#update-2026-12-15), which attributes the two
+copies in **Constraint** to the generated preloaded build.
+
 ## Decision
 
 A page may load more than one copy of `@pie-players/pie-players-shared`, at the
@@ -30,8 +33,8 @@ another.
 
 ## Constraint
 
-The preloaded strategy puts two copies on one page by design. The preloaded
-build bundles its own `players-shared`, registers its elements and its own
+The generated `@pie-players/pie-preloaded-player` build puts two copies on one
+page by design. The build bundles its own `players-shared`, registers its elements and its own
 `pie-item-player`, and is loaded before the host's section-player bundle, which
 brings a second copy through the section player and the toolkit. The two are
 released on different schedules, so their versions can differ.
@@ -73,3 +76,10 @@ provider, while both copies are active.
   [core review remediation tracker](../reviews/2026-11-core-review-remediation.md))
   keeps the default provider per copy unless a host shows two copies disagreeing
   on the interface locale.
+
+## Update, 2026-12-15
+
+**Constraint** named the preloaded strategy as the source of the two copies. They
+come from the generated `@pie-players/pie-preloaded-player` build, which carries
+its own `players-shared`. A host that registers npm element packages under
+`strategy="preloaded"` carries only the copies its own dependencies bring.

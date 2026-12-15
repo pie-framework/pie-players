@@ -467,17 +467,23 @@ or `child-src` lists `blob:` there.
   and Spanish tables from chunks in the host's bundle, which adds no origin. A
   table for another locale loads from the `json` URL or `custom` loader the host
   names in the math speech `engineOptions`.
-- **Toolbar icons and fonts.** Toolbars that render Font Awesome icons load Font
-  Awesome Free 6.5.2 from the item player's `esmCdnUrl`, `cdn.jsdelivr.net` by
-  default, when the page has no Font Awesome stylesheet. Their buttons from the
-  Renaissance Next Design System (NDS) load Roboto from `ui.renaissance.com`
-  when the page has no stylesheet whose URL contains `Roboto`, and that CDN
-  serves the font files to Renaissance origins only. A page showing those
-  toolbars adds that CDN's origin and `https://ui.renaissance.com` to
-  `style-src` and `font-src`, or supplies both stylesheets itself; a page off a Renaissance
-  origin links its own Roboto. A page that links Font Awesome Pro gets the
-  design's Light glyphs; with Free, its own or the toolbar's, they render in
-  Solid.
+- **Toolbar icons and fonts.** Under every strategy, `preloaded` included,
+  controls that render as Renaissance Next Design System (NDS) icon buttons,
+  which `nds-icons` turns on, and the inline TTS tool, whenever it renders, load
+  Font Awesome Free 6.5.2 from the item player's `esmCdnUrl`,
+  `cdn.jsdelivr.net` by default. They skip it when a
+  `<link rel="stylesheet">` on the page has an `href` matching
+  `/font.?awesome|fa-?pro/i`; a stylesheet the host's bundler imports is no
+  such `<link>` and does not count. The NDS buttons load Roboto from
+  `https://ui.renaissance.com/fonts/Roboto/style.css` unless the page has a
+  `link[href*="Roboto"]`, and that CDN serves the font files to Renaissance
+  origins only. A page showing those controls adds the `esmCdnUrl` origin and
+  `https://ui.renaissance.com` to `style-src` and `font-src`, or keeps both
+  stylesheets on its own origin: a self-hosted `<link>` for each, at a URL the
+  rule above matches, or for Font Awesome an `esmCdnUrl` on the page's origin.
+  A page off a Renaissance origin links its own Roboto. A page that links Font
+  Awesome Pro gets the design's Light glyphs; with Free, its own or the
+  toolbar's, they render in Solid.
 - **Desmos and GeoGebra calculators.** The providers inject the vendor's script,
   `https://www.desmos.com/api/v1.12/calculator.js` and, unless the host names
   another `scriptUrl`, `https://www.geogebra.org/apps/deployggb.js`, which

@@ -15,8 +15,9 @@ dispatch synchronously and need no notifier); in legacy
 ([pie-player-components](https://github.com/pie-framework/pie-player-components))
 commits in `watchConfig` and `disconnectedCallback`, and `<pie-api-player>`
 commits at teardown and on page hide and flushes its debounced save.
-Outstanding: which other legacy pie-elements elements need the inline flush (see
-Open Questions). The session snapshot is opt-in.
+Legacy pie-elements was archived on 2026-11-25, so no further element there
+gets the inline flush; an element that needs it takes its pie-elements-ng
+release. The session snapshot is opt-in.
 
 Owner: PIE Players maintainers
 
@@ -653,8 +654,6 @@ test.
 
 ## Open Questions
 
-- Which legacy pie-elements elements need the inline flush at all, which
-  depends on what still ships from there.
 - Whether a snapshot should also cover the section-level session that
   `SectionController` owns, which no item player can see.
 - Whether `multiple-choice`'s zero-delay debounce should become a direct

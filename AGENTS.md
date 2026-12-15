@@ -365,6 +365,16 @@ duplicate dispatch paths kept only for older consumers.
   legacy behaviour, and ask the maintainer only about potential `pie-item` contract
   impact.
 
+### Element Loading Strategies
+
+- New work targets build-time `preloaded` registration: hosts install pie-elements-ng
+  packages from npm and register them with `registerPreloadedElements`
+  ([Loading strategies](docs/item-player/loading-strategies.md)). The generated
+  `@pie-players/pie-preloaded-player` is transitional.
+- `esm` is a test path, for testing and quick looks.
+- `iife` is the code default and must keep working for existing hosts. Legacy
+  Compatibility Boundaries does not cover it: do not strip IIFE code as legacy.
+
 ### Svelte Subscription Safety
 
 - Treat `$effect` as wiring-only: set up and tear down subscriptions and observers,

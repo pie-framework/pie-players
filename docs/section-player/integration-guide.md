@@ -208,24 +208,31 @@ The host sets the section as the layout's `section` property, an
 renders in a `<pie-item-player>`, and `runtime.playerType` selects that player's
 loading strategy:
 
-- **`iife`** (the default) injects `<script>` tags for IIFE bundles from the PIE
-  bundle host, `https://proxy.pie-api.com/bundles/` unless
-  `runtime.player.loaderOptions.bundleHost` names another host. It loads
-  elements from both element repositories: legacy pie-elements packages load
-  only this way.
-- **`esm`** imports browser ESM builds from an npm CDN,
-  `https://cdn.jsdelivr.net/npm` by default. Modules load concurrently, share the
-  browser's module cache and deduplicate shared dependencies, and source maps
-  work as for any ES module. pie-elements-ng packages serve it.
-- **`preloaded`** loads no element code at run time. The host installs the
-  pie-elements-ng packages the section needs, all from one release, and
-  registers their ESM builds with `registerPreloadedElements`
+- **`preloaded`**, the production path, loads no element code at run time. The
+  host installs the pie-elements-ng packages the section needs, all from one
+  release, and registers their ESM builds with `registerPreloadedElements`
   (`@pie-players/pie-item-player/preloaded`) before the section mounts, with the
-  [asset root](../item-player/math-rendering.md#mathjax-assets) MathJax loads its
-  fonts and speech data from. The trade: no element requests at run time, at the
-  cost of a redeployment for every element version change. Generated
+  MathJax adapter's
+  [`assetUrls`](../item-player/math-rendering.md#mathjax-assets), from which
+  MathJax loads its fonts and speech data. Item players hosted through
+  `runtime.player.hosted` or an enabled `runtime.player.backend.delivery` need
+  the delivery modules alone; unhosted ones need each package's controller as
+  well. The trade: no element requests at run time, at the cost of a
+  redeployment for every element version change. Generated
   `@pie-players/pie-preloaded-player` builds register the same way and are
-  transitional ([preloaded player builds](../item-player/loading-strategies.md#preloaded-player-builds)).
+  transitional, for hosts that cannot bundle yet
+  ([preloaded player builds](../item-player/loading-strategies.md#preloaded-player-builds)).
+- **`esm`** imports browser ESM builds from an npm CDN,
+  `https://cdn.jsdelivr.net/npm` by default, for testing and quick looks.
+  Modules load concurrently, share the browser's
+  module cache and deduplicate shared dependencies, and source maps work as for
+  any ES module. pie-elements-ng packages serve it.
+- **`iife`**, the default and supported for existing hosts, injects `<script>`
+  tags for IIFE bundles from the PIE bundle host,
+  `https://proxy.pie-api.com/bundles/` unless
+  `runtime.player.loaderOptions.bundleHost` names another host. It loads
+  elements from both element repositories: packages from legacy pie-elements,
+  deprecated and archived on 2026-11-25, load only this way.
 
 [Loading strategies](../item-player/loading-strategies.md#loaderoptions) covers
 `loaderOptions`: the bundle host, the ESM CDN and import-map mode.

@@ -50,6 +50,18 @@ describe("image backing on a dark page", () => {
 		});
 	});
 
+	test("inside a shade fill the backing follows the inverted polarity, after the light-fill rule", () => {
+		const selector = '[data-color-scheme][data-pie-authored-fill="shade"]img';
+		expect(backingRules).toContainEqual({
+			selector,
+			body: "background-color:light-dark(var(--pie-content-image-backing,#fff),transparent)!important;color:light-dark(CanvasText,var(--pie-text))!important;",
+		});
+		const selectors = backingRules.map((rule) => rule.selector);
+		expect(selectors.indexOf(selector)).toBeGreaterThan(
+			selectors.indexOf('[data-color-scheme]img[data-pie-authored-fill="light"]'),
+		);
+	});
+
 	// Polarity comes from `color-scheme`, so a host-registered scheme and a host
 	// dark theme take the same path as a built-in.
 	test("names no scheme", () => {
@@ -82,5 +94,21 @@ describe("image backing on a dark page", () => {
 		expect(collapsed).toContain(
 			"stroke:var(--pie-answer-eliminator-image-strike-casing-color,light-dark(rgba(255,255,255,0.85),rgba(0,0,0,0.85)));",
 		);
+	});
+});
+
+describe("surfaces inside a shade fill", () => {
+	const shade = [...collapsed.matchAll(/([^{}]+)\{([^}]*)\}/g)].find(
+		([, selector]) =>
+			selector === '[data-color-scheme][data-pie-authored-fill="shade"]',
+	)?.[2];
+
+	// A drop target's hover state paints --pie-background-dark under text that
+	// reads the swapped --pie-text; unswapped, it was page-light under page-light text.
+	test("the one-step-off surface and its border sit a step off the fill's ink", () => {
+		expect(shade).toContain(
+			"--pie-background-dark:color-mix(insrgb,var(--pie-scheme-page)20%,var(--pie-scheme-ink));",
+		);
+		expect(shade).toContain("--pie-border-dark:var(--pie-scheme-page);");
 	});
 });

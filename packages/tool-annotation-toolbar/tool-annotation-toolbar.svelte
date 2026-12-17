@@ -197,9 +197,10 @@ and runs keyboard annotation there.
 	let announcedForText: string | null = null;
 
 	/**
-	 * Bounds of the selection a completed action has finished with. Bounds rather
-	 * than text: the same word selected elsewhere, or a selection grown by a space,
-	 * is a new selection.
+	 * Bounds of the selection a completed action has finished with, while that
+	 * selection lasts. Bounds rather than text: the same word selected elsewhere, or
+	 * a selection grown by a space, is a new selection, and so is the same word
+	 * selected again once a click elsewhere has ended the first.
 	 *
 	 * An action that hands the selection elsewhere is done with the strip, but the
 	 * selection itself survives on purpose — the learner's place in the text is not
@@ -439,6 +440,18 @@ and runs keyboard annotation there.
 
 		const sel = window.getSelection();
 		const selection = sel ? readSelection(sel) : null;
+
+		// A new selection is a new question, so the latch only spans the one it was set
+		// for, and ends with it, before an empty selection hides the strip. Otherwise a
+		// click elsewhere leaves it set, and the same text selected again, as a
+		// double-click selects it, keeps the strip down. `force` is the learner asking
+		// with Shift+F10, which overrides it outright.
+		if (
+			latchedSelection &&
+			(options.force || !selection || !sameBounds(latchedSelection, selection.range))
+		) {
+			latchedSelection = null;
+		}
 		if (!selection) return hideToolbar();
 
 		const { range } = selection;
@@ -454,11 +467,6 @@ and runs keyboard annotation there.
 			return hideToolbar();
 		}
 
-		// A new selection is a new question, so the latch only spans the one it was set
-		// for. `force` is the learner asking with Shift+F10, which overrides it outright.
-		if (latchedSelection && (options.force || !sameBounds(latchedSelection, range))) {
-			latchedSelection = null;
-		}
 		if (latchedSelection) return;
 
 		overlappingAnnotationId = findOverlappingAnnotation(range);

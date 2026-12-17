@@ -33,11 +33,13 @@ function createWorkspace({ runs = {}, build = "echo built" } = {}) {
 }
 
 function runGate(cwd, env = {}) {
+	// A concurrency set in the caller's shell would change what these tests time.
+	const { PIE_E2E_CONCURRENCY: _callerConcurrency, ...callerEnv } = process.env;
 	const startedAt = Date.now();
 	const result = spawnSync("bun", [RUNNER], {
 		cwd,
 		encoding: "utf8",
-		env: { ...process.env, NO_COLOR: "1", ...env },
+		env: { ...callerEnv, NO_COLOR: "1", ...env },
 	});
 	return {
 		status: result.status,

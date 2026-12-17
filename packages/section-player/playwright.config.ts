@@ -58,11 +58,11 @@ export default defineConfig({
 		// page's first module load, or after another map, so the player loads
 		// through es-module-shims there. The preloaded npm demo runs in every
 		// engine, as a host's pages do, and so do an annotation over an image,
-		// which each engine paints its own way, and keyboard annotation, which
-		// each engine selects its own way.
+		// which each engine paints its own way, and keyboard annotation and the
+		// selection a highlight collapses, which each engine selects its own way.
 		{
 			name: "firefox",
-			testMatch: /section-(demos-esm|player-host-section-switch|player-preloaded-npm|annotation-highlight-images|annotation-keyboard-selection|annotation-toolbar-keyboard)\.spec\.ts/,
+			testMatch: /section-(demos-esm|player-host-section-switch|player-preloaded-npm|annotation-highlight-images|annotation-highlight-selection|annotation-keyboard-selection|annotation-toolbar-keyboard)\.spec\.ts/,
 			use: { ...devices["Desktop Firefox"] },
 		},
 		// Focus order: WebKit does not focus a clicked button. The ruler's,
@@ -71,7 +71,7 @@ export default defineConfig({
 		// image, as in Firefox.
 		{
 			name: "webkit",
-			testMatch: /section-(player-host-section-switch|player-preloaded-npm|ruler-pointer|protractor-pointer|line-reader-pointer|annotation-highlight-images|annotation-keyboard-selection|annotation-toolbar-keyboard)\.spec\.ts/,
+			testMatch: /section-(player-host-section-switch|player-preloaded-npm|ruler-pointer|protractor-pointer|line-reader-pointer|annotation-highlight-images|annotation-highlight-selection|annotation-keyboard-selection|annotation-toolbar-keyboard)\.spec\.ts/,
 			use: { ...devices["Desktop Safari"] },
 		},
 		...a11yMediaProjects(/section-(demos-chrome-a11y|player-tts-ssml)\.spec\.ts/),

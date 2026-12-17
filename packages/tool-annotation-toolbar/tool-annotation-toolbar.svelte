@@ -554,12 +554,20 @@ and runs keyboard annotation there.
 	/**
 	 * Dismiss after a completed action, latching so the surviving selection does not
 	 * bring the strip straight back. See {@link latchedSelection}.
+	 *
+	 * `collapse` is for an action that changes the annotations: the browser paints the
+	 * selection over a highlight, so while the selection lasts the change looks as if
+	 * it failed. Keyboard selection collapses after every action. A collapsed selection
+	 * has nothing left to latch, and a latch would keep the strip from the same text
+	 * selected again, as a learner changing the color they just applied does.
 	 */
-	function finishAction() {
-		latchedSelection = boundsOf(toolbarState.selectedRange);
+	function finishAction(options: { collapse?: boolean } = {}) {
+		const range = toolbarState.selectedRange;
+		const region = keyboardRegion ?? (options.collapse && range ? contentRegionHolding(range) : null);
+		latchedSelection = boundsOf(range);
 		hideToolbar();
 		// The learner sees what they applied, and moves on from its end.
-		if (keyboardRegion) collapseSelectionToFocus(keyboardRegion);
+		if (region && collapseSelectionToFocus(region)) latchedSelection = null;
 	}
 
 	/**
@@ -657,7 +665,7 @@ and runs keyboard annotation there.
 		const announcement = HIGHLIGHT_ANNOUNCEMENT_KEYS[color];
 		if (announcement) announce(interfaceI18n.t(announcement, { text: previewText(text) }), 3000);
 
-		finishAction();
+		finishAction({ collapse: true });
 	}
 
 	/** Remove the annotation the current selection overlaps. */
@@ -682,7 +690,7 @@ and runs keyboard annotation there.
 			3000
 		);
 
-		finishAction();
+		finishAction({ collapse: true });
 	}
 
 	function handleClearAnnotations() {
@@ -697,7 +705,7 @@ and runs keyboard annotation there.
 			3000,
 		);
 
-		finishAction();
+		finishAction({ collapse: true });
 	}
 
 	/**
@@ -893,11 +901,13 @@ and runs keyboard annotation there.
 		if (start) selection.collapse(start.node, start.offset);
 	}
 
-	function collapseSelectionToFocus(region: HTMLElement) {
+	/** Collapse the selection in `region` to its focus. False when it is not there to collapse. */
+	function collapseSelectionToFocus(region: Element): boolean {
 		const selection = window.getSelection();
 		const ends = selection ? readSelectionEnds(selection, region) : null;
-		if (!selection || !ends || !composedContains(region, ends.focus.node)) return;
+		if (!selection || !ends || !composedContains(region, ends.focus.node)) return false;
 		selection.collapse(ends.focus.node, ends.focus.offset);
+		return true;
 	}
 
 	/** Paint the caret at the selection's focus while it is in the keyboard region. */

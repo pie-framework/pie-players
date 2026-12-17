@@ -614,7 +614,7 @@ const customAdapter: TransportAdapter = {
 		let speechMarks: NormalizedSynthesisResult["speechMarks"] = [];
 		const inlineSpeechMarks = parseInlineSpeechMarks(data.speechMarks);
 		if (inlineSpeechMarks.length > 0) {
-			speechMarks = inlineSpeechMarks;
+			speechMarks = anchorSpeechMarks(inlineSpeechMarks, text);
 		} else if (typeof data.word === "string" && data.word.length > 0) {
 			const marksUrl = parseAssetUrl(data.word, config);
 			if (marksUrl !== null) {

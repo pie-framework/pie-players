@@ -634,6 +634,47 @@ describe("ServerTTSProvider", () => {
 		]);
 	});
 
+	test("anchors custom transport inline marks to the spoken text", async () => {
+		// Offsets in UTF-8 bytes: the ç and the em dash each push every later
+		// word to the right.
+		globalThis.fetch = vi.fn(async (input: RequestInfo | URL) =>
+			String(input) === "https://tts.custom.example/v1"
+				? createJSONResponse({
+						audioContent: "https://tts.custom.example/audio.mp3",
+						speechMarks: [
+							{ time: 0, type: "word", start: 0, end: 3, value: "Old" },
+							{ time: 300, type: "word", start: 4, end: 12, value: "façades" },
+							{ time: 600, type: "word", start: 17, end: 21, value: "city" },
+							{ time: 900, type: "word", start: 22, end: 27, value: "where" },
+						],
+					})
+				: new Response(new Blob(["mp3-bytes"]), { status: 200 }),
+		) as unknown as typeof fetch;
+		const impl = await new ServerTTSProvider().initialize({
+			apiEndpoint: "https://tts.custom.example/v1",
+			transportMode: "custom",
+			endpointMode: "rootPost",
+		} as any);
+
+		let timings: Array<{ charIndex: number; length: number }> = [];
+		impl.onPlaybackStart = () => {
+			timings = (impl as any).wordTimings;
+		};
+		await impl.speak("Old façades — city where");
+
+		expect(
+			timings.map((timing: { charIndex: number; length: number }) => [
+				timing.charIndex,
+				timing.length,
+			]),
+		).toEqual([
+			[0, 3],
+			[4, 7],
+			[14, 4],
+			[19, 5],
+		]);
+	});
+
 	test("supports custom transport with root POST and JSONL marks", async () => {
 		const fetchMock = vi.fn(
 			async (input: RequestInfo | URL, init?: RequestInit) => {

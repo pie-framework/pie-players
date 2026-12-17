@@ -28,6 +28,8 @@ Tag: `pie-tool-line-reader`
     deactivates its toolbar button
   - **Reading-window resize** (bottom center) changes the pane height
   - **Frame resize** (bottom right) changes the frame band height and the overall width
+- The tool grows to 1500px tall, its pane and frame bands together, and 2000px wide,
+  but never past the box it was placed on, so its controls stay in reach
 - Full keyboard support:
   - On the tool: arrow keys to move, `+`/`-` to resize the reading window, `Escape` to
     close

@@ -116,7 +116,7 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 	// The frame bands host the close and resize controls, so they cannot shrink
 	// below a comfortable target size for those buttons.
 	const MIN_FRAME_BAND_HEIGHT = 32; // pixels
-	const MAX_FRAME_BAND_HEIGHT = 240; // pixels
+	const MAX_HEIGHT = 1500; // pixels, window and both bands together
 	const MIN_WIDTH = 200; // pixels
 	const MAX_WIDTH = 2000; // pixels
 	// Kept clear of the containing block's edges so the frame's controls stay reachable.
@@ -136,12 +136,22 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		});
 	});
 
+	/** Like the width, the height stays inside the containing block, so the controls stay in reach. */
+	function heightLimit() {
+		const available = containingBlockSize()?.height;
+		return available === undefined
+			? MAX_HEIGHT
+			: Math.floor(Math.min(MAX_HEIGHT, available - CONTAINMENT_GUTTER * 2));
+	}
+
 	function clampPaneHeight(value: number) {
-		return Math.max(MIN_PANE_HEIGHT, Math.min(MAX_PANE_HEIGHT, value));
+		const upper = Math.min(MAX_PANE_HEIGHT, heightLimit() - frameBandHeight * 2);
+		return Math.max(MIN_PANE_HEIGHT, Math.min(upper, value));
 	}
 
 	function clampFrameBandHeight(value: number) {
-		return Math.max(MIN_FRAME_BAND_HEIGHT, Math.min(MAX_FRAME_BAND_HEIGHT, value));
+		const upper = Math.floor((heightLimit() - paneHeight) / 2);
+		return Math.max(MIN_FRAME_BAND_HEIGHT, Math.min(upper, value));
 	}
 
 	function clampWidth(value: number) {
@@ -547,6 +557,9 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		if (!isBrowser || !visible) return;
 		const onResize = () => {
 			width = clampWidth(width);
+			// The bands shrink first.
+			frameBandHeight = clampFrameBandHeight(frameBandHeight);
+			paneHeight = clampPaneHeight(paneHeight);
 			reclampPosition();
 			dockControls();
 		};

@@ -7,7 +7,7 @@
 			"declarations": [
 				{
 					"kind": "class",
-					"description": "Process-of-elimination tool for the item in its enclosing `<pie-item-scope>`: it adds a toggle to each choice an element supplies for `answer-masking` that strikes the choice through, crosses it out, masks it or hatches it, per `strategy`; with `interaction=\"masking\"` the tool is a masking mode instead, in which the whole choice is the toggle and no choice can be selected while the tool is on. The toggle renders as the NDS icon button when the runtime context sets `ndsIcons`. It renders nothing of its own and is active while `visible` or `always-on` is set; `elementIds` limits the toggles to those elements' choices. Eliminations persist in the runtime context's element tool state store, under the key `elementStateKeys` gives each PIE element.",
+					"description": "Process-of-elimination tool for the item in its enclosing `<pie-item-scope>`: it adds a toggle to each choice an element supplies for `answer-masking` that strikes the choice through, crosses it out, masks it or hatches it, per `strategy`; with `interaction=\"masking\"` the tool is a masking mode instead, in which the whole choice is the toggle and no choice can be selected while the tool is on. The toggle renders as the NDS icon button when the runtime context sets `ndsIcons`. It renders nothing of its own and is active while `visible` or `always-on` is set; `elementIds` limits the toggles to those elements' choices. Eliminations persist in the runtime context's element tool state store, under the key `elementStateKeys` gives each PIE element, and show with the tool off as well. `data-available` on the element is `false` while the item offers no choice to eliminate, as outside gather mode, where the masking mode is withheld.",
 					"name": "ToolAnswerEliminator",
 					"tagName": "pie-tool-answer-eliminator",
 					"customElement": true,
@@ -121,6 +121,15 @@
 							},
 							"description": "Model ids of the PIE elements whose choices take a toggle. Unset, every element's choices do.",
 							"fieldName": "elementIds"
+						}
+					],
+					"events": [
+						{
+							"name": "pie-answer-eliminator-availability-change",
+							"type": {
+								"text": "CustomEvent<{ available: boolean }>"
+							},
+							"description": "Each time `data-available` changes."
 						}
 					],
 					"cssProperties": [

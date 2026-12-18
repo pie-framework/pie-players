@@ -33,6 +33,12 @@ const UNRENDERED_TEXT_TAGS = new Set([
 	"noscript",
 	"template",
 ]);
+/**
+ * Media whose children are fallback for browsers that cannot play it, such as
+ * "Your browser does not support the audio element.": never rendered, so the
+ * element stays in the walk and its children do not.
+ */
+const FALLBACK_CONTENT_TAGS = new Set(["audio", "video"]);
 
 export const isShadowRootNode = (
 	node: Node | null | undefined,
@@ -76,6 +82,9 @@ export const flatTreeChildNodes = (node: Node): Node[] => {
 	let children: ArrayLike<Node> = node.childNodes;
 	if (node.nodeType === ELEMENT_NODE) {
 		const element = node as Element;
+		if (FALLBACK_CONTENT_TAGS.has(element.localName?.toLowerCase() || "")) {
+			return [];
+		}
 		const shadowRoot = element.shadowRoot;
 		if (shadowRoot) {
 			children = shadowRoot.childNodes;

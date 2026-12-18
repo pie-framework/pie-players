@@ -99,7 +99,7 @@ builds SvelteKit routes for Polly.
 
 ## Architecture Diagram
 
-![TTS packages by where they run: in the browser the default tool loaders import the inline TTS tool and ServerTTSProvider, the tool depends on the assessment toolkit, and the toolkit and ServerTTSProvider depend on the pie-tts contracts; on the host-run TTS server the Polly, Google Cloud and SC adapters build on tts-server-core, whose speech-mark helpers ServerTTSProvider also uses](../img/tts-packages.excalidraw.svg)
+![TTS packages by where they run: in the browser the default tool loaders import the inline TTS tool and ServerTTSProvider, the tool depends on the assessment toolkit, and the toolkit and ServerTTSProvider depend on the pie-tts contracts, and ServerTTSProvider on its speech-mark helpers; on the host-run TTS server the Polly, Google Cloud and SC adapters build on tts-server-core, which re-exports those helpers](../img/tts-packages.excalidraw.svg)
 
 ## Provider Selection and Fallback
 

@@ -6,15 +6,34 @@ This page renders one item, saves the learner's response and scores it. [Archite
 
 ## Install
 
+The host installs the item player and the elements its items use, here multiple choice, with the MathJax adapter that serves the elements' math files:
+
 ```bash
-npm install @pie-players/pie-item-player
+npm install --save-exact @pie-players/pie-item-player@beta \
+  @pie-element/multiple-choice@latest @pie-element/shared-math-rendering-mathjax@latest
 ```
+
+The item player comes from `beta`, the 1.0 prereleases, whose registration defaults each element's package and version ([dist-tags](install/versioning.md#dist-tags)); the pie-elements-ng packages come from their stable `latest`. The `@pie-players/*` packages release together under one version number, written `x.y.z` in these docs. Pin it exactly: any release can break, and a range or `@latest` URL changes the page without a deploy ([versioning](install/versioning.md#pinning)). [Packages and entry points](install/packages.md) lists the other packages.
+
+One module registers the elements:
 
 ```ts
-import "@pie-players/pie-item-player";
+// pie-elements.ts
+import "@pie-players/pie-item-player"; // defines <pie-item-player>
+import { registerPreloadedElements } from "@pie-players/pie-item-player/preloaded";
+import * as multipleChoice from "@pie-element/multiple-choice/browser/delivery";
+import * as multipleChoiceController from "@pie-element/multiple-choice/browser/controller";
+import { assetUrls } from "@pie-element/shared-math-rendering-mathjax/assets";
+
+registerPreloadedElements(
+  [{ element: multipleChoice, controller: multipleChoiceController }],
+  { math: { assetUrls } },
+);
 ```
 
-The import registers `<pie-item-player>`. A page without a build step loads the same entry from a CDN as a module script:
+The first import registers `<pie-item-player>`, and `registerPreloadedElements` registers the element for the `preloaded` strategy, with the controller whose `model()` and scoring this page runs in the browser. `assetUrls` names MathJax's fonts and speech files, which the host's bundler emits ([Registering elements from npm](item-player/loading-strategies.md#registering-elements-from-npm)).
+
+For a quick look, a page without a build step loads the player from a CDN as a module script, and leaves out `strategy` and the `./pie-elements` import below. The player then keeps the default `iife` strategy and loads the element from the PIE bundle host ([Loading from a CDN](install/cdn.md)):
 
 ```html
 <script
@@ -23,14 +42,13 @@ The import registers `<pie-item-player>`. A page without a build step loads the 
 ></script>
 ```
 
-The `@pie-players/*` packages release together under one version number, written `x.y.z` in these docs. Pin it exactly: any release can break, and a range or `@latest` URL changes the page without a deploy ([versioning](install/versioning.md#pinning)). [Packages and entry points](install/packages.md) lists the other packages.
-
 ## Render an item
 
 ```html
-<pie-item-player id="player"></pie-item-player>
+<pie-item-player id="player" strategy="preloaded"></pie-item-player>
 
 <script type="module">
+  import "./pie-elements";
   const player = document.getElementById("player");
 
   player.config = {
@@ -59,7 +77,7 @@ The `@pie-players/*` packages release together under one version number, written
 
 The item config has three parts that refer to each other:
 
-- `elements` maps each tag in the markup to an exact element package version. The player loads that version and registers it under a versioned tag, so two versions of one element can share a page.
+- `elements` maps each tag in the markup to an exact element package version. Under `iife` and `esm` the player loads that version and registers it under a versioned tag, so two versions of one element can share a page. Under `preloaded` a package registers at one version per page, and the player renders every authored version of it with the registered one.
 - `models` holds one model per interaction. A model's `element` names its tag, and its `id` matches the `id` of its tag in the markup.
 - `markup` is the item's HTML, with one element tag per model.
 
@@ -92,7 +110,7 @@ By default the full model reaches the browser, answer key included, and scoring 
 
 ## Loading strategies
 
-The `strategy` attribute sets where the player gets element code. The default, `iife`, loads pre-built bundles of any published element version from the PIE bundle host; `esm` loads the browser builds pie-elements-ng publishes from a CDN; `preloaded` uses elements the host bundled itself. [Loading strategies](item-player/loading-strategies.md) compares the three.
+The `strategy` attribute sets where the player gets element code. `preloaded`, used above, renders elements the host installed from npm and registered; it is the production path, with a hosted player whose models arrive server-processed and no controllers registered. `esm` loads the browser builds pie-elements-ng publishes from a CDN, for testing and quick looks. The default, `iife`, loads pre-built bundles of any published element version from the PIE bundle host, and remains supported for existing hosts. [Loading strategies](item-player/loading-strategies.md) compares the three.
 
 ## Next steps
 

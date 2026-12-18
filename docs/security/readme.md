@@ -104,14 +104,23 @@ elements are in DOMPurify's default `FORBID_CONTENTS`, so their text is dropped
 with the tag and never surfaces as visible item text.
 
 Event-handler attributes are forbidden explicitly as well as by DOMPurify's own
-block-list, together with `formaction` and `xlink:href`. Non-http(s) protocols
-are rejected: `ALLOW_UNKNOWN_PROTOCOLS: false` closes `javascript:` and
-unmarked `data:` URLs.
+block-list, together with `formaction` and `xlink:href`. URL attributes pass
+DOMPurify's default URI allow-list, since no `ALLOWED_URI_REGEXP` is set:
+relative URLs and the `http(s)`, `ftp(s)`, `mailto`, `tel`, `sms`, `callto`,
+`cid`, `xmpp` and `matrix` schemes are kept, and `data:` only on media tags
+(`img`, `audio`, `video`, `source`, `track`, SVG `image`). With
+`ALLOW_UNKNOWN_PROTOCOLS: false`, `javascript:` and every other scheme are
+removed.
+
+An `<img src>` to any https origin survives by design, so the host's CSP
+(`img-src`, `media-src`, `connect-src`) is the control on outbound requests from
+item markup ([Content-Security-Policy](#content-security-policy)).
 
 `style` attributes are filtered per declaration by
 [`sanitizeStyleAttribute`](../../packages/players-shared/src/security/sanitize-style-attribute.ts),
 an `afterSanitizeAttributes` hook on each sanitizer's memoized DOMPurify
-instance. It removes two declaration classes:
+instance. The filter is defense in depth: it removes the common
+background-request and overlay patterns, two declaration classes:
 
 - any value carrying `url()`, `image-set()`, `-webkit-image-set()` or `src()`,
   which would make the browser request an arbitrary origin on every render and
@@ -186,9 +195,9 @@ route to the rest of a wide table.
 initial containing block, and z-index plays no part.
 
 What stays reachable is visual disruption by whoever already authors the item's
-content, with no channel behind it: `<script>`, `<form>` and `<style>` are
-forbidden and `url()` is filtered, so an overlay can cover things and can
-neither execute nor transmit. Accepted as a consequence of the light-DOM
+content: `<script>`, `<form>` and `<style>` are forbidden, so an overlay can
+cover things but cannot execute script, and outbound requests from item markup
+are bounded by the host's CSP. Accepted as a consequence of the light-DOM
 decision. A host that wants the partial mitigation sets `position: relative` on
 `.pie-item-player` from its own stylesheet. Light DOM makes that reachable, and
 for light-DOM custom elements those class names are public API.
@@ -467,17 +476,23 @@ or `child-src` lists `blob:` there.
   and Spanish tables from chunks in the host's bundle, which adds no origin. A
   table for another locale loads from the `json` URL or `custom` loader the host
   names in the math speech `engineOptions`.
-- **Toolbar icons and fonts.** Toolbars that render Font Awesome icons load Font
-  Awesome Free 6.5.2 from the item player's `esmCdnUrl`, `cdn.jsdelivr.net` by
-  default, when the page has no Font Awesome stylesheet. Their buttons from the
-  Renaissance Next Design System (NDS) load Roboto from `ui.renaissance.com`
-  when the page has no stylesheet whose URL contains `Roboto`, and that CDN
-  serves the font files to Renaissance origins only. A page showing those
-  toolbars adds that CDN's origin and `https://ui.renaissance.com` to
-  `style-src` and `font-src`, or supplies both stylesheets itself; a page off a Renaissance
-  origin links its own Roboto. A page that links Font Awesome Pro gets the
-  design's Light glyphs; with Free, its own or the toolbar's, they render in
-  Solid.
+- **Toolbar icons and fonts.** Under every strategy, `preloaded` included,
+  controls that render as Renaissance Next Design System (NDS) icon buttons,
+  which `nds-icons` turns on, and the inline TTS tool, whenever it renders, load
+  Font Awesome Free 6.5.2 from the item player's `esmCdnUrl`,
+  `cdn.jsdelivr.net` by default. They skip it when a
+  `<link rel="stylesheet">` on the page has an `href` matching
+  `/font.?awesome|fa-?pro/i`; a stylesheet the host's bundler imports is no
+  such `<link>` and does not count. The NDS buttons load Roboto from
+  `https://ui.renaissance.com/fonts/Roboto/style.css` unless the page has a
+  `link[href*="Roboto"]`, and that CDN serves the font files to Renaissance
+  origins only. A page showing those controls adds the `esmCdnUrl` origin and
+  `https://ui.renaissance.com` to `style-src` and `font-src`, or keeps both
+  stylesheets on its own origin: a self-hosted `<link>` for each, at a URL the
+  rule above matches, or for Font Awesome an `esmCdnUrl` on the page's origin.
+  A page off a Renaissance origin links its own Roboto. A page that links Font
+  Awesome Pro gets the design's Light glyphs; with Free, its own or the
+  toolbar's, they render in Solid.
 - **Desmos and GeoGebra calculators.** The providers inject the vendor's script,
   `https://www.desmos.com/api/v1.12/calculator.js` and, unless the host names
   another `scriptUrl`, `https://www.geogebra.org/apps/deployggb.js`, which

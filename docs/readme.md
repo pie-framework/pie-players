@@ -29,7 +29,7 @@ decisions behind the current contracts, including implemented ones, under the
 - [Loading from a CDN](./install/cdn.md): the browser builds, pinning and Content Security Policy for a page without a build step
 - [Loading strategies](./item-player/loading-strategies.md): where element code comes from under `iife`, `esm` and `preloaded`
 - [Math rendering](./item-player/math-rendering.md): MathJax under each strategy, its assets, and one MathJax version per page
-- [Preloaded player](./preloaded-player/readme.md): the generated package that bundles a fixed element set with the item player
+- [Preloaded player](./preloaded-player/readme.md): the transitional generated package that bundles a fixed element set with the item player
 
 ## Item player
 
@@ -110,6 +110,7 @@ toolkit; the assessment player is a reference assembly
 - [Releasing](./setup/publishing.md), [publishable packages](./setup/publishable_packages.md) and [library packaging](./setup/library-packaging-strategy.md): the release workflow, the package inventory and the packaging rules
 - [Preloaded player builds](../configs/preloaded-player/README.md): set configs, versions, local builds and the workflow that publishes them
 - [Calculator test corpora](./development/calculator-external-test-corpora.md): calculator test data CI does not ship
+- [Real-device testing](./development/device-testing.md): which tests run on BrowserStack's devices, and what they may use
 - [Domain language rules](./architecture/domain-language.md): how terms enter `CONTEXT.md`
 - WCAG library: [readme](./wcag/readme.md), [official sources](./wcag/official-sources.md), [evaluation method](./wcag/evaluation-method.md), [project surface map](./wcag/project-surface-map.md), [agent reference](./wcag/agent-reference.md) and the [theming WCAG matrix](./architecture/pie-727-theming-wcag-matrix.md)
 - [Consumer dependency pad](./integrations/consumer-api-dependencies.md) and its [maintenance procedure](./integrations/consumer-api-dependencies-maintenance.md): which surfaces downstream hosts depend on

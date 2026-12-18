@@ -21,7 +21,7 @@ form.
 const player = document.querySelector("pie-item-player");
 
 player.env = { mode: "gather", role: "student" };
-player.strategy = "iife";
+player.strategy = "preloaded";
 
 player.backend = {
   auth: {
@@ -42,6 +42,9 @@ session's load, save, model and score; and `authoring`, draft content's load,
 save and release plus the media callbacks. The inputs the player already has
 stay where they are: `env`, `strategy`, `loaderOptions`, `renderStimulus`, the
 styling props, `config` and `session` have no copy under `backend.delivery`.
+An enabled `backend.delivery` makes the player hosted, so it renders the
+server-processed models with elements registered without controllers
+([Registering elements from npm](./loading-strategies.md#registering-elements-from-npm)).
 The legacy `<pie-api-player>` and `<pie-api-author>` flat props and events map
 onto this namespace as the
 [migration guide](./migration-from-pie-player-components.md#pie-api-backend)

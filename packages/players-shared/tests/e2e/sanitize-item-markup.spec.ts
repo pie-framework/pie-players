@@ -116,6 +116,42 @@ function sanitizeInPage(
 	);
 }
 
+/**
+ * Injects `markup` into the live document, sanitized unless `sanitize` is
+ * false, and returns the requests the browser made to evil.test. A style-driven
+ * fetch is triggered by layout, so one is forced and the request given a chance
+ * to appear. The unsanitized run is the positive control: it shows the markup
+ * fetches, and that the wait is long enough to see it.
+ */
+async function requestsAfterInjecting(
+	page: Page,
+	markup: string,
+	{ sanitize = true }: { sanitize?: boolean } = {},
+): Promise<string[]> {
+	const requested: string[] = [];
+	page.on("request", (request) => {
+		if (request.url().includes("evil.test")) requested.push(request.url());
+	});
+	await page.evaluate(
+		({ markup, sanitize }) => {
+			const api = (
+				window as unknown as {
+					PieSanitizerUnderTest: {
+						sanitizeItemMarkup: (m: string, o?: object) => string;
+					};
+				}
+			).PieSanitizerUnderTest;
+			const item = document.createElement("div");
+			document.body.appendChild(item);
+			item.innerHTML = sanitize ? api.sanitizeItemMarkup(markup) : markup;
+		},
+		{ markup, sanitize },
+	);
+	await page.evaluate(() => document.body.getBoundingClientRect().height);
+	await page.waitForTimeout(250);
+	return requested;
+}
+
 test.describe("sanitizeItemMarkup (real browser)", () => {
 	test.beforeEach(async ({ page }) => {
 		await loadSanitizer(page);
@@ -462,31 +498,175 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 			// The end-to-end statement of the defect: sanitize, inject into the
 			// live document, and assert the browser made no request to the
 			// attacker origin.
-			const requested: string[] = [];
-			page.on("request", (request) => {
-				if (request.url().includes("evil.test")) requested.push(request.url());
-			});
-
-			await page.evaluate(() => {
-				const api = (
-					window as unknown as {
-						PieSanitizerUnderTest: {
-							sanitizeItemMarkup: (m: string, o?: object) => string;
-						};
-					}
-				).PieSanitizerUnderTest;
-				const item = document.createElement("div");
-				document.body.appendChild(item);
-				item.innerHTML = api.sanitizeItemMarkup(
-					'<p style="background-image: url(https://evil.test/beacon.png)">x</p>',
-				);
-			});
-			// A style-driven fetch is triggered by layout, so force one and give
-			// the request a chance to appear before asserting it never did.
-			await page.evaluate(() => document.body.getBoundingClientRect().height);
-			await page.waitForTimeout(250);
-
+			const requested = await requestsAfterInjecting(
+				page,
+				'<p style="background-image: url(https://evil.test/beacon.png)">x</p>',
+			);
 			expect(requested).toEqual([]);
+		});
+
+		test.describe("custom properties and var()", () => {
+			// The CSSOM keeps a custom property's value and a var() fallback
+			// verbatim, CSS escapes included, and a shorthand written with var()
+			// reports its longhands as empty.
+			const fetching = {
+				"custom property":
+					'<div style="--u: \\75 rl(https://evil.test/custom.png); background-image: var(--u); width: 10px; height: 10px">x</div>',
+				"longhand fallback":
+					'<div style="background-image: var(--missing, \\75 rl(https://evil.test/longhand.png)); width: 10px; height: 10px">x</div>',
+				"shorthand fallback":
+					'<div style="background: var(--missing, \\75 rl(https://evil.test/shorthand.png)); color: red; width: 10px; height: 10px">x</div>',
+			};
+
+			test("the unsanitized markup fetches (control)", async ({ page }) => {
+				const requested = await requestsAfterInjecting(
+					page,
+					Object.values(fetching).join(""),
+					{ sanitize: false },
+				);
+				expect(requested).toHaveLength(Object.keys(fetching).length);
+			});
+
+			test("none of it fetches once sanitized", async ({ page }) => {
+				const requested = await requestsAfterInjecting(
+					page,
+					Object.values(fetching).join(""),
+				);
+				expect(requested).toEqual([]);
+			});
+
+			for (const [name, markup] of Object.entries(fetching)) {
+				test(`drops a ${name} carrying an escaped url()`, async ({ page }) => {
+					const out = await sanitizeInPage(page, markup);
+					expect(out).not.toContain("evil.test");
+					expect(out).toContain("width: 10px");
+				});
+			}
+
+			test("keeps the other declarations beside a dropped shorthand", async ({
+				page,
+			}) => {
+				const out = await sanitizeInPage(page, fetching["shorthand fallback"]);
+				expect(out).toContain("color: red");
+			});
+
+			test("keeps custom properties and var() that carry no URL", async ({
+				page,
+			}) => {
+				// `position` trips the inspection gate, so this runs the full parse
+				// and still comes back byte-identical.
+				const style =
+					"--gap: 4px; margin: var(--gap); color: var(--pie-text, red); position: relative";
+				const out = await sanitizeInPage(page, `<p style="${style}">x</p>`);
+				expect(out).toContain(`style="${style}"`);
+			});
+
+			test("drops a custom property whose url() only looks like a fragment", async ({
+				page,
+			}) => {
+				// An escaped quote or space is part of an unquoted URL, and a
+				// non-CSS space never trims one, so each of these names a path on
+				// the host origin. The custom property keeps the spelling.
+				const pathLike = [
+					"url(\\27#a\\27)",
+					"url(\\22 #a\\22)",
+					"url(\\20#a)",
+					"url(\u00a0#a)",
+				];
+				for (const value of pathLike) {
+					const out = await sanitizeInPage(
+						page,
+						`<div style="--u: ${value}; background-image: var(--u); width: 10px">x</div>`,
+					);
+					expect(out, value).not.toContain("--u:");
+					expect(out, value).toContain("width: 10px");
+				}
+			});
+
+			test("keeps a custom property naming a fragment through an escape", async ({
+				page,
+			}) => {
+				const fragments = ["url(\\23 a)", 'url("#a\\"b")'];
+				for (const value of fragments) {
+					const style = `--u: ${value}; fill: var(--u)`;
+					const out = await sanitizeInPage(
+						page,
+						`<svg width="10" height="10"><rect width="10" height="10" style='${style}'></rect></svg>`,
+					);
+					expect(out, value).toContain("--u:");
+				}
+			});
+		});
+
+		test.describe("position values the filter cannot resolve", () => {
+			// `position` keeps only static, relative, absolute and sticky. Each of
+			// these can compute to `fixed`; the first two do in the control below.
+			const unresolved = {
+				"var()": '<div style="--p: fixed; position: var(--p); top: 0">x</div>',
+				"attr()":
+					'<div data-p="fixed" style="position: attr(data-p type(&lt;custom-ident&gt;)); top: 0">x</div>',
+				inherit: '<div style="position: inherit; top: 0">x</div>',
+				revert: '<div style="position: revert; top: 0">x</div>',
+				"the all shorthand": '<div style="all: inherit; top: 0">x</div>',
+			};
+
+			for (const [name, markup] of Object.entries(unresolved)) {
+				test(`drops position set through ${name}`, async ({ page }) => {
+					const out = await sanitizeInPage(page, markup);
+					expect(out).not.toMatch(/position:|all:/);
+					expect(out).toContain("top: 0");
+				});
+			}
+
+			test("no unresolved position computes to fixed once sanitized", async ({
+				page,
+			}) => {
+				const positions = await page.evaluate((markups) => {
+					const api = (
+						window as unknown as {
+							PieSanitizerUnderTest: {
+								sanitizeItemMarkup: (m: string) => string;
+							};
+						}
+					).PieSanitizerUnderTest;
+					return markups.map((markup) => {
+						const raw = document.createElement("div");
+						raw.innerHTML = markup;
+						const clean = document.createElement("div");
+						clean.innerHTML = api.sanitizeItemMarkup(markup);
+						document.body.append(raw, clean);
+						return [raw, clean].map(
+							(host) =>
+								getComputedStyle(host.firstElementChild as Element).position,
+						);
+					});
+				}, Object.values(unresolved));
+				// The control: the first two are fixed when nothing filters them.
+				expect(positions.slice(0, 2).map(([raw]) => raw)).toEqual([
+					"fixed",
+					"fixed",
+				]);
+				expect(positions.map(([, clean]) => clean)).not.toContain("fixed");
+			});
+		});
+
+		test("keeps a url() naming a same-document fragment", async ({ page }) => {
+			// Design tools export gradients as `style="fill: url(#id)"`. A
+			// fragment-only URL resolves against the document itself.
+			const alone = await sanitizeInPage(
+				page,
+				'<svg width="10" height="10"><rect width="10" height="10" style="fill: url(#g)"></rect></svg>',
+			);
+			expect(alone).toContain('style="fill: url(#g)"');
+
+			// Beside a dropped declaration it goes through the rebuild, which
+			// re-serializes it as `url("#g")`.
+			const mixed = await sanitizeInPage(
+				page,
+				'<svg width="10" height="10"><rect width="10" height="10" style="fill: url(#g); stroke: url(https://evil.test/s.svg#s)"></rect></svg>',
+			);
+			expect(mixed).toContain("fill: url(&quot;#g&quot;)");
+			expect(mixed).not.toContain("evil.test");
 		});
 
 		test("sanitizeSvgIcon filters an icon's style attribute", async ({
@@ -508,6 +688,163 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 			});
 			expect(out).not.toContain("evil.test");
 			expect(out).toContain("fill: red");
+		});
+	});
+
+	test.describe("SVG attributes", () => {
+		// SVG presentation attributes are CSS values spelled as attributes, and
+		// the browser fetches a url() in one as it does in a style. The filter
+		// keeps url(#id) references to gradients, patterns, clip paths, masks,
+		// markers and filters.
+		const ATTRIBUTES = [
+			"fill",
+			"stroke",
+			"mask",
+			"filter",
+			"clip-path",
+			"marker-start",
+			"marker-mid",
+			"marker-end",
+			"cursor",
+		];
+		const svgWith = (attributes = "") =>
+			`<svg width="10" height="10"><path d="M0 0H10V10Z"${attributes ? ` ${attributes}` : ""}></path></svg>`;
+		const inertAttributes =
+			'id="URL(Shape)" data-example="Example  url(Value)" aria-label="Example  URL(Label)"';
+		// `cursor` is invalid, and fetches nothing, without a closing keyword.
+		const external = ATTRIBUTES.map((name) =>
+			svgWith(
+				`${name}="url(https://evil.test/${name}.svg#a)${name === "cursor" ? ", auto" : ""}"`,
+			),
+		);
+
+		test("the unsanitized attributes fetch (control)", async ({ page }) => {
+			const requested = await requestsAfterInjecting(page, external.join(""), {
+				sanitize: false,
+			});
+			expect(new Set(requested.map((url) => new URL(url).pathname))).toEqual(
+				new Set(ATTRIBUTES.map((name) => `/${name}.svg`)),
+			);
+		});
+
+		test("none of them fetches once sanitized", async ({ page }) => {
+			const requested = await requestsAfterInjecting(page, external.join(""));
+			expect(requested).toEqual([]);
+		});
+
+		for (const [index, name] of ATTRIBUTES.entries()) {
+			test(`drops ${name} carrying an external url() and keeps the element`, async ({
+				page,
+			}) => {
+				const out = await sanitizeInPage(page, external[index]);
+				expect(out).toBe(svgWith());
+			});
+		}
+
+		test("drops an escaped url() and a relative one", async ({ page }) => {
+			const escaped = await sanitizeInPage(
+				page,
+				svgWith('fill="\\75 rl(https://evil.test/escaped.svg#a)"'),
+			);
+			expect(escaped).toBe(svgWith());
+
+			// A relative URL is another document, fetched from the host's origin,
+			// and resolves wherever the host page lives.
+			const relative = await sanitizeInPage(
+				page,
+				svgWith('fill="url(gradients.svg#a)" stroke="url(/x.svg#b)"'),
+			);
+			expect(relative).toBe(svgWith());
+		});
+
+		test("keeps url() naming a same-document fragment", async ({ page }) => {
+			const fragments = [
+				'fill="url(#g)"',
+				"stroke=\"url('#g')\"",
+				"mask='url(\"#m\")'",
+				'clip-path="url( #c )"',
+				'marker-end="url(#arrow)"',
+				'filter="url(#blur)"',
+				'fill="url(#g) red"',
+			];
+			for (const attribute of fragments) {
+				const out = await sanitizeInPage(page, svgWith(attribute));
+				const [name] = attribute.split("=");
+				expect(out, attribute).toContain(`${name}=`);
+			}
+		});
+
+		test("drops a url() whose escaped quotes only look like a fragment", async ({
+			page,
+		}) => {
+			expect(
+				await sanitizeInPage(page, svgWith('fill="url(\\27#g\\27)"')),
+			).toBe(svgWith());
+		});
+
+		test("keeps adjacent fragment URLs and drops a filter with a following external URL", async ({
+			page,
+		}) => {
+			const fragments = 'filter="url(#a)url(#b)"';
+			expect(await sanitizeInPage(page, svgWith(fragments))).toBe(
+				svgWith(fragments),
+			);
+			expect(
+				await sanitizeInPage(
+					page,
+					svgWith('filter="url(#a)url(#b)url(https://evil.test/filter.svg#c)"'),
+				),
+			).toBe(svgWith());
+		});
+
+		test("preserves URL-like text in inert SVG attributes", async ({
+			page,
+		}) => {
+			expect(await sanitizeInPage(page, svgWith(inertAttributes))).toBe(
+				svgWith(inertAttributes),
+			);
+		});
+
+		test("a gradient referenced by fragment still paints", async ({ page }) => {
+			const fill = await page.evaluate(() => {
+				const api = (
+					window as unknown as {
+						PieSanitizerUnderTest: {
+							sanitizeItemMarkup: (m: string) => string;
+						};
+					}
+				).PieSanitizerUnderTest;
+				const item = document.createElement("div");
+				document.body.appendChild(item);
+				item.innerHTML = api.sanitizeItemMarkup(
+					'<svg width="10" height="10"><defs><linearGradient id="g"><stop offset="0" stop-color="red"></stop></linearGradient></defs><rect width="10" height="10" fill="url(#g)"></rect></svg>',
+				);
+				return getComputedStyle(item.querySelector("rect") as Element).fill;
+			});
+			expect(fill).toBe('url("#g")');
+		});
+
+		test("sanitizeSvgIcon filters an icon's attributes", async ({ page }) => {
+			await page.setContent("<!doctype html><html><body></body></html>");
+			await page.addScriptTag({ content: bundledIconCode });
+			const out = await page.evaluate(
+				(icon) => {
+					const api = (
+						window as unknown as {
+							PieIconSanitizerUnderTest: {
+								sanitizeSvgIcon: (icon: unknown) => string;
+							};
+						}
+					).PieIconSanitizerUnderTest;
+					return api.sanitizeSvgIcon(icon);
+				},
+				svgWith(
+					`fill="url(#g)" mask="url(https://evil.test/m.svg#m)" ${inertAttributes}`,
+				),
+			);
+			expect(out).not.toContain("evil.test");
+			expect(out).toContain('fill="url(#g)"');
+			expect(out).toContain(inertAttributes);
 		});
 	});
 
@@ -567,7 +904,9 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 			]);
 		});
 
-		test("drops !important from a marked declaration only", async ({ page }) => {
+		test("drops !important from a marked declaration only", async ({
+			page,
+		}) => {
 			// An inline !important outranks the scheme stylesheet's own.
 			const priorities = await page.evaluate(() => {
 				const api = (
@@ -594,7 +933,7 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 			const marked = await markersInPage(
 				page,
 				'<p data-pie-authored-fill="light" data-pie-authored-border style="background-color: navy">x</p>' +
-					'<p data-pie-authored-ink>x</p>',
+					"<p data-pie-authored-ink>x</p>",
 			);
 			expect(marked).toEqual([
 				{ tag: "p", ink: false, fill: "shade", border: false },

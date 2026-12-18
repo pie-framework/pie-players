@@ -149,7 +149,7 @@ build.
   catalogs, a tool's per-language data such as the periodic table's element names,
   and speech-rule tables.
 - The loaders are an explicit static map of `import()` calls, as in
-  `packages/players-shared/src/i18n/catalogs.ts`; `pie-i18n-generated`,
+  `packages/pie-i18n-generated/src/index.ts`;
   `assessment-toolkit/src/services/tts/sre-locales.ts` and
   `tool-periodic-table/element-names.ts` follow it. No `import.meta.glob`: `tsc`
   emits the calls verbatim, so `dist` evaluates under every bundler, and every
@@ -365,6 +365,16 @@ duplicate dispatch paths kept only for older consumers.
   legacy behaviour, and ask the maintainer only about potential `pie-item` contract
   impact.
 
+### Element Loading Strategies
+
+- New work targets build-time `preloaded` registration: hosts install pie-elements-ng
+  packages from npm and register them with `registerPreloadedElements`
+  ([Loading strategies](docs/item-player/loading-strategies.md)). The generated
+  `@pie-players/pie-preloaded-player` is transitional.
+- `esm` is a test path, for testing and quick looks.
+- `iife` is the code default and must keep working for existing hosts. Legacy
+  Compatibility Boundaries does not cover it: do not strip IIFE code as legacy.
+
 ### Svelte Subscription Safety
 
 - Treat `$effect` as wiring-only: set up and tear down subscriptions and observers,
@@ -421,8 +431,9 @@ any published version, every package in the suite carries the same version. The
 - If a release fails after `bun run version` has mutated package files, do not rerun
   `release:with-version`; follow
   [Retrying a failed local release](docs/setup/publishing.md#retrying-a-failed-local-release).
-- Release verification can trigger Playwright, so a local publish runs outside the
-  agent sandbox ([Playwright And Sandboxed Execution](#playwright-and-sandboxed-execution)).
+- A local publish runs outside the agent sandbox: `verify:publish` reaches the npm
+  registry and CDNs and installs packed tarballs, and the publish reads the token
+  from `.env`.
 
 ### Documentation-Only Changes
 
@@ -479,6 +490,18 @@ backend-demo specs need the `backend-demos` server and belong to
 The item-player and section-player configs run Firefox and WebKit projects beside
 Chromium, so a local run needs all three:
 `bunx playwright install chromium firefox webkit`.
+
+### Real-Device Tests
+
+A Playwright test tagged `@real-device` also runs on BrowserStack's devices. Read
+[`docs/development/device-testing.md`](docs/development/device-testing.md) before
+tagging, untagging or changing one: iOS supports less of Playwright than CI's
+browsers do. When a tagged test fails on one device only, report it as a device
+finding; never untag it to get a green run.
+
+BrowserStack credentials come from the environment. Never print them, and never
+attach, upload or paste the SDK's `log/` directory, which holds the access key
+whenever the tunnel fails to start.
 
 ### Unit Test Resolution
 
@@ -665,9 +688,11 @@ skill as a thin wrapper over it; `consumer-dependency-audit` is the pattern.
   has, their tag map, placement presets, universal supports and lazy module loaders.
   The only place a packaged capability set is named.
 - `packages/players-shared` - shared utilities, sanitizer, and PIE config.
-- `packages/pie-i18n-generated` - optional machine-generated locale catalogs:
-  provenance-marked, unreviewed, freshness-gated; hosts compose their loaders
-  after the bundled ones, and a locale is promoted by review, not rework.
+- `packages/pie-i18n-generated` - optional locale catalogs, machine-generated and
+  reviewed by agent passes rather than native readers, except the native-audited
+  `nl-NL` carried over from players-shared: provenance-marked, freshness-gated;
+  hosts compose their loaders after the bundled ones, and a locale is promoted
+  by review, not rework.
 - `packages/pie-language-tags` - BCP 47 tag lookup and matching, which
   players-shared's i18n re-exports and pie-elements-ng's i18n engine imports, and
   the conformance fixture both engines run.

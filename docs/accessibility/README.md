@@ -11,7 +11,7 @@ Wiring a player so learners get read-aloud and alternates:
 | Need | Read |
 | ---- | ---- |
 | First catalog, wired end to end | [Accessibility Catalogs Quick Start](./accessibility-catalogs-quick-start.md) |
-| Catalog model, scope, language fallback and section-player wiring | [Accessibility Catalogs](./accessibility-catalogs-integration-guide.md) |
+| Catalog model, scope, language fallback, and section-player and item-player wiring | [Accessibility Catalogs](./accessibility-catalogs-integration-guide.md) |
 | A card that is not spoken, and other TTS troubleshooting | [Accessibility Catalogs TTS Integration](./accessibility-catalogs-tts-integration.md) |
 | TTS provider configuration (browser or server) | [Assessment toolkit: Minimal Server-Backed TTS Config](../../packages/assessment-toolkit/README.md#minimal-server-backed-tts-config) |
 | Personal needs profile (PNP) and tool policy | [PNP Configuration](../../packages/assessment-toolkit/docs/PNP_CONFIGURATION.md) |
@@ -23,6 +23,9 @@ Wiring a player so learners get read-aloud and alternates:
 The section player takes the `ToolkitCoordinator` on `runtime.coordinator` and
 registers each item's catalogs as it mounts
 ([Section Player Integration](./accessibility-catalogs-integration-guide.md#section-player-integration)).
+Around a host's own item player, a `<pie-item-scope>` inside
+`<pie-assessment-toolkit>` registers the item's catalogs
+([Item Player Integration](./accessibility-catalogs-integration-guide.md#item-player-integration)).
 Extracting embedded `<speak>` is a preprocessing step the host runs
 ([SSML Extraction](./accessibility-catalogs-integration-guide.md#ssml-extraction-from-pie-content)).
 

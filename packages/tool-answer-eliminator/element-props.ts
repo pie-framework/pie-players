@@ -35,3 +35,16 @@ export interface AnswerEliminatorProps {
 export type EliminationStrategyName = NonNullable<AnswerEliminatorProps['strategy']>;
 
 export type EliminationInteraction = NonNullable<AnswerEliminatorProps['interaction']>;
+
+/**
+ * On the tool element, `false` while the item offers no choice to eliminate,
+ * as outside gather mode, and `true` once it does.
+ */
+export const AVAILABLE_ATTR = "data-available";
+
+/**
+ * Dispatched on the tool element, with `{ available }` as its detail, each
+ * time `data-available` changes.
+ */
+export const AVAILABILITY_CHANGE_EVENT =
+	"pie-answer-eliminator-availability-change";

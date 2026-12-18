@@ -115,10 +115,14 @@ its argument unchanged.
 ## A player from the toolkit helpers
 
 This player mounts a fresh section player per section, keeps the attempt in one
-`AssessmentSession` and saves it after every move:
+`AssessmentSession` and saves it after every move. Its item players run under
+`preloaded`, on elements a host module registers before the first section
+mounts
+([Registering elements from npm](../item-player/loading-strategies.md#registering-elements-from-npm)):
 
 ```ts
 import "@pie-players/pie-section-player";
+import "./pie-elements"; // registers the elements with registerPreloadedElements
 import {
   ToolkitCoordinator,
   createNewAssessmentSession,
@@ -177,7 +181,7 @@ function mount(index: number): void {
   element.section = section;
   const saved = session.sectionSessions[section.identifier]?.session;
   if (saved) element.session = structuredClone(saved);
-  element.runtime = { assessmentId, coordinator, playerType: "iife" };
+  element.runtime = { assessmentId, coordinator, playerType: "preloaded" };
   element.addEventListener("pie-stage-change", (event) => {
     const { stage, status } = (event as CustomEvent).detail;
     if (event.target === element && stage === "engine-ready" && status !== "failed") {

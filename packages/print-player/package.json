@@ -32,12 +32,12 @@
 		"@pie-players/pie-default-tool-loaders": "workspace:*",
 		"@pie-players/pie-players-shared": "workspace:*",
 		"@pie-players/pie-theme": "workspace:*",
-		"@playwright/test": "^1.65.2",
-		"@types/node": "^26.6.11",
+		"@playwright/test": "^1.66.0",
+		"@types/node": "^26.6.12",
 		"esbuild": "^0.28.2",
 		"lit": "^3.3.3",
 		"typescript": "^5.9.3",
-		"vite": "^8.4.1"
+		"vite": "^8.4.2"
 	},
 	"keywords": [
 		"pie",

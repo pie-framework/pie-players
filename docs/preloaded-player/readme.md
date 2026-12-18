@@ -184,9 +184,11 @@ controller. To upgrade:
 - Check stylesheet origins: `externalStyleUrls` loads same-origin sheets unless
   `allowed-style-origins` names others
   ([Stylesheets](../item-player/migration-from-pie-player-components.md#stylesheets)).
-- A build exists only for an element set configured in pie-players. A
-  combination no published set carries needs a new set
-  ([Preloaded player builds](../../configs/preloaded-player/README.md)).
+- A build exists only for an element set configured in pie-players
+  ([Preloaded player builds](../../configs/preloaded-player/README.md)). A host
+  whose element combination no published set carries installs the packages from
+  npm and registers them instead
+  ([Registering elements from npm](../item-player/loading-strategies.md#registering-elements-from-npm)).
 
 The load signal is unchanged. The entry dispatches `PiePlayerLoadEvent` on
 `document` with detail `PIE-Fixed-Player-Load-Complete`, marks

@@ -1,12 +1,14 @@
 # @pie-players/pie-i18n-generated
 
-Machine-generated, **unreviewed** interface locale catalogs for PIE players —
-the optional tier beneath the reviewed catalogs that
+Machine-generated interface locale catalogs for PIE players — the optional
+tier beneath the bundled `en-US` catalog that
 [`@pie-players/pie-players-shared/i18n`](../players-shared/src/i18n/README.md)
 ships. Every catalog here is generated from the English source against a
-per-locale terminology brief, is provenance-marked, and is **not** presented
-as reviewed: the coverage number certifies structure (keys, placeholders,
-plural shape, freshness), never translation quality.
+per-locale terminology brief and is provenance-marked. `nl-NL` carries over
+its native-speaker audit; every other catalog has had an agent review pass in
+lieu of a native reader, as its `reviewedBy` entry in the manifest records,
+and no native speaker has read it. The coverage number certifies structure
+(keys, placeholders, plural shape, freshness), never translation quality.
 
 Installing this package changes nothing on its own. A host opts in per
 deployment by wiring the loaders into the provider; a host that never sets a

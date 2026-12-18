@@ -24,6 +24,33 @@ protocol-relative or same-origin.
 [Backend endpoints for tool providers](./tool_host_contract.md#backend-endpoints-for-tool-providers)
 sets the security obligations the route must meet.
 
+## Configuring the lookup under the toolkit
+
+A dictionary has no tool provider. Under the toolkit the panel takes `endpoint`,
+`lookup`, `headers` and `credentials` from the tool's render params,
+`toolbarContext.getToolRenderParams(toolId)`, which a host supplies through a
+`toolContextResolvers` entry under the tool's id returning `{ params: { ... } }`
+([Runtime tool context resolvers](./tool_provider_system.md#runtime-tool-context-resolvers)
+says where hosts register them). It applies to every dictionary tool id:
+`dictionary`, `dictionarySpanish`, `pictureDictionary`, `pictureDictionarySpanish`,
+and any a host registers with `createDictionaryToolRegistration` or
+`createPictureDictionaryToolRegistration`.
+
+```ts
+const toolContextResolvers = {
+  dictionary: () => ({ params: { endpoint: "/api/tools/dictionary" } }),
+  dictionarySpanish: () => ({ params: { endpoint: "/api/tools/dictionary" } }),
+  pictureDictionary: () => ({
+    params: { endpoint: "/api/tools/picture-dictionary" },
+  }),
+};
+```
+
+`endpoint` and `credentials` are strings and `lookup` and `headers` functions, as
+on the elements; a param of another type is ignored. The
+[dictionary tools demo](../../apps/section-demos/src/routes/%28demos%29/dictionary-tools/+page.svelte)
+configures both panels this way.
+
 ## Service selection
 
 Service selection is host-side. A deployment whose languages sit behind different

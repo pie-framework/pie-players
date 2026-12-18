@@ -7,8 +7,12 @@ type PaneSelector =
 	| ".pie-section-player-items-pane[role='main']";
 
 async function gotoDemo(page: Page) {
-	await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
-	await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
+	await page.goto(DEMO_PATH);
+	// A real device loads the demo through the BrowserStack tunnel, which can
+	// take well past the default expect timeout.
+	await expect(page.getByRole("main", { name: "Items" })).toBeVisible({
+		timeout: 30_000,
+	});
 	await expect(
 		page.locator(".pie-section-player-passages-pane[role='complementary']"),
 	).toBeVisible();
@@ -75,7 +79,7 @@ async function assertPaneHasStableScrollbarStyling(
 }
 
 test.describe("section player splitpane scrollbars", () => {
-	test("keeps pane scrollbar styling stable whenever pane content is scrollable", async ({
+	test("keeps pane scrollbar styling stable whenever pane content is scrollable", { tag: "@real-device" }, async ({
 		page,
 	}) => {
 		await gotoDemo(page);

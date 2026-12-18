@@ -14,5 +14,6 @@
   type TTSProviderOptions
   type TTSSpeechSegment
   anchorSpeechMarks
+  normalizeParsedSpeechMarks
   normalizeSpeechMarks
   resolveSpeedRateBucket

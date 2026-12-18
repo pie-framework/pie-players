@@ -5,7 +5,8 @@ The section player renders one assessment section: its passages and items in one
 ## Install
 
 ```bash
-npm install @pie-players/pie-section-player @pie-players/pie-assessment-toolkit
+npm install --save-exact @pie-players/pie-section-player@beta \
+  @pie-players/pie-assessment-toolkit@beta
 ```
 
 ```ts
@@ -15,7 +16,7 @@ import { ToolkitCoordinator } from "@pie-players/pie-assessment-toolkit";
 
 The first import registers the section player elements. The second gives the host its own `ToolkitCoordinator`, the toolkit service that holds tool configuration and policy and owns the section's controller. A page without a build step imports the same two from a CDN, as the page below does: the section player's self-contained [browser build](install/cdn.md#section-player-browser-build), which bundles the toolkit and the packaged tools and loads only from its full file path, and the toolkit's `+esm` module for the coordinator class. The page also loads the Cortex calculator from its own package's `dist/index.js`.
 
-The `@pie-players/*` packages release together under one version number, written `x.y.z` in these docs. Pin it exactly, and give every URL the same version: any release can break, and a range or `@latest` URL changes the page without a deploy ([versioning](install/versioning.md#pinning)).
+Both packages come from `beta`, the 1.0 prereleases ([dist-tags](install/versioning.md#dist-tags)). The `@pie-players/*` packages release together under one version number, written `x.y.z` in these docs. Pin it exactly, and give every URL the same version: any release can break, and a range or `@latest` URL changes the page without a deploy ([versioning](install/versioning.md#pinning)).
 
 ## A reading section
 
@@ -138,7 +139,7 @@ The `@pie-players/*` packages release together under one version number, written
 </script>
 ```
 
-The section lists its items in `assessmentItemRefs`, each an `identifier` and an `item` whose `config` is an item config. A passage is a rubric block of class `stimulus` carrying a `passage` of the same shape, and `view: ["candidate"]` shows it to the learner. Items load their elements under the default `iife` strategy, so `elements` can name any published element version.
+The section lists its items in `assessmentItemRefs`, each an `identifier` and an `item` whose `config` is an item config. A passage is a rubric block of class `stimulus` carrying a `passage` of the same shape, and `view: ["candidate"]` shows it to the learner. Items load their elements under the default `iife` strategy, so `elements` can name any published element version. A production host installs the elements from npm, registers them with `registerPreloadedElements` and sets `runtime.playerType: "preloaded"` ([content loading](section-player/integration-guide.md#4-content-loading)); this page keeps the default as a no-build quick look.
 
 `<pie-section-player-splitpane>` sets the passages beside the items with a resizable divider, and collapses to tabs at a viewport width of 1100 px or less. `<pie-section-player-vertical>` and `<pie-section-player-tabbed>` take the same inputs apart from the split-pane attributes, and a host arranges its own layout on `<pie-section-player-kernel-host>`. `runtime`, `section` and `session` are properties; `attempt-id` and `show-toolbar` are attributes. Set `runtime` no later than `section`.
 

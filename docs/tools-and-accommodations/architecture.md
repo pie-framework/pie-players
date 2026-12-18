@@ -625,7 +625,7 @@ Tool receives event and displays with data
 - Renders `ToolSelectionAction` entries supplied by whoever composes it, and calls `requestTool` through them. The composition layer pairs those to the dictionary and picture dictionary; the gateway names neither.
 - Latches itself down after a completed action, because the selection survives on purpose and opening a panel fires `selectionchange` — without the latch the strip returns over the panel it just opened. Escape from inside the strip latches too, until the selection moves: returning focus to the text fires `selectionchange`, and so does putting back a selection WebKit cleared as the strip took focus. Focus leaving elsewhere and an outside click do not latch. Shift+F10 clears a latch.
 
-Whether it shows follows the standard decision order: placement, the provider's `enabled` flag, the allow and block lists, custom policy sources and the profile, then any host resolver. [Runtime Tool Context Resolvers](./tool_provider_system.md#runtime-tool-context-resolvers) gives the full order.
+Whether it shows follows the standard decision order: placement, the provider's `enabled` flag, the allow and block lists, the profile, custom policy sources, then any host resolver. [Runtime Tool Context Resolvers](./tool_provider_system.md#runtime-tool-context-resolvers) gives the full order.
 
 ### State Persistence Pattern
 
@@ -841,7 +841,7 @@ A capability declares its activation and keeps its own input. The alternative, a
 
 **Trade-offs:**
 - Slightly larger than pure Svelte (but still small)
-- Tool elements use open shadow roots; the three floating calculator elements (Desmos, GeoGebra, Cortex) render without one
+- Tool elements use open shadow roots; the floating calculator element, `pie-tool-calculator`, renders without one, whichever provider (Desmos, GeoGebra, Cortex) it hosts
 - Requires compilation step (handled by Svelte)
 
 ---

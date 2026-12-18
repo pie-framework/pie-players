@@ -13,7 +13,10 @@ export interface EliminationChrome {
 export const ELIMINATED_ATTR = "data-pie-answer-eliminated";
 const ANNOUNCEMENT_CLASS = "pie-answer-eliminator-sr-announcement";
 
-type MarkedParts = Pick<ChoiceTarget, "container" | "content">;
+type MarkedParts = Pick<
+	ChoiceTarget,
+	"container" | "content" | "setEliminatedText"
+>;
 
 function findAnnouncement(content: Element): Element | null {
 	for (const child of content.children) {
@@ -36,16 +39,24 @@ function labelAnnouncement(
 
 /**
  * Marks a choice eliminated, whatever strategy paints it. The container takes
- * the attribute and the content the announcement read after its label. The
- * container is never `aria-disabled`: it holds the toggle that restores the
+ * the attribute, and the announcement read after the choice's label goes to
+ * the element's `setEliminatedText` where it has one, else into the content.
+ * The container is never `aria-disabled`: it holds the toggle that restores the
  * choice. The element blocks selection itself, through `setEliminated`.
+ * `notify` is false where the element already holds the wording: an element
+ * that re-renders from `setEliminatedText` would otherwise never settle.
  */
 export function markEliminated(
-	{ container, content }: MarkedParts,
+	{ container, content, setEliminatedText }: MarkedParts,
 	chrome: EliminationChrome,
+	notify = true,
 ): void {
 	if (container.getAttribute(ELIMINATED_ATTR) !== "true") {
 		container.setAttribute(ELIMINATED_ATTR, "true");
+	}
+	if (setEliminatedText) {
+		if (notify) setEliminatedText(chrome.eliminatedText);
+		return;
 	}
 	const existing = findAnnouncement(content);
 	if (existing) {
@@ -58,9 +69,17 @@ export function markEliminated(
 	content.appendChild(announcement);
 }
 
-export function clearEliminated({ container, content }: MarkedParts): void {
+/** Clears the mark; `notify` as `markEliminated` takes it. */
+export function clearEliminated(
+	{ container, content, setEliminatedText }: MarkedParts,
+	notify = true,
+): void {
 	if (container.hasAttribute(ELIMINATED_ATTR)) {
 		container.removeAttribute(ELIMINATED_ATTR);
+	}
+	if (setEliminatedText) {
+		if (notify) setEliminatedText("");
+		return;
 	}
 	findAnnouncement(content)?.remove();
 }
@@ -79,11 +98,18 @@ export function labelWithoutAnnouncement({
 	return trimmed.slice(0, -announced.length).trimEnd();
 }
 
-/** Relabels a marked choice's announcement in place, for a locale change. */
+/**
+ * Relabels a marked choice's announcement in place, for a change of locale or
+ * interaction.
+ */
 export function relabelEliminated(
-	{ content }: MarkedParts,
+	{ content, setEliminatedText }: MarkedParts,
 	chrome: EliminationChrome,
 ): void {
+	if (setEliminatedText) {
+		setEliminatedText(chrome.eliminatedText);
+		return;
+	}
 	const announcement = findAnnouncement(content);
 	if (announcement) labelAnnouncement(announcement, chrome);
 }

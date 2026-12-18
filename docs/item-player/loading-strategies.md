@@ -12,19 +12,30 @@ The `strategy` attribute selects the strategy. Every strategy goes through the
 hands the load to an adapter; `preloaded` uses none and asserts that the
 elements are already registered.
 
-| Strategy | Adapter | Source | Best for |
-| -------- | ------- | ------ | -------- |
-| `iife` | IIFE adapter | IIFE bundles from the bundle host, injected as `<script>` tags | Production deployments that use the bundle host |
-| `esm` | ESM adapter | Browser ESM builds from an npm CDN, by URL or import map | Element packages that publish browser ESM builds |
-| `preloaded` | _none_ (uses `assertRegistered`) | Elements the host registers | Section-level preloading, static builds, offline use |
+| Strategy | Adapter | Source | Role |
+| -------- | ------- | ------ | ---- |
+| `iife` | IIFE adapter | IIFE bundles from the bundle host, injected as `<script>` tags | The code default, supported for existing hosts |
+| `esm` | ESM adapter | Browser ESM builds from an npm CDN, by URL or import map | Testing and quick looks |
+| `preloaded` | _none_ (uses `assertRegistered`) | Elements the host registers | Production: pie-elements-ng packages the host installs from npm and registers |
 
 ![Item player strategies: iife loads bundles from the bundle host, esm imports browser builds from an ESM CDN, preloaded asserts elements the host registered; each defines versioned custom elements](../img/item-player-strategies.excalidraw.svg)
+
+The recommended production integration installs pie-elements-ng packages from
+npm and registers their `./browser/delivery` modules with
+`registerPreloadedElements` under `strategy="preloaded"`, on a hosted player
+(`hosted`, or `backend.delivery`) whose models arrive server-processed, so it
+registers no controllers. An unhosted player registers each package's
+`./browser/controller` as well
+([Registering elements from npm](#registering-elements-from-npm)). The generated
+`@pie-players/pie-preloaded-player` is transitional, for hosts that cannot bundle
+yet ([Preloaded player builds](#preloaded-player-builds)).
 
 The bundle host is the server that builds IIFE bundles of the element packages
 an item names, and serves them. Element packages publish under the
 `@pie-element/*` scope from two repositories:
 [pie-elements](https://github.com/pie-framework/pie-elements), the legacy one,
-whose packages load only as IIFE bundles, and
+deprecated and archived on 2026-11-25, whose packages load only as IIFE bundles,
+and
 [pie-elements-ng](https://github.com/pie-framework/pie-elements-ng), whose
 packages serve all three strategies. Its
 [PIE element contract](https://github.com/pie-framework/pie-elements-ng/blob/develop/docs/PIE_ELEMENT_CONTRACT.md)
@@ -51,7 +62,7 @@ player.loaderOptions = {
 | Option | Used by | Default | Description |
 | ------ | ------- | ------- | ----------- |
 | `bundleHost` | `iife` | `https://proxy.pie-api.com/bundles/` | Base URL of the bundle host |
-| `esmCdnUrl` | `esm`; all, for page assets | `https://cdn.jsdelivr.net/npm` | Base URL of the npm CDN the ESM adapter loads from. Under every strategy it also serves the Font Awesome Free stylesheet toolbars add and, under `iife`, the speech rules of the player's math renderer ([ESM CDN providers](#esm-cdn-providers)) |
+| `esmCdnUrl` | `esm`; all, for page assets | `https://cdn.jsdelivr.net/npm` | Base URL of the npm CDN the ESM adapter loads from. Under every strategy it also serves the Font Awesome Free stylesheet the toolbars and tools add to a page that links none and, under `iife`, the speech rules of the player's math renderer ([ESM CDN providers](#esm-cdn-providers)) |
 | `esmCdnProvider` | `esm` | `"esm.sh"` when `esmCdnUrl` contains `esm.sh`, otherwise `"jsdelivr"` | URL layout of that CDN: `"jsdelivr"`, `"esm.sh"`, another name for a CDN with jsDelivr's layout, or a provider object ([ESM CDN providers](#esm-cdn-providers)) |
 | `moduleResolution` | `esm` | `"url"` | `"url"` imports fully qualified CDN URLs; `"import-map"` imports bare specifiers through an import map |
 | `view` | `esm` | `"author"` when `mode="author"`, otherwise `"delivery"` | ESM view: `"delivery"`, `"author"`, or `"print"` |
@@ -237,11 +248,28 @@ imports to `esmCdnUrl`, so a mirror such as `https://mirror.example/esm` serves
 every module and the page holds one copy of each dependency.
 
 The same base serves the page assets the players add: the Font Awesome Free
-stylesheet of the item toolbar and the inline TTS tool, which read the item
-player's `loaderOptions`, and under `iife` the speech rules of the player's
-MathJax 3 renderer, unless the page sets SRE's `json` path or a MathJax asset
-root ([MathJax assets](./math-rendering.md#mathjax-assets)). `<pie-print>` takes
-the same `esmCdnUrl` and `esmCdnProvider` in a `loaderOptions` of its own.
+6.5.2 stylesheet, and under `iife` the speech rules of the player's MathJax 3
+renderer, unless the page sets SRE's `json` path or a MathJax asset root
+([MathJax assets](./math-rendering.md#mathjax-assets)). `<pie-print>` takes the
+same `esmCdnUrl` and `esmCdnProvider` in a `loaderOptions` of its own.
+
+Font Awesome and Roboto load under every strategy, `preloaded` included, by
+these detection rules:
+
+- Font Awesome Free loads from the base the item player's `loaderOptions` name.
+  Controls that render as NDS icon buttons, which `nds-icons` turns on, add
+  it, and the inline TTS tool adds it whenever it renders, each only when no
+  `<link rel="stylesheet">` on the page has an `href` matching
+  `/font.?awesome|fa-?pro/i`. A stylesheet the host's bundler imports reaches
+  the page as no such `<link>`, so it does not count.
+- Roboto loads from `https://ui.renaissance.com/fonts/Roboto/style.css` when an
+  NDS icon button connects, which `nds-icons` turns on, unless the page has a
+  `link[href*="Roboto"]`.
+
+A host keeps both stylesheets on its own origin by linking self-hosted copies
+whose URLs match those rules. For Font Awesome an `esmCdnUrl` on the host's
+origin does the same, serving `@fortawesome/fontawesome-free@6.5.2/css/all.min.css`
+under the provider's layout.
 
 For esm.sh, pass both the provider name and base URL:
 
@@ -301,9 +329,9 @@ Before rendering, the player:
 The player installs no math renderer under `preloaded`, as under `esm`: the
 elements start MathJax 4 themselves, on `window.MathJax` or as a copy of their
 own ([One MathJax version per page](./math-rendering.md#one-mathjax-version-per-page)).
-A bundled copy has no npm root of its own, so the host passes the
-[MathJax asset root](./math-rendering.md#mathjax-assets) when it registers the
-elements.
+A bundled copy has no npm root of its own, so the host passes the adapter's
+`assetUrls` when it registers the elements
+([MathJax assets](./math-rendering.md#mathjax-assets)).
 
 ### npm elements or a generated build
 
@@ -325,23 +353,32 @@ A host that installs element packages registers them with
 `registerPreloadedElements` from `@pie-players/pie-item-player/preloaded`,
 before the player renders. That entry defines no element and installs no
 stylesheet. It ships in `@pie-players/pie-item-player`, so the host declares that
-package and the element packages alone. Install them exactly, the elements from
-one dist-tag:
+package, the element packages, and `@pie-element/shared-math-rendering-mathjax`
+for the MathJax files the elements load. Install them exactly, the
+pie-elements-ng packages from one dist-tag, `latest` for production:
 
 ```bash
 npm install --save-exact @pie-players/pie-item-player@beta \
-  @pie-element/multiple-choice@next @pie-element/mc-populated-blank@next
+  @pie-element/multiple-choice@latest @pie-element/mc-populated-blank@latest \
+  @pie-element/shared-math-rendering-mathjax@latest
 ```
 
 ```json
 {
   "dependencies": {
-    "@pie-players/pie-item-player": "1.0.0-beta.10",
-    "@pie-element/multiple-choice": "14.0.8-next.20261116100657",
-    "@pie-element/mc-populated-blank": "0.3.8-next.20261110132055"
+    "@pie-players/pie-item-player": "1.0.0-beta.14",
+    "@pie-element/shared-math-rendering-mathjax": "0.1.13",
+    "@pie-element/multiple-choice": "14.1.2",
+    "@pie-element/mc-populated-blank": "0.4.2"
   }
 }
 ```
+
+The adapter's version is the one the elements depend on:
+`@pie-element/multiple-choice` 14.1.2 pins adapter 0.1.13. The registration
+below omits `tag`, `package` and `version`, which the `1.0.0-beta` line of the
+item player defaults from each module's `piePackage`; on 0.3.75, `latest`, every
+entry names all three.
 
 One module registers the elements, and the page imports it before any player
 renders:
@@ -354,13 +391,14 @@ import * as multipleChoice from "@pie-element/multiple-choice/browser/delivery";
 import * as multipleChoiceController from "@pie-element/multiple-choice/browser/controller";
 import * as mcPopulatedBlank from "@pie-element/mc-populated-blank/browser/delivery";
 import * as mcPopulatedBlankController from "@pie-element/mc-populated-blank/browser/controller";
+import { assetUrls } from "@pie-element/shared-math-rendering-mathjax/assets";
 
 registerPreloadedElements(
   [
     { element: multipleChoice, controller: multipleChoiceController },
     { element: mcPopulatedBlank, controller: mcPopulatedBlankController },
   ],
-  { math: { assetRoot: "https://cdn.jsdelivr.net/npm" } },
+  { math: { assetUrls } },
 );
 ```
 
@@ -377,16 +415,25 @@ registerPreloadedElements(
 
 A Vite host needs no bundler configuration for the element packages
 ([`apps/item-demos/vite.config.ts`](../../apps/item-demos/vite.config.ts) has
-none). The packages ship no declarations for `./browser/*`, so a TypeScript host
-adds `declare module` shims
-([`pie-element-browser-builds.d.ts`](../../apps/item-demos/src/pie-element-browser-builds.d.ts)).
-`math.assetRoot` names the npm root that serves MathJax's fonts and speech data
+none). The MathJax adapter's `assetUrls` are the exception: Vite's dev server and
+Angular's webpack builder take the settings in
+[MathJax assets](./math-rendering.md#mathjax-assets). pie-elements-ng releases
+from 2026-09-27 (`@pie-element/multiple-choice` 13.4.0-next.16) declare `types`
+for `./browser/delivery` and `./browser/controller`. A TypeScript host adds
+`declare module` shims
+([`pie-element-browser-builds.d.ts`](../../apps/item-demos/src/pie-element-browser-builds.d.ts))
+only for older releases, or to type `piePackage`, which the declarations leave
+out.
+`math.assetUrls` gives the URL of every font and speech file the elements'
+MathJax loads, each a `new URL(…, import.meta.url)` the host's bundler emits
+into its own output, so math loads nothing from a CDN
 ([MathJax assets](./math-rendering.md#mathjax-assets)). The players are not
 hosted here, so each registration carries the controller whose `model()` the
 player runs; a hosted player takes the `hosted` attribute and omits the
 controllers.
 
-Demos that run this setup:
+Demos that run this setup, loading MathJax's files from jsDelivr through a
+`math.assetRoot`:
 
 - [`apps/item-demos/.../preloaded-npm/+page.svelte`](../../apps/item-demos/src/routes/preloaded-npm/+page.svelte)
   (`/preloaded-npm`): the item player with two elements. Its registration passes
@@ -461,9 +508,10 @@ Demos that run this setup:
   page gives a root or the files' URLs.
 - The call is synchronous and validates every entry, and `math`, before
   registering any. A tag that is already defined keeps its definition.
-- Under TypeScript, a `package.json` import needs `resolveJsonModule`, and a
-  package version that ships no declarations for `./browser/*` needs a
-  `declare module` shim for those subpaths.
+- Under TypeScript, a `package.json` import needs `resolveJsonModule`. A
+  release from before 2026-09-27 ships no declarations for `./browser/*` and
+  needs a `declare module` shim for those subpaths, as does code that reads
+  `piePackage`.
 
 ### Preloaded player builds
 
@@ -471,7 +519,8 @@ Generated `@pie-players/pie-preloaded-player` builds bundle a fixed set of
 pie-elements-ng elements with the item player and the MathJax files they load,
 and register the elements at import, without controllers, so a hosted
 `<pie-item-player strategy="preloaded">` renders them without fetching. They
-are transitional: a new integration registers ESM builds itself, as above.
+are transitional, for hosts that cannot bundle yet: a new integration registers
+ESM builds itself, as above.
 
 The host declares the build alone, pinned exactly. It carries its own item
 player and the element set, so `@pie-players/pie-item-player` and the

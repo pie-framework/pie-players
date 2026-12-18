@@ -16,6 +16,11 @@ classifies every entry point.
 
 ## Item player
 
+A CDN page without a build step suits a quick look: the player keeps the
+default `iife` strategy and loads the elements an item names at run time. A
+production host bundles the player with the pie-elements-ng packages it
+registers ([Getting started](../getting-started.md#install)).
+
 ```html
 <pie-item-player></pie-item-player>
 
@@ -50,13 +55,14 @@ saving and scoring the response.
 The same file serves every loading strategy. The `strategy` attribute picks
 where the player loads the elements an item names from:
 
-- `iife`, the default: IIFE bundles from the bundle host,
-  `https://proxy.pie-api.com/bundles/` unless `loaderOptions.bundleHost` names
-  another;
-- `esm`: browser ESM builds from `https://cdn.jsdelivr.net/npm`, or the
-  `loaderOptions.esmCdnUrl` the host sets, with esm.sh as the other built-in
-  provider;
-- `preloaded`: elements the host has already registered.
+- `iife`, the default, supported for existing hosts: IIFE bundles from the
+  bundle host, `https://proxy.pie-api.com/bundles/` unless
+  `loaderOptions.bundleHost` names another;
+- `esm`, for testing and quick looks: browser ESM builds from
+  `https://cdn.jsdelivr.net/npm`, or the `loaderOptions.esmCdnUrl` the host
+  sets, with esm.sh as the other built-in provider;
+- `preloaded`, the production path: elements the host has already registered,
+  from pie-elements-ng packages its build bundles.
 
 [Loading strategies](../item-player/loading-strategies.md) covers each strategy
 and its [`loaderOptions`](../item-player/loading-strategies.md#loaderoptions).

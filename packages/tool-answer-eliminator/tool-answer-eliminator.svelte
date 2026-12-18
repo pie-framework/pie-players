@@ -28,7 +28,11 @@ toggle renders as the NDS icon button when the runtime context sets `ndsIcons`. 
 its own and is active while `visible` or `always-on` is set; `elementIds` limits
 the toggles to those elements' choices. Eliminations
 persist in the runtime context's element tool state store, under the key
-`elementStateKeys` gives each PIE element.
+`elementStateKeys` gives each PIE element, and show with the tool off as well.
+`data-available` on the element is `false` while the item offers no choice to
+eliminate, as outside gather mode, where the masking mode is withheld.
+
+@fires {CustomEvent<{ available: boolean }>} pie-answer-eliminator-availability-change - Each time `data-available` changes.
 -->
 
 <!-- Answer Eliminator Tool - Process-of-Elimination Support (Inline Toggle Mode)
@@ -82,6 +86,10 @@ persist in the runtime context's element tool state store, under the key
 	import {
 		AnswerEliminatorCore,
 	} from './answer-eliminator-core.js';
+	import {
+		AVAILABILITY_CHANGE_EVENT,
+		AVAILABLE_ATTR,
+	} from './element-props.js';
 
 	let {
 		visible = false,
@@ -142,16 +150,33 @@ persist in the runtime context's element tool state store, under the key
 		return shellContext?.scopeElement || null;
 	}
 
+	// Tracked on or off: an eliminated choice shows and stays blocked with the
+	// tool off, and a tool mounting off, as on the learner's return to an item,
+	// restores what the store holds.
 	function initializeForCurrentQuestion() {
-		if (!isActive || !core) return;
+		if (!core) return;
 		const questionRoot = resolveQuestionRoot();
 
 		if (!questionRoot) {
-			console.warn('[AnswerEliminator] Missing shell scope context for question root');
+			if (isActive) console.warn('[AnswerEliminator] Missing shell scope context for question root');
 			return;
 		}
 
-		core.initializeForQuestion(questionRoot);
+		core.initializeForQuestion(questionRoot, isActive);
+	}
+
+	// Deferred, so a toolbar listening for the event never runs inside this
+	// component's flush.
+	const toolElement = $host();
+	function reflectAvailability(available: boolean) {
+		queueMicrotask(() => {
+			const value = String(available);
+			if (toolElement.getAttribute(AVAILABLE_ATTR) === value) return;
+			toolElement.setAttribute(AVAILABLE_ATTR, value);
+			toolElement.dispatchEvent(
+				new CustomEvent(AVAILABILITY_CHANGE_EVENT, { detail: { available } })
+			);
+		});
 	}
 
 	function handleItemChange() {
@@ -202,10 +227,13 @@ persist in the runtime context's element tool state store, under the key
 			created.setElementIds(elementIds ? [...elementIds] : null);
 			created.setInterfaceI18n(interfaceI18n);
 			created.setNdsIcons(useNdsIcons && ndsIconButtonReady);
+			created.setAvailabilityListener(reflectAvailability);
 			return created;
 		});
 		core = next;
+		reflectAvailability(next.isAvailable());
 		return () => {
+			next.setAvailabilityListener(null);
 			next.destroy();
 			if (core === next) core = null;
 		};
@@ -233,18 +261,12 @@ persist in the runtime context's element tool state store, under the key
 		handleItemChange();
 	});
 
-	// Watch for visibility changes to show/hide elimination buttons
+	// Turning the tool off keeps the eliminated choices eliminated; the other
+	// choices' toggles leave the layout.
 	$effect(() => {
-		if (core) {
-			if (isActive) {
-				// Re-enable state restoration when tool is activated
-				core.enableStateRestoration();
-				initializeForCurrentQuestion();
-			} else {
-				// Struck choices keep their toggles; the others leave the layout.
-				core.cleanup();
-			}
-		}
+		if (!core) return;
+		if (isActive) core.enableStateRestoration();
+		initializeForCurrentQuestion();
 	});
 </script>
 

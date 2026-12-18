@@ -197,9 +197,9 @@ item.
   feedback); `env.role` is `student` or `instructor`. `env.locale`, when the
   delivery knows it, names the language the item's content is written in: the
   player stamps it, canonicalized with its direction, on the content root, and
-  asserts nothing when it is absent — the interface `locale` attribute is the
-  chrome, this is the content. Neither is a security boundary
-  ([delivery integrity](../../docs/security/readme.md#delivery-integrity)).
+  stamps the `content-language` default when it is absent — the interface
+  `locale` attribute is the chrome, this is the content. Neither is a security
+  boundary ([delivery integrity](../../docs/security/readme.md#delivery-integrity)).
 - `strategy`: `String`, default `"iife"`. Loading strategy: `"iife"`, `"esm"`
   or `"preloaded"`
   ([loading strategies](../../docs/item-player/loading-strategies.md)).
@@ -252,8 +252,10 @@ item.
   hidden heading. Reflected.
 - `locale`: `String`, default `""` (renders `en-US`). BCP 47 interface locale
   for the player's own UI. Set, the player stamps the served locale's `lang`
-  and `dir` on its own host; the content root asserts no `lang`/`dir`, so
-  unnamed content keeps the browser voice for read-aloud. The item's content
+  and `dir` on its own host, and content that declares no language gets
+  `lang=""` and `dir="auto"` on the content root unless `content-language`
+  names a tag, so unnamed content takes neither the chrome's language nor its
+  direction and keeps the browser voice for read-aloud. The item's content
   language is separate: content that names its own `lang`/`dir` keeps it.
   Once a host chose a locale — set `locale`, or supplied an `i18n` provider
   asked for a locale other than `en-US` — the player answers
@@ -269,6 +271,14 @@ item.
   on the player (`detail.kind` is `i18n-locale-load`); the player renders
   through the English fallback chain, and failed loads are not cached, so a
   later change of `locale` back to that locale retries.
+- `content-language`: `String`, default `""`. The language of content whose
+  `env` declares none: a BCP 47 tag, which the player stamps on the content
+  root canonicalized with its direction, or `auto`, which stamps `lang=""` and
+  `dir="auto"`, so the direction comes from the content's first strong
+  character. Unset, it is `auto` once `locale` is set; with neither, the
+  content root carries no `lang`/`dir` and inherits the page's. A section
+  player sets it on the item players it mounts
+  ([content direction](../../docs/architecture/internationalization.md#content-direction)).
 - `debug`: `String`, default `""`. Any value other than `"false"` (any case),
   `"0"` or the empty string turns on the player's debug logging. The player
   writes the result to `window.PIE_DEBUG`, the flag the page's other PIE loggers
@@ -424,6 +434,11 @@ A backend method rejects its promise on failure and dispatches no
   response. State an element's controller writes into the session, such as a
   shuffled choice order, dispatches no event of its own: the `session`
   container holds it at once, and the next event carries it.
+
+  Either shape can also carry `sessionSource: "correct-response"`, which marks
+  a session built from the item's correct responses by `add-correct-response`;
+  a host does not persist it as learner responses. Filling the session
+  dispatches one such event per populated element, with `complete: true`.
 
   Focus leaving the player delivers any pending announcement at once, ahead of
   the click or key that moved focus. A commit at a teardown, navigation or

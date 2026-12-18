@@ -204,7 +204,8 @@ interface SpeechMark {
 ]
 ```
 
-Two utilities bring vendor offsets to this format:
+Two utilities bring vendor offsets to this format. They and `SpeechMark` are
+re-exports of [`@pie-players/pie-tts`](../tts/README.md):
 
 - `anchorSpeechMarks(marks, requestText)` re-derives `start` and `end` from
   where each mark's `value` occurs in the request text, in time order and per
@@ -279,7 +280,8 @@ implements `ITTSCache` over shared storage.
 
 ## Rate Buckets
 
-`resolveSpeedRateBucket(rate, fallback = 'medium')` maps a rate multiplier to a
+`resolveSpeedRateBucket(rate, fallback = 'medium')`, a re-export of
+`@pie-players/pie-tts` like `SpeedRateBucket`, maps a rate multiplier to a
 `SpeedRateBucket`, the three-value speed some backends take in place of a
 continuous rate: at most 0.95 is `slow`, at least 1.05 is `fast`, anything
 between is `fallback`. The custom transport of `ServerTTSProvider` derives its

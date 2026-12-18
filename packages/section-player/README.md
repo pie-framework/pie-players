@@ -523,8 +523,8 @@ identity.
 | `element-preload-retry`, `element-preload-error` | `assessmentId`, `sectionId`, `attemptId` | The element pre-warm retried or failed |
 
 A first section starts in this order: `pie-stage-change` `composed`,
-`runtime-ready`, `toolkit-ready`, `section-ready`, `pie-stage-change`
-`engine-ready`, then `pie-stage-change` `interactive` and `pie-loading-complete`
+`runtime-ready`, `toolkit-ready`, `pie-stage-change` `engine-ready`,
+`section-ready`, then `pie-stage-change` `interactive` and `pie-loading-complete`
 once the element pre-warm resolves. The items load after that; the controller's
 `section-loading-complete` marks every one loaded, and a session applied before
 then is announced again as `section-session-applied` with `replay: true`.

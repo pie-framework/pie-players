@@ -63,18 +63,27 @@ lists every file it ships in `assetUrls`, each by
 `new URL("./mathjax/npm/…", import.meta.url)`, so it needs no root and a host
 bundler emits the files, given the configuration Vite's dev server and
 Angular's webpack builder need ([Usage](../preloaded-player/readme.md#usage)).
-A host that registers ESM builds it bundles itself
-passes the files' location through `registerPreloadedElements`
+A host that registers ESM builds it bundles itself passes the same list through
+`registerPreloadedElements`
 ([Registering elements from npm](./loading-strategies.md#registering-elements-from-npm)):
+the adapter's `./assets` export, from adapter 0.1.6, names every file the browser
+build loads, shipped in the package and referenced the same way:
 
 ```ts
+import { assetUrls } from "@pie-element/shared-math-rendering-mathjax/assets";
+
 registerPreloadedElements(entries, {
-  math: {
-    assetRoot: "https://assets.example.com/npm",
-    speechLocales: ["en", "es"],
-  },
+  math: { assetUrls, speechLocales: ["en", "es"] },
 });
 ```
+
+The host installs the adapter at the version its elements depend on, from the
+same pie-elements-ng release: the keys carry the MathJax version, so an adapter
+copy on another version finds none of its files in the map. The bundler
+settings are the generated build's: Vite's dev server excludes
+`@pie-element/shared-math-rendering-mathjax` from `optimizeDeps`, and Angular's
+webpack builder takes a `parser: { url: true }` rule for it. A host that serves
+the files itself instead passes `assetRoot`, an npm root on its own origin.
 
 - `assetRoot` is the npm root. A self-hosted one serves the files
   [Math Rendering in pie-elements-ng](https://github.com/pie-framework/pie-elements-ng/blob/develop/docs/MATH-RENDERING.md#assets)
@@ -191,5 +200,7 @@ dispatches `pie-mathjax-version-conflict` on `window` once per condition, with
 `condition`, `message` and `docsUrl` in its detail. Players with
 `trackPageActions` on forward it to instrumentation once per provider.
 
-A host that runs MathJax 3 for its own content keeps PIE on `iife`, or uses
-element builds with their own MathJax and typesets only its own containers.
+A host that runs MathJax 3 for its own content typesets only its own
+containers. Current element builds bundle a private MathJax 4, which runs
+beside it. Items on legacy pie-elements versions load only under `iife`, whose
+renderer is MathJax 3 as well.

@@ -349,7 +349,8 @@ bunx playwright test packages/assessment-player/tests/assessment-player-smoke.sp
   `Covered`.
 - Each row has automated coverage or a manual-review rationale.
 - Computed-style checks cover contrast and focus for changed states.
-- Theme and picker browser checks include forced-colors and confirm there is no
-  `forced-color-adjust: none` opt-out.
+- Theme and picker browser checks include forced-colors and confirm that any
+  `forced-color-adjust: none` opt-out sits on a rule whose every color is a
+  system color.
 - New public theme tokens are listed in `packages/theme/src/token-registry.json`
   and documented by the owning package.

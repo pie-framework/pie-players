@@ -954,7 +954,13 @@ export const normalizeTextPartsWithMap = (
 				pendingSpace = true;
 				continue;
 			}
-			if (pendingSpace && text) text += " ";
+			if (
+				pendingSpace &&
+				text &&
+				!closesPrecedingWord(character, part.text[index + 1])
+			) {
+				text += " ";
+			}
 			pendingSpace = false;
 			map.set(text.length, { node: part.node, offset: part.start + index });
 			text += character;
@@ -1322,6 +1328,21 @@ export const holdsSpokenText = (element: Element, root: Element): boolean => {
 export const CLOSING_PUNCTUATION_RUN =
 	/^(?:(?:[\p{Pe}".,!?;:…。，、！？；：]|[\p{Pf}'](?!\p{L}))+|\s+(?:[\p{Pe}.,!?;:…。，、！？；：]|\p{Pf}(?!\p{L}))+)(?!\p{Nd})/u;
 
+const SENTENCE_OR_CLAUSE_MARK = /^[.,!?;:…。，、！？；：]$/u;
+
+/**
+ * Whether the space before `character` goes unspoken. Sentence and clause
+ * punctuation closes the word before it, as in `wild [blank] .`, which a voice
+ * given ` .` reads as "dot" (PIE-1821). A point before a digit (`.5`) belongs to
+ * the number after it.
+ */
+const closesPrecedingWord = (
+	character: string,
+	next: string | undefined,
+): boolean =>
+	SENTENCE_OR_CLAUSE_MARK.test(character) &&
+	!(next !== undefined && /\p{Nd}/u.test(next));
+
 export type FlatTreeBreakEntry<TNode extends Node> = {
 	node: TNode;
 	afterLineBreak: boolean;
@@ -1476,6 +1497,15 @@ export const collectVisibleTextAndMap = (
 					}
 					lastCharWasWhitespace = true;
 				} else {
+					if (
+						lastCharWasWhitespace &&
+						outChars[outChars.length - 1] === " " &&
+						closesPrecedingWord(ch, raw[i + 1])
+					) {
+						outChars.pop();
+						outPos--;
+						map.delete(outPos);
+					}
 					outChars.push(ch);
 					map.set(outPos, { node: textNode, offset: i });
 					lastMapped = { node: textNode, offset: i };

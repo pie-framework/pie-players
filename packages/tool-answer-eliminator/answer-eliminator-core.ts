@@ -9,6 +9,7 @@ import {
 	type ChoiceTarget,
 	type FoundChoice,
 	findChoiceTargets,
+	setSupportMode,
 } from "./choice-targets.js";
 import { type ChoiceToggle, createChoiceToggle } from "./choice-toggle.js";
 import {
@@ -108,6 +109,14 @@ export class AnswerEliminatorCore {
 	// Choices the masking mode blocks, apart from their elimination: restoring
 	// one leaves it blocked until the mode ends.
 	private modeBlocked = new Set<string>();
+	// Eliminated choices the masking interaction shows unmasked, since they
+	// cannot be eliminated now, as outside gather mode (see `isShown`).
+	private concealed = new Set<string>();
+	// The declaring elements told the masking mode is on.
+	private modeOwners = new Set<HTMLElement>();
+	// Whether the question offers a choice to eliminate (see `isAvailable`).
+	private available = true;
+	private availabilityListener: ((available: boolean) => void) | null = null;
 	// The click listener each inline cover host takes in the masking mode.
 	private routedClicks = new Map<HTMLElement, (event: MouseEvent) => void>();
 
@@ -147,7 +156,7 @@ export class AnswerEliminatorCore {
 		next.initialize();
 		for (const key of this.eliminated) {
 			const tracked = this.choices.get(key);
-			if (tracked) this.paint(tracked);
+			if (tracked && !this.concealed.has(key)) this.paint(tracked);
 		}
 	}
 
@@ -160,7 +169,9 @@ export class AnswerEliminatorCore {
 		const chrome = this.chrome();
 		for (const [key, tracked] of this.choices) {
 			if (tracked.toggle) this.labelToggle(tracked.toggle, tracked);
-			if (this.eliminated.has(key)) relabelEliminated(tracked.target, chrome);
+			if (this.eliminated.has(key) && !this.concealed.has(key)) {
+				relabelEliminated(tracked.target, chrome);
+			}
 		}
 	}
 
@@ -189,16 +200,79 @@ export class AnswerEliminatorCore {
 		const chrome = this.chrome();
 		for (const key of this.eliminated) {
 			const tracked = this.choices.get(key);
-			if (!tracked) continue;
+			if (!tracked || this.concealed.has(key)) continue;
 			this.paint(tracked);
 			relabelEliminated(tracked.target, chrome);
 		}
+		this.syncConcealment();
 		this.syncModeBlocks();
 	}
 
-	/** Whether selection is blocked on every choice: the masking mode, on. */
+	/**
+	 * Whether selection is blocked on every choice: the masking mode, on, while
+	 * the question offers a choice to mask.
+	 */
 	private get masking(): boolean {
-		return this.interaction === "masking" && this.active;
+		return this.interaction === "masking" && this.active && this.available;
+	}
+
+	/**
+	 * Whether the question offers a choice to eliminate: one of its choices can
+	 * be eliminated or restored now, or none is tracked yet. Outside gather mode
+	 * none can, and the masking mode is withheld.
+	 */
+	isAvailable(): boolean {
+		return this.available;
+	}
+
+	/** Told each time `isAvailable()` changes. */
+	setAvailabilityListener(listener: ((available: boolean) => void) | null): void {
+		this.availabilityListener = listener;
+	}
+
+	private refreshAvailability(): void {
+		let available = this.choices.size === 0;
+		for (const { target } of this.choices.values()) {
+			if (available) break;
+			available = target.canEliminate();
+		}
+		if (available === this.available) return;
+		this.available = available;
+		this.syncModeBlocks();
+		this.availabilityListener?.(available);
+	}
+
+	/**
+	 * Whether an eliminated choice shows eliminated. In the masking interaction
+	 * only while it can be eliminated: an element offers none to mask outside
+	 * gather mode, so the masks are kept, and shown again once it does.
+	 */
+	private isShown(tracked: TrackedChoice): boolean {
+		return this.interaction !== "masking" || tracked.target.canEliminate();
+	}
+
+	/**
+	 * Conceals each eliminated choice `isShown` no longer holds for, lifting its
+	 * paint, its mark and its block, and shows again each one it holds for.
+	 */
+	private syncConcealment(): void {
+		for (const key of this.eliminated) {
+			const tracked = this.choices.get(key);
+			if (!tracked) continue;
+			const conceal = !this.isShown(tracked);
+			if (conceal === this.concealed.has(key)) continue;
+			if (conceal) {
+				this.concealed.add(key);
+				this.strategy.remove(tracked.strategyKey);
+				clearEliminated(tracked.target);
+				if (!this.modeBlocked.has(key)) tracked.target.setEliminated(false);
+			} else if (this.paint(tracked)) {
+				this.concealed.delete(key);
+				markEliminated(tracked.target, this.chrome());
+				if (!this.modeBlocked.has(key)) tracked.target.setEliminated(true);
+			}
+			this.updateButtonVisibility(key);
+		}
 	}
 
 	/** Replaces every toggle with one in the current style, keeping focus. */
@@ -277,8 +351,35 @@ export class AnswerEliminatorCore {
 			if (masking === this.modeBlocked.has(key)) continue;
 			if (masking) this.modeBlocked.add(key);
 			else this.modeBlocked.delete(key);
-			if (!this.eliminated.has(key)) tracked.target.setEliminated(masking);
+			if (!this.blocksAsEliminated(key)) tracked.target.setEliminated(masking);
 		}
+		this.syncModeOwners(masking);
+	}
+
+	/** Whether a choice's elimination blocks it, apart from the masking mode. */
+	private blocksAsEliminated(key: string): boolean {
+		return this.eliminated.has(key) && !this.concealed.has(key);
+	}
+
+	/**
+	 * Tells each declaring element whose choices are tracked whether the
+	 * masking mode is on, once per change, and an element no longer tracked
+	 * that it is off.
+	 */
+	private syncModeOwners(masking: boolean): void {
+		const owners = new Set<HTMLElement>();
+		if (masking) {
+			for (const { owner } of this.choices.values()) {
+				if (owner) owners.add(owner);
+			}
+		}
+		for (const owner of this.modeOwners) {
+			if (!owners.has(owner)) setSupportMode(owner, false);
+		}
+		for (const owner of owners) {
+			if (!this.modeOwners.has(owner)) setSupportMode(owner, true);
+		}
+		this.modeOwners = owners;
 	}
 
 	private chrome(): EliminationChrome {
@@ -308,16 +409,19 @@ export class AnswerEliminatorCore {
 	}
 
 	/**
-	 * Turn the tool on for a question. Keyed elements restore their eliminations
-	 * from the store; anything else keeps what this core held. A choice already
-	 * tracked, in the same markup, is left as it is, so turning the tool off and
-	 * on again asks no element to re-render. Choices an element renders later
-	 * are picked up as they appear. The observer is attached first: restoring an
-	 * elimination, or the masking mode blocking every choice, can make an
-	 * element re-render its choices at once, and the rescan has to see it.
+	 * Track a question, with the tool on, or with it off as `cleanup` leaves it:
+	 * a tool that mounts off, as on the learner's return to an item, still
+	 * shows and blocks the eliminations the store holds. Keyed elements restore
+	 * their eliminations from the store; anything else keeps what this core
+	 * held. A choice already tracked, in the same markup, is left as it is, so
+	 * turning the tool off and on again asks no element to re-render. Choices an
+	 * element renders later are picked up as they appear. The observer is
+	 * attached first: restoring an elimination, or the masking mode blocking
+	 * every choice, can make an element re-render its choices at once, and the
+	 * rescan has to see it.
 	 */
-	initializeForQuestion(questionRoot: HTMLElement): void {
-		this.active = true;
+	initializeForQuestion(questionRoot: HTMLElement, active = true): void {
+		this.active = active;
 		this.attachSelectionListener(questionRoot);
 		this.retrack(questionRoot, "store");
 	}
@@ -434,9 +538,10 @@ export class AnswerEliminatorCore {
 	}
 
 	/**
-	 * Strike a choice through and make it non-selectable. Returns false when it
-	 * is selected or its content is detached. `block` is false only when the
-	 * choice's element already blocks it.
+	 * Strike a choice through and make it non-selectable, or keep it concealed
+	 * where `isShown` does not hold. Returns false when it is selected or its
+	 * content is detached. `block` is false only when the choice's element
+	 * already holds it eliminated: its block and its announcement.
 	 */
 	private applyElimination(
 		key: string,
@@ -445,13 +550,24 @@ export class AnswerEliminatorCore {
 	): boolean {
 		// Never strike a currently-selected choice.
 		if (tracked.target.isSelected()) return false;
-		if (!this.paint(tracked)) return false;
-		markEliminated(tracked.target, this.chrome());
+		const shown = this.isShown(tracked);
+		if (shown ? !this.paint(tracked) : !tracked.target.content.isConnected) {
+			return false;
+		}
 		this.eliminated.add(key);
-
-		// A student must not be able to select an answer they have struck
-		// through.
-		if (block) tracked.target.setEliminated(true);
+		if (shown) {
+			this.concealed.delete(key);
+			markEliminated(tracked.target, this.chrome(), block);
+			// A student must not be able to select an answer they have struck
+			// through.
+			if (block) tracked.target.setEliminated(true);
+		} else {
+			this.concealed.add(key);
+			if (!block) {
+				clearEliminated(tracked.target);
+				if (!this.modeBlocked.has(key)) tracked.target.setEliminated(false);
+			}
+		}
 
 		tracked.toggle?.setPressed(true);
 
@@ -474,14 +590,16 @@ export class AnswerEliminatorCore {
 	private restoreChoice(key: string): void {
 		const tracked = this.choices.get(key);
 		this.eliminated.delete(key);
+		const concealed = this.concealed.delete(key);
 		if (!tracked) return;
 
-		this.strategy.remove(tracked.strategyKey);
-		clearEliminated(tracked.target);
-
-		// Re-enable selection now that the choice is no longer struck through,
-		// unless the masking mode blocks it.
-		if (!this.modeBlocked.has(key)) tracked.target.setEliminated(false);
+		if (!concealed) {
+			this.strategy.remove(tracked.strategyKey);
+			clearEliminated(tracked.target);
+			// Re-enable selection now that the choice is no longer struck through,
+			// unless the masking mode blocks it.
+			if (!this.modeBlocked.has(key)) tracked.target.setEliminated(false);
+		}
 
 		tracked.toggle?.setPressed(false);
 
@@ -589,6 +707,7 @@ export class AnswerEliminatorCore {
 			tracked?.target.setEliminated(false);
 		}
 		this.modeBlocked.clear();
+		this.syncModeOwners(false);
 	}
 
 	/**
@@ -598,17 +717,18 @@ export class AnswerEliminatorCore {
 	private clearAllEliminations(): void {
 		for (const key of this.eliminated) {
 			const tracked = this.choices.get(key);
-			if (tracked) clearEliminated(tracked.target);
+			if (tracked && !this.concealed.has(key)) clearEliminated(tracked.target);
 		}
 		this.strategy.clearAll();
 		this.eliminated.clear();
+		this.concealed.clear();
 	}
 
 	/**
 	 * The single rule for a choice's toggle:
 	 * - A struck-through choice always keeps its toggle (so it can be undone),
 	 *   even when the feature is toggled off, except in the masking mode, where
-	 *   it is restored only with the mode on.
+	 *   it is restored only with the mode on, and never while it is concealed.
 	 * - When the feature is off, a non-struck choice's toggle leaves the layout.
 	 * - When the feature is on, a non-struck choice hides its toggle while it
 	 *   is selected (a selected answer must not be eliminable), keeping its
@@ -622,7 +742,8 @@ export class AnswerEliminatorCore {
 		tracked: TrackedChoice,
 	): "shown" | "reserved" | "removed" {
 		if (this.eliminated.has(key)) {
-			return this.interaction === "masking" && !this.active ? "removed" : "shown";
+			if (this.interaction !== "masking") return "shown";
+			return this.active && !this.concealed.has(key) ? "shown" : "removed";
 		}
 		if (!this.active) return "removed";
 		if (tracked.target.isSelected()) return "reserved";
@@ -634,8 +755,17 @@ export class AnswerEliminatorCore {
 	 */
 	private updateButtonVisibility(key: string): void {
 		const tracked = this.choices.get(key);
-		if (!tracked?.toggle) return;
+		if (!tracked) return;
 		const visibility = this.toggleVisibility(key, tracked);
+		if (!tracked.toggle) {
+			// Created when first offered, so a question tracked with the tool off
+			// takes no toggle it never shows; mounting applies the visibility.
+			if (visibility === "removed") return;
+			const toggle = this.createToggle(key, tracked);
+			tracked.toggle = toggle;
+			this.mountToggle(toggle, tracked);
+			return;
+		}
 		const enabled = !this.eliminated.has(key) || tracked.target.canEliminate();
 		tracked.toggle.setVisibility(visibility);
 		tracked.toggle.setEnabled(enabled);
@@ -654,10 +784,12 @@ export class AnswerEliminatorCore {
 	 * struck legacy choice is blocked again; a declaring element holds its own.
 	 */
 	private refreshSelectionState(): void {
+		this.refreshAvailability();
+		this.syncConcealment();
 		for (const [key, tracked] of this.choices) {
 			if (
 				!tracked.owner &&
-				(this.eliminated.has(key) || this.modeBlocked.has(key))
+				(this.blocksAsEliminated(key) || this.modeBlocked.has(key))
 			) {
 				tracked.target.setEliminated(true);
 			}
@@ -692,7 +824,12 @@ export class AnswerEliminatorCore {
 	 */
 	private retrack(questionRoot: HTMLElement, restore: "store" | "new"): void {
 		const previous = this.choices;
-		const held = new Set(this.eliminated);
+		// What the elements that supplied them hold: a concealed choice is
+		// neither blocked nor announced.
+		const held = new Set(
+			Array.from(this.eliminated).filter((key) => !this.concealed.has(key)),
+		);
+		const remembered = new Set(this.eliminated);
 		const focusedKey = this.focusedKey;
 		const focusedToggle =
 			focusedKey === null ? null : (previous.get(focusedKey)?.toggle ?? null);
@@ -748,20 +885,25 @@ export class AnswerEliminatorCore {
 				const replacement = next.get(key);
 				if (replacement && before.owner && replacement.owner === before.owner) {
 					this.modeBlocked.add(key);
-				} else if (!replacement && !this.eliminated.has(key)) {
+				} else if (!replacement && !this.blocksAsEliminated(key)) {
 					before.target.setEliminated(false);
 				}
 			}
 			if (!this.eliminated.delete(key)) continue;
+			const concealed = this.concealed.delete(key);
+			const gone = !next.has(key);
+			if (concealed) continue;
 			this.strategy.remove(before.strategyKey);
-			clearEliminated(before.target);
-			if (!next.has(key)) before.target.setEliminated(false);
+			// A replacement's element still holds the announcement, as it holds
+			// the block.
+			clearEliminated(before.target, gone);
+			if (gone) before.target.setEliminated(false);
 		}
 
 		for (const [key, tracked] of next) {
 			const wanted = persisted.has(tracked.group)
 				? persisted.get(tracked.group)?.has(tracked.choiceId) === true
-				: held.has(key);
+				: remembered.has(key);
 			const before = previous.get(key);
 			if (before === tracked) {
 				const toggle = tracked.toggle;
@@ -777,18 +919,18 @@ export class AnswerEliminatorCore {
 				}
 				continue;
 			}
-			const toggle = this.createToggle(key, tracked);
-			tracked.toggle = toggle;
 			this.updateButtonVisibility(key);
-			this.mountToggle(toggle, tracked);
 			const ownerHolds =
 				held.has(key) && !!before?.owner && before.owner === tracked.owner;
 			if (wanted && this.applyElimination(key, tracked, !ownerHolds)) continue;
-			if (ownerHolds && !this.modeBlocked.has(key)) {
-				tracked.target.setEliminated(false);
+			if (ownerHolds) {
+				clearEliminated(tracked.target);
+				if (!this.modeBlocked.has(key)) tracked.target.setEliminated(false);
 			}
 		}
 
+		this.refreshAvailability();
+		this.syncConcealment();
 		this.syncModeBlocks();
 
 		if (focusedKey !== null) {

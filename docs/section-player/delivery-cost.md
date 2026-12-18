@@ -33,7 +33,7 @@ one. Tables give the medians.
 Element versions: `@pie-element/math-inline@13.0.8-next.20261110063142`,
 `@pie-element/math-templated@8.0.8-next.20261110063142`, the versions the demos
 install from the `next` dist-tag. A remount case under `esm` also measures
-`@pie-element/math-inline@13.0.7`, the `latest` dist-tag, which still renders its
+`@pie-element/math-inline@13.0.7`, `latest` when measured, which still renders its
 response field with MathQuill.
 
 The harness is `packages/section-player/perf/delivery-cost.perf.ts`, driving
@@ -106,8 +106,10 @@ MathJax is close to half the package in both versions. The keypad shares one
 chunk with the MUI-based UI, 173 KB in 13.0.8-next and 168 KB in 13.0.7.
 
 MathLive's KaTeX fonts, 20 files and 257 KB, load from `unpkg.com` under every
-strategy, `preloaded` included: the element falls back to a version-pinned CDN
-when no font directory is configured, and the player exposes no setting for it.
+strategy, `preloaded` included. Element browser builds bundle their own
+MathLive, which falls back to a version-pinned CDN when no font directory is
+configured, so no player setting reaches it; serving the fonts from another
+origin is a change in pie-elements-ng.
 
 ## Fact grid
 

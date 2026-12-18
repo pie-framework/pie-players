@@ -54,13 +54,24 @@ const URL_FUNCTION_REGEX =
 /**
  * A `url()` naming a same-document fragment, quoted or not. Removed before the
  * URL check. The boundary is checked without consuming it so adjacent
- * fragment functions are each matched.
+ * fragment functions are each matched. Whitespace is CSS whitespace only: any
+ * other space character belongs to the URL, as in `url(\u00a0#a)`, which names a
+ * path.
  */
 const FRAGMENT_URL_REGEX =
-	/(?<![\w-])url\(\s*(?:"#[^"\\]*"|'#[^'\\]*'|#[^\s"'()\\]*)\s*\)/gi;
+	/(?<![\w-])url\([ \t\n\r\f]*(?:"#[^"\\]*"|'#[^'\\]*'|#[^ \t\n\r\f"'()\\]*)[ \t\n\r\f]*\)/gi;
 
 /** A CSS escape: up to six hex digits and one optional whitespace, or any other character. */
 const CSS_ESCAPE_REGEX = /\\(?:([0-9a-f]{1,6})[ \t\n\r\f]?|([^\n\r\f]))/gi;
+
+/**
+ * Characters that delimit tokens when written plainly and lose that role when
+ * escaped: `url(\27#a\27)` names the path `'`, not the fragment `#a`.
+ */
+const CSS_DELIMITER_REGEX = /["'()\s]/;
+
+/** What an escaped delimiter decodes to: a name character, as CSS reads it. */
+const ESCAPED_DELIMITER = "_";
 
 /**
  * Cheap gate on the raw attribute so the common case costs one regex and no
@@ -87,18 +98,28 @@ const CONTAINED_POSITIONS = new Set([
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
+/**
+ * Decode CSS escapes so a URL function cannot hide behind one. An escaped
+ * delimiter decodes to a name character, so an escaped quote, parenthesis or
+ * space can never read as the one that opens or closes a URL.
+ */
 function decodeCssEscapes(value: string): string {
 	if (!value.includes("\\")) return value;
 	return value.replace(
 		CSS_ESCAPE_REGEX,
 		(_escape, hex: string | undefined, character: string | undefined) => {
-			if (hex === undefined) return character ?? "";
-			const codePoint = Number.parseInt(hex, 16);
-			const isScalarValue =
-				codePoint > 0 &&
-				codePoint <= 0x10ffff &&
-				(codePoint < 0xd800 || codePoint > 0xdfff);
-			return isScalarValue ? String.fromCodePoint(codePoint) : "\ufffd";
+			let decoded: string;
+			if (hex === undefined) {
+				decoded = character ?? "";
+			} else {
+				const codePoint = Number.parseInt(hex, 16);
+				const isScalarValue =
+					codePoint > 0 &&
+					codePoint <= 0x10ffff &&
+					(codePoint < 0xd800 || codePoint > 0xdfff);
+				decoded = isScalarValue ? String.fromCodePoint(codePoint) : "\ufffd";
+			}
+			return CSS_DELIMITER_REGEX.test(decoded) ? ESCAPED_DELIMITER : decoded;
 		},
 	);
 }

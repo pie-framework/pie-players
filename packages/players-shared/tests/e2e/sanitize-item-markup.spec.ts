@@ -560,6 +560,42 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 				const out = await sanitizeInPage(page, `<p style="${style}">x</p>`);
 				expect(out).toContain(`style="${style}"`);
 			});
+
+			test("drops a custom property whose url() only looks like a fragment", async ({
+				page,
+			}) => {
+				// An escaped quote or space is part of an unquoted URL, and a
+				// non-CSS space never trims one, so each of these names a path on
+				// the host origin. The custom property keeps the spelling.
+				const pathLike = [
+					"url(\\27#a\\27)",
+					"url(\\22 #a\\22)",
+					"url(\\20#a)",
+					"url(\u00a0#a)",
+				];
+				for (const value of pathLike) {
+					const out = await sanitizeInPage(
+						page,
+						`<div style="--u: ${value}; background-image: var(--u); width: 10px">x</div>`,
+					);
+					expect(out, value).not.toContain("--u:");
+					expect(out, value).toContain("width: 10px");
+				}
+			});
+
+			test("keeps a custom property naming a fragment through an escape", async ({
+				page,
+			}) => {
+				const fragments = ["url(\\23 a)", 'url("#a\\"b")'];
+				for (const value of fragments) {
+					const style = `--u: ${value}; fill: var(--u)`;
+					const out = await sanitizeInPage(
+						page,
+						`<svg width="10" height="10"><rect width="10" height="10" style='${style}'></rect></svg>`,
+					);
+					expect(out, value).toContain("--u:");
+				}
+			});
 		});
 
 		test.describe("position values the filter cannot resolve", () => {
@@ -736,6 +772,14 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 				const [name] = attribute.split("=");
 				expect(out, attribute).toContain(`${name}=`);
 			}
+		});
+
+		test("drops a url() whose escaped quotes only look like a fragment", async ({
+			page,
+		}) => {
+			expect(
+				await sanitizeInPage(page, svgWith('fill="url(\\27#g\\27)"')),
+			).toBe(svgWith());
 		});
 
 		test("keeps adjacent fragment URLs and drops a filter with a following external URL", async ({

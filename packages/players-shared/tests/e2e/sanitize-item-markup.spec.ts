@@ -418,12 +418,14 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 		test("drops url() hidden behind a CSS escape", async ({ page }) => {
 			// `\75 rl(` is `url(`. A raw-string filter misses it; the CSSOM
 			// normalizes the function name before the check runs.
-			const out = await sanitizeInPage(
-				page,
+			for (const markup of [
 				'<p style="background-image: \\75 rl(https://evil.test/beacon.png)">x</p>',
-			);
-			expect(out).not.toContain("evil.test");
-			expect(out.toLowerCase()).not.toContain("url(");
+				'<p style="background-image: \\75&#13;&#10;rl(https://evil.test/beacon.png)">x</p>',
+			]) {
+				const out = await sanitizeInPage(page, markup);
+				expect(out, markup).not.toContain("evil.test");
+				expect(out.toLowerCase(), markup).not.toContain("url(");
+			}
 		});
 
 		test("drops url() hidden behind a comment or a quoted semicolon", async ({
@@ -718,6 +720,30 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 			),
 		);
 
+		// The character references keep a CR LF in the attribute, which CSS
+		// reads as one newline: the whitespace that may end an escape.
+		const crlfEscaped = svgWith(
+			'fill="\\75&#13;&#10;rl(https://evil.test/crlf.svg#a)"',
+		);
+
+		test("an escape ended by CR LF fetches unsanitized (control)", async ({
+			page,
+		}) => {
+			const requested = await requestsAfterInjecting(page, crlfEscaped, {
+				sanitize: false,
+			});
+			expect(requested.map((url) => new URL(url).pathname)).toEqual([
+				"/crlf.svg",
+			]);
+		});
+
+		test("an escape ended by CR LF fetches nothing once sanitized", async ({
+			page,
+		}) => {
+			expect(await requestsAfterInjecting(page, crlfEscaped)).toEqual([]);
+			expect(await sanitizeInPage(page, crlfEscaped)).toBe(svgWith());
+		});
+
 		test("the unsanitized attributes fetch (control)", async ({ page }) => {
 			const requested = await requestsAfterInjecting(page, external.join(""), {
 				sanitize: false,
@@ -845,6 +871,72 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 			expect(out).not.toContain("evil.test");
 			expect(out).toContain('fill="url(#g)"');
 			expect(out).toContain(inertAttributes);
+		});
+	});
+
+	test.describe("top-layer attributes", () => {
+		// A popover or a modal dialog renders in the top layer, above the host
+		// page and any host modal, and these attributes open one without script.
+		const POPOVER =
+			'<button id="b1" popovertarget="p" popovertargetaction="show">open</button><div id="p" popover>covers</div>';
+		const DIALOG =
+			'<button id="b2" commandfor="d" command="show-modal">open</button><dialog id="d">covers</dialog>';
+		const INTEREST =
+			'<a href="#" interestfor="p2">hover</a><div id="p2" popover="hint">covers</div>';
+		const TOP_LAYER_ATTRIBUTE = /\s(?:popover\w*|command\w*|interestfor)=/;
+
+		test("drops the popover and invoker attributes and keeps the elements", async ({
+			page,
+		}) => {
+			const out = await sanitizeInPage(page, POPOVER + DIALOG + INTEREST);
+			expect(out).not.toMatch(TOP_LAYER_ATTRIBUTE);
+			expect(out).toContain('<div id="p">covers</div>');
+			expect(out).toContain('<dialog id="d">covers</dialog>');
+			expect(out).toContain('<button id="b2">open</button>');
+		});
+
+		/** Clicks each opener in turn and counts what each put in the top layer. */
+		async function openedByClicks(page: Page, sanitize: boolean) {
+			await page.evaluate(
+				({ markup, sanitize }) => {
+					const api = (
+						window as unknown as {
+							PieSanitizerUnderTest: {
+								sanitizeItemMarkup: (m: string) => string;
+							};
+						}
+					).PieSanitizerUnderTest;
+					const item = document.createElement("div");
+					document.body.appendChild(item);
+					item.innerHTML = sanitize ? api.sanitizeItemMarkup(markup) : markup;
+				},
+				{ markup: POPOVER + DIALOG, sanitize },
+			);
+			await page.click("#b1");
+			const popovers = await page.evaluate(
+				() => document.querySelectorAll(":popover-open").length,
+			);
+			await page.click("#b2");
+			const modals = await page.evaluate(
+				() => document.querySelectorAll("dialog:modal").length,
+			);
+			return { popovers, modals };
+		}
+
+		test("the unsanitized openers reach the top layer (control)", async ({
+			page,
+		}) => {
+			expect(await openedByClicks(page, false)).toEqual({
+				popovers: 1,
+				modals: 1,
+			});
+		});
+
+		test("nothing reaches the top layer once sanitized", async ({ page }) => {
+			expect(await openedByClicks(page, true)).toEqual({
+				popovers: 0,
+				modals: 0,
+			});
 		});
 	});
 

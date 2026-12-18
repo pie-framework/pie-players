@@ -104,7 +104,12 @@ elements are in DOMPurify's default `FORBID_CONTENTS`, so their text is dropped
 with the tag and never surfaces as visible item text.
 
 Event-handler attributes are forbidden explicitly as well as by DOMPurify's own
-block-list, together with `formaction` and `xlink:href`. URL attributes pass
+block-list, together with `formaction` and `xlink:href`. The item markup
+sanitizer also removes the popover and invoker-command attributes (`popover`,
+`popovertarget`, `popovertargetaction`, `command`, `commandfor`,
+`interestfor`), which open content in the top layer without script; an authored
+popover renders in place. The [Trusted Types](#trusted-types) policy keeps
+them, because the host's own markup passes through it. URL attributes pass
 DOMPurify's default URI allow-list, since no `ALLOWED_URI_REGEXP` is set:
 relative URLs and the `http(s)`, `ftp(s)`, `mailto`, `tel`, `sms`, `callto`,
 `cid`, `xmpp` and `matrix` schemes are kept, and `data:` only on media tags
@@ -119,19 +124,37 @@ item markup ([Content-Security-Policy](#content-security-policy)).
 `style` attributes are filtered per declaration by
 [`sanitizeStyleAttribute`](../../packages/players-shared/src/security/sanitize-style-attribute.ts),
 an `afterSanitizeAttributes` hook on each sanitizer's memoized DOMPurify
-instance. The filter is defense in depth: it removes the common
-background-request and overlay patterns, two declaration classes:
+instance, and the same hook applies its URL rule to the attributes of SVG
+elements. The filter is defense in depth against background requests, which
+reach an arbitrary origin on every render and report back which learner saw
+which item, and against overlays that leave the item's box. It removes:
 
-- any value carrying `url()`, `image-set()`, `-webkit-image-set()` or `src()`,
-  which would make the browser request an arbitrary origin on every render and
-  report back which learner saw which item;
-- `position: fixed`, which leaves the item's box entirely.
+- a declaration whose value carries `url()`, `image-set()`,
+  `-webkit-image-set()` or `src()`, unless every URL in it is a fragment-only
+  `url(#id)`;
+- `position` with any value but `static`, `relative`, `absolute`, `sticky` or
+  `-webkit-sticky`, so `fixed` goes, and so does a value the filter cannot
+  resolve, such as `var()` or `attr()`; and the `all` shorthand, which sets
+  `position` too;
+- on an SVG element, an attribute other than `style`, `id`, `data-*` and
+  `aria-*` whose value carries such a URL. That covers the presentation
+  attributes (`fill`, `stroke`, `mask`, `filter`, `clip-path`, `marker-*`,
+  `cursor`) without keeping a list of them.
+
+`url(#id)` stays in styles and SVG attributes alike: gradients, patterns, clip
+paths, masks, markers and filters are referenced that way, and a fragment-only
+URL resolves against the document itself. `position: absolute` stays because
+MathJax's assistive MathML is absolutely positioned to stay readable while
+hidden visually.
 
 Everything else is kept, because authored items use inline styles for ordinary
-per-element presentation. Filtering runs against the parsed CSSOM, so a
-CSS-escaped spelling (`\75 rl(` for `url(`) and a value containing a quoted
-semicolon both resolve before the check sees them, and a declaration the engine
-did not parse is dropped. An attribute with nothing forbidden is returned
+per-element presentation. URL functions are matched after CSS escapes are
+decoded (`\75 rl(` is `url(`), in every parsed declaration and in the raw
+attribute, so a custom property or a `var()` fallback cannot carry one past the
+check. Declarations are read from the parsed CSSOM, so a quoted semicolon
+resolves before the check sees it. An attribute carrying something forbidden is
+rebuilt from its parsed declarations, and a declaration the engine did not
+parse is dropped with it. An attribute with nothing forbidden is returned
 byte-identical, so a serialization round-trip never expands authored shorthands
 into longhands.
 

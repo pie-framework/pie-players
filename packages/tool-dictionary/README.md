@@ -27,6 +27,9 @@ element.lookup = async ({ keyword, language, max }, signal) => ({
 With neither, the panel says no service is configured rather than offering a field
 that silently fails.
 
+Under `<pie-assessment-toolkit>` the packaged registration sets these properties from
+the tool's render params; [Configuring the lookup under the toolkit](../../docs/tools-and-accommodations/dictionary-languages-and-services.md#configuring-the-lookup-under-the-toolkit) shows the resolver that supplies them.
+
 ### Request
 
 `POST` with `{ keyword, language?, max? }`. `keyword` is normalized before it is

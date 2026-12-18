@@ -218,6 +218,7 @@ applies the same rules to the diff from the `base` input to the dispatched
 commit; `base` defaults to that commit's first parent, which on `master` is the
 previous tip.
 
-Authentication mirrors `release.yml`: `auto` resolves to token auth while the
-`NPM_TOKEN` secret exists and to OIDC trusted publishing once it is deleted
+Authentication mirrors `release.yml`: the workflow publishes through OIDC
+trusted publishing. Its `auto` mode would resolve to token auth only while an
+`NPM_TOKEN` secret exists, and the repository has none
 ([Releasing](../../docs/setup/publishing.md)).

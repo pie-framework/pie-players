@@ -9,8 +9,9 @@ shipped: the [interface locale adoption record](./i18n-interface-locale-adoption
 holds its decisions and the
 [players-shared i18n README](../../packages/players-shared/src/i18n/README.md) its
 usage. Read-aloud resolves a content language per read, as
-[TTS language](#tts-language) sets out. Content language for the rest of delivery
-and in-item language alternates are direction; neither has shipped.
+[TTS language](#tts-language) sets out, and content language reaches elements as
+`env.locale` ([Content language](#content-language)); authoring hosts emitting it
+is still open. In-item language alternates are direction and have not shipped.
 
 Language is three concerns. Every implementation across the PIE repositories
 (pie-players, pie-elements-ng, pie-qti, and the classic pie-elements and pie-lib)
@@ -37,17 +38,22 @@ also be the language of the content." The split is the standard's.
 **Interface locale is adopted in pie-players.** A `locale` attribute on the item
 player and the section-player layouts publishes a provider on the toolkit runtime
 context, and every component that renders a string of its own resolves it from
-there. `en-US` and `nl-NL` ship complete, and `check:i18n-coverage` gates the
-pre-commit and CI runs. The [adoption record](./i18n-interface-locale-adoption.md)
+there. `players-shared` bundles `en-US` alone; every other locale this repository
+ships, `nl-NL` included, is in the generated tier below. `check:i18n-coverage`
+holds each bundled locale besides `en-US` to complete, non-stale coverage of the
+English keys, so with `en-US` alone it has nothing to check; it runs in the
+pre-commit and CI gates. The [adoption record](./i18n-interface-locale-adoption.md)
 records the decisions, including why the earlier i18n layer was replaced.
 
 **An optional machine-generated locale tier exists beside the bundled catalogs.**
 `@pie-players/pie-i18n-generated` publishes locale catalogs translated by machine
-and marked with their provenance. They are unreviewed and freshness-gated, a host
-composes their loaders after the bundled ones so reviewed strings always win, and
-a locale is promoted into the reviewed set by translation review rather than by
-reworking the generated files. `check:i18n-generated` gates the pre-commit and CI
-runs; the
+and marked with their provenance, and carries `nl-NL` over from the bundled set
+with its native-speaker audit. Every catalog is marked reviewed, the generated
+ones by agent passes in lieu of native readers. They are freshness-gated, a host
+composes their loaders after the bundled ones so a bundled catalog wins for its
+tag, and a locale is promoted into the bundled set by translation review rather
+than by reworking the generated files. `check:i18n-generated` gates the pre-commit
+and CI runs; the
 [players-shared i18n README](../../packages/players-shared/src/i18n/README.md)
 owns the composition pattern.
 
@@ -63,25 +69,23 @@ that can fail a build invites suppression. It runs on demand
 (`bun run scan-hardcoded`) and weekly via the `i18n-hardcoded-scan` workflow,
 which files the report on a tracking issue.
 
-**pie-elements-ng is moving onto a port of this engine, and its chrome is still
-keyed on authored content.** `@pie-element/shared-i18n` ports the engine with its
-RFC 4647 lookup and per-key fallback to `en-US`, adds `registerMessages` and
-`loadLocale` for hosts, and keeps one page registry across every bundled copy.
-`@pie-lib/render-ui`, `@pie-lib/correct-answer-toggle` and
-`@pie-element/multiple-choice`, which together render multiple-choice's chrome,
-carry per-package catalogs on it; IIFE builds ship English only. No interface
-locale reaches elements yet, so those three still take theirs from
-`model.language`, a model prop the controller copies off the authored item. The
+**pie-elements-ng renders its chrome in the interface locale once a player
+answers.** `@pie-element/shared-i18n` ports this engine with its RFC 4647 lookup
+and per-key fallback to `en-US`, adds `registerMessages` and `loadLocale` for
+hosts, and keeps one page registry across every bundled copy; the element and
+library packages carry per-package catalogs on it, and i18next is gone. IIFE
+builds ship English only. The elements subscribe to `interfaceLocaleContext`
+([Interface locale](#interface-locale)); while no player answers, they label
+their chrome in the item's declared `model.language`, else `en-US`. A controller
+that needs the content language takes `model.language`, then `env.locale`. The
 [interface i18n PRD](https://github.com/pie-framework/pie-elements-ng/blob/develop/docs/prds/interface-i18n/PRD.md)
-plans the rest of the migration.
+records the migration.
 
-The other packages localize through i18next. Every `translator.t(` call passes
-`{ lng: language }`, the same `model.language`. Catalogs are `en` and `es` only,
-both eagerly imported and marked `@auto-generated` from upstream pie-lib, so the
-sync overwrites edits and keys cannot be added there. PIE content exists in
-languages those two catalogs cannot serve, French and German among them. The
-Svelte elements use the same translator where they localize at all. Classic
-pie-elements is the same design through `@pie-lib/translator`.
+Classic pie-elements localizes through i18next in `@pie-lib/translator`, its
+`translator.t(` calls passing `{ lng: language }` from `model.language`, a model
+prop the controller copies off the authored item. Its catalogs are `en` and `es`
+only, both eagerly imported, so PIE content in languages they cannot serve,
+French and German among them, gets English chrome there.
 
 Keying on `model.language` makes interface locale a side effect of content locale:
 a Spanish item renders Spanish widget chrome because it is a Spanish item. That is
@@ -89,19 +93,20 @@ coherent for wholesale-translated parallel items. It is wrong for an English-chr
 deployment showing a Spanish passage, and for a learner who wants Spanish chrome
 over English content.
 
-**Delivery carries three language inputs, and none reaches an element.**
+**Delivery carries four language inputs, and two reach elements.**
 
-- The players' `locale` attribute sets the interface locale.
+- The players' `locale` attribute sets the interface locale, which elements
+  receive through `interfaceLocaleContext` once a host chooses one
+  ([Interface locale](#interface-locale)).
+- `Env.locale` carries the content language to elements. An item or passage
+  entity's `language` narrows the section's `env` for that item or passage
+  ([Content language](#content-language)).
 - The toolkit's `content-language` input (`RuntimeConfig.contentLanguage`, set
   through the section player's `runtime.contentLanguage`) names the content
   language for read-aloud, and the default the section's players stamp on
   undeclared content ([Content direction](#content-direction)).
 - `accessibility.language` on `ToolkitCoordinatorConfig` feeds the catalog
   resolver's default and means content-alternate language.
-
-`Env` (`mode`, `role`, `partialScoring`), `AssessmentSettings`, `ItemSettings`,
-`PersonalNeedsProfile` and `ItemSession` carry no language, so an element learns
-the content language only from its own authored model.
 
 **The in-item alternate rail already carries language.** `CatalogCard.language` is
 QTI's `xml:lang` on the card entry, `AccessibilityCatalogResolver` resolves through
@@ -114,7 +119,7 @@ language, and there is no cross-sign-language fallback, by design.
 **Language matching follows RFC 4647 lookup.** `AccessibilityCatalogResolver`
 normalizes both tags (`_` to `-`, lowercase) and expands the request into its
 lookup sequence, so the POSIX `es_ES` that Learnosity imports carry matches an
-`es-ES` request. pie-elements-ng's translator carries the same POSIX/BCP-47 split
+`es-ES` request. Classic `@pie-lib/translator` carries the same POSIX/BCP-47 split
 as a hand-written mapping table, and pie-qti needed the same workaround;
 `@pie-element/shared-i18n` normalizes tags the same way this repository does.
 
@@ -550,31 +555,24 @@ cannot tell a development page from a production one.
 root when it picks the direction. pie-elements-ng elements render in light DOM;
 an element that renders its text in a shadow root declares its direction.
 
-For content, only pie-elements-ng's `multiple-choice` writes `dir` on its own
-host.
+A pie-elements-ng element that writes `lang` on its own host writes it with `dir`,
+for the item's declared language (`model.language`, else `env.locale`) in its
+canonical tag, and leaves both off when the item declares none.
 
-Six elements write `lang` onto their own host: `explicit-constructed-response`,
+Six elements used to stamp `lang` regardless: `explicit-constructed-response`,
 `extended-text-entry`, `inline-dropdown`, `math-inline`, `multiple-choice` and
-`passage`, the same six in pie-elements-ng and in classic pie-elements. Each
-computes `language ? language.slice(0, 2) : 'en'` off `model.language`, so an absent
-model language stamps `lang="en"` instead of leaving the attribute off. The
-exception is pie-elements-ng's `multiple-choice`, which stamps the canonical tag of a
-declared language and leaves `lang` and `dir` off otherwise. Outside those six
-elements `:lang()` and hyphenation have nothing to key on, and inside them they key
-on a language the content may not be in. The same holds for screen-reader
-pronunciation and every other consumer of the attribute.
-
-That default constrains the slice. `lang` inherits and the nearest ancestor wins, so
-inside those six subtrees the element overrides a content wrapper carrying the
-resolved language. Imported content often stores no `language` in its element
-models, which is precisely the case that triggers it. Reflecting on the wrapper is
-necessary and insufficient: either the element default becomes "stamp `lang` only
-when `model.language` is present", or `env.locale` reaches `model.language` at the
-controller boundary. `passage` is the sharpest case: an English-chrome deployment
-showing a Spanish passage asserts `lang="en"` over Spanish prose.
-
-The element default is handled (see [Rollout](#rollout) step 2), and the item
-payload carries a language as the entity's `language`.
+`passage`, the same six in classic pie-elements and in pie-elements-ng, its
+`multiple-choice` excepted. Each computed `language ? language.slice(0, 2) : 'en'`
+off `model.language`, so an absent model language stamped `lang="en"` instead of
+leaving the attribute off, and `:lang()`, hyphenation and screen-reader
+pronunciation inside the element keyed on a language the content may not be in.
+`lang` inherits and the nearest ancestor wins, so the element overrode a content
+wrapper carrying the resolved language; imported content often stores no
+`language` in its element models, which is precisely the case that triggered the
+default. `passage` was the sharpest case: an English-chrome deployment showing a
+Spanish passage asserted `lang="en"` over Spanish prose. pie-elements-ng dropped
+the `'en'` default ([Rollout](#rollout) step 2); classic pie-elements' six still
+compute it.
 
 ### In-item alternates and parameterized PNP
 

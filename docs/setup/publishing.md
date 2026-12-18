@@ -141,9 +141,9 @@ before opening or merging a release.
 | Concern | Checks |
 | --- | --- |
 | Version policy | `check:changeset-patch-only`, `check:fixed-versioning` |
-| Manifests and dependencies | `check:package-metadata`, `check:svelte-runtime-deps`, `check:ce-consumer-contract` (Svelte peer policy), `check:deps`, `check:undeclared-subpaths` (cross-package imports name declared exports), `check:math-rendering-version` (one `@pie-lib/math-rendering-module` version), `check:esm-proxy` (the PIE proxy serves every third-party package players load from it) |
-| Custom elements | `check:custom-elements`, `check:custom-elements:dist`, `check:ce-define-safety` |
-| Published surface | `check:publint` (import graph from the manifest, then `publint --strict`), `check:types-publish` (ATTW), `check:svelte-type-imports` (no declaration reaches `svelte`), `check:declaration-reachability` (every shipped declaration is reachable from a type entry), `check:pack-integrity:real` (real tarballs) |
+| Manifests and dependencies | `check:package-metadata`, `check:svelte-runtime-deps`, `check:ce-consumer-contract` (Svelte peer policy), `check:deps`, `check:lock-consistency` (workspaces sharing a specifier resolve it to one version in `bun.lock`), `check:undeclared-subpaths` (cross-package imports name declared exports), `check:math-rendering-version` (one `@pie-lib/math-rendering-module` version), `check:esm-proxy` (the PIE proxy serves every third-party package players load from it) |
+| Custom elements | `check:custom-elements`, `check:custom-elements:dist`, `check:ce-define-safety`, `check:ce-composition` (installed tarballs: player roots coexist, registration entries define their tags) |
+| Published surface | `check:publint` (import graph from the manifest, then `publint --strict`), `check:types-publish` (ATTW), `check:svelte-type-imports` (no declaration reaches `svelte`), `check:declaration-reachability` (every shipped declaration is reachable from a type entry), `check:pack-integrity:real` (real tarballs), `check:portable-build-paths` (no build-machine paths in built artifacts) |
 | Consumer boundaries | `check:consumer-boundaries` (app imports), `check:node-consumer-imports` (Node-safe entry points), `check:bundle-safety` (bundle shape, player and tool boundaries) |
 | Toolkit core | `check:engine-core-purity`, `check:speech-composition-purity`, `check:capability-neutrality` |
 | Scripts | `check:scripts` (unit tests for `scripts/`) |
@@ -253,15 +253,15 @@ hit. `PIE_REGISTRY_PROPAGATION_DEADLINE_SECONDS` widens it for a rerun.
 ## How CI authenticates to npm
 
 Both publishing workflows, `release.yml` and `publish-preloaded-player.yml`,
-publish with an npm token or by OIDC trusted publishing. Under OIDC, GitHub
-mints a short-lived id-token for the run and npm exchanges it for publish
-rights: no long-lived credential is stored, and npm attaches a provenance
-attestation to every package it publishes.
+publish by OIDC trusted publishing. GitHub mints a short-lived id-token for the
+run and npm exchanges it for publish rights: no long-lived credential is
+stored, and npm attaches a provenance attestation to every package it
+publishes.
 
-OIDC is the target mode. npm no longer lets a token that bypasses 2FA change
-trusted-publishing configuration, and plans to withdraw its publish capability
-around January 2027 (npm changelog, 2026-07-08). A token can also expire
-unnoticed and break a release.
+CI publishes by OIDC because npm no longer lets a token that bypasses 2FA
+change trusted-publishing configuration, and plans to withdraw its publish
+capability around January 2027 (npm changelog, 2026-07-08). A token can also
+expire unnoticed and break a release.
 
 ### Auth mode resolution
 
@@ -274,8 +274,8 @@ use `auto`.
 | `token` | token; fails fast if `NPM_TOKEN` is absent |
 | `oidc` | oidc |
 
-The repository publishes by token for as long as the `NPM_TOKEN` secret
-exists. Deleting the secret is the cutover to OIDC; no workflow edit is needed.
+The repository has no `NPM_TOKEN` secret, so `auto` resolves to oidc. Adding
+the secret switches `auto` runs to token mode without a workflow edit.
 
 ### Token mode
 
@@ -347,6 +347,12 @@ bun run trusted-publishers -- --verify
   fails the check for packages you have just claimed.
 
 ### Adding a publishable package
+
+The change that adds the package lists it in the `fixed` block of
+[`.changeset/config.json`](../../.changeset/config.json) and, in the same
+order, in [Publishable packages](./publishable_packages.md):
+`check:docs:publishable-packages` fails when the two differ, and the bootstrap
+refuses a package outside the `fixed` block.
 
 A new package needs one interactive first publish before a release can publish
 it. A release authenticates by OIDC, which needs a trusted-publisher record per
@@ -533,4 +539,6 @@ bun run check:npm-auth && bun run verify:publish && bun run test && bun run rele
 ```
 
 `check:fixed-versioning` treats a package npm has never seen as joining at the
-lockstep version, so a first-time package needs no override.
+lockstep version, so that check needs no override for a first-time package.
+The package still needs its interactive first publish
+([Adding a publishable package](#adding-a-publishable-package)).

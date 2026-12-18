@@ -67,9 +67,9 @@ delivery the section player already does.
   structure.
 - No cue-to-question orchestration inside `video-stimulus`.
 - No generic `profileState` bag for section behavior.
-- No composition authoring UI. A separate PRD covers cue timelines, item
-  bindings, preview and policy editing; [Composition Authoring](#composition-authoring)
-  records the decisions it inherits.
+- No composition authoring UI. Cue timelines, item bindings, preview and policy
+  editing belong to a separate PRD, not yet written;
+  [Composition Authoring](#composition-authoring) records the decisions it inherits.
 - No QTI profile or conformance claim; QTI mapping belongs in `pie-qti`.
 - No sign-language delivery as a section flavor. The section player hosts signing
   through the accessibility-catalog rail, never through `sectionType` or a
@@ -433,8 +433,8 @@ Decisions the composition authoring PRD inherits:
   new pie-players package would have to grow item and passage authoring from
   nothing. The architecture note's
   [Authoring Model](../architecture/timed-media-section.md#authoring-model)
-  enumerates the surface. The PRD lives in this repository, beside this contract,
-  and sets the MVP.
+  enumerates the surface. The composition authoring PRD is not yet written; it
+  belongs in this repository, beside this contract, and will set the MVP.
 
 ## Compatibility
 

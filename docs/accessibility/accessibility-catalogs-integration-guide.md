@@ -5,7 +5,8 @@ consumes it. An accessibility catalog attaches alternative representations to
 one piece of content: a spoken script or recording, a signed video, a
 transcript, braille and others. The guide covers the catalog types, card forms,
 references from markup, recordings, read-aloud suppression and scope, then SSML
-extraction and the toolkit, section player and print player wiring. It is for
+extraction and the toolkit, section player, item player and print player
+wiring. It is for
 host integrators wiring catalogs into delivery, and for authors and importers
 producing catalog content.
 
@@ -18,9 +19,10 @@ producing catalog content.
 5. [TTSService Integration](#ttsservice-integration)
 6. [PNP Integration](#pnp-integration)
 7. [Section Player Integration](#section-player-integration)
-8. [Print Player Integration](#print-player-integration)
-9. [Authoring Conventions](#authoring-conventions)
-10. [References](#references)
+8. [Item Player Integration](#item-player-integration)
+9. [Print Player Integration](#print-player-integration)
+10. [Authoring Conventions](#authoring-conventions)
+11. [References](#references)
 
 ---
 
@@ -593,8 +595,11 @@ const germanOnly = resolver.getAlternative('welcome-message', {
 
 1. **Coordinator construction**: `ToolkitCoordinator` files the catalogs in
    `accessibility.catalogs` as assessment-level catalogs.
-2. **Section load**: the host passes the coordinator through
-   `sectionPlayer.runtime`.
+2. **Toolkit binding**: the host hands `<pie-assessment-toolkit>` its
+   coordinator, through `sectionPlayer.runtime` or the toolkit's `coordinator`
+   property, or the toolkit builds one from its own inputs. A section player
+   registers each item and passage with it, and a `<pie-item-scope>` around the
+   host's own item player registers that item.
 3. **Item or passage mount**: the runtime shell dispatches `pie-register`, and
    `<pie-assessment-toolkit>` files the content's catalogs under its **Catalog
    Owner** with `registerOwner(...)`: entity-level `accessibilityCatalogs`,
@@ -897,6 +902,35 @@ From there the section player:
 
 The [section player integration guide](../section-player/integration-guide.md)
 covers the rest of the runtime wiring.
+
+---
+
+## Item Player Integration
+
+A host that renders its own `<pie-item-player>` puts it in a `<pie-item-scope>`
+inside `<pie-assessment-toolkit>`:
+
+```html
+<pie-assessment-toolkit>
+  <pie-item-scope item-id="item-1">
+    <pie-item-toolbar></pie-item-toolbar>
+    <div data-region="content">
+      <pie-item-player></pie-item-player>
+    </div>
+  </pie-item-scope>
+</pie-assessment-toolkit>
+```
+
+The host sets the scope's `item` property to the item entity and gives the
+toolkit its coordinator as `coordinator`, or the inputs it builds one from,
+among them `tools`, `toolRegistry` and `accessibility`. The scope registers the
+item with the toolkit, which files the item's catalogs as it does for a section
+player, and the toolbar's read-aloud, where `textToSpeech` is placed, resolves
+`data-catalog-idref` to `spoken` cards. Transcript and signed-video cards render
+only in a section player's cards, and transcripts also in the print player. The
+assessment toolkit's
+[Without a Section Player](../../packages/assessment-toolkit/README.md#without-a-section-player)
+covers the rest of the composition.
 
 ---
 

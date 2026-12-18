@@ -15,8 +15,10 @@ The PIE elements these players render, the question types and passages, come fro
 ## Quick start
 
 ```bash
-npm install @pie-players/pie-item-player
+npm install --save-exact @pie-players/pie-item-player@beta
 ```
+
+These docs describe the 1.0 prereleases, published under `beta` ([dist-tags](docs/install/versioning.md#dist-tags)); `x.y.z` stands for an exact version.
 
 Or, without a build step:
 

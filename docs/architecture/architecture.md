@@ -151,7 +151,7 @@ By default the whole item config reaches the browser, answer keys included, and 
 
 `<pie-theme>` computes PIE's `--pie-*` color tokens for the active color scheme and writes them onto itself, or onto the document element with `scope="document"`, from which they inherit into item content and player chrome, shadow DOM included. `@pie-players/pie-theme/token-registry.json` lists every registered token with its owner, scope and scheme participation; a token is registered when a host sets it. [How theming works](../theming/how-theming-works.md).
 
-Interface strings (toolbar labels, tool panels, status and error text, `aria-label`s) come from message catalogs in `@pie-players/pie-players-shared`, in `en-US` and `nl-NL`. A host sets the `locale` attribute on a player, a section layout or `<pie-assessment-toolkit>`; unset, the players render English and never detect the locale from the browser. Content language and in-item alternates are separate concerns ([internationalization](./internationalization.md)).
+Interface strings (toolbar labels, tool panels, status and error text, `aria-label`s) come from message catalogs. `@pie-players/pie-players-shared` bundles `en-US`; other locales, `nl-NL` among them, come from [`@pie-players/pie-i18n-generated`](../../packages/pie-i18n-generated/README.md) when the host composes its loaders into the provider. A host sets the `locale` attribute on a player, a section layout or `<pie-assessment-toolkit>`; unset, the players render English and never detect the locale from the browser. Content language and in-item alternates are separate concerns ([internationalization](./internationalization.md)).
 
 ## Accessibility
 

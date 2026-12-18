@@ -173,7 +173,9 @@ from the item's `config` and `session` with `sectionFromItem`
 A host that persists sessions itself, without `backend.delivery`:
 
 1. Stores `detail.session` from each `session-changed` whose `session` is not
-   `null`.
+   `null` and whose `sessionSource` is unset. A `sessionSource` of
+   `"correct-response"` marks a session that `addCorrectResponse` filled with
+   the item's correct responses.
 2. Restores a stored session by assigning it to `session` with the item's
    `config`.
 3. Calls `commitPendingElementSessions()` on the player before removing it from

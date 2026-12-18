@@ -80,21 +80,30 @@ the result is the same either way under lockstep.
   changes confined to `apps/*` or `tools/*` (those are not publishable),
   pure dev-script edits.
 
+## Release path
+
+CI is the release path
+([release sequence](../../../docs/setup/publishing.md#release-sequence)): a
+promotion PR merges `develop` into `master`, `release.yml` opens the version
+PR, and merging that PR publishes. Publish locally only when the user asks for
+it.
+
 ## Release commands
 
 | Command | What it does |
 | --- | --- |
 | `bun run changeset` | Interactive: author a `.changeset/<name>.md`. |
 | `bun run version` | Apply pending changesets to package versions. |
-| `bun run verify:publish` | Full pre-publish gate (build + every `check:*`). |
-| `bun run release:with-version` | **Canonical local-publish command.** Auto-generates a temporary all-packages patch changeset (lockstep coverage), runs `version`, restores workspace ranges, runs `check:npm-auth` + `verify:publish` + the workspace test suite, publishes via `release`, restores ranges again. Mirrors the CI release path. |
+| `bun run verify:publish` | Full pre-publish gate: build, then the checks in [publish gates](../../../docs/setup/publishing.md#publish-gates). |
+| `bun run release:with-version` | **Local publish**, run only when the user asks for one. Auto-generates a temporary all-packages patch changeset (lockstep coverage), runs `version`, restores workspace ranges, runs `check:npm-auth` + `verify:publish` + the workspace test suite, publishes via `release`, restores ranges again. Mirrors the CI release path. |
 | `bun run release` | Publish wrapper invoked by `release:with-version` and CI: builds the publishable packages and runs `changeset publish` with workspace ranges resolved. The preloaded-player bundles publish separately, from `publish-preloaded-player.yml`. Don't run directly — use `release:with-version`. |
 | `bun run release:label` / `release:label:push` | Tag a coordinated release wave (annotated tag, default `pie-players-YYYY.MM.DD`). |
 
 ## Local publishing
 
-`bun run release:with-version` is the canonical command. To run it locally
-you need:
+A local publish runs `bun run release:with-version`
+([Manual publishing](../../../docs/setup/publishing.md#manual-publishing-local)).
+To run it you need:
 
 - **The current checkout is authoritative.** When the user asks to publish
   locally, confirm the current branch and working tree state, then publish from
@@ -109,9 +118,13 @@ you need:
 - **A clean working tree on the branch you're releasing from** (typically
   the branch currently checked out). The script writes to `package.json` and
   `CHANGELOG.md` files during `version`.
-- **Outside the sandbox.** The command runs `bun run test`, which
-  triggers Playwright and other browser-bound suites; invoke with
-  `required_permissions: ["all"]`.
+- **Outside the sandbox.** `verify:publish` reaches the npm registry and
+  CDNs and installs packed tarballs, and the publish loads the token from
+  `.env`; invoke with `required_permissions: ["all"]`.
+
+Once `bun run version` has changed the manifests, do not rerun
+`release:with-version`; retry from the post-version steps in
+[Retrying a failed local release](../../../docs/setup/publishing.md#retrying-a-failed-local-release).
 
 Bump-level note: the auto-generated temporary changeset only adds
 **patch**-level entries for every publishable package, but if a regular
@@ -122,14 +135,16 @@ When you want a patch-only release, ensure no pending changeset declares
 
 ## Adding a publishable package
 
-When adding a new package under `packages/*` that ships to npm:
-
-- Add it to the `fixed` block in
-  [`.changeset/config.json`](../../../.changeset/config.json) **in the same
-  change set** that introduces the package. A publishable package
-  outside the `fixed` block silently breaks the lockstep invariant.
-- Run `bun run check:fixed-versioning` (also part of `verify:publish`) to
-  confirm.
+Follow
+[Adding a publishable package](../../../docs/setup/publishing.md#adding-a-publishable-package).
+In the change that introduces the package, add it to the `fixed` block in
+[`.changeset/config.json`](../../../.changeset/config.json) and, in the same
+order, to
+[`docs/setup/publishable_packages.md`](../../../docs/setup/publishable_packages.md);
+`check:fixed-versioning` fails a publishable package outside the `fixed`
+block. Before a release can publish it, give it its first publish with
+`bun run bootstrap-package -- --only @pie-players/<new-package>` and commit
+`scripts/trusted-publishers.json`.
 
 ## Do not
 
@@ -155,21 +170,7 @@ When adding a new package under `packages/*` that ships to npm:
 bun run verify:publish
 ```
 
-This runs build + `check:changeset-patch-only`, `check:fixed-versioning`,
-`check:package-metadata`, `check:svelte-runtime-deps`,
-`check:custom-elements`, `check:custom-elements:dist`,
-`check:ce-define-safety`, `check:publint`, `check:types-publish`,
-`check:svelte-type-imports`, `check:declaration-reachability`,
-`check:pack-integrity:real`, `check:deps`,
-`check:undeclared-subpaths`, `check:consumer-boundaries`,
-`check:ce-consumer-contract`,
-`check:node-consumer-imports`, `check:bundle-safety`,
-`check:math-rendering-version`, `check:engine-core-purity`,
-`check:speech-composition-purity`, `check:capability-neutrality`,
-`check:scripts`.
-
-## Related rule
-
-- [`AGENTS.md`](../../../AGENTS.md) "Playwright And Sandboxed Execution"
-  — `bun run release:with-version` runs `bun run test`, which can trigger
-  Playwright; invoke with `required_permissions: ["all"]`.
+The `verify:publish` script in the root
+[`package.json`](../../../package.json) is the list of checks it runs;
+[publish gates](../../../docs/setup/publishing.md#publish-gates) groups them
+by concern.

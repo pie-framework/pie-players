@@ -92,6 +92,10 @@ sectionPlayer.section = {
 };
 ```
 
+A host that renders its own `<pie-item-player>` registers the item through a
+`<pie-item-scope>` inside `<pie-assessment-toolkit>` instead
+([Item Player Integration](./accessibility-catalogs-integration-guide.md#item-player-integration)).
+
 ## 3. Press Read-Aloud
 
 The item toolbar shows the read-aloud button. Pressing it speaks the prompt's

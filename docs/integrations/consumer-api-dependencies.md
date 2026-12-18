@@ -2768,12 +2768,16 @@ shipping.**
 - Renaming `item-session-meta-changed` or `item-complete-changed`, or carrying a
   completion-only change on another item event type: Host S records completion
   from those two alone
-- Renaming the section player's `"preloaded"` `playerType`, or making it render
-  anything but the page's registered `pie-item-player` and preloaded elements
+- Renaming the section player's `runtime.playerType` key or its `"preloaded"`
+  value, which Host S sets, or making that strategy render anything but the
+  page's registered `pie-item-player` and preloaded elements
 - Renaming the `answerEliminator`, `annotationToolbar`, `lineReader` or `theme`
   tool ids, or narrowing `supportedLevels` so `lineReader` or `theme` leaves
   section level or `annotationToolbar` leaves passage level: the tool drops out
   of Host S's toolbar
+- Changing the `<baseToolId>:` prefix of a tool instance id: Hosts A and S hide
+  open calculators on navigation by filtering `getVisibleTools()` on
+  `calculator:`
 - Removing `updateAssessment` or ignoring a profile bound through it after
   `toolkit-ready`, which Host S calls with optional-call syntax
 - Changing the `pie:section-controller:v1:` key format or moving default
@@ -2797,6 +2801,10 @@ before shipping.**
 - Importing an `exports`-only subpath from any declaration `pie-theme`'s root
   reaches: Host A type-checks those declarations under `node10`, which cannot
   resolve one
+- Renaming the `calculator` tool id, which Hosts A and S place, or
+  `textToSpeech`, which Host A places: under the default `tool-config-strictness`
+  an unknown placement id fails the toolkit's coordinator with a
+  `coordinator-init` framework error
 - Renaming a `registerPreloadedElements` entry field, or no longer accepting a
   module namespace for `element` or `controller`: Host M registers as its bundle
   evaluates, so the throw stops the remote loading. Skipping alignment for a
@@ -2825,10 +2833,12 @@ before shipping.**
 the same push.** Host R's checkout was available for the 2026-08-19 refresh, so
 its entries are re-derived rather than remembered. Host C's are from 2026-10-13.
 
-- `pie-section-player-vertical` (R, C), and anything in `default-tool-loaders` —
-  except the tool ids and levels Host S places, above, and the
-  `annotationToolbar` capability id, which Host R also names in seven places, in
-  tool config objects and in its own placement lists
+- `pie-section-player-vertical` (R, C), and the `pie-default-tool-loaders`
+  exports, which Host R alone imports. The tools those loaders package reach
+  Hosts A and S through the section player, so their weight, ids and levels are
+  in the groups above, the `annotationToolbar` capability id among them, which
+  Host R also names in seven places, in tool config objects and in its own
+  placement lists
 - Requiring an explicit registration call from a `pie-tool-*` package that
   currently self-registers on import
 - Renaming a `TTSErrorCode` member
@@ -2854,9 +2864,8 @@ its entries are re-derived rather than remembered. Host C's are from 2026-10-13.
   host's ten properties no client-facing host sets
 - The `bundleHash`, `elements` and `loaderVersion` fields of a generated
   preloaded package's `pie` block, and the registry publish time beside them
-- `runtime.playerType`, `runtime.lazyInit`,
-  `runtime.player.loaderConfig`, and `env` on the section-player runtime; C sets
-  all but `lazyInit`
+- `runtime.lazyInit`, `runtime.player.loaderConfig`, and `env` on the
+  section-player runtime; C sets all but `lazyInit`
 - `content-max-width-no-passage`, `content-max-width-with-passage` and
   `split-pane-min-region-width` on the layouts, and `runtime.player.loaderOptions`
   through the section player (C)
@@ -2934,11 +2943,10 @@ over a CDN with no typecheck at all.
   empty-registry warning waiting 10 s. Every recorded host runs the toolkit
   inside a section player, which binds at the section and always passes a
   registry, and none calls `adoptToolRegistry`
-- `theme="auto"` behavior, and `variables` on `pie-theme`
+- `theme="auto"` behavior on `pie-theme`
 - The additive `ToolRegistry.onRegistryChange` observer and recoverable
   `tool-surface` framework-warning kind; no recorded host calls or branches on
   either surface
-- Tool ids outside the `calculator:` prefix
 - `DesmosCalculatorConfig` under its old owners, and the `desmos` field on the base
   `CalculatorProviderConfig`. Both are now on the Desmos adapter package. No
   checkout imports a calculator type at all, so the move is a source break with no
@@ -3199,23 +3207,3 @@ redaction rule, how consumer checkout paths resolve — including asking the
 developer for any that cannot be found — and the rules for rewriting the risk
 groups. In Claude Code the `consumer-dependency-audit` skill and command trigger
 it automatically.
-
-The shape of it, for orientation. Re-derive rather than trust the rows. For each
-consumer checkout:
-
-1. `grep -rn "@pie-players" <checkout>` outside `node_modules` and lockfiles —
-   gives the entrypoint set and the version range.
-2. Grep the same tree for `pie-` tag names, `--pie-` custom properties, and
-   `::ng-deep` / `:deep` / `:global` / `@scope` blocks — gives the CE and CSS
-   surface.
-3. Extract named imports per specifier, not just the specifier list. Host R's
-   surface is mostly module API, and a specifier-only inventory hides it.
-4. Read the component that mounts the player end to end. Coordinator,
-   controller, runtime, and hook usage is concentrated there and does not grep
-   well.
-5. Verify each claimed surface still exists in this repo **on a mainline ref**,
-   not just in the installed package — the two have already diverged once.
-   Several rows above exist only because a grep came back empty.
-
-Update the "last verified" date whenever you do this, and delete rows you could
-not confirm rather than leaving them to rot.

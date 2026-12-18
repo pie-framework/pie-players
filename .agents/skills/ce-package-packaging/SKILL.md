@@ -118,20 +118,28 @@ element lists its `pie-*` classes under `x-pie.classes`.
 
 ## Adding a new publishable package
 
-When the package will be published to npm:
+When the package will be published to npm, follow
+[Adding a publishable package](../../../docs/setup/publishing.md#adding-a-publishable-package);
+with the CE steps the order is:
 
 1. Add it to the `fixed` block in
-   [`.changeset/config.json`](../../../.changeset/config.json) **in the
-   same change**.
+   [`.changeset/config.json`](../../../.changeset/config.json) and, in the
+   same order, to
+   [`docs/setup/publishable_packages.md`](../../../docs/setup/publishable_packages.md),
+   **in the same change** (`check:docs:publishable-packages` enforces the
+   match).
 2. Register the package's `exports` entries pointing at `dist/`.
 3. Add or update a `*-element.ts` registration entry per CE.
 4. Run `bun run custom-elements-manifest` and add the `customElements` field
    and `files` entry it asks for.
-5. Author a changeset (default `patch`) — see the
+5. Give it its first publish with
+   `bun run bootstrap-package -- --only @pie-players/<new-package>` and commit
+   `scripts/trusted-publishers.json`.
+6. Author a changeset (default `patch`) — see the
    `releases-and-changesets` skill.
 
-A publishable package outside the `fixed` block silently breaks the
-lockstep invariant.
+`check:fixed-versioning` fails a publishable package outside the `fixed`
+block.
 
 ## Naming and class hooks
 

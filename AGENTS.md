@@ -149,7 +149,7 @@ build.
   catalogs, a tool's per-language data such as the periodic table's element names,
   and speech-rule tables.
 - The loaders are an explicit static map of `import()` calls, as in
-  `packages/players-shared/src/i18n/catalogs.ts`; `pie-i18n-generated`,
+  `packages/pie-i18n-generated/src/index.ts`;
   `assessment-toolkit/src/services/tts/sre-locales.ts` and
   `tool-periodic-table/element-names.ts` follow it. No `import.meta.glob`: `tsc`
   emits the calls verbatim, so `dist` evaluates under every bundler, and every
@@ -431,8 +431,9 @@ any published version, every package in the suite carries the same version. The
 - If a release fails after `bun run version` has mutated package files, do not rerun
   `release:with-version`; follow
   [Retrying a failed local release](docs/setup/publishing.md#retrying-a-failed-local-release).
-- Release verification can trigger Playwright, so a local publish runs outside the
-  agent sandbox ([Playwright And Sandboxed Execution](#playwright-and-sandboxed-execution)).
+- A local publish runs outside the agent sandbox: `verify:publish` reaches the npm
+  registry and CDNs and installs packed tarballs, and the publish reads the token
+  from `.env`.
 
 ### Documentation-Only Changes
 
@@ -687,9 +688,11 @@ skill as a thin wrapper over it; `consumer-dependency-audit` is the pattern.
   has, their tag map, placement presets, universal supports and lazy module loaders.
   The only place a packaged capability set is named.
 - `packages/players-shared` - shared utilities, sanitizer, and PIE config.
-- `packages/pie-i18n-generated` - optional machine-generated locale catalogs:
-  provenance-marked, unreviewed, freshness-gated; hosts compose their loaders
-  after the bundled ones, and a locale is promoted by review, not rework.
+- `packages/pie-i18n-generated` - optional locale catalogs, machine-generated and
+  reviewed by agent passes rather than native readers, except the native-audited
+  `nl-NL` carried over from players-shared: provenance-marked, freshness-gated;
+  hosts compose their loaders after the bundled ones, and a locale is promoted
+  by review, not rework.
 - `packages/pie-language-tags` - BCP 47 tag lookup and matching, which
   players-shared's i18n re-exports and pie-elements-ng's i18n engine imports, and
   the conformance fixture both engines run.

@@ -686,8 +686,9 @@ three times before implementation, with its core assumptions holding —
 `sectionType` was unused, the four layout elements existed, and
 `@pie-players/pie-players-shared` and `@pie-players/pie-assessment-toolkit`
 were the right owning packages. Two things moved underneath it and are recorded
-where they landed: the toolkit's policy and runtime engine layer became the home
-for cue and playback policy, instead of a layout custom element
+where they landed: cue and playback policy went to the `timed-media` module of
+`@pie-players/pie-players-shared`, with live state in `SectionController`,
+instead of a layout custom element
 ([Section Type and Layouts](#section-type-and-layouts)), and the media
 vocabulary was ratified as the [media asset
 contract](../prds/shared-contracts/media-asset-contract.md) against this

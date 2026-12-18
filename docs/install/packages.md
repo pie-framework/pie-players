@@ -198,10 +198,11 @@ Beyond their `@pie-players/*` siblings, the packages install:
 | Dependency | Installed by |
 | --- | --- |
 | `speech-rule-engine`, pinned to `5.0.0-rc.4` | the assessment toolkit, the TTS settings panel |
-| `@pie-element/shared-utils`, `@pie-lib/math-rendering-module`, `dompurify`, `ipaddr.js`, `semver` | `@pie-players/pie-players-shared` |
+| `@pie-element/shared-utils`, `@pie-lib/math-rendering-module`, `dompurify` | `@pie-players/pie-players-shared` |
+| `@pie-element/shared-types` | `@pie-players/pie-item-list` |
 | `@google-cloud/text-to-speech` | `@pie-players/tts-server-google` |
 | `@aws-sdk/client-polly` | `@pie-players/tts-server-polly` |
-| `jose`, `tldts` | `@pie-players/tts-server-sc` |
+| `tldts` | `@pie-players/tts-server-sc` |
 
 The section player's and item list's npm builds leave the toolkit,
 players-shared and pie-context external, as every tool does, so they share one

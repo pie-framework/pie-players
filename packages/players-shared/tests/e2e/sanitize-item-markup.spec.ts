@@ -418,12 +418,14 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 		test("drops url() hidden behind a CSS escape", async ({ page }) => {
 			// `\75 rl(` is `url(`. A raw-string filter misses it; the CSSOM
 			// normalizes the function name before the check runs.
-			const out = await sanitizeInPage(
-				page,
+			for (const markup of [
 				'<p style="background-image: \\75 rl(https://evil.test/beacon.png)">x</p>',
-			);
-			expect(out).not.toContain("evil.test");
-			expect(out.toLowerCase()).not.toContain("url(");
+				'<p style="background-image: \\75&#13;&#10;rl(https://evil.test/beacon.png)">x</p>',
+			]) {
+				const out = await sanitizeInPage(page, markup);
+				expect(out, markup).not.toContain("evil.test");
+				expect(out.toLowerCase(), markup).not.toContain("url(");
+			}
 		});
 
 		test("drops url() hidden behind a comment or a quoted semicolon", async ({
@@ -717,6 +719,30 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 				`${name}="url(https://evil.test/${name}.svg#a)${name === "cursor" ? ", auto" : ""}"`,
 			),
 		);
+
+		// The character references keep a CR LF in the attribute, which CSS
+		// reads as one newline: the whitespace that may end an escape.
+		const crlfEscaped = svgWith(
+			'fill="\\75&#13;&#10;rl(https://evil.test/crlf.svg#a)"',
+		);
+
+		test("an escape ended by CR LF fetches unsanitized (control)", async ({
+			page,
+		}) => {
+			const requested = await requestsAfterInjecting(page, crlfEscaped, {
+				sanitize: false,
+			});
+			expect(requested.map((url) => new URL(url).pathname)).toEqual([
+				"/crlf.svg",
+			]);
+		});
+
+		test("an escape ended by CR LF fetches nothing once sanitized", async ({
+			page,
+		}) => {
+			expect(await requestsAfterInjecting(page, crlfEscaped)).toEqual([]);
+			expect(await sanitizeInPage(page, crlfEscaped)).toBe(svgWith());
+		});
 
 		test("the unsanitized attributes fetch (control)", async ({ page }) => {
 			const requested = await requestsAfterInjecting(page, external.join(""), {

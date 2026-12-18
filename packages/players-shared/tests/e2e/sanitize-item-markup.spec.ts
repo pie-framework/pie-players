@@ -848,6 +848,72 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 		});
 	});
 
+	test.describe("top-layer attributes", () => {
+		// A popover or a modal dialog renders in the top layer, above the host
+		// page and any host modal, and these attributes open one without script.
+		const POPOVER =
+			'<button id="b1" popovertarget="p" popovertargetaction="show">open</button><div id="p" popover>covers</div>';
+		const DIALOG =
+			'<button id="b2" commandfor="d" command="show-modal">open</button><dialog id="d">covers</dialog>';
+		const INTEREST =
+			'<a href="#" interestfor="p2">hover</a><div id="p2" popover="hint">covers</div>';
+		const TOP_LAYER_ATTRIBUTE = /\s(?:popover\w*|command\w*|interestfor)=/;
+
+		test("drops the popover and invoker attributes and keeps the elements", async ({
+			page,
+		}) => {
+			const out = await sanitizeInPage(page, POPOVER + DIALOG + INTEREST);
+			expect(out).not.toMatch(TOP_LAYER_ATTRIBUTE);
+			expect(out).toContain('<div id="p">covers</div>');
+			expect(out).toContain('<dialog id="d">covers</dialog>');
+			expect(out).toContain('<button id="b2">open</button>');
+		});
+
+		/** Clicks each opener in turn and counts what each put in the top layer. */
+		async function openedByClicks(page: Page, sanitize: boolean) {
+			await page.evaluate(
+				({ markup, sanitize }) => {
+					const api = (
+						window as unknown as {
+							PieSanitizerUnderTest: {
+								sanitizeItemMarkup: (m: string) => string;
+							};
+						}
+					).PieSanitizerUnderTest;
+					const item = document.createElement("div");
+					document.body.appendChild(item);
+					item.innerHTML = sanitize ? api.sanitizeItemMarkup(markup) : markup;
+				},
+				{ markup: POPOVER + DIALOG, sanitize },
+			);
+			await page.click("#b1");
+			const popovers = await page.evaluate(
+				() => document.querySelectorAll(":popover-open").length,
+			);
+			await page.click("#b2");
+			const modals = await page.evaluate(
+				() => document.querySelectorAll("dialog:modal").length,
+			);
+			return { popovers, modals };
+		}
+
+		test("the unsanitized openers reach the top layer (control)", async ({
+			page,
+		}) => {
+			expect(await openedByClicks(page, false)).toEqual({
+				popovers: 1,
+				modals: 1,
+			});
+		});
+
+		test("nothing reaches the top layer once sanitized", async ({ page }) => {
+			expect(await openedByClicks(page, true)).toEqual({
+				popovers: 0,
+				modals: 0,
+			});
+		});
+	});
+
 	test.describe("authored color markers", () => {
 		// The classification itself is tested where it lives, in
 		// @pie-element/shared-utils. These assert the wiring: item markup gets

@@ -657,10 +657,9 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 
 	test.describe("SVG attributes", () => {
 		// SVG presentation attributes are CSS values spelled as attributes, and
-		// the browser fetches a url() in one as it does in a style. Every
-		// attribute of an SVG element gets the style filter's URL rule, with the
-		// same exception: url(#id), which gradients, patterns, clip paths, masks,
-		// markers and filters are referenced by.
+		// the browser fetches a url() in one as it does in a style. The filter
+		// keeps url(#id) references to gradients, patterns, clip paths, masks,
+		// markers and filters.
 		const ATTRIBUTES = [
 			"fill",
 			"stroke",
@@ -674,6 +673,8 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 		];
 		const svgWith = (attributes = "") =>
 			`<svg width="10" height="10"><path d="M0 0H10V10Z"${attributes ? ` ${attributes}` : ""}></path></svg>`;
+		const inertAttributes =
+			'id="URL(Shape)" data-example="Example  url(Value)" aria-label="Example  URL(Label)"';
 		// `cursor` is invalid, and fetches nothing, without a closing keyword.
 		const external = ATTRIBUTES.map((name) =>
 			svgWith(
@@ -737,6 +738,29 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 			}
 		});
 
+		test("keeps adjacent fragment URLs and drops a filter with a following external URL", async ({
+			page,
+		}) => {
+			const fragments = 'filter="url(#a)url(#b)"';
+			expect(await sanitizeInPage(page, svgWith(fragments))).toBe(
+				svgWith(fragments),
+			);
+			expect(
+				await sanitizeInPage(
+					page,
+					svgWith('filter="url(#a)url(#b)url(https://evil.test/filter.svg#c)"'),
+				),
+			).toBe(svgWith());
+		});
+
+		test("preserves URL-like text in inert SVG attributes", async ({
+			page,
+		}) => {
+			expect(await sanitizeInPage(page, svgWith(inertAttributes))).toBe(
+				svgWith(inertAttributes),
+			);
+		});
+
 		test("a gradient referenced by fragment still paints", async ({ page }) => {
 			const fill = await page.evaluate(() => {
 				const api = (
@@ -759,20 +783,24 @@ test.describe("sanitizeItemMarkup (real browser)", () => {
 		test("sanitizeSvgIcon filters an icon's attributes", async ({ page }) => {
 			await page.setContent("<!doctype html><html><body></body></html>");
 			await page.addScriptTag({ content: bundledIconCode });
-			const out = await page.evaluate(() => {
-				const api = (
-					window as unknown as {
-						PieIconSanitizerUnderTest: {
-							sanitizeSvgIcon: (icon: unknown) => string;
-						};
-					}
-				).PieIconSanitizerUnderTest;
-				return api.sanitizeSvgIcon(
-					'<svg viewBox="0 0 16 16"><path d="M0 0h16v16H0z" fill="url(#g)" mask="url(https://evil.test/m.svg#m)"></path></svg>',
-				);
-			});
+			const out = await page.evaluate(
+				(icon) => {
+					const api = (
+						window as unknown as {
+							PieIconSanitizerUnderTest: {
+								sanitizeSvgIcon: (icon: unknown) => string;
+							};
+						}
+					).PieIconSanitizerUnderTest;
+					return api.sanitizeSvgIcon(icon);
+				},
+				svgWith(
+					`fill="url(#g)" mask="url(https://evil.test/m.svg#m)" ${inertAttributes}`,
+				),
+			);
 			expect(out).not.toContain("evil.test");
 			expect(out).toContain('fill="url(#g)"');
+			expect(out).toContain(inertAttributes);
 		});
 	});
 

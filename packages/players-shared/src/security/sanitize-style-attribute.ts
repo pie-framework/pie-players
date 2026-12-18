@@ -36,12 +36,12 @@
  *
  * SVG presentation attributes — `fill`, `stroke`, `mask`, `filter`,
  * `clip-path`, `marker-*`, `cursor` — are CSS values spelled as attributes, and
- * the browser fetches a `url()` in one as it does in a style. Every attribute
- * of an SVG element gets the URL rule, so an attribute missing from a list of
- * presentation attributes cannot carry one past it. `url(#id)` stays, in
- * attributes and styles alike: gradients, patterns, clip paths, masks, markers
- * and filters are referenced that way, and a fragment-only URL resolves against
- * the document itself, never another origin.
+ * the browser fetches a `url()` in one as it does in a style. The URL rule
+ * checks SVG attributes broadly, skipping inert `id`, `data-*` and `aria-*`
+ * metadata rather than relying on a list of presentation attributes.
+ * `url(#id)` stays in attributes and styles alike: gradients, patterns, clip
+ * paths, masks, markers and filters are referenced that way, and a fragment-only
+ * URL resolves against the document itself, never another origin.
  */
 
 /**
@@ -53,10 +53,11 @@ const URL_FUNCTION_REGEX =
 
 /**
  * A `url()` naming a same-document fragment, quoted or not. Removed before the
- * URL check, so only the URL functions it does not match are left to fail it.
+ * URL check. The boundary is checked without consuming it so adjacent
+ * fragment functions are each matched.
  */
 const FRAGMENT_URL_REGEX =
-	/(^|[^\w-])url\(\s*(?:"#[^"\\]*"|'#[^'\\]*'|#[^\s"'()\\]*)\s*\)/gi;
+	/(?<![\w-])url\(\s*(?:"#[^"\\]*"|'#[^'\\]*'|#[^\s"'()\\]*)\s*\)/gi;
 
 /** A CSS escape: up to six hex digits and one optional whitespace, or any other character. */
 const CSS_ESCAPE_REGEX = /\\(?:([0-9a-f]{1,6})[ \t\n\r\f]?|([^\n\r\f]))/gi;
@@ -109,7 +110,7 @@ function decodeCssEscapes(value: string): string {
 function carriesExternalUrl(value: string): boolean {
 	const decoded = decodeCssEscapes(value);
 	if (!URL_FUNCTION_REGEX.test(decoded)) return false;
-	return URL_FUNCTION_REGEX.test(decoded.replace(FRAGMENT_URL_REGEX, "$1 "));
+	return URL_FUNCTION_REGEX.test(decoded.replace(FRAGMENT_URL_REGEX, " "));
 }
 
 function isForbiddenDeclaration(property: string, value: string): boolean {
@@ -184,13 +185,20 @@ export function sanitizeStyleAttribute(
 }
 
 /**
- * Remove every attribute of an SVG element, other than `style`, whose value
- * fetches from outside the document.
+ * Remove SVG attributes whose CSS values fetch from outside the document.
+ * The hook handles `style` separately, declaration by declaration.
  */
 function filterSvgAttributes(element: Element): void {
 	if (element.namespaceURI !== SVG_NAMESPACE) return;
 	for (const { name, value } of Array.from(element.attributes)) {
-		if (name === "style") continue;
+		if (
+			name === "style" ||
+			name === "id" ||
+			name.startsWith("data-") ||
+			name.startsWith("aria-")
+		) {
+			continue;
+		}
 		if (carriesExternalUrl(value)) element.removeAttribute(name);
 	}
 }

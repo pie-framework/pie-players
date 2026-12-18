@@ -1,6 +1,6 @@
 /**
  * Declaration-level filter for the `style` attribute on authored markup and
- * tool icons.
+ * tool icons, and the same URL rule for the attributes of SVG elements.
  *
  * DOMPurify lists `style` among its URI-safe attributes, so it permits the
  * attribute and inspects nothing inside it. Two things in an inline style
@@ -24,45 +24,119 @@
  * rather than filtering the declaration — a change that re-anchors every
  * absolutely positioned node a PIE element renders, so it is a separate
  * decision with its own visual review.
+ *
+ * Neither check trusts a declaration's spelling. The CSSOM keeps a custom
+ * property's value verbatim, CSS escapes included, and `var()` carries it into
+ * any property; a `var()` fallback is kept verbatim the same way, and a
+ * shorthand written with `var()` reports its longhands as empty. So URL
+ * functions are matched after escapes are decoded, in every declaration and in
+ * the raw attribute, and `position` keeps only a keyword that cannot compute to
+ * `fixed` — a value the filter cannot resolve, such as `var()` or `attr()`, is
+ * dropped.
+ *
+ * SVG presentation attributes — `fill`, `stroke`, `mask`, `filter`,
+ * `clip-path`, `marker-*`, `cursor` — are CSS values spelled as attributes, and
+ * the browser fetches a `url()` in one as it does in a style. Every attribute
+ * of an SVG element gets the URL rule, so an attribute missing from a list of
+ * presentation attributes cannot carry one past it. `url(#id)` stays, in
+ * attributes and styles alike: gradients, patterns, clip paths, masks, markers
+ * and filters are referenced that way, and a fragment-only URL resolves against
+ * the document itself, never another origin.
  */
 
 /**
- * CSS functions that make the browser fetch a URL. Serialized CSSOM values are
- * matched against this, so an escaped spelling (`\75 rl(`) is normalized to
- * `url(` before it gets here.
+ * CSS functions that make the browser fetch a URL. Matched against values whose
+ * CSS escapes are already decoded, so `\75 rl(` is caught as `url(`.
  */
 const URL_FUNCTION_REGEX =
 	/(?:^|[^\w-])(?:url|image-set|-webkit-image-set|src)\s*\(/i;
 
 /**
- * Cheap gate on the raw attribute so the common case costs one regex and no
- * CSSOM parse. `position` is included because that check needs the parser, and
- * a backslash because it introduces a CSS escape, which is exactly how a
- * forbidden token hides from a raw-string match.
+ * A `url()` naming a same-document fragment, quoted or not. Removed before the
+ * URL check, so only the URL functions it does not match are left to fail it.
  */
-const NEEDS_INSPECTION_REGEX = /url\s*\(|image-set\s*\(|src\s*\(|position|\\/i;
+const FRAGMENT_URL_REGEX =
+	/(^|[^\w-])url\(\s*(?:"#[^"\\]*"|'#[^'\\]*'|#[^\s"'()\\]*)\s*\)/gi;
+
+/** A CSS escape: up to six hex digits and one optional whitespace, or any other character. */
+const CSS_ESCAPE_REGEX = /\\(?:([0-9a-f]{1,6})[ \t\n\r\f]?|([^\n\r\f]))/gi;
+
+/**
+ * Cheap gate on the raw attribute so the common case costs one regex and no
+ * CSSOM parse. `position` and `all` are included because those checks need the
+ * parser, and a backslash because it introduces a CSS escape, which is exactly
+ * how a forbidden token hides from a raw-string match.
+ */
+const NEEDS_INSPECTION_REGEX =
+	/url\s*\(|image-set\s*\(|src\s*\(|position|\ball\s*:|\\/i;
+
+/**
+ * The `position` values that cannot compute to `fixed`. `fixed` is dropped, and
+ * so is every value whose computed result the filter cannot see: `var()`,
+ * `attr()`, `inherit` and the other CSS-wide keywords. `-webkit-sticky` is the
+ * spelling WebKit still parses.
+ */
+const CONTAINED_POSITIONS = new Set([
+	"static",
+	"relative",
+	"absolute",
+	"sticky",
+	"-webkit-sticky",
+]);
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+function decodeCssEscapes(value: string): string {
+	if (!value.includes("\\")) return value;
+	return value.replace(
+		CSS_ESCAPE_REGEX,
+		(_escape, hex: string | undefined, character: string | undefined) => {
+			if (hex === undefined) return character ?? "";
+			const codePoint = Number.parseInt(hex, 16);
+			const isScalarValue =
+				codePoint > 0 &&
+				codePoint <= 0x10ffff &&
+				(codePoint < 0xd800 || codePoint > 0xdfff);
+			return isScalarValue ? String.fromCodePoint(codePoint) : "\ufffd";
+		},
+	);
+}
+
+/**
+ * Whether a CSS value makes the browser fetch from outside the document: a
+ * URL-fetching function, escaped or not, other than `url(#fragment)`.
+ */
+function carriesExternalUrl(value: string): boolean {
+	const decoded = decodeCssEscapes(value);
+	if (!URL_FUNCTION_REGEX.test(decoded)) return false;
+	return URL_FUNCTION_REGEX.test(decoded.replace(FRAGMENT_URL_REGEX, "$1 "));
+}
 
 function isForbiddenDeclaration(property: string, value: string): boolean {
-	if (URL_FUNCTION_REGEX.test(value)) return true;
-	// `position` is a shorthand for nothing, so the CSSOM reports it verbatim.
-	return property.toLowerCase() === "position" && /\bfixed\b/i.test(value);
+	const name = property.toLowerCase();
+	// `all` sets `position` too, and takes only CSS-wide keywords, so it never
+	// passes. `position` is a shorthand for nothing, so the CSSOM reports it
+	// verbatim.
+	if (name === "position" || name === "all") {
+		return !CONTAINED_POSITIONS.has(value.trim().toLowerCase());
+	}
+	return carriesExternalUrl(value);
 }
 
 /**
  * Rebuild the attribute from the parsed declarations, dropping the forbidden
  * ones. Anything the engine failed to parse is dropped with them: an unparsed
  * declaration cannot be inspected, and this path only runs on input that
- * already tripped the gate.
+ * already tripped the gate. A shorthand written with `var()` goes too, because
+ * its longhands read as empty and it cannot be reassembled from them.
  */
-function rebuildFromCssom(value: string, doc: Document): string {
-	const probe = doc.createElement("span");
-	probe.setAttribute("style", value);
-	const declarations = probe.style;
+function rebuildFromCssom(declarations: CSSStyleDeclaration): string {
 	const kept: string[] = [];
 	for (let index = 0; index < declarations.length; index += 1) {
 		const property = declarations.item(index);
 		if (!property) continue;
 		const propertyValue = declarations.getPropertyValue(property);
+		if (!propertyValue) continue;
 		if (isForbiddenDeclaration(property, propertyValue)) continue;
 		const priority = declarations.getPropertyPriority(property);
 		kept.push(
@@ -101,11 +175,24 @@ export function sanitizeStyleAttribute(
 			break;
 		}
 	}
-	// A raw value carrying a URL function the engine did not parse into a
-	// declaration still goes through the rebuild, which drops it.
-	if (!hasForbidden && !URL_FUNCTION_REGEX.test(value)) return value;
+	// A URL function no parsed declaration shows still goes through the
+	// rebuild, which drops it: one in a declaration the engine did not parse,
+	// or in a shorthand written with `var()`, whose longhands read as empty.
+	if (!hasForbidden && !carriesExternalUrl(value)) return value;
 
-	return rebuildFromCssom(value, doc);
+	return rebuildFromCssom(declarations);
+}
+
+/**
+ * Remove every attribute of an SVG element, other than `style`, whose value
+ * fetches from outside the document.
+ */
+function filterSvgAttributes(element: Element): void {
+	if (element.namespaceURI !== SVG_NAMESPACE) return;
+	for (const { name, value } of Array.from(element.attributes)) {
+		if (name === "style") continue;
+		if (carriesExternalUrl(value)) element.removeAttribute(name);
+	}
 }
 
 /** The subset of a DOMPurify instance this hook needs. */
@@ -131,6 +218,7 @@ export function installStyleAttributeHook(
 	purifier.addHook("afterSanitizeAttributes", (node: unknown) => {
 		const element = node as Element | null;
 		if (!element || typeof element.getAttribute !== "function") return;
+		filterSvgAttributes(element);
 		const raw = element.getAttribute("style");
 		if (!raw) return;
 		const filtered = sanitizeStyleAttribute(raw, element.ownerDocument);

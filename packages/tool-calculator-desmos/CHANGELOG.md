@@ -1,5 +1,13 @@
 # @pie-players/pie-tool-calculator
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- Updated dependencies [04f0a49]
+  - @pie-players/pie-tool-calculator-shared@1.0.0-beta.15
+  - @pie-players/pie-calculator@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

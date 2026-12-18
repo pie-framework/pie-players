@@ -1,5 +1,20 @@
 # @pie-players/pie-section-player-tools-session-debugger
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- 04f0a49: Register `--pie-shadow`, the canonical colour of elevation shadows, set to `#000000` in both base themes and every color scheme, so a host sets the colour of every shadow once. The shadows that were a fixed black now mix from it at their own strength: the item session debugger, the annotation toolbar and its swatch hover, the calculator's inline trigger, the color scheme dropdown, the inline TTS menu's default, the section player's debug panels and the TTS settings dialog. Under the built-in themes they render as before (PIE-1572).
+- Updated dependencies [9736c13]
+- Updated dependencies [5b3c030]
+- Updated dependencies [6aa7e77]
+- Updated dependencies [d7c5196]
+- Updated dependencies [1a85804]
+- Updated dependencies [ac27f13]
+- Updated dependencies [79e127f]
+- Updated dependencies [1f7af9f]
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

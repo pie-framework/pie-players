@@ -1,5 +1,59 @@
 # @pie-players/section-demos
 
+## 0.1.89-beta.15
+
+### Patch Changes
+
+- Updated dependencies [1f73cb0]
+- Updated dependencies [def52ee]
+- Updated dependencies [9736c13]
+- Updated dependencies [6d28609]
+- Updated dependencies [5b3c030]
+- Updated dependencies [6aa7e77]
+- Updated dependencies [f423c61]
+- Updated dependencies [3024341]
+- Updated dependencies [cdbdb3b]
+- Updated dependencies [32e878f]
+- Updated dependencies [d7c5196]
+- Updated dependencies [1a85804]
+- Updated dependencies [49e7986]
+- Updated dependencies [04f0a49]
+- Updated dependencies [b4ecee3]
+- Updated dependencies [72a8c7a]
+- Updated dependencies [ed774ef]
+- Updated dependencies [73b1a96]
+- Updated dependencies [f06811d]
+- Updated dependencies [ac27f13]
+- Updated dependencies [79e127f]
+- Updated dependencies [1f7af9f]
+  - @pie-players/pie-tool-annotation-toolbar@1.0.0-beta.15
+  - @pie-players/pie-tool-answer-eliminator@1.0.0-beta.15
+  - @pie-players/pie-default-tool-loaders@1.0.0-beta.15
+  - @pie-players/pie-players-shared@1.0.0-beta.15
+  - @pie-players/pie-theme@1.0.0-beta.15
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.15
+  - @pie-players/pie-i18n-generated@1.0.0-beta.15
+  - @pie-players/pie-section-player@1.0.0-beta.15
+  - @pie-players/pie-calculator-cortex@1.0.0-beta.15
+  - @pie-players/pie-item-player@1.0.0-beta.15
+  - @pie-players/pie-tool-tts-inline@1.0.0-beta.15
+  - @pie-players/pie-section-player-tools-shared@1.0.0-beta.11
+  - @pie-players/pie-section-player-tools-session-debugger@1.0.0-beta.15
+  - @pie-players/pie-section-player-tools-pnp-debugger@1.0.0-beta.15
+  - @pie-players/pie-section-player-tools-tts-settings@1.0.0-beta.15
+  - @pie-players/tts-server-sc@1.0.0-beta.15
+  - @pie-players/tts-client-server@1.0.0-beta.15
+  - @pie-players/tts-server-polly@1.0.0-beta.15
+  - @pie-players/pie-print-player@1.0.0-beta.15
+  - @pie-players/demo-ui@0.1.3-beta.15
+  - @pie-players/pie-section-player-tools-event-debugger@1.0.0-beta.15
+  - @pie-players/pie-section-player-tools-instrumentation-debugger@1.0.0-beta.15
+  - @pie-players/pie-tool-sign-language@1.0.0-beta.15
+  - @pie-players/pie-calculator-geogebra@1.0.0-beta.15
+  - @pie-players/pie-tool-calculator-desmos@1.0.0-beta.15
+  - @pie-players/tts-server-core@1.0.0-beta.15
+  - @pie-players/tts-server-google@1.0.0-beta.15
+
 ## 0.1.89-beta.14
 
 ### Patch Changes

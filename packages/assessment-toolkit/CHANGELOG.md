@@ -1,5 +1,44 @@
 # @pie-players/pie-assessment-toolkit
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- 9736c13: The answer eliminator takes an opt-in masking mode for parity with Learnosity's Response Masking: `toolParameters.answerEliminator.interaction: "masking"` (`interaction="masking"` on the element) lays a toggle over each whole choice, or has an inline or `display: contents` choice pass its clicks to a visually hidden one, so clicking a choice eliminates or restores it, and blocks selecting any choice while the tool is on. Turning the tool off frees the other choices and keeps the eliminated ones blocked, restorable only with the tool on again. Its toolbar button is then named Answer Masking, with an eye-slash icon, and its toggles "Mask {choice}"; `always-on` keeps the toggle interaction. `strategy` gains `hatch`, a hatched box over the whole choice with its text greyed. The default stays `strikethrough` with a toggle beside each choice. A toggle whose element names the choice from its text, as select-text does, no longer ends its name with the choice's "(eliminated)" announcement after the item re-renders. A toggle on a choice holding math takes the speech the toolkit labels the math with, which arrives after the toggle is named, so legacy multiple choice no longer names it by the expression's digits run together ("Eliminate 12" for one half).
+- 5b3c030: A tool context resolver whose result leaves `visible` out, or that returns nothing, now leaves the tool to the item toolbar's relevance and applicability checks, where a PNP-granted tool survives relevance; it used to show the tool. Its `params` still reach the tool. `calculatorResolverFromMetadata({ key, values, otherwise })` builds the calculator's resolver from an item search metadata key the host names: a listed value shows that calculator type or, mapped to `none`, hides it. `sectionFromItem` takes a `searchMetaData` option and sets it on the item, where the helper reads it; Host S declares `sectionFromItem` locally, so it adds the option there before passing it. Hosts A and S answer `visible` in every calculator result, so their toolbars show what they did before (PIE-1805).
+- 6aa7e77: Tab past an open calculator's last control now leaves the calculator. Focus used to stop on an invisible element at the calculator's end, where every further Tab did nothing, when the item's first control was hidden with `visibility: hidden`, as multiple-choice's "Show correct answer" toggle is. Focus now goes to the item's first control that takes focus, else the page's next stop after the calculator button, else that button. The calculator's focus guards no longer carry `aria-hidden`, which axe reported as `aria-hidden-focus`, and focus traps no longer count a `visibility: hidden` control as a stop. Host A and Host S, which open the calculator from the section player's item toolbar, get the fix.
+- d7c5196: The highlighter gains keyboard annotation. Placing `annotationToolbar` on an item or passage toolbar now renders its Annotate button there, which starts a mode in that content: the arrow keys move a visible caret, the platform's word modifier moves it by word, Shift extends a selection and opens the annotation strip on it, Tab moves into the strip, and Escape or the button stops the mode with focus back on the button. Starting and stopping are announced, and the button reports its state through `aria-pressed`. Hosts R and S, which place `annotationToolbar` on item and passage toolbars, gain the button there. A host composing its own toolbars gets the contract from `@pie-players/pie-assessment-toolkit/tools/registration`: `KEYBOARD_SELECTION_REQUEST_EVENT`, `KEYBOARD_SELECTION_CHANGE_EVENT`, `KEYBOARD_SELECTION_ATTRIBUTE` and `KeyboardSelectionDetail`; a request no gateway claims is reported as a `tool-request-open` failure. The same entry now exports `flatTreeParentElement`, `walkFlatTree` and its `FlatTreeVisitResult`. Item toolbars call a `selection-gateway` registration's `renderToolbar`, and `filterToolIdsByActivation` accepts several activations.
+
+  An item toolbar button takes focus when a pointer presses it, which WebKit does not give it, so in Safari closing a tool's window returns focus to its button. The section player's scroll hint no longer covers a control that keyboard focus scrolls to the bottom of the items pane. Escape in the strip no longer brings it straight back. On Hosts R and S, after an action in the strip, selecting the same text somewhere else, or growing the selection by a space, opens the strip again, where before it stayed down. In Safari, Shift+F10 no longer closes the strip as it takes focus, and Escape or an action in the strip returns focus to where it was, which it lost before. On Hosts A, C and R, which place `textToSpeech`, the reading panel that drops below its button when the space beside it is too narrow now opens above the button where below would leave the viewport, and pins to the viewport's bottom where neither holds it.
+- 1a85804: Under `ndsIcons`, the calculator window's controls now follow a locale change. The window renamed a `<pie-nds-icon-button>` control only when it found the tag `nds-icon-button`, which the vendored button stopped registering when it became `pie-nds-icon-button`, so a screen reader kept the names of the locale the window opened in while the tooltips moved.
+
+  `<pie-nds-icon-button>` now loads through one helper, `loadNdsIconButton` in `@pie-players/pie-players-shared/ui/fontawesome`, for the toolbar, the calculator window, the read-aloud trigger, the answer eliminator's toggles and the items pane's scroll hint. A bundle that fails to load is imported once and reported by one warning, like a FontAwesome stylesheet that fails; each control used to retry the import, and most warned on their own. Every one of those controls is then a plain button. The scroll hint and the window's controls used to stay undefined elements, which draw no button at all: the scroll hint now waits for the tag as the toolbar does, and the window rebuilds its controls as plain buttons once the load fails. The module also exports `NDS_ICON_BUTTON_TAG`, `isNdsIconButton`, `isNdsIconButtonDefined` and `installNdsIconButtonAssets`, the FontAwesome setup a mounted button needs.
+
+  Host A, the one recorded host that sets `nds-icons`, passes no `locale`, so the label fix does not reach it. Its scroll hint is a plain button until the tag registers, then the NDS one, and a failed load now leaves it plain controls that work.
+- ac27f13: Read-aloud no longer says "dot" for the period after an equation (PIE-1799). Punctuation straight after math, as in "is 50 + 8. Select", was sent to the voice on its own, and server voices read it aloud; it is now read with the equation, before any pause an answer blank there makes. A read spoken in parts, as one containing math, also reaches a provider that highlights words and takes a speech plan as one plan, so on the custom transport it is fetched in as few requests as a read without math since PIE-1779, instead of one request per text run, equation and answer choice. Reads with a recording, SSML or spelled-out letters, and providers that highlight sentences, keep one request per part.
+- 79e127f: Read-aloud no longer speaks the fallback text inside `<audio>` and `<video>`, such as "Your browser does not support the audio element.", which browsers never show when they can play the media.
+- 1f7af9f: Read-aloud no longer says "dot" for a period with a space before it (PIE-1821), as an answer blank leaves in `wild [blank] .`. The space before sentence and clause punctuation is left out of the text sent to the voice, so "wild ." reads as "wild."; a point before a digit, as in ".5", keeps its space.
+- Updated dependencies [9736c13]
+- Updated dependencies [6d28609]
+- Updated dependencies [5b3c030]
+- Updated dependencies [6aa7e77]
+- Updated dependencies [f423c61]
+- Updated dependencies [cdbdb3b]
+- Updated dependencies [d7c5196]
+- Updated dependencies [1a85804]
+- Updated dependencies [49e7986]
+- Updated dependencies [04f0a49]
+- Updated dependencies [b4ecee3]
+- Updated dependencies [72a8c7a]
+- Updated dependencies [ed774ef]
+- Updated dependencies [73b1a96]
+- Updated dependencies [f06811d]
+  - @pie-players/pie-players-shared@1.0.0-beta.15
+  - @pie-players/pie-theme@1.0.0-beta.15
+  - @pie-players/pie-tts@1.0.0-beta.15
+  - @pie-players/pie-calculator@1.0.0-beta.15
+  - @pie-players/pie-context@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

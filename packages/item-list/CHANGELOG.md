@@ -1,5 +1,24 @@
 # @pie-players/pie-item-list
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- Updated dependencies [9736c13]
+- Updated dependencies [5b3c030]
+- Updated dependencies [6aa7e77]
+- Updated dependencies [f423c61]
+- Updated dependencies [cdbdb3b]
+- Updated dependencies [32e878f]
+- Updated dependencies [d7c5196]
+- Updated dependencies [1a85804]
+- Updated dependencies [49e7986]
+- Updated dependencies [04f0a49]
+- Updated dependencies [b4ecee3]
+- Updated dependencies [73b1a96]
+  - @pie-players/pie-players-shared@1.0.0-beta.15
+  - @pie-players/pie-item-player@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

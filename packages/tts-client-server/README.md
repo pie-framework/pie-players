@@ -162,9 +162,9 @@ configured one.
 
 Speech marks are fetched from the `word` URL and parsed as JSONL.
 
-### Optional voices endpoint
+### Voices endpoint
 
-`GET ${apiEndpoint}/voices` remains optional and is only used when endpoint validation is configured with `endpointValidationMode: "voices"`. With `provider: "polly"` or `"google"` the probe tries `${apiEndpoint}/<provider>/voices` first and falls back to `${apiEndpoint}/voices` when that route returns 404. A failed probe makes the toolkit switch to browser TTS.
+`GET ${apiEndpoint}/voices` answers the probe `initialize()` runs under `endpointValidationMode: "voices"`. The client's own default is `"none"`, which probes nothing; the toolkit defaults it to `"voices"` for every server backend, `serverProvider: "custom"` included, so a custom backend under the toolkit serves `/voices` or sets `endpointValidationMode: "none"`. With `provider: "polly"` or `"google"` the probe tries `${apiEndpoint}/<provider>/voices` first and falls back to `${apiEndpoint}/voices` when that route returns 404. A failed probe makes the toolkit switch to browser TTS.
 
 ## SvelteKit Implementation Example
 
@@ -187,7 +187,7 @@ interface ServerTTSProviderConfig {
   provider?: string;          // Server provider ('polly', 'google', etc.)
   transportMode?: 'pie' | 'custom';
   endpointMode?: 'synthesizePath' | 'rootPost';
-  endpointValidationMode?: 'voices' | 'endpoint' | 'none'; // Probe run by initialize(); default 'none'
+  endpointValidationMode?: 'voices' | 'endpoint' | 'none'; // Probe run by initialize(); default 'none', 'voices' under the toolkit
   authToken?: string;         // JWT or API key
   includeAuthOnAssetFetch?: boolean;
   assetOrigins?: string[];    // Trusted origins for Authorization header

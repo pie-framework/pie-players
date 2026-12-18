@@ -84,11 +84,81 @@ export async function getGoogleProvider(): Promise<GoogleCloudTTSProvider> {
 }
 ```
 
-The routes also call the guards in `src/lib/server/tts-guards.ts`. Create that
-module as the Polly guide's [shared guards](../../tts-server-polly/examples/INTEGRATION-GUIDE.md#guards-required)
-section shows; it is provider-neutral. Every route reaches Google on every
-request, so without the guards it is an open, unmetered proxy to your Google
-Cloud project.
+Every route reaches Google on every request, so without an auth check and a
+rate limit it is an open, unmetered proxy to your Google Cloud project. The
+SvelteKit routes call both from `src/lib/server/tts-guards.ts`, which rejects
+every request with a 503 until you replace the guards' bodies; keep their call
+sites. The Polly guide's [guards](../../tts-server-polly/examples/INTEGRATION-GUIDE.md#guards-required)
+section links implementation sketches.
+
+`tts-status.ts` maps the provider's error codes to statuses as the Polly guide's
+[error responses](../../tts-server-polly/examples/INTEGRATION-GUIDE.md#error-responses)
+table does. It is framework-neutral, so the Express and Next.js routes reuse it.
+
+Create **`src/lib/server/tts-status.ts`**:
+
+```typescript
+import { TTSError, TTSErrorCode } from '@pie-players/tts-server-core';
+
+type FailureStatus = 400 | 429 | 500 | 503;
+
+/** A `Record` over the enum, so a code added to it fails the type check until mapped. */
+const STATUS_BY_CODE: Record<TTSErrorCode, FailureStatus> = {
+  [TTSErrorCode.INVALID_REQUEST]: 400,
+  [TTSErrorCode.INVALID_VOICE]: 400,
+  [TTSErrorCode.TEXT_TOO_LONG]: 400,
+  [TTSErrorCode.RATE_LIMIT_EXCEEDED]: 429,
+  [TTSErrorCode.AUTHENTICATION_ERROR]: 503,
+  [TTSErrorCode.INITIALIZATION_ERROR]: 503,
+  [TTSErrorCode.NETWORK_ERROR]: 503,
+  [TTSErrorCode.PROVIDER_ERROR]: 503,
+  [TTSErrorCode.INVALID_PROVIDER]: 500,
+};
+
+/** The only failure detail a caller receives; the error stays in the server log. */
+export const MESSAGE_BY_STATUS: Record<FailureStatus, string> = {
+  400: 'Text-to-speech cannot read this request.',
+  429: 'Text-to-speech is busy. Please try again shortly.',
+  500: 'Text-to-speech is unavailable.',
+  503: 'Text-to-speech is unavailable.',
+};
+
+export function statusForTTSFailure(err: unknown): FailureStatus {
+  return (err instanceof TTSError && STATUS_BY_CODE[err.code]) || 500;
+}
+```
+
+Create **`src/lib/server/tts-guards.ts`**:
+
+```typescript
+import { error, type RequestEvent } from '@sveltejs/kit';
+import { MESSAGE_BY_STATUS, statusForTTSFailure } from './tts-status';
+
+/** Reject callers your app has not authenticated. Fails closed until replaced. */
+export async function requireAuthenticatedCaller(event: RequestEvent): Promise<void> {
+  console.error(
+    '[TTS API] requireAuthenticatedCaller is not implemented, rejecting',
+    event.url.pathname,
+  );
+  throw error(503, MESSAGE_BY_STATUS[503]);
+}
+
+/** Reject callers who have spent their quota. Fails closed until replaced. */
+export async function enforceRateLimit(event: RequestEvent): Promise<void> {
+  console.error(
+    '[TTS API] enforceRateLimit is not implemented, rejecting',
+    event.url.pathname,
+  );
+  throw error(503, MESSAGE_BY_STATUS[503]);
+}
+
+/** Log the failure and raise a client-safe one in its place. */
+export function failOpaquely(err: unknown): never {
+  console.error('[TTS API] Google TTS error:', err);
+  const status = statusForTTSFailure(err);
+  throw error(status, MESSAGE_BY_STATUS[status]);
+}
+```
 
 ### 4. Create the Synthesize Route
 
@@ -154,7 +224,7 @@ export const POST: RequestHandler = async (event) => {
     // client-safe and pass through unchanged.
     if (isHttpError(err)) throw err;
 
-    failOpaquely('Synthesis error', err);
+    failOpaquely(err);
   }
 };
 ```
@@ -204,7 +274,7 @@ export const GET: RequestHandler = async (event) => {
     // Statuses raised above (the guards) are already client-safe.
     if (isHttpError(err)) throw err;
 
-    failOpaquely('Get voices error', err);
+    failOpaquely(err);
   }
 };
 ```
@@ -230,38 +300,35 @@ covers the defaults this entry relies on and a host without the toolkit.
 
 ## Other Frameworks
 
-Express and Next.js reuse `src/lib/server/google-tts.ts` from step 3 and need the
-same guards: an auth check and a rate limit ahead of every TTS route, and a catch
-that logs the provider error and returns a fixed message. One helper maps the
-provider's error codes to statuses, as `failOpaquely` does in SvelteKit.
-
-Create **`src/lib/server/tts-status.ts`**:
-
-```typescript
-import { TTSError, TTSErrorCode } from '@pie-players/tts-server-core';
-
-/** The HTTP status for a provider failure; the message stays in the server log. */
-export function statusForTTSFailure(err: unknown): number {
-  const code = err instanceof TTSError ? err.code : undefined;
-  if (code === TTSErrorCode.RATE_LIMIT_EXCEEDED) return 429;
-  if (code === TTSErrorCode.AUTHENTICATION_ERROR || code === TTSErrorCode.INITIALIZATION_ERROR) {
-    return 503;
-  }
-  if (code === TTSErrorCode.INVALID_REQUEST || code === TTSErrorCode.TEXT_TOO_LONG) return 400;
-  return 500;
-}
-```
+Express and Next.js reuse `google-tts.ts` and `tts-status.ts` from step 3 and need
+the same guards: an auth check and a rate limit ahead of every TTS route, stubbed
+below to reject with a 503 until implemented, and a catch that logs the provider
+error and returns the fixed message for its status, as `failOpaquely` does in
+SvelteKit.
 
 ### Express
 
 ```typescript
-import express from 'express';
+import express, { type RequestHandler } from 'express';
 import { getGoogleProvider } from './lib/server/google-tts';
-import { statusForTTSFailure } from './lib/server/tts-status';
+import { MESSAGE_BY_STATUS, statusForTTSFailure } from './lib/server/tts-status';
 
 const app = express();
 app.use(express.json());
-// Mount your auth and rate-limit middleware on /api/tts before these routes.
+
+// Replace both bodies with your auth check and rate limiter, calling `next()` for
+// a caller they admit. Until then they reject every request.
+const requireAuthenticatedCaller: RequestHandler = (req, res) => {
+  console.error('[TTS API] requireAuthenticatedCaller is not implemented, rejecting', req.path);
+  res.status(503).json({ error: MESSAGE_BY_STATUS[503] });
+};
+const enforceRateLimit: RequestHandler = (req, res) => {
+  console.error('[TTS API] enforceRateLimit is not implemented, rejecting', req.path);
+  res.status(503).json({ error: MESSAGE_BY_STATUS[503] });
+};
+
+// Guards first: reject before spending anything on the request.
+app.use('/api/tts', requireAuthenticatedCaller, enforceRateLimit);
 
 app.post('/api/tts/synthesize', async (req, res) => {
   const { text, voice, language, rate, sampleRate, includeSpeechMarks = true } = req.body;
@@ -290,7 +357,8 @@ app.post('/api/tts/synthesize', async (req, res) => {
     });
   } catch (err) {
     console.error('[TTS API] Synthesis error:', err);
-    res.status(statusForTTSFailure(err)).json({ error: 'Text-to-speech is unavailable.' });
+    const status = statusForTTSFailure(err);
+    res.status(status).json({ error: MESSAGE_BY_STATUS[status] });
   }
 });
 
@@ -306,7 +374,8 @@ app.get('/api/tts/voices', async (req, res) => {
     res.json({ voices });
   } catch (err) {
     console.error('[TTS API] Get voices error:', err);
-    res.status(statusForTTSFailure(err)).json({ error: 'Text-to-speech is unavailable.' });
+    const status = statusForTTSFailure(err);
+    res.status(status).json({ error: MESSAGE_BY_STATUS[status] });
   }
 });
 
@@ -316,15 +385,29 @@ app.listen(3000);
 ### Next.js App Router
 
 Create **`app/api/tts/synthesize/route.ts`**; the voices route follows the same
-pattern with `GET`.
+pattern with `GET`, guards included.
 
 ```typescript
 import { NextResponse } from 'next/server';
 import { getGoogleProvider } from '@/lib/server/google-tts';
-import { statusForTTSFailure } from '@/lib/server/tts-status';
+import { MESSAGE_BY_STATUS, statusForTTSFailure } from '@/lib/server/tts-status';
+
+// Replace both bodies with your auth check and rate limiter, returning null for a
+// caller they admit. Until then they reject every request.
+async function requireAuthenticatedCaller(request: Request): Promise<Response | null> {
+  console.error('[TTS API] requireAuthenticatedCaller is not implemented, rejecting', request.url);
+  return NextResponse.json({ error: MESSAGE_BY_STATUS[503] }, { status: 503 });
+}
+async function enforceRateLimit(request: Request): Promise<Response | null> {
+  console.error('[TTS API] enforceRateLimit is not implemented, rejecting', request.url);
+  return NextResponse.json({ error: MESSAGE_BY_STATUS[503] }, { status: 503 });
+}
 
 export async function POST(request: Request) {
-  // Run your auth check and rate limit here, or in middleware.ts.
+  // Guards first: reject before spending anything on the request.
+  const rejected =
+    (await requireAuthenticatedCaller(request)) ?? (await enforceRateLimit(request));
+  if (rejected) return rejected;
 
   const { text, voice, language, rate, sampleRate, includeSpeechMarks = true } =
     await request.json();
@@ -355,10 +438,8 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     console.error('[TTS API] Synthesis error:', err);
-    return NextResponse.json(
-      { error: 'Text-to-speech is unavailable.' },
-      { status: statusForTTSFailure(err) },
-    );
+    const status = statusForTTSFailure(err);
+    return NextResponse.json({ error: MESSAGE_BY_STATUS[status] }, { status });
   }
 }
 ```
@@ -397,17 +478,13 @@ a fixed one, so the server log carries the cause.
 ### 503 from Every Request
 
 The guard stubs reject every request until they are implemented. After that, a
-503 is an `INITIALIZATION_ERROR`, for an unset `GOOGLE_CLOUD_PROJECT`, or an
-`AUTHENTICATION_ERROR`: Google answered `PERMISSION_DENIED`. Check the key or
-service account, that the project has the Cloud Text-to-Speech API enabled, and
-that billing is active.
-
-### 500 from Synthesis
-
-Any other Google failure arrives as `PROVIDER_ERROR`, a response without audio
+503 is an `INITIALIZATION_ERROR`, for an unset `GOOGLE_CLOUD_PROJECT`; an
+`AUTHENTICATION_ERROR`: Google answered `PERMISSION_DENIED`; or a
+`PROVIDER_ERROR`, which is any other Google failure, a response without audio
 (`No audio content received from Google Cloud TTS`) and missing Application
-Default Credentials among them. Check the credentials, the API and billing as
-above.
+Default Credentials among them. Check the key or service account, that the
+project has the Cloud Text-to-Speech API enabled, and that billing is active.
+`tts-status.ts` maps the other codes.
 
 ### 429 Rate Limit
 

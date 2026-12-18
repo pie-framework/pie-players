@@ -8,7 +8,7 @@ A text selection toolbar for highlighting and annotating text in PIE assessment 
 - **Underline Annotation**: Underline selected text
 - **Persistent Annotations**: Kept per section and attempt in the toolkit's tool-state store
 - **Clear Annotations**: Remove annotations from selected text or clear all
-- **Text-to-Speech (Read Aloud)**: Read selected text aloud through the toolkit's TTS service, which highlights by sentence on browser voices and by word on server voices that return speech marks ([TTS deep dive](../../docs/accessibility/tts-deep-dive.md))
+- **Text-to-Speech (Read Aloud)**: Read selected text aloud through the toolkit's TTS service while a toolbar in scope hosts `textToSpeech`; the service highlights by sentence on browser voices and by word on server voices that return speech marks ([TTS deep dive](../../docs/accessibility/tts-deep-dive.md))
 - **Selection Actions**: Host-supplied actions on the current selection; see below
 - **Viewport-Aware Placement**: Sits above the selection where it fits, flips below when it does not, and clamps so no control leaves the viewport. `data-pie-placement` on the strip reads `above` or `below`.
 - **Modern CSS Custom Highlight API**:
@@ -35,7 +35,7 @@ A text selection toolbar for highlighting and annotating text in PIE assessment 
 
 ## Props
 
-The strip shows itself when text is selected and hides when the selection is cleared or Escape is pressed. It records annotations through the toolkit runtime context's `highlightCoordinator` and offers read-aloud when that context carries a `ttsService`; without a highlight coordinator the highlight controls no-op.
+The strip shows itself when text is selected and hides when the selection is cleared or Escape is pressed. It records annotations through the toolkit runtime context's `highlightCoordinator` and offers read-aloud when that context carries a `ttsService` and a toolbar in scope hosts `textToSpeech` (the coordinator's `canRequestTool('textToSpeech')` answers `true`), so a deployment that blocks or does not place read-aloud gets no Read button; without a highlight coordinator the highlight controls no-op.
 
 | Name               | Attribute | Type                    | Notes                                                        |
 | ------------------ | --------- | ----------------------- | ------------------------------------------------------------ |
@@ -156,12 +156,12 @@ Recorded format, an array with one record per annotation:
 
 ## Text-to-Speech Integration
 
-The annotation toolbar includes a "Read" button that uses the TTS service to read selected text aloud with word-level highlighting.
+The annotation toolbar includes a "Read" button that uses the TTS service to read selected text aloud with word-level highlighting. It shows the button only while a toolbar in scope hosts `textToSpeech` ([Props](#props)).
 
 ### How It Works
 
 1. **User selects text** in the assessment content
-2. **Annotation toolbar appears** with highlight and read buttons
+2. **Annotation toolbar appears** with highlight buttons, and a read button while a toolbar hosts `textToSpeech`
 3. **User clicks "Read"** button (speaker icon)
 4. **TTS service speaks the selected text** using the toolkit's configured TTS backend
 5. **Words are highlighted** in sync with speech using CSS Custom Highlight API

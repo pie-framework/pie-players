@@ -1,8 +1,9 @@
 # @pie-players/pie-tts
 
 The interfaces and types a text-to-speech (TTS) provider implements for the PIE
-assessment toolkit. It is for authors of a custom provider. The package is pure
-TypeScript with no dependencies and no UI framework.
+assessment toolkit, and the speech-mark and speed-rate helpers the browser
+client and the server providers share. It is for authors of a custom provider.
+The package is pure TypeScript with no dependencies and no UI framework.
 
 For the runtime flow from toolbar button to highlighted word, see the
 [TTS deep dive](../../docs/accessibility/tts-deep-dive.md); for how the TTS
@@ -23,6 +24,13 @@ packages layer, see [TTS Architecture](../../docs/accessibility/tts-architecture
 - **`TTSSpeechSegment`** - Pre-segmented speech unit with global offsets
 - **`TTSProviderOptions`** - Provider options the toolkit sets; a provider's own options extend them
 - **`SpeedRateBucket`** - The `slow` / `medium` / `fast` vocabulary a server transport sends in place of a numeric rate
+- **`SpeechMark`** - One `word`, `sentence` or `ssml` timing event: milliseconds from the start of the audio, and the UTF-16 range of the request text it covers
+
+### Helpers
+
+- **`anchorSpeechMarks`** - Re-derives each mark's `start` / `end` from where its `value` occurs in the request text, so a provider's offsets index that text in UTF-16 code units
+- **`normalizeSpeechMarks`** - Parses a JSONL word-mark response, scales a timeline in seconds to milliseconds, anchors the offsets and clamps them to the request text
+- **`resolveSpeedRateBucket`** - Maps a numeric rate to a `SpeedRateBucket`: at most 0.95 is `slow`, at least 1.05 is `fast`, anything between is the fallback, `medium` by default
 
 ## Installation
 

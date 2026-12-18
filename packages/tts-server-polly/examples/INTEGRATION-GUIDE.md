@@ -176,6 +176,12 @@ covers provider configuration in general. A host without the toolkit constructs
 `ServerTTSProvider` directly, as the
 [client README](../../tts-client-server/README.md#basic-setup) shows.
 
+A bearer check like the [Authentication](#authentication-required) sketch needs
+the toolkit to send `Authorization`:
+[`provider.runtime.authFetcher`](../../assessment-toolkit/README.md#browser-fallback)
+returning an `authToken`, or static `headers` on the `textToSpeech` entry. A
+same-origin session cookie needs nothing.
+
 ## Step 5: Add Redis Caching (Optional)
 
 A cache in front of Polly answers repeat reads of the same text without a

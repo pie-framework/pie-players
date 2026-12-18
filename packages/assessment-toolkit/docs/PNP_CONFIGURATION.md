@@ -602,11 +602,9 @@ Check, in order:
 
 Check:
 
-1. Is it in `districtPolicy.requiredTools`?
-2. Is it in the item's `requiredTools`, on the item's own toolbar?
-3. Is `toolOverrides` explicitly enabling it?
-4. Is [PNP enforcement](#pnp-enforcement) off for this decision? Then no block applies.
-5. Is an item's restriction meant to withdraw it from a section-, assessment- or passage-level toolbar? Item settings do not reach those toolbars; the decision's `tool-policy.itemSettingNotApplied` diagnostic names the item. Place the tool at item level instead.
+1. Does the toolbar's decision block it? A `decideToolPolicy(...)` result for the toolbar's level and scope leaves a blocked tool out of `visibleTools`, and `provenance.features.get(toolId)` reads `finalState: "blocked"`, with the rule that decided in `winningDecision.rule`.
+2. Is [PNP enforcement](#pnp-enforcement) off for this decision? Then no block applies.
+3. Is an item's restriction meant to withdraw it from a section-, assessment- or passage-level toolbar? Item settings do not reach those toolbars; the decision's `tool-policy.itemSettingNotApplied` diagnostic names the item. Place the tool at item level instead.
 
 ### Custom policy rules
 

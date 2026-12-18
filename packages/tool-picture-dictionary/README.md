@@ -23,6 +23,9 @@ element.lookup = async ({ keyword, language, max }, signal) => ({
 
 With neither, the panel says no service is configured.
 
+Under `<pie-assessment-toolkit>` the packaged registration sets these properties from
+the tool's render params; [Configuring the lookup under the toolkit](../../docs/tools-and-accommodations/dictionary-languages-and-services.md#configuring-the-lookup-under-the-toolkit) shows the resolver that supplies them.
+
 The endpoint is called `same-origin`, so a route already behind the assessment's own
 session answers with no further configuration. A host authorizing some other way
 passes a `headers` function, read per request so a short-lived token is fetched fresh;

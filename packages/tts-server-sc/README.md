@@ -212,6 +212,13 @@ isSupportedSchoolCityLanguage("es-419"); // false
 Check the locale before synthesizing. The service rewrites an unrecognized
 `lang_id` to `en-US` and returns English audio with no error.
 
+Under the toolkit a voices route also answers the server backend's readiness
+probe, a GET of `${apiEndpoint}/voices`: `endpointValidationMode` defaults to
+`"voices"` for every server backend, and a failed probe makes the toolkit fall
+back to browser speech. The host serves that route or sets
+`endpointValidationMode: "none"`
+([voices endpoint](../tts-client-server/README.md#voices-endpoint)).
+
 ## Asset-shaped responses
 
 To return the service's own response shape (`audioContent`, `word`) while reusing the provider logic:
@@ -229,6 +236,10 @@ return json({
   speechMarks: assets.speechMarks,
 });
 ```
+
+The provider mints a vendor JWT and calls the service on every request, so the
+host's route needs the authentication and rate limiting of the Polly guide's
+[guards](../tts-server-polly/examples/INTEGRATION-GUIDE.md#guards-required).
 
 ## Bring-your-own backend mapping
 

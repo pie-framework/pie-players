@@ -23,7 +23,7 @@ bun add @pie-players/pie-tool-answer-eliminator
 
 ### As Web Component
 
-The answer eliminator is automatically integrated when using the PIE Section Player with ToolkitCoordinator:
+The packaged `answerEliminator` registration, part of `createPackagedToolRegistry()` in `@pie-players/pie-default-tool-loaders`, wires the element into every toolkit toolbar built from that registry. With the PIE Section Player and ToolkitCoordinator:
 
 ```html
 <script type="module">
@@ -48,17 +48,22 @@ The answer eliminator is automatically integrated when using the PIE Section Pla
 <pie-section-player-splitpane id="player"></pie-section-player-splitpane>
 ```
 
-The section player automatically:
-- Renders answer eliminator buttons in question toolbars
+On each item toolbar, the registration:
+- Renders the answer eliminator button
 - Passes each element's composite state key to the tool as `elementStateKeys`
 - Manages state lifecycle
+
+The section player is one host of those toolbars. An item player inside
+`<pie-item-scope>` with a `<pie-item-toolbar>` is another
+([Without a Section Player](../assessment-toolkit/README.md#without-a-section-player)),
+and gets the same wiring.
 
 The tool reads its coordinator and the `ElementToolStateStore` from the toolkit
 runtime context, so it has to sit inside `<pie-assessment-toolkit>`.
 
 ### Manual Integration (Advanced)
 
-For a custom layout inside the toolkit. The tool detects choices under the item root its enclosing `<pie-item-scope>` provides, and with none it warns and injects nothing:
+For a host mounting the element inside the toolkit without a toolkit toolbar. The tool detects choices under the item root its enclosing `<pie-item-scope>` provides, and with none it warns and injects nothing:
 
 ```html
 <script type="module">

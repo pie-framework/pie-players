@@ -2,10 +2,11 @@
  * Generated interface catalogs for PIE Players — the optional locale tier.
  *
  * Every catalog here is machine-generated against the terminology brief named
- * in `catalog-manifest.json` and is **not reviewed** by a native speaker. The
- * reviewed catalogs ship from `@pie-players/pie-players-shared/i18n`; this
- * package is pure data a host opts into by installing it and wiring it into
- * the provider alongside the bundled loaders:
+ * in `catalog-manifest.json`, whose `reviewedBy` records the review pass each
+ * had: an agent pass for all but `nl-NL`, which carries a native-speaker audit.
+ * `@pie-players/pie-players-shared/i18n` bundles `en-US` alone; this package is
+ * pure data a host opts into by installing it and wiring it into the provider
+ * after the bundled loader:
  *
  * ```ts
  * import {

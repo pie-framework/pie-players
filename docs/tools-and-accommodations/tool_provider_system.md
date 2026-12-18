@@ -193,8 +193,8 @@ JS property, or provide it when constructing `ToolkitCoordinator` explicitly.
 
 Resolver order is deliberately narrow:
 
-1. `tools.placement`, `tools.policy`, provider `enabled`, custom
-   `PolicySource`s, and PNP/profile rules decide the candidate tool set.
+1. `tools.placement`, provider `enabled`, `tools.policy`, PNP/profile rules,
+   and custom `PolicySource`s decide the candidate tool set, in that order.
 2. A host resolver, when registered for a surviving tool, may answer its
    visibility for the current scope, `visible: true` or `false`, and may attach
    render params. A result that leaves `visible` out, or no result, leaves
@@ -312,11 +312,11 @@ providers: {
 }
 ```
 
-The optional `@pie-players/pie-section-player-tools-tts-settings` package provides a runtime settings dialog; layout modes work without it.
+The optional `@pie-players/pie-section-player-tools-tts-settings` package provides a development panel for TTS settings, outside learner-facing delivery; layout modes work without it.
 
 `speedOptions` sets the inline toolbar's playback-speed choices, at the top level of `tools.providers.textToSpeech` beside `layoutMode`. The defaults are `Slow`, `Normal` and `Fast`, with `Normal` at `1.0×` and selected. A non-empty list that omits `1` gets a visible `Normal` choice added, in the host's order. An empty array hides the speed controls and resets playback speed to `1.0`.
 
-The optional TTS settings dialog edits `layoutMode` and `speedOptions` in one global toolbar section.
+That development panel edits `layoutMode` and `speedOptions` in one global toolbar section.
 
 ### Calculator With Host Auth
 
@@ -418,9 +418,10 @@ Typical examples:
 
 - `/api/tools/desmos/auth`
 - `/api/tts/synthesize`
-- `/api/tools/dictionary`
 
 Those endpoint names are host-owned. The tool system only requires that the configured provider runtime functions return the data the provider expects.
+
+A dictionary has no provider: its endpoint, such as `/api/tools/dictionary`, reaches the panel through a resolver's render params ([Configuring the lookup under the toolkit](./dictionary-languages-and-services.md#configuring-the-lookup-under-the-toolkit)).
 
 For Desmos, `authFetcher` and `proxyEndpoint` keep the application key out of
 source and static bundles. The browser still sees it: the adapter loads

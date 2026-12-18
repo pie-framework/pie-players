@@ -1612,6 +1612,7 @@ describe("ServerTTSProvider", () => {
 		const serve = (
 			transport: "custom" | "pie",
 			reply?: (index: number) => Promise<void> | Response | undefined,
+			marks: (text: string) => unknown[] = marksFor,
 		) => {
 			const requests: Array<{ text: string; signal?: AbortSignal | null }> = [];
 			globalThis.fetch = vi.fn(
@@ -1629,12 +1630,12 @@ describe("ServerTTSProvider", () => {
 					return transport === "custom"
 						? createJSONResponse({
 								audioContent: `https://tts.example/audio-${index}.mp3`,
-								speechMarks: marksFor(text),
+								speechMarks: marks(text),
 							})
 						: createJSONResponse({
 								audio: btoa("audio-bytes"),
 								contentType: "audio/mpeg",
-								speechMarks: marksFor(text),
+								speechMarks: marks(text),
 							});
 				},
 			) as unknown as typeof fetch;
@@ -1713,6 +1714,38 @@ describe("ServerTTSProvider", () => {
 				],
 			]);
 			expect(ranges).toEqual([{ start: 0, end: 34 }]);
+		});
+
+		test("places marks counted in UTF-8 bytes of an SSML envelope on a plan's words", async () => {
+			// SchoolCity counts bytes of the request inside its own envelope, so
+			// each accented letter or dash moves every later offset.
+			const envelope = '<speak><prosody rate="medium">';
+			const bytes = (value: string) => new TextEncoder().encode(value).length;
+			serve("custom", undefined, (text) =>
+				marksFor(text).map((mark) => {
+					const start = bytes(envelope) + bytes(text.slice(0, mark.start));
+					return { ...mark, start, end: start + bytes(mark.value) };
+				}),
+			);
+			const { impl, clips } = await initialize("custom");
+
+			await impl.speakSegments([
+				{ text: "Old façades — a city.", startOffset: 0, pauseMsAfter: 280 },
+				{ text: "Belén & Ana", startOffset: 22, pauseMsAfter: 0 },
+			]);
+
+			expect(clips).toEqual([
+				[
+					{ word: "Old", charIndex: 0, length: 3 },
+					{ word: "façades", charIndex: 4, length: 7 },
+					{ word: "—", charIndex: 12, length: 1 },
+					{ word: "a", charIndex: 14, length: 1 },
+					{ word: "city.", charIndex: 16, length: 5 },
+					{ word: "Belén", charIndex: 22, length: 5 },
+					{ word: "&", charIndex: 28, length: 1 },
+					{ word: "Ana", charIndex: 30, length: 3 },
+				],
+			]);
 		});
 
 		test("splits a long read under the limit, a short first request, and fetches the next while one plays", async () => {

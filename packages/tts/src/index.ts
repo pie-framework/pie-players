@@ -21,6 +21,7 @@ export type {
 export type { SpeechMark } from "./speech-marks.js";
 export {
 	anchorSpeechMarks,
+	normalizeParsedSpeechMarks,
 	normalizeSpeechMarks,
 } from "./speech-marks.js";
 export { resolveSpeedRateBucket } from "./speed-rate.js";

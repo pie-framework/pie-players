@@ -24,7 +24,7 @@ import type {
 	TTSSpeechSegment,
 } from "@pie-players/pie-tts";
 import {
-	anchorSpeechMarks,
+	normalizeParsedSpeechMarks,
 	normalizeSpeechMarks,
 	resolveSpeedRateBucket,
 } from "@pie-players/pie-tts";
@@ -487,10 +487,9 @@ const parseInlineSpeechMarks = (
 	for (const entry of input) {
 		if (!entry || typeof entry !== "object") continue;
 		const type = typeof entry.type === "string" ? entry.type : "word";
-		const time =
-			typeof entry.time === "number" && Number.isFinite(entry.time)
-				? entry.time
-				: 0;
+		// As in the JSONL format, a mark without a time cannot be scheduled.
+		if (typeof entry.time !== "number" || !Number.isFinite(entry.time)) continue;
+		const time = entry.time;
 		const value = typeof entry.value === "string" ? entry.value : "";
 		const explicitStart =
 			typeof entry.start === "number" && Number.isFinite(entry.start)
@@ -570,7 +569,7 @@ const pieAdapter: TransportAdapter = {
 				contentType: data.contentType,
 			},
 			speechMarks: Array.isArray(data.speechMarks)
-				? anchorSpeechMarks(data.speechMarks, text)
+				? normalizeParsedSpeechMarks(data.speechMarks, text)
 				: [],
 		};
 	},
@@ -614,7 +613,7 @@ const customAdapter: TransportAdapter = {
 		let speechMarks: NormalizedSynthesisResult["speechMarks"] = [];
 		const inlineSpeechMarks = parseInlineSpeechMarks(data.speechMarks);
 		if (inlineSpeechMarks.length > 0) {
-			speechMarks = anchorSpeechMarks(inlineSpeechMarks, text);
+			speechMarks = normalizeParsedSpeechMarks(inlineSpeechMarks, text);
 		} else if (typeof data.word === "string" && data.word.length > 0) {
 			const marksUrl = parseAssetUrl(data.word, config);
 			if (marksUrl !== null) {

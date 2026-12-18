@@ -634,6 +634,47 @@ describe("ServerTTSProvider", () => {
 		]);
 	});
 
+	test("anchors custom transport inline marks to the spoken text", async () => {
+		// Offsets in UTF-8 bytes: the ç and the em dash each push every later
+		// word to the right.
+		globalThis.fetch = vi.fn(async (input: RequestInfo | URL) =>
+			String(input) === "https://tts.custom.example/v1"
+				? createJSONResponse({
+						audioContent: "https://tts.custom.example/audio.mp3",
+						speechMarks: [
+							{ time: 0, type: "word", start: 0, end: 3, value: "Old" },
+							{ time: 300, type: "word", start: 4, end: 12, value: "façades" },
+							{ time: 600, type: "word", start: 17, end: 21, value: "city" },
+							{ time: 900, type: "word", start: 22, end: 27, value: "where" },
+						],
+					})
+				: new Response(new Blob(["mp3-bytes"]), { status: 200 }),
+		) as unknown as typeof fetch;
+		const impl = await new ServerTTSProvider().initialize({
+			apiEndpoint: "https://tts.custom.example/v1",
+			transportMode: "custom",
+			endpointMode: "rootPost",
+		} as any);
+
+		let timings: Array<{ charIndex: number; length: number }> = [];
+		impl.onPlaybackStart = () => {
+			timings = (impl as any).wordTimings;
+		};
+		await impl.speak("Old façades — city where");
+
+		expect(
+			timings.map((timing: { charIndex: number; length: number }) => [
+				timing.charIndex,
+				timing.length,
+			]),
+		).toEqual([
+			[0, 3],
+			[4, 7],
+			[14, 4],
+			[19, 5],
+		]);
+	});
+
 	test("supports custom transport with root POST and JSONL marks", async () => {
 		const fetchMock = vi.fn(
 			async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -1571,6 +1612,7 @@ describe("ServerTTSProvider", () => {
 		const serve = (
 			transport: "custom" | "pie",
 			reply?: (index: number) => Promise<void> | Response | undefined,
+			marks: (text: string) => unknown[] = marksFor,
 		) => {
 			const requests: Array<{ text: string; signal?: AbortSignal | null }> = [];
 			globalThis.fetch = vi.fn(
@@ -1588,12 +1630,12 @@ describe("ServerTTSProvider", () => {
 					return transport === "custom"
 						? createJSONResponse({
 								audioContent: `https://tts.example/audio-${index}.mp3`,
-								speechMarks: marksFor(text),
+								speechMarks: marks(text),
 							})
 						: createJSONResponse({
 								audio: btoa("audio-bytes"),
 								contentType: "audio/mpeg",
-								speechMarks: marksFor(text),
+								speechMarks: marks(text),
 							});
 				},
 			) as unknown as typeof fetch;
@@ -1672,6 +1714,38 @@ describe("ServerTTSProvider", () => {
 				],
 			]);
 			expect(ranges).toEqual([{ start: 0, end: 34 }]);
+		});
+
+		test("places marks counted in UTF-8 bytes of an SSML envelope on a plan's words", async () => {
+			// SchoolCity counts bytes of the request inside its own envelope, so
+			// each accented letter or dash moves every later offset.
+			const envelope = '<speak><prosody rate="medium">';
+			const bytes = (value: string) => new TextEncoder().encode(value).length;
+			serve("custom", undefined, (text) =>
+				marksFor(text).map((mark) => {
+					const start = bytes(envelope) + bytes(text.slice(0, mark.start));
+					return { ...mark, start, end: start + bytes(mark.value) };
+				}),
+			);
+			const { impl, clips } = await initialize("custom");
+
+			await impl.speakSegments([
+				{ text: "Old façades — a city.", startOffset: 0, pauseMsAfter: 280 },
+				{ text: "Belén & Ana", startOffset: 22, pauseMsAfter: 0 },
+			]);
+
+			expect(clips).toEqual([
+				[
+					{ word: "Old", charIndex: 0, length: 3 },
+					{ word: "façades", charIndex: 4, length: 7 },
+					{ word: "—", charIndex: 12, length: 1 },
+					{ word: "a", charIndex: 14, length: 1 },
+					{ word: "city.", charIndex: 16, length: 5 },
+					{ word: "Belén", charIndex: 22, length: 5 },
+					{ word: "&", charIndex: 28, length: 1 },
+					{ word: "Ana", charIndex: 30, length: 3 },
+				],
+			]);
 		});
 
 		test("splits a long read under the limit, a short first request, and fetches the next while one plays", async () => {

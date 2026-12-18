@@ -1,5 +1,54 @@
 # @pie-players/pie-default-tool-loaders
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- 9736c13: The answer eliminator takes an opt-in masking mode for parity with Learnosity's Response Masking: `toolParameters.answerEliminator.interaction: "masking"` (`interaction="masking"` on the element) lays a toggle over each whole choice, or has an inline or `display: contents` choice pass its clicks to a visually hidden one, so clicking a choice eliminates or restores it, and blocks selecting any choice while the tool is on. Turning the tool off frees the other choices and keeps the eliminated ones blocked, restorable only with the tool on again. Its toolbar button is then named Answer Masking, with an eye-slash icon, and its toggles "Mask {choice}"; `always-on` keeps the toggle interaction. `strategy` gains `hatch`, a hatched box over the whole choice with its text greyed. The default stays `strikethrough` with a toggle beside each choice. A toggle whose element names the choice from its text, as select-text does, no longer ends its name with the choice's "(eliminated)" announcement after the item re-renders. A toggle on a choice holding math takes the speech the toolkit labels the math with, which arrives after the toggle is named, so legacy multiple choice no longer names it by the expression's digits run together ("Eliminate 12" for one half).
+- 6d28609: The answer eliminator now shows and blocks the eliminations in its store when it mounts with the tool off, as on the learner's return to an item, where they used to stay hidden and selectable until the tool was turned on again. With the default toggle interaction, a struck choice stays struck on return, with the toggle that restores it. In the masking mode, a masked multiple-choice option can no longer be selected after the learner returns. Outside gather mode, where no choice can be eliminated, the masking mode is withheld: its toolbar button is disabled and a mode that is on ends, and masked choices show unmasked until the item is back in gather mode; the element reports this as `data-available` and `pie-answer-eliminator-availability-change`. The element contract gains two optional members: a choice's `setEliminatedText(text)`, which takes the "(masked)" or "(eliminated)" announcement for a choice named apart from its content, such as a drag tile, and an element's `pieSupportMode('answer-masking', active)`, told when the masking mode starts and ends. A focused Mask toggle keeps its focus ring under the pointer.
+- 5b3c030: A tool context resolver whose result leaves `visible` out, or that returns nothing, now leaves the tool to the item toolbar's relevance and applicability checks, where a PNP-granted tool survives relevance; it used to show the tool. Its `params` still reach the tool. `calculatorResolverFromMetadata({ key, values, otherwise })` builds the calculator's resolver from an item search metadata key the host names: a listed value shows that calculator type or, mapped to `none`, hides it. `sectionFromItem` takes a `searchMetaData` option and sets it on the item, where the helper reads it; Host S declares `sectionFromItem` locally, so it adds the option there before passing it. Hosts A and S answer `visible` in every calculator result, so their toolbars show what they did before (PIE-1805).
+- d7c5196: The highlighter gains keyboard annotation. Placing `annotationToolbar` on an item or passage toolbar now renders its Annotate button there, which starts a mode in that content: the arrow keys move a visible caret, the platform's word modifier moves it by word, Shift extends a selection and opens the annotation strip on it, Tab moves into the strip, and Escape or the button stops the mode with focus back on the button. Starting and stopping are announced, and the button reports its state through `aria-pressed`. Hosts R and S, which place `annotationToolbar` on item and passage toolbars, gain the button there. A host composing its own toolbars gets the contract from `@pie-players/pie-assessment-toolkit/tools/registration`: `KEYBOARD_SELECTION_REQUEST_EVENT`, `KEYBOARD_SELECTION_CHANGE_EVENT`, `KEYBOARD_SELECTION_ATTRIBUTE` and `KeyboardSelectionDetail`; a request no gateway claims is reported as a `tool-request-open` failure. The same entry now exports `flatTreeParentElement`, `walkFlatTree` and its `FlatTreeVisitResult`. Item toolbars call a `selection-gateway` registration's `renderToolbar`, and `filterToolIdsByActivation` accepts several activations.
+
+  An item toolbar button takes focus when a pointer presses it, which WebKit does not give it, so in Safari closing a tool's window returns focus to its button. The section player's scroll hint no longer covers a control that keyboard focus scrolls to the bottom of the items pane. Escape in the strip no longer brings it straight back. On Hosts R and S, after an action in the strip, selecting the same text somewhere else, or growing the selection by a space, opens the strip again, where before it stayed down. In Safari, Shift+F10 no longer closes the strip as it takes focus, and Escape or an action in the strip returns focus to where it was, which it lost before. On Hosts A, C and R, which place `textToSpeech`, the reading panel that drops below its button when the space beside it is too narrow now opens above the button where below would leave the viewport, and pins to the viewport's bottom where neither holds it.
+- Updated dependencies [1f73cb0]
+- Updated dependencies [def52ee]
+- Updated dependencies [9736c13]
+- Updated dependencies [6d28609]
+- Updated dependencies [5b3c030]
+- Updated dependencies [6aa7e77]
+- Updated dependencies [f423c61]
+- Updated dependencies [cdbdb3b]
+- Updated dependencies [d7c5196]
+- Updated dependencies [fe18694]
+- Updated dependencies [1a85804]
+- Updated dependencies [49e7986]
+- Updated dependencies [04f0a49]
+- Updated dependencies [b4ecee3]
+- Updated dependencies [73b1a96]
+- Updated dependencies [f06811d]
+- Updated dependencies [ac27f13]
+- Updated dependencies [79e127f]
+- Updated dependencies [1f7af9f]
+  - @pie-players/pie-tool-annotation-toolbar@1.0.0-beta.15
+  - @pie-players/pie-tool-answer-eliminator@1.0.0-beta.15
+  - @pie-players/pie-players-shared@1.0.0-beta.15
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.15
+  - @pie-players/pie-tool-tts-inline@1.0.0-beta.15
+  - @pie-players/pie-tool-line-reader@1.0.0-beta.15
+  - @pie-players/pie-tool-calculator-shared@1.0.0-beta.15
+  - @pie-players/pie-tool-theme@1.0.0-beta.15
+  - @pie-players/tts-client-server@1.0.0-beta.15
+  - @pie-players/pie-tool-dictionary@1.0.0-beta.15
+  - @pie-players/pie-tool-graph@1.0.0-beta.15
+  - @pie-players/pie-tool-magnifier@1.0.0-beta.15
+  - @pie-players/pie-tool-periodic-table@1.0.0-beta.15
+  - @pie-players/pie-tool-picture-dictionary@1.0.0-beta.15
+  - @pie-players/pie-tool-protractor@1.0.0-beta.15
+  - @pie-players/pie-tool-ruler@1.0.0-beta.15
+  - @pie-players/pie-calculator-desmos@1.0.0-beta.15
+  - @pie-players/pie-calculator-geogebra@1.0.0-beta.15
+  - @pie-players/pie-calculator@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

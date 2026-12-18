@@ -1,5 +1,12 @@
 # @pie-players/pie-section-player-tools-tts-settings
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- 04f0a49: Register `--pie-shadow`, the canonical colour of elevation shadows, set to `#000000` in both base themes and every color scheme, so a host sets the colour of every shadow once. The shadows that were a fixed black now mix from it at their own strength: the item session debugger, the annotation toolbar and its swatch hover, the calculator's inline trigger, the color scheme dropdown, the inline TTS menu's default, the section player's debug panels and the TTS settings dialog. Under the built-in themes they render as before (PIE-1572).
+- 73b1a96: The IIFE loader, math rendering, the SchoolCity TTS provider and the TTS settings panel trim trailing slashes with a loop instead of a regular expression that backtracked quadratically on long runs of `/`.
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

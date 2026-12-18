@@ -1,5 +1,32 @@
 # @pie-players/pie-tool-answer-eliminator
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- 9736c13: The answer eliminator takes an opt-in masking mode for parity with Learnosity's Response Masking: `toolParameters.answerEliminator.interaction: "masking"` (`interaction="masking"` on the element) lays a toggle over each whole choice, or has an inline or `display: contents` choice pass its clicks to a visually hidden one, so clicking a choice eliminates or restores it, and blocks selecting any choice while the tool is on. Turning the tool off frees the other choices and keeps the eliminated ones blocked, restorable only with the tool on again. Its toolbar button is then named Answer Masking, with an eye-slash icon, and its toggles "Mask {choice}"; `always-on` keeps the toggle interaction. `strategy` gains `hatch`, a hatched box over the whole choice with its text greyed. The default stays `strikethrough` with a toggle beside each choice. A toggle whose element names the choice from its text, as select-text does, no longer ends its name with the choice's "(eliminated)" announcement after the item re-renders. A toggle on a choice holding math takes the speech the toolkit labels the math with, which arrives after the toggle is named, so legacy multiple choice no longer names it by the expression's digits run together ("Eliminate 12" for one half).
+- 6d28609: The answer eliminator now shows and blocks the eliminations in its store when it mounts with the tool off, as on the learner's return to an item, where they used to stay hidden and selectable until the tool was turned on again. With the default toggle interaction, a struck choice stays struck on return, with the toggle that restores it. In the masking mode, a masked multiple-choice option can no longer be selected after the learner returns. Outside gather mode, where no choice can be eliminated, the masking mode is withheld: its toolbar button is disabled and a mode that is on ends, and masked choices show unmasked until the item is back in gather mode; the element reports this as `data-available` and `pie-answer-eliminator-availability-change`. The element contract gains two optional members: a choice's `setEliminatedText(text)`, which takes the "(masked)" or "(eliminated)" announcement for a choice named apart from its content, such as a drag tile, and an element's `pieSupportMode('answer-masking', active)`, told when the masking mode starts and ends. A focused Mask toggle keeps its focus ring under the pointer.
+- 1a85804: Under `ndsIcons`, the calculator window's controls now follow a locale change. The window renamed a `<pie-nds-icon-button>` control only when it found the tag `nds-icon-button`, which the vendored button stopped registering when it became `pie-nds-icon-button`, so a screen reader kept the names of the locale the window opened in while the tooltips moved.
+
+  `<pie-nds-icon-button>` now loads through one helper, `loadNdsIconButton` in `@pie-players/pie-players-shared/ui/fontawesome`, for the toolbar, the calculator window, the read-aloud trigger, the answer eliminator's toggles and the items pane's scroll hint. A bundle that fails to load is imported once and reported by one warning, like a FontAwesome stylesheet that fails; each control used to retry the import, and most warned on their own. Every one of those controls is then a plain button. The scroll hint and the window's controls used to stay undefined elements, which draw no button at all: the scroll hint now waits for the tag as the toolbar does, and the window rebuilds its controls as plain buttons once the load fails. The module also exports `NDS_ICON_BUTTON_TAG`, `isNdsIconButton`, `isNdsIconButtonDefined` and `installNdsIconButtonAssets`, the FontAwesome setup a mounted button needs.
+
+  Host A, the one recorded host that sets `nds-icons`, passes no `locale`, so the label fix does not reach it. Its scroll hint is a plain button until the tag registers, then the NDS one, and a failed load now leaves it plain controls that work.
+- Updated dependencies [9736c13]
+- Updated dependencies [5b3c030]
+- Updated dependencies [6aa7e77]
+- Updated dependencies [f423c61]
+- Updated dependencies [cdbdb3b]
+- Updated dependencies [d7c5196]
+- Updated dependencies [1a85804]
+- Updated dependencies [49e7986]
+- Updated dependencies [b4ecee3]
+- Updated dependencies [73b1a96]
+- Updated dependencies [ac27f13]
+- Updated dependencies [79e127f]
+- Updated dependencies [1f7af9f]
+  - @pie-players/pie-players-shared@1.0.0-beta.15
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

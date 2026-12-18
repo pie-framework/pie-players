@@ -1,5 +1,41 @@
 # @pie-players/pie-section-player
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- 5b3c030: A tool context resolver whose result leaves `visible` out, or that returns nothing, now leaves the tool to the item toolbar's relevance and applicability checks, where a PNP-granted tool survives relevance; it used to show the tool. Its `params` still reach the tool. `calculatorResolverFromMetadata({ key, values, otherwise })` builds the calculator's resolver from an item search metadata key the host names: a listed value shows that calculator type or, mapped to `none`, hides it. `sectionFromItem` takes a `searchMetaData` option and sets it on the item, where the helper reads it; Host S declares `sectionFromItem` locally, so it adds the option there before passing it. Hosts A and S answer `visible` in every calculator result, so their toolbars show what they did before (PIE-1805).
+- f423c61: Item session control's `feedback: "correctness"` now asks an element to withhold the correct response: a revealed item's env carries `revealCorrectResponse: false` beside `mode: "evaluate"` and `role: "student"`. Only an element that honours the field acts on it, marking the learner's own response and offering no Show correct answer toggle, so a learner who checks a wrong answer cannot read the key and copy it into the next Try. pie-elements-ng's element contract lists the elements that do, from their next release; any other element, and an earlier release of one, ignores the field and renders as before. The field is a rendering request, not answer-key protection: an unhosted player still ships the item model, `choices[].correct` included, to the browser. `feedback: "solution"` still projects `role: "instructor"` and now sets `revealCorrectResponse: true`, so a value the host set on its own env cannot leak into it. Under `"correctness"`, a section env whose own `role` is `"instructor"` keeps its correct-answer view. `Env` and `FeedbackEnvOverride` gain the optional field.
+- d7c5196: The highlighter gains keyboard annotation. Placing `annotationToolbar` on an item or passage toolbar now renders its Annotate button there, which starts a mode in that content: the arrow keys move a visible caret, the platform's word modifier moves it by word, Shift extends a selection and opens the annotation strip on it, Tab moves into the strip, and Escape or the button stops the mode with focus back on the button. Starting and stopping are announced, and the button reports its state through `aria-pressed`. Hosts R and S, which place `annotationToolbar` on item and passage toolbars, gain the button there. A host composing its own toolbars gets the contract from `@pie-players/pie-assessment-toolkit/tools/registration`: `KEYBOARD_SELECTION_REQUEST_EVENT`, `KEYBOARD_SELECTION_CHANGE_EVENT`, `KEYBOARD_SELECTION_ATTRIBUTE` and `KeyboardSelectionDetail`; a request no gateway claims is reported as a `tool-request-open` failure. The same entry now exports `flatTreeParentElement`, `walkFlatTree` and its `FlatTreeVisitResult`. Item toolbars call a `selection-gateway` registration's `renderToolbar`, and `filterToolIdsByActivation` accepts several activations.
+
+  An item toolbar button takes focus when a pointer presses it, which WebKit does not give it, so in Safari closing a tool's window returns focus to its button. The section player's scroll hint no longer covers a control that keyboard focus scrolls to the bottom of the items pane. Escape in the strip no longer brings it straight back. On Hosts R and S, after an action in the strip, selecting the same text somewhere else, or growing the selection by a space, opens the strip again, where before it stayed down. In Safari, Shift+F10 no longer closes the strip as it takes focus, and Escape or an action in the strip returns focus to where it was, which it lost before. On Hosts A, C and R, which place `textToSpeech`, the reading panel that drops below its button when the space beside it is too narrow now opens above the button where below would leave the viewport, and pins to the viewport's bottom where neither holds it.
+- 1a85804: Under `ndsIcons`, the calculator window's controls now follow a locale change. The window renamed a `<pie-nds-icon-button>` control only when it found the tag `nds-icon-button`, which the vendored button stopped registering when it became `pie-nds-icon-button`, so a screen reader kept the names of the locale the window opened in while the tooltips moved.
+
+  `<pie-nds-icon-button>` now loads through one helper, `loadNdsIconButton` in `@pie-players/pie-players-shared/ui/fontawesome`, for the toolbar, the calculator window, the read-aloud trigger, the answer eliminator's toggles and the items pane's scroll hint. A bundle that fails to load is imported once and reported by one warning, like a FontAwesome stylesheet that fails; each control used to retry the import, and most warned on their own. Every one of those controls is then a plain button. The scroll hint and the window's controls used to stay undefined elements, which draw no button at all: the scroll hint now waits for the tag as the toolbar does, and the window rebuilds its controls as plain buttons once the load fails. The module also exports `NDS_ICON_BUTTON_TAG`, `isNdsIconButton`, `isNdsIconButtonDefined` and `installNdsIconButtonAssets`, the FontAwesome setup a mounted button needs.
+
+  Host A, the one recorded host that sets `nds-icons`, passes no `locale`, so the label fix does not reach it. Its scroll hint is a plain button until the tag registers, then the NDS one, and a failed load now leaves it plain controls that work.
+- Updated dependencies [9736c13]
+- Updated dependencies [6d28609]
+- Updated dependencies [5b3c030]
+- Updated dependencies [6aa7e77]
+- Updated dependencies [f423c61]
+- Updated dependencies [cdbdb3b]
+- Updated dependencies [32e878f]
+- Updated dependencies [d7c5196]
+- Updated dependencies [1a85804]
+- Updated dependencies [49e7986]
+- Updated dependencies [04f0a49]
+- Updated dependencies [b4ecee3]
+- Updated dependencies [73b1a96]
+- Updated dependencies [ac27f13]
+- Updated dependencies [79e127f]
+- Updated dependencies [1f7af9f]
+  - @pie-players/pie-default-tool-loaders@1.0.0-beta.15
+  - @pie-players/pie-players-shared@1.0.0-beta.15
+  - @pie-players/pie-assessment-toolkit@1.0.0-beta.15
+  - @pie-players/pie-item-player@1.0.0-beta.15
+  - @pie-players/pie-context@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

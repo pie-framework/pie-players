@@ -1,5 +1,17 @@
 # @pie-players/pie-calculator-desmos
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- Updated dependencies [9736c13]
+- Updated dependencies [6d28609]
+- Updated dependencies [04f0a49]
+- Updated dependencies [72a8c7a]
+- Updated dependencies [ed774ef]
+  - @pie-players/pie-theme@1.0.0-beta.15
+  - @pie-players/pie-calculator@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

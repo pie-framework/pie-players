@@ -1,5 +1,12 @@
 # @pie-players/tts-server-core
 
+## 1.0.0-beta.15
+
+### Patch Changes
+
+- Updated dependencies [f06811d]
+  - @pie-players/pie-tts@1.0.0-beta.15
+
 ## 1.0.0-beta.14
 
 ### Patch Changes

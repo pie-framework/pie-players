@@ -104,10 +104,12 @@ elements are in DOMPurify's default `FORBID_CONTENTS`, so their text is dropped
 with the tag and never surfaces as visible item text.
 
 Event-handler attributes are forbidden explicitly as well as by DOMPurify's own
-block-list, together with `formaction` and `xlink:href`. So are the popover and
-invoker-command attributes (`popover`, `popovertarget`, `popovertargetaction`,
-`command`, `commandfor`, `interestfor`), which open content in the top layer
-without script; an authored popover renders in place. URL attributes pass
+block-list, together with `formaction` and `xlink:href`. The item markup
+sanitizer also removes the popover and invoker-command attributes (`popover`,
+`popovertarget`, `popovertargetaction`, `command`, `commandfor`,
+`interestfor`), which open content in the top layer without script; an authored
+popover renders in place. The [Trusted Types](#trusted-types) policy keeps
+them, because the host's own markup passes through it. URL attributes pass
 DOMPurify's default URI allow-list, since no `ALLOWED_URI_REGEXP` is set:
 relative URLs and the `http(s)`, `ftp(s)`, `mailto`, `tel`, `sms`, `callto`,
 `cid`, `xmpp` and `matrix` schemes are kept, and `data:` only on media tags

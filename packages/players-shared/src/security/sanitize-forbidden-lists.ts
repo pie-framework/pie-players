@@ -49,18 +49,4 @@ export const SANITIZER_FORBIDDEN_ATTRS = [
 	"onbeforeunload",
 	"formaction",
 	"xlink:href",
-	// Top-layer entry points. A popover or a modal dialog renders in the top
-	// layer, above the host page and any host modal, and these open one without
-	// script: a click on a `popovertarget` or `commandfor` button, or interest in
-	// an `interestfor` element. DOMPurify keeps the popover pair and the
-	// invoker-command pair, and dropping `popover` too renders an authored
-	// popover in place rather than leaving it hidden. `<dialog>` stays: with no
-	// invoker it opens only non-modally, absolutely positioned like any other
-	// authored box.
-	"popover",
-	"popovertarget",
-	"popovertargetaction",
-	"command",
-	"commandfor",
-	"interestfor",
 ];

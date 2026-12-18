@@ -2,11 +2,11 @@
  * A calculator resolver driven by item metadata.
  *
  * Content systems record whether an item allows a calculator, and which, as a
- * search metadata value: Star's `rli-kas:calcAvailable` tag or a `k12_tags`
- * entry. The host names the key and what each value means, and the resolver
- * answers on every item toolbar the calculator is placed on. It runs after
- * policy, so a district block, a test-administration withdrawal or a PNP
- * prohibition has already removed the calculator before metadata is read.
+ * search metadata value under a key of their own. The host names the key and
+ * what each value means, and the resolver answers on every item toolbar the
+ * calculator is placed on. It runs after policy, so a district block, a
+ * test-administration withdrawal or a PNP prohibition has already removed the
+ * calculator before metadata is read.
  */
 
 import type { ToolParameterMap } from "@pie-players/pie-players-shared/types";
@@ -91,11 +91,11 @@ function answer(
  * ```ts
  * toolContextResolvers: {
  *   calculator: calculatorResolverFromMetadata({
- *     key: "STAR_rli-kas:calcavailable",
+ *     key: "calculator-availability",
  *     values: {
- *       CALCAVA_SCIENTIFIC: "scientific",
- *       CALCAVA_STANDARD: "basic",
- *       CALCAVA_NOTAVAILABLE: "none",
+ *       SCIENTIFIC: "scientific",
+ *       BASIC: "basic",
+ *       NONE: "none",
  *     },
  *   }),
  * }

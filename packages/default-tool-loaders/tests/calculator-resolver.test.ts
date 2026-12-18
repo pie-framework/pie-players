@@ -9,17 +9,17 @@ import {
 	calculatorResolverFromMetadata,
 } from "../src/registrations/calculator-resolver.js";
 
-const STAR: CalculatorMetadataOptions = {
-	key: "STAR_rli-kas:calcavailable",
+const AVAILABILITY: CalculatorMetadataOptions = {
+	key: "calculator-availability",
 	values: {
-		CALCAVA_SCIENTIFIC: "scientific",
-		CALCAVA_STANDARD: "basic",
-		CALCAVA_NOTAVAILABLE: "none",
+		SCIENTIFIC: "scientific",
+		BASIC: "basic",
+		NONE: "none",
 	},
 };
 
-const K12: CalculatorMetadataOptions = {
-	key: "k12_tags",
+const SUBJECT_TAGS: CalculatorMetadataOptions = {
+	key: "subject_tags",
 	values: {
 		"Scientific Calculator": "scientific",
 		"Basic Calculator": "basic",
@@ -45,34 +45,40 @@ function resolve(
 describe("calculatorResolverFromMetadata", () => {
 	test("shows the type a metadata value names", () => {
 		expect(
-			resolve(STAR, {
-				item: { searchMetaData: { [STAR.key as string]: "CALCAVA_STANDARD" } },
+			resolve(AVAILABILITY, {
+				item: { searchMetaData: { [AVAILABILITY.key as string]: "BASIC" } },
 			}),
 		).toEqual({ visible: true, params: { calculatorType: "basic" } });
 	});
 
 	test("hides the calculator where a value means none", () => {
 		expect(
-			resolve(STAR, {
-				item: { searchMetaData: { [STAR.key as string]: ["CALCAVA_NOTAVAILABLE"] } },
+			resolve(AVAILABILITY, {
+				item: { searchMetaData: { [AVAILABILITY.key as string]: ["NONE"] } },
 			}),
 		).toMatchObject({ visible: false });
 	});
 
 	test("leaves an item without a listed value to the toolbar", () => {
-		expect(resolve(STAR, { item: { id: "untagged" } })).toBeNull();
+		expect(resolve(AVAILABILITY, { item: { id: "untagged" } })).toBeNull();
 		expect(
-			resolve(STAR, {
-				item: { searchMetaData: { [STAR.key as string]: ["CALCAVA_OTHER", 3] } },
+			resolve(AVAILABILITY, {
+				item: {
+					searchMetaData: { [AVAILABILITY.key as string]: ["OTHER", 3] },
+				},
 			}),
 		).toBeNull();
 	});
 
 	test("answers an item without a listed value with otherwise", () => {
-		expect(resolve({ ...STAR, otherwise: "none" }, { item: {} })).toMatchObject({
+		expect(
+			resolve({ ...AVAILABILITY, otherwise: "none" }, { item: {} }),
+		).toMatchObject({
 			visible: false,
 		});
-		expect(resolve({ ...STAR, otherwise: "basic" }, { item: {} })).toEqual({
+		expect(
+			resolve({ ...AVAILABILITY, otherwise: "basic" }, { item: {} }),
+		).toEqual({
 			visible: true,
 			params: { calculatorType: "basic" },
 		});
@@ -80,10 +86,10 @@ describe("calculatorResolverFromMetadata", () => {
 
 	test("takes the first listed value an item carries", () => {
 		expect(
-			resolve(K12, {
+			resolve(SUBJECT_TAGS, {
 				item: {
 					searchMetaData: {
-						k12_tags: ["Basic Calculator", "Math", "Scientific Calculator"],
+						subject_tags: ["Basic Calculator", "Math", "Scientific Calculator"],
 					},
 				},
 			}),
@@ -92,20 +98,20 @@ describe("calculatorResolverFromMetadata", () => {
 
 	test("reads the item reference and the searchMetadata casing", () => {
 		expect(
-			resolve(K12, {
-				itemRef: { searchMetadata: { k12_tags: "Basic Calculator" } },
+			resolve(SUBJECT_TAGS, {
+				itemRef: { searchMetadata: { subject_tags: "Basic Calculator" } },
 			}),
 		).toEqual({ visible: true, params: { calculatorType: "basic" } });
 	});
 
 	test("reads every key it is given", () => {
 		const both: CalculatorMetadataOptions = {
-			key: [STAR.key as string, K12.key as string],
-			values: { ...STAR.values, ...K12.values },
+			key: [AVAILABILITY.key as string, SUBJECT_TAGS.key as string],
+			values: { ...AVAILABILITY.values, ...SUBJECT_TAGS.values },
 		};
 		expect(
 			resolve(both, {
-				item: { searchMetaData: { k12_tags: ["Scientific Calculator"] } },
+				item: { searchMetaData: { subject_tags: ["Scientific Calculator"] } },
 			}),
 		).toEqual({ visible: true, params: { calculatorType: "scientific" } });
 	});

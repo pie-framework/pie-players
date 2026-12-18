@@ -54,7 +54,7 @@ describe("sectionFromItem", () => {
 	});
 
 	test("sets search metadata on the item", () => {
-		const searchMetaData = { "STAR_rli-kas:calcavailable": ["CALCAVA_STANDARD"] };
+		const searchMetaData = { "calculator-availability": ["BASIC"] };
 		const { section } = sectionFromItem(pie, { searchMetaData });
 		expect(section.assessmentItemRefs?.[0]?.item).toEqual({
 			id: "item-42",

@@ -227,11 +227,11 @@ import { calculatorResolverFromMetadata } from "@pie-players/pie-default-tool-lo
 
 const toolContextResolvers = {
   calculator: calculatorResolverFromMetadata({
-    key: "STAR_rli-kas:calcavailable",
+    key: "calculator-availability",
     values: {
-      CALCAVA_SCIENTIFIC: "scientific",
-      CALCAVA_STANDARD: "basic",
-      CALCAVA_NOTAVAILABLE: "none",
+      SCIENTIFIC: "scientific",
+      BASIC: "basic",
+      NONE: "none",
     },
   }),
 };
@@ -251,8 +251,8 @@ value, the first entry in `values` that it carries decides:
 
 `otherwise: "none"` hides the calculator on every untagged item, PNP grants
 included. Set it only when the calculator is placed for content reasons alone. A
-host that recognizes `k12_tags` passes
-`{ key: "k12_tags", values: { "Scientific Calculator": "scientific", "Basic Calculator": "basic" } }`,
+host whose items carry the calculator among other subject tags passes
+`{ key: "subject_tags", values: { "Scientific Calculator": "scientific", "Basic Calculator": "basic" } }`,
 where listing scientific first lets it win over basic.
 
 The resolver runs after policy, so its `none` leaves no record in the policy

@@ -35,6 +35,9 @@ export default defineConfig({
 		screenshot: "only-on-failure",
 		video: "retain-on-failure",
 	},
+	// A demo loads its elements as hundreds of dev-server modules, which takes
+	// longer than the 5 s default on a loaded developer machine.
+	expect: { timeout: 15_000 },
 	webServer: {
 		command: webServerCommand,
 		wait: viteListeningOn(baseURL),

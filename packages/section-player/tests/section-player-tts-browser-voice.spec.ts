@@ -294,7 +294,7 @@ test("ordinary section demos default to browser TTS without server requests", as
 		.toBe("browser");
 
 	const passageInlineTts = page
-		.getByRole("complementary", { name: "Passages" })
+		.getByRole("region", { name: "Passages" })
 		.locator("pie-tool-tts-inline:visible")
 		.first();
 	await expect(passageInlineTts).toBeVisible();
@@ -375,7 +375,7 @@ test("Browser start failure clears controls and sentence highlighting", async ({
 	await installWebSpeechMock(page, { endBeforeStart: true });
 	await gotoDemo(page, BROWSER_DEFAULT_DEMO_PATH);
 
-	const passage = page.getByRole("complementary", { name: "Passages" });
+	const passage = page.getByRole("region", { name: "Passages" });
 	await passage.getByRole("button", { name: "Play reading" }).click();
 
 	await expect(passage.getByRole("status")).toHaveText(
@@ -527,7 +527,7 @@ test("speaks with the selected Browser voice on question-passage", async ({
 	// server audio path.
 	const beforeRuntimeSpeaks = (await speakCalls(page)).length;
 	const beforeRuntimeStarts = (await speechCallsOfType(page, "start")).length;
-	const passageRegion = page.getByRole("complementary", { name: "Passages" });
+	const passageRegion = page.getByRole("region", { name: "Passages" });
 	const passageInlineTts = passageRegion
 		.locator("pie-tool-tts-inline:visible")
 		.first();
@@ -606,7 +606,7 @@ test("speaks with the selected Browser voice on question-passage", async ({
 			.click();
 	}
 	const reloadedPassageTts = page
-		.getByRole("complementary", { name: "Passages" })
+		.getByRole("region", { name: "Passages" })
 		.locator("pie-tool-tts-inline:visible")
 		.first();
 	await reloadedPassageTts

@@ -414,7 +414,7 @@ async function readPassageAndRecordHighlights(
 	});
 	await expectDemoChromeReady(page);
 
-	const passageRegion = page.getByRole("complementary", { name: "Passages" });
+	const passageRegion = page.getByRole("region", { name: "Passages" });
 	await expect(passageRegion.locator("p.formula mjx-container")).toBeVisible({
 		timeout: 15_000,
 	});
@@ -530,7 +530,7 @@ test.describe("section player demo tts-generated-ssml", () => {
 		await gotoDemo(page);
 		await forceBrowserTtsRuntime(page);
 
-		const passageRegion = page.getByRole("complementary", { name: "Passages" });
+		const passageRegion = page.getByRole("region", { name: "Passages" });
 		const passageInlineTts = passageRegion
 			.locator("pie-tool-tts-inline:visible")
 			.first();
@@ -622,7 +622,7 @@ test.describe("section player demo tts-generated-ssml", () => {
 		await gotoDemo(page);
 
 		// Sanity: the quadratic-formula passage and its MathML render.
-		const passageRegion = page.getByRole("complementary", { name: "Passages" });
+		const passageRegion = page.getByRole("region", { name: "Passages" });
 		await expect(passageRegion.locator("p.formula mjx-container")).toBeVisible({
 			timeout: 15_000,
 		});
@@ -679,7 +679,7 @@ test.describe("section player demo tts-generated-ssml", () => {
 		await gotoDemo(page);
 		await forceBrowserTtsRuntime(page);
 
-		const passageRegion = page.getByRole("complementary", { name: "Passages" });
+		const passageRegion = page.getByRole("region", { name: "Passages" });
 		const passageInlineTts = passageRegion
 			.locator("pie-tool-tts-inline:visible")
 			.first();

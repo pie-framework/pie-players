@@ -107,7 +107,7 @@ test("/tts-ssml typesets math under the esm player", async ({ page }) => {
 	});
 	await expect(
 		page
-			.getByRole("complementary", { name: "Passages" })
+			.getByRole("region", { name: "Passages" })
 			.locator("p.formula mjx-container"),
 	).toBeVisible({ timeout: 30_000 });
 	expect(pageErrors.filter((error) => error.includes("ASSISTIVEMML"))).toEqual(

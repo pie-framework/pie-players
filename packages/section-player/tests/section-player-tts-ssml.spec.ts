@@ -1276,8 +1276,8 @@ test.describe("section player demo tts-ssml", () => {
 
 		await gotoDemo(page);
 
-		const passageRegion = page.getByRole("complementary", { name: "Passages" });
-		const itemsRegion = page.getByRole("main", { name: "Items" });
+		const passageRegion = page.getByRole("region", { name: "Passages" });
+		const itemsRegion = page.getByRole("region", { name: "Items" });
 		const itemShells = page.locator(
 			'pie-item-scope[data-pie-shell-root="item"]',
 		);
@@ -1906,7 +1906,7 @@ test.describe("section player demo tts-ssml", () => {
 		expect(providerSnapshot.providerId).toBe("server-tts");
 
 		const passageInlineTts = page
-			.getByRole("complementary", { name: "Passages" })
+			.getByRole("region", { name: "Passages" })
 			.locator("pie-tool-tts-inline:visible")
 			.first();
 		await expect(passageInlineTts).toBeVisible();
@@ -1942,7 +1942,7 @@ test.describe("section player demo tts-ssml", () => {
 		await forceBrowserTtsRuntime(page);
 
 		const passageInlineTts = page
-			.getByRole("complementary", { name: "Passages" })
+			.getByRole("region", { name: "Passages" })
 			.locator("pie-tool-tts-inline:visible")
 			.first();
 		await expect(passageInlineTts).toBeVisible();
@@ -2171,7 +2171,7 @@ test.describe("section player demo tts-ssml", () => {
 		await forceBrowserTtsRuntime(page);
 
 		const passageInlineTts = page
-			.getByRole("complementary", { name: "Passages" })
+			.getByRole("region", { name: "Passages" })
 			.locator('[data-demo-tts-toggle-speed="true"]:visible')
 			.first();
 		await expect(passageInlineTts).toBeVisible();

@@ -61,7 +61,7 @@
 	"devDependencies": {
 		"@happy-dom/global-registrator": "^21.0.4",
 		"@pie-element/shared-math-rendering-mathjax": "0.1.13",
-		"@playwright/test": "^1.66.0",
+		"@playwright/test": "^1.66.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/node": "^26.6.12",
 		"esbuild": "^0.28.2",

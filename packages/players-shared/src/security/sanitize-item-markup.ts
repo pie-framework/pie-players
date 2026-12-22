@@ -99,7 +99,25 @@ export const BASE_URI_SAFE_ATTRS = ["pie-id"];
 
 const FORBIDDEN_TAGS = SANITIZER_FORBIDDEN_TAGS;
 
-const FORBIDDEN_ATTRS = SANITIZER_FORBIDDEN_ATTRS;
+// Top-layer entry points. A popover or a modal dialog renders in the top layer,
+// above the host page and any host modal, and these open one without script: a
+// click on a `popovertarget` or `commandfor` button, or interest in an
+// `interestfor` element. DOMPurify keeps the popover pair and the
+// invoker-command pair, and dropping `popover` too renders an authored popover
+// in place rather than leaving it hidden. `<dialog>` stays: with no invoker it
+// opens only non-modally, absolutely positioned like any other authored box.
+// Item markup only: the page's Trusted Types policy keeps them, as it keeps
+// `style` and `form`, because the host's own markup passes through it.
+const TOP_LAYER_ATTRS = [
+	"popover",
+	"popovertarget",
+	"popovertargetaction",
+	"command",
+	"commandfor",
+	"interestfor",
+];
+
+const FORBIDDEN_ATTRS = [...SANITIZER_FORBIDDEN_ATTRS, ...TOP_LAYER_ATTRS];
 
 // Any tag that looks like a custom element (contains a hyphen) is permitted
 // provided it starts with `pie-` or is explicitly named in

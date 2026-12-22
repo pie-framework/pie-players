@@ -53,7 +53,7 @@
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.66.0",
-		"@sveltejs/adapter-node": "^6.0.2",
+		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/vite": "^4.3.5",

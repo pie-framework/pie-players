@@ -153,7 +153,8 @@ threshold rather than inferring a relationship from token names.
   `packages/theme/tests/content-styles-focus-fallback.test.ts` pins the ring's
   chain to the `--pie-focus-keyboard-outline` relationships;
   `packages/players-shared/tests/e2e/content-focus-fallback.spec.ts` asserts it
-  by computed style on keyboard focus.
+  by computed style on keyboard focus, and by pixel that it
+  draws a 3:1 edge on a white, a dark and a page-coloured backdrop.
 
 ### UA-painted chrome under a scheme
 

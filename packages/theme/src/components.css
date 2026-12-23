@@ -242,6 +242,11 @@
  * reads, so CSS and React rings agree. `--pie-focus-keyboard-outline` leads
  * because every scheme holds it at 3:1 against the page and against a
  * control's own fill. The scroll wrappers above keep their registered chain.
+ *
+ * The shadow fills the gap inside the ring with the page colour, so the ring
+ * keeps that 3:1 edge on a backdrop of another colour, such as an image. With
+ * no theme the gap stays clear. An element's own `box-shadow` replaces it, and
+ * forced colours drop it.
  */
 :where([data-pie-content]) :where(:focus-visible) {
 	outline: 2px solid
@@ -256,6 +261,7 @@
 			)
 		);
 	outline-offset: 2px;
+	box-shadow: 0 0 0 2px var(--pie-background, transparent);
 }
 
 /* These styles are used in the body content of an item -- they also appear in the item body editor. */

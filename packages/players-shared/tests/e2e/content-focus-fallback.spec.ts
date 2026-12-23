@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Page, expect, test } from "@playwright/test";
+import { contrastRatio } from "../../../theme/src/contrast.js";
 
 /**
  * Verifies the content stylesheet's fallback keyboard focus ring by computed
@@ -86,6 +87,51 @@ async function tabTo(page: Page, id: string): Promise<Ring> {
 	});
 }
 
+type Pixel = { r: number; g: number; b: number };
+const pixel = (r: number, g: number, b: number): Pixel => ({ r, g, b });
+const same = (a: Pixel, b: Pixel) => a.r === b.r && a.g === b.g && a.b === b.b;
+
+/**
+ * The colours of the eight pixels left of `#plain`, outermost first: the
+ * backdrop, then the ring, then the gap between ring and control.
+ */
+async function pixelsBeside(page: Page): Promise<Pixel[]> {
+	const box = await page.locator("#plain").boundingBox();
+	if (!box) throw new Error("#plain is not rendered");
+	const png = await page.screenshot({
+		clip: {
+			x: box.x - 8,
+			y: Math.round(box.y + box.height / 2),
+			width: 8,
+			height: 1,
+		},
+	});
+	return page.evaluate(async (base64) => {
+		const image = new Image();
+		image.src = `data:image/png;base64,${base64}`;
+		await image.decode();
+		const canvas = document.createElement("canvas");
+		canvas.width = image.width;
+		canvas.height = 1;
+		const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+		context.drawImage(image, 0, 0);
+		const { data } = context.getImageData(0, 0, image.width, 1);
+		return Array.from({ length: image.width }, (_, x) => ({
+			r: data[x * 4],
+			g: data[x * 4 + 1],
+			b: data[x * 4 + 2],
+		}));
+	}, png.toString("base64"));
+}
+
+/** Places `#plain` on a backdrop, as a control on an image, clear of the other content. */
+const placeOn = (page: Page, backdrop: string) =>
+	page.addStyleTag({
+		content: `
+			html { background: ${backdrop} !important; }
+			#plain { position: fixed; left: 40px; top: 400px; width: 80px; height: 40px; }`,
+	});
+
 const probeColor = (page: Page) =>
 	page.evaluate(
 		() => getComputedStyle(document.getElementById("probe") as HTMLElement).color,
@@ -110,10 +156,12 @@ test.describe("item content focus fallback ring (real browser)", () => {
 		}
 	});
 
-	for (const [label, htmlAttributes] of [
+	const DARK_AND_SCHEMES = [
 		["the dark Base Theme", 'data-theme="dark"'],
 		...SCHEMES.map((scheme) => [scheme, `data-color-scheme="${scheme}"`]),
-	] as const) {
+	] as const;
+
+	for (const [label, htmlAttributes] of DARK_AND_SCHEMES) {
 		test(`takes the keyboard focus outline under ${label}`, async ({
 			page,
 		}) => {
@@ -122,6 +170,58 @@ test.describe("item content focus fallback ring (real browser)", () => {
 			expect(await tabTo(page, "plain")).toEqual(ring("plain", token));
 		});
 	}
+
+	for (const [label, htmlAttributes] of [
+		["the light Base Theme", ""],
+		...DARK_AND_SCHEMES,
+	] as const) {
+		test(`draws a 3:1 edge on any backdrop under ${label}`, async ({
+			page,
+		}) => {
+			for (const backdrop of ["#ffffff", "#222222", "var(--pie-background)"]) {
+				await load(page, { htmlAttributes });
+				await placeOn(page, backdrop);
+				const before = await pixelsBeside(page);
+				await tabTo(page, "plain");
+				const after = await pixelsBeside(page);
+				// Only an edge that focus drew counts.
+				const drawn = after.map((color, x) => !same(color, before[x]));
+				const edges = after
+					.slice(1)
+					.map((color, x) =>
+						drawn[x] || drawn[x + 1] ? contrastRatio(after[x], color) : 1,
+					);
+				expect(Math.max(...edges), backdrop).toBeGreaterThanOrEqual(3);
+			}
+		});
+	}
+
+	test("leaves the gap inside the ring clear with no theme", async ({
+		page,
+	}) => {
+		await load(page, { tokens: false });
+		await placeOn(page, "#ffcc00");
+		await tabTo(page, "plain");
+		expect(await pixelsBeside(page)).toEqual([
+			...Array(4).fill(pixel(255, 204, 0)),
+			...Array(2).fill(pixel(21, 101, 192)),
+			...Array(2).fill(pixel(255, 204, 0)),
+		]);
+	});
+
+	test("keeps the ring and drops the band under forced colors", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ forcedColors: "active" });
+		await load(page, {
+			htmlAttributes: 'data-color-scheme="yellow-on-navy"',
+		});
+		expect(await tabTo(page, "plain")).toMatchObject({
+			style: "solid",
+			width: "2px",
+		});
+		await expect(page.locator("#plain")).toHaveCSS("box-shadow", "none");
+	});
 
 	test("falls through the keyboard focus chain in order", async ({ page }) => {
 		const chain = [
@@ -152,6 +252,10 @@ test.describe("item content focus fallback ring (real browser)", () => {
 			color: "rgb(200, 0, 0)",
 		});
 		expect((await tabTo(page, "own-shadow")).style).toBe("none");
+		await expect(page.locator("#own-shadow")).toHaveCSS(
+			"box-shadow",
+			"rgb(200, 0, 0) 0px 0px 0px 3px",
+		);
 	});
 
 	test("keeps the image scroll wrapper on its registered chain", async ({

@@ -242,6 +242,17 @@
  * reads, so CSS and React rings agree. `--pie-focus-keyboard-outline` leads
  * because every scheme holds it at 3:1 against the page and against a
  * control's own fill. The scroll wrappers above keep their registered chain.
+ *
+ * The shadow is a band of the page colour, 2px of it on each side of the ring,
+ * so the ring keeps that 3:1 edge on a backdrop of another colour, such as an
+ * image. Under a scheme it reads the page captured below, because authored fills
+ * and answer states redefine `--pie-background`. With no theme it is transparent,
+ * and forced colors drop it. An element's own unlayered `box-shadow` replaces
+ * it; one that insets or removes the outline sets `box-shadow: none` on focus,
+ * or the band covers what surrounds it. Editable text takes no band: it matches
+ * `:focus-visible` on a click too, and editors show focus on a frame of their own.
+ * Nor does anything inside an SVG: a shape paints no shadow, and a
+ * `foreignObject` clips one or lays it over the drawing's labels.
  */
 :where([data-pie-content]) :where(:focus-visible) {
 	outline: 2px solid
@@ -256,6 +267,11 @@
 			)
 		);
 	outline-offset: 2px;
+}
+
+:where([data-pie-content]) :where(:focus-visible:not(:read-write, svg *)) {
+	box-shadow: 0 0 0 6px
+		var(--pie-scheme-page, var(--pie-background, transparent));
 }
 
 /* These styles are used in the body content of an item -- they also appear in the item body editor. */
@@ -1166,6 +1182,7 @@ mjx-c.mjx-c27 {
 :where([data-pie-content]) .pie-answer-eliminator-toggle--cover:focus-visible {
 	outline: 2px solid var(--pie-button-focus-outline, #0066cc);
 	outline-offset: -2px;
+	box-shadow: none;
 }
 
 :where([data-pie-content]) .pie-answer-eliminator-toggle--cover:disabled {
@@ -1389,10 +1406,14 @@ mjx-c.mjx-c27 {
 
    The ink and page are captured on the element that declares the scheme's
    tokens, so the swap inside a fill reads them without a cycle, and a fill
-   nested in a fill inverts once. Controls inside a fill read the swapped
-   neutral tokens, including the one-step-off surface and its border, so a
-   hover or pressed state there sits a step off the fill's ink; emphasis and the annotation underline take the fill's
-   ink; accent and feedback tokens keep their page values. An annotation
+   nested in a fill inverts once. A theme scope nested in a scheme declares its
+   own tokens, so it captures again, except on or inside a shade fill, whose
+   swapped tokens it would capture. The fallback focus ring's band reads the
+   captured page too. Controls inside a fill read the swapped neutral tokens,
+   including the one-step-off surface and its border, so a hover or pressed
+   state there sits a step off the fill's ink; emphasis and the annotation
+   underline take the fill's ink; accent and feedback tokens keep their page
+   values. An annotation
    highlight paints its fill by the page's polarity, so inside a fill its text
    takes the page's ink.
 
@@ -1400,7 +1421,12 @@ mjx-c.mjx-c27 {
    `!important` from a marked declaration. The rules stay document-wide: the
    markers name authored content only, and elements portal authored markup to
    <body>. */
-[data-color-scheme] {
+[data-color-scheme],
+[data-color-scheme]
+	[data-theme]:not(
+		[data-pie-authored-fill="shade"],
+		[data-pie-authored-fill="shade"] *
+	) {
 	--pie-scheme-ink: var(--pie-text);
 	--pie-scheme-page: var(--pie-background);
 }

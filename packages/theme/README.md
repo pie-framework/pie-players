@@ -530,6 +530,22 @@ keeps its focus colour. Set both to give them different colours.
 `components.css` draws it, through the same chain, as a 2px fallback ring
 around a control in `[data-pie-content]` that sets no unlayered focus style of
 its own; the ring is unlayered, so it beats a focus style set in a cascade layer.
+A band of the page colour shows for 2px on each side of the ring, which gives the
+ring its 3:1 edge on a backdrop of another colour, such as an image, wherever the
+palette holds the ring at 3:1 against `--pie-background`. With no theme the band
+is transparent, and forced colors drop it. Editable text and controls inside an
+SVG get the ring without the band. The band is a `box-shadow`, so while the ring
+shows it:
+
+- covers what paints before the control within 6px, such as a character touching
+  a link or the descenders of the line above, and for a positioned control the
+  text after it too;
+- gives way to an unlayered `box-shadow` of the control's own, a resting one
+  included, which leaves the ring without that edge. It replaces one set in a
+  cascade layer, even where the band is transparent;
+- also surrounds a control that draws its own outline. One that insets or removes
+  the outline sets `box-shadow: none` on `:focus-visible`;
+- follows only the text line of an inline link around an image.
 
 Interaction-role tokens style a kind of interaction whichever element draws it,
 as the `--pie-button-*` family does for buttons. A role's states mean the same

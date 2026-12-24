@@ -27,7 +27,11 @@ const AUTHORED_PREFIXES = ["kds-", "Kds", "mjx-", "TEX-"];
 const AUTHORED_ATTRIBUTE = /\[data-pie-authored-[\w-]+/;
 
 /** Rules that declare custom properties only, on the element that carries the theme. */
-const THEME_ROOTS = new Set([":root", "[data-color-scheme]"]);
+const THEME_ROOTS = new Set([
+	":root",
+	"[data-color-scheme]",
+	"[data-color-scheme] [data-theme]",
+]);
 
 const withoutPseudoArguments = (selector: string): string => {
 	let current = selector;

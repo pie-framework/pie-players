@@ -151,10 +151,13 @@ threshold rather than inferring a relationship from token names.
 - **Coverage:** `packages/theme/tests/content-styles-theming.test.ts`;
   `scripts/tests/check-theme-tokens.test.mjs` guards the pruned rule set.
   `packages/theme/tests/content-styles-focus-fallback.test.ts` pins the ring's
-  chain to the `--pie-focus-keyboard-outline` relationships;
+  chain to the `--pie-focus-keyboard-outline` relationships and its band to
+  `--pie-background`;
   `packages/players-shared/tests/e2e/content-focus-fallback.spec.ts` asserts it
-  by computed style on keyboard focus, and by pixel that it
-  draws a 3:1 edge on a white, a dark and a page-coloured backdrop.
+  by computed style on keyboard focus, and by pixel that both edges of the ring
+  hold 3:1 on a white and a dark backdrop, inside a shaded authored fill
+  included. In a theme scope nested in a scheme it asserts the band's color by
+  computed style.
 
 ### UA-painted chrome under a scheme
 

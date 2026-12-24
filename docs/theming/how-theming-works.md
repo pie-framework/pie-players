@@ -250,8 +250,9 @@ ink, so a dropdown or blank an element renders in a shaded cell inverts with the
 cell. Accent and feedback tokens keep their values — a deliberate trade: no
 inverted palette to maintain per scheme, at the cost of those colors being
 certified against the page rather than the fill. The ink and page are captured on
-the element carrying `data-color-scheme`, which is where its tokens are
-declared, so a scoped `<pie-theme>` inverts to its own scheme.
+the element carrying `data-color-scheme`, and again on a theme scope nested
+inside it, because each declares its own tokens. A scoped `<pie-theme>` therefore
+inverts to its own colors, and the fallback focus ring's band takes its page.
 
 A host that installs its own copy of `components.css` under `@scope` gets the
 overrides only when the `data-color-scheme` element sits inside the scope root,

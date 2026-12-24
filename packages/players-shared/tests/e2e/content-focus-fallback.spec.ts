@@ -253,6 +253,35 @@ test.describe("item content focus fallback ring (real browser)", () => {
 		});
 	}
 
+	test("keeps the scheme's page for a theme scope on or inside a shade fill", async ({
+		page,
+	}) => {
+		const PAGE = "rgb(51, 80, 138)";
+		for (const [theme, target] of [
+			["dark", '[data-pie-authored-fill="shade"]'],
+			["sepia", "#plain"],
+		] as const) {
+			await load(page, {
+				htmlAttributes: 'data-color-scheme="yellow-on-navy"',
+			});
+			await placeOn(page, "#ffffff", "shade");
+			const fill = page.locator('[data-pie-authored-fill="shade"]');
+			const ink = await fill.evaluate(
+				(element) => getComputedStyle(element).backgroundColor,
+			);
+			await page.locator(target).evaluate((element, theme) => {
+				(element as HTMLElement).dataset.theme = theme;
+			}, theme);
+			await tabTo(page, "plain");
+			await expect(page.locator("#plain")).toHaveCSS(
+				"box-shadow",
+				`${PAGE} 0px 0px 0px 6px`,
+			);
+			await expect(fill).toHaveCSS("background-color", ink);
+			await expect(fill).toHaveCSS("color", PAGE);
+		}
+	});
+
 	test("puts no band on editable text, in an SVG or on an inset ring", async ({
 		page,
 	}) => {

@@ -30,7 +30,7 @@ const AUTHORED_ATTRIBUTE = /\[data-pie-authored-[\w-]+/;
 const THEME_ROOTS = new Set([
 	":root",
 	"[data-color-scheme]",
-	"[data-color-scheme] [data-theme]",
+	'[data-color-scheme] [data-theme]:not( [data-pie-authored-fill="shade"], [data-pie-authored-fill="shade"] * )',
 ]);
 
 const withoutPseudoArguments = (selector: string): string => {

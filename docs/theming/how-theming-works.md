@@ -252,7 +252,9 @@ inverted palette to maintain per scheme, at the cost of those colors being
 certified against the page rather than the fill. The ink and page are captured on
 the element carrying `data-color-scheme`, and again on a theme scope nested
 inside it, because each declares its own tokens. A scoped `<pie-theme>` therefore
-inverts to its own colors, and the fallback focus ring's band takes its page.
+inverts to its own colors, and the fallback focus ring's band takes its page. A
+theme scope on or inside a shaded fill keeps the capture from outside the fill,
+because the tokens there are already swapped.
 
 A host that installs its own copy of `components.css` under `@scope` gets the
 overrides only when the `data-color-scheme` element sits inside the scope root,

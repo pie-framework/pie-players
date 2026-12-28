@@ -7,6 +7,7 @@
 
 import { runtimeElementTags } from "@pie-players/pie-players-shared/pie";
 import { parseVersionedTagName } from "@pie-players/pie-players-shared/pie/tag-names";
+import { isAriaHidden } from "./tts/flat-tree.js";
 import {
 	hiddenTextCounterpartOf,
 	isShownInPlaceOfLabel,
@@ -205,7 +206,7 @@ const isUnspokenMarkup = (element: Element): boolean => {
 		return true;
 	}
 	if (
-		element.getAttribute("aria-hidden") === "true" &&
+		isAriaHidden(element) &&
 		!isShownInPlaceOfLabel(element, { beforeTypesetting: true })
 	) {
 		return true;

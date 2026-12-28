@@ -480,6 +480,14 @@ describe("whether an item has anything to read aloud", () => {
 		).toBe(false);
 	});
 
+	test("reads hidden text marked to be read", () => {
+		expect(
+			hasSpokenContent(
+				itemWith(['<span aria-hidden="true" data-tts-read>fod</span>']),
+			),
+		).toBe(true);
+	});
+
 	test("reads an equation a label speaks for", () => {
 		expect(
 			hasSpokenContent(
@@ -1122,6 +1130,79 @@ describe("naming answer blanks", () => {
 			["one?", 0],
 			["Or is it", 600],
 			["blank.", 0],
+		]);
+	});
+});
+
+// A control named with `aria-label` hides its shown label from screen readers,
+// which would otherwise read it a second time, and marks it to stay read aloud.
+describe("text marked to be read though hidden from screen readers", () => {
+	const marked = (content: string, attributes = "") =>
+		`<span aria-hidden="true" data-tts-read ${attributes}>${content}</span>`;
+
+	test("reads the marked text", () => {
+		const root = render(`<p>Pick one.</p><ul><li>${marked("fed")}</li></ul>`);
+		const unmarked = render("<p>Pick one.</p><ul><li>fed</li></ul>");
+		expect(textOf(root)).toBe(textOf(unmarked));
+		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
+			"Pick one.",
+			"fed",
+		]);
+		expect(isNodeHiddenForTTS(root.querySelector("[data-tts-read]")!)).toBe(
+			false,
+		);
+	});
+
+	test("reads an alternate inside it in place of the shown word", () => {
+		const root = render(`<p>Pick one.</p><p>${marked(choice("fed"))}</p>`);
+		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
+			"Pick one.",
+			"f e d",
+		]);
+		expect(isScreenReaderAlternate(root.querySelector(".sr-only")!)).toBe(true);
+	});
+
+	test("leaves out what is hidden inside it", () => {
+		const root = render(
+			`<p>${marked('one <span aria-hidden="true">two</span> <span hidden>three</span> four')}</p>`,
+		);
+		expect(textOf(root)).toBe("one four");
+	});
+
+	test("reads it as text of its own, never as the counterpart of an alternate", () => {
+		const root = render(
+			`<p>${marked("fed")}<span class="sr-only">Selected</span></p>`,
+		);
+		expect(textOf(root)).toBe("fed");
+	});
+
+	test.each([
+		["hidden above", `<div aria-hidden="true">${marked("fed")}</div>`],
+		["hidden from sight", marked("fed", "hidden")],
+		["inert", marked("fed", "inert")],
+		[
+			"suppressed",
+			marked("fed", 'data-tts-suppress="computer-read-aloud"'),
+		],
+	])("leaves out marked text %s", (_case, markup) => {
+		expect(textOf(render(`<p>Pick one.</p>${markup}`))).toBe("Pick one.");
+	});
+
+	test("reads marked text at the top of a shadow root", () => {
+		const root = render("<p>Pick one.</p><div></div>");
+		const shadow = root.querySelector("div")!.attachShadow({ mode: "open" });
+		shadow.innerHTML = marked("fed");
+		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
+			"Pick one.",
+			"fed",
+		]);
+	});
+
+	test("pauses at a gap drawn in it", () => {
+		const root = render(`<p>${marked("A drawn gap ____ here")}</p>`);
+		expect(speechPlanOf(root).map((segment) => segment.text)).toEqual([
+			"A drawn gap",
+			"here",
 		]);
 	});
 });

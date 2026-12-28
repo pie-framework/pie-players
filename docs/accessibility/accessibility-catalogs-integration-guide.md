@@ -324,6 +324,12 @@ text outside alternates read as written.
 - **Other text hidden from sight stays unread.** An element's instructions for
   screen-reader users, or a legend, stand in for nothing shown. Neither does an
   icon's label, since an icon holds no text.
+- **A control's label can stay read aloud.** A control named with `aria-label`
+  hides its shown label with `aria-hidden="true"`, so a screen reader says it
+  once. `data-tts-read` on that hidden element keeps read-aloud reading what it
+  shows. It lifts only that element's own `aria-hidden`: an `aria-hidden` inside
+  or around it still applies, an alternate inside it is read in its counterpart's
+  place, and `data-tts-suppress` still wins.
 - **Hidden from everyone wins.** An alternate that is itself, or inside, content
   hidden with `display: none`, `hidden`, `inert` or `aria-hidden` is not read.
 - **It reads where its counterpart is shown.** The speech is not cut around it:

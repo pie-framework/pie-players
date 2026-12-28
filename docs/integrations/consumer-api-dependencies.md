@@ -963,9 +963,11 @@ On 2026-12-28 `@pie-players/pie-context` gained `readAloudContext`
 `pie-assessment-toolkit` answers for the elements inside it. pie-elements-ng's
 `mc-populated-blank` hides a choice's label from screen readers only on that
 answer. A host on an earlier toolkit keeps the exposed label, which read-aloud
-reads and a screen reader reads twice in browse mode. No listed host reads the
-key. It is a cross-repository contract like `pie.interfaceLocale`: not renamed,
-and the value only grows.
+reads and a screen reader reads twice in browse mode. So do Hosts M, P and V on
+every release: they render `pie-item-player` without the toolkit, and stop the
+double read by answering the context themselves. No listed host reads the key.
+It is a cross-repository contract like `pie.interfaceLocale`: not renamed, and
+the value only grows.
 
 `pie-item-player`, `pie-assessment-toolkit` and the item-list rows then stopped
 re-requesting a supplied provider's locale when its owner already asked for the

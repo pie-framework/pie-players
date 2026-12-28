@@ -4,10 +4,11 @@ import { createContext } from "./types.js";
  * What the player's read-aloud can read, for the PIE elements inside it to
  * choose markup it does not lose.
  *
- * A player that provides read-aloud answers for every element inside it. An
- * element requests it with `subscribe: true`; an unanswered request, or an
- * absent field, means the player's read-aloud lacks the ability, and the
- * element keeps markup every version reads. A pinned element meets older and
+ * The assessment toolkit answers for every element inside it. A host without
+ * the toolkit can answer from any element around the player, and then vouches
+ * for whatever reads its page aloud. An element requests it with
+ * `subscribe: true`; an unanswered request, or an absent field, leaves the
+ * ability unknown, and the element keeps markup every version reads. A pinned element meets older and
  * newer players alike, so this is asked and never inferred from a version.
  *
  * Fields are added, never removed or redefined, because pinned element

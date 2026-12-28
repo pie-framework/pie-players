@@ -333,7 +333,22 @@ text outside alternates read as written.
   read-aloud says, so an `sr-only` sibling beside it stays unread. The toolkit
   answers `readAloudContext` (`@pie-players/pie-context`) with
   `readsMarkedHiddenText: true`; an element hides its label only on that answer,
-  since a toolkit that gives none skips the hidden text.
+  since a toolkit that gives none skips the hidden text. A host that renders
+  `pie-item-player` without the toolkit gives no answer either, so its elements
+  keep the label exposed and a screen reader says it twice. Such a host answers
+  the context itself once nothing that reads its page aloud skips the hidden
+  text:
+
+  ```ts
+  import { ContextProvider, readAloudContext } from "@pie-players/pie-context";
+
+  // `container` is any element around the player.
+  new ContextProvider(container, {
+    context: readAloudContext,
+    initialValue: { readsMarkedHiddenText: true },
+  }).connect();
+  ```
+
 - **Hidden from everyone wins.** An alternate that is itself, or inside, content
   hidden with `display: none`, `hidden`, `inert` or `aria-hidden` is not read.
 - **It reads where its counterpart is shown.** The speech is not cut around it:

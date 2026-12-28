@@ -330,7 +330,10 @@ text outside alternates read as written.
   shows. It lifts only that element's own `aria-hidden`: an `aria-hidden` inside
   or around it still applies, an alternate inside it is read in its counterpart's
   place, and `data-tts-suppress` still wins. The marked text is itself what
-  read-aloud says, so an `sr-only` sibling beside it stays unread.
+  read-aloud says, so an `sr-only` sibling beside it stays unread. The toolkit
+  answers `readAloudContext` (`@pie-players/pie-context`) with
+  `readsMarkedHiddenText: true`; an element hides its label only on that answer,
+  since a toolkit that gives none skips the hidden text.
 - **Hidden from everyone wins.** An alternate that is itself, or inside, content
   hidden with `display: none`, `hidden`, `inert` or `aria-hidden` is not read.
 - **It reads where its counterpart is shown.** The speech is not cut around it:

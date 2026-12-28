@@ -46,7 +46,7 @@
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.12",
-		"oclif": "^6.0.19",
+		"oclif": "^6.0.22",
 		"ts-node": "^10.9.2",
 		"typescript": "^5.9.3"
 	},

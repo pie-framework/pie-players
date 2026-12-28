@@ -9,7 +9,7 @@
 	"defaultNodeEngine": ">=20.0.0",
 	"svelteRuntimeDependencyRange": "^5.57.0",
 	"pinnedRuntimeDependencies": {
-		"speech-rule-engine": "5.0.0-rc.4"
+		"speech-rule-engine": "5.0.0-rc.5"
 	},
 	"allowedSvelteRuntimeDependencies": {},
 	"allowedUndeclaredRuntimeImports": {

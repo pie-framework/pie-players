@@ -488,6 +488,21 @@ describe("whether an item has anything to read aloud", () => {
 		).toBe(true);
 	});
 
+	test.each([
+		["computer-read-aloud", false],
+		["all", false],
+		["screen-reader", true],
+	])("honours data-tts-suppress=%s", (value, spoken) => {
+		const suppress = `data-tts-suppress="${value}"`;
+		for (const label of [
+			`<span ${suppress}>fod</span>`,
+			`<span aria-hidden="true" data-tts-read ${suppress}>fod</span>`,
+			`<span ${suppress}><span aria-hidden="true" data-tts-read>fod</span></span>`,
+		]) {
+			expect(hasSpokenContent(itemWith([label]))).toBe(spoken);
+		}
+	});
+
 	test("reads an equation a label speaks for", () => {
 		expect(
 			hasSpokenContent(

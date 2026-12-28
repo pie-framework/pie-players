@@ -218,17 +218,22 @@ test.describe("line reader pointer handling", () => {
 	}) => {
 		const panel = await openLineReader(page, SECTION_DEMO);
 
-		// The reading-window grip: the window grows with the pointer, at both ends.
+		// The reading-window grip, just under the window: the window grows with
+		// the pointer, at both ends, and the panel keeps its height.
 		const before = await windowRect(panel);
-		const grip = centreOf(
-			await rectOf(panel.locator(".pie-tool-line-reader__resize-handle--pane")),
+		const panelBefore = await rectOf(panel);
+		const gripRect = await rectOf(
+			panel.locator(".pie-tool-line-reader__resize-handle--pane"),
 		);
-		await mouseDrag(page, grip, { x: grip.x, y: grip.y + 20 });
+		expect(gripRect.top - before.bottom).toBeCloseTo(4, 0);
+		const grip = centreOf(gripRect);
+		await mouseDrag(page, grip, { x: grip.x, y: grip.y + 10 });
 		const grown = await windowRect(panel);
 		expect(grown.bottom - grown.top - (before.bottom - before.top)).toBeCloseTo(
-			40,
+			20,
 			0,
 		);
+		expect(await rectOf(panel)).toEqual(panelBefore);
 
 		// A tap control, shown while the panel holds focus.
 		const placed = await rectOf(panel);

@@ -58,6 +58,11 @@ const handle = (panel: HTMLElement, which: "pane" | "frame") => {
 };
 
 const heightOf = (panel: HTMLElement) => Number.parseFloat(panel.style.height);
+const bandOf = (panel: HTMLElement) =>
+	Number.parseFloat(
+		panel.style.getPropertyValue("--pie-tool-line-reader-band-height"),
+	);
+const windowOf = (panel: HTMLElement) => heightOf(panel) - bandOf(panel) * 2;
 
 afterEach(async () => {
 	browserPage.setViewport(DEFAULT_VIEWPORT);
@@ -74,20 +79,38 @@ test("the frame grows the reader to 1500px tall", async () => {
 	expect(heightOf(panel)).toBe(1500);
 });
 
-test("the reader's 1500px is the same however the window and the frame share it", async () => {
+test("the window grows into the bands, and the reader keeps its height", async () => {
+	const panel = await mountVisible();
+
+	await hold(handle(panel, "pane"), "ArrowDown", 2);
+	expect([heightOf(panel), windowOf(panel), bandOf(panel)]).toEqual([
+		120, 44, 38,
+	]);
+
+	await hold(handle(panel, "pane"), "ArrowUp", 3);
+	expect([heightOf(panel), windowOf(panel), bandOf(panel)]).toEqual([
+		120, 14, 53,
+	]);
+});
+
+test("the window stops growing when the bands reach their 32px", async () => {
+	const panel = await mountVisible();
+
+	await hold(handle(panel, "pane"), "ArrowDown", 10);
+
+	expect([heightOf(panel), windowOf(panel), bandOf(panel)]).toEqual([
+		120, 56, 32,
+	]);
+});
+
+test("a taller frame makes room for a window up to 200px", async () => {
 	browserPage.setViewport({ width: 2560, height: 2000 });
 	const panel = await mountVisible();
 
-	// The frame first: the window then cannot take the reader past it.
 	await hold(handle(panel, "frame"), "ArrowDown", 100);
 	await hold(handle(panel, "pane"), "ArrowDown", 30);
-	expect(heightOf(panel)).toBe(1500);
 
-	// The window first, at its tallest, then the frame.
-	await hold(handle(panel, "frame"), "ArrowUp", 100);
-	await hold(handle(panel, "pane"), "ArrowDown", 30);
-	await hold(handle(panel, "frame"), "ArrowDown", 100);
-	expect(heightOf(panel)).toBe(1500);
+	expect([heightOf(panel), windowOf(panel)]).toEqual([1500, 200]);
 });
 
 test("the reader grows no taller than the box it was placed on", async () => {

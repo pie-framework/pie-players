@@ -26,7 +26,9 @@ Tag: `pie-tool-line-reader`
 - Three controls on the frame:
   - **Close** (top right) hides the tool through `ToolCoordinator.hideTool`, which also
     deactivates its toolbar button
-  - **Reading-window resize** (bottom center) changes the pane height
+  - **Reading-window resize** (centered just below the pane) changes the pane height
+    and leaves the tool's: the bands above and below the pane each give up, or take
+    back, half the change, and the pane stops growing when they reach 32px
   - **Frame resize** (bottom right) changes the frame band height and the overall width
 - The tool grows to 1500px tall, its pane and frame bands together, and 2000px wide,
   but never past the box it was placed on, so its controls stay in reach
@@ -83,7 +85,9 @@ opaque whatever the frame opacity is, so the fill alone decides that ratio.
 ### Learnosity look
 
 The window's geometry, shadow and control placement follow Learnosity's line
-reader, and only the fill differs. These two values reproduce Learnosity's, and
+reader, except that the reading-window resize sits just below the pane rather
+than at the bottom of the frame, and only the fill differs. These two values
+reproduce Learnosity's, and
 mask slightly more strongly than the defaults; the `learnosity-tools` section demo
 applies them:
 

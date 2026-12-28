@@ -152,6 +152,15 @@ test.describe("installTrustedTypesDefaultPolicy (Chromium, enforcing CSP)", () =
 		expect(out).toContain("<mstack>");
 	});
 
+	test("keeps the host's popover and invoker-command attributes", async ({
+		page,
+	}) => {
+		await openEnforcingPage(page);
+		const html =
+			'<button popovertarget="p" popovertargetaction="show">open</button><div id="p" popover="">menu</div><button commandfor="d" command="show-modal">open</button><dialog id="d">dialog</dialog>';
+		expect(await assignInnerHtml(page, html)).toBe(html);
+	});
+
 	test("sanitizes without a `dompurify` policy in the CSP", async ({ page }) => {
 		await openEnforcingPage(page, {
 			csp: "require-trusted-types-for 'script'; trusted-types default",

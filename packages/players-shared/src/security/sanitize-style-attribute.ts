@@ -61,8 +61,14 @@ const URL_FUNCTION_REGEX =
 const FRAGMENT_URL_REGEX =
 	/(?<![\w-])url\([ \t\n\r\f]*(?:"#[^"\\]*"|'#[^'\\]*'|#[^ \t\n\r\f"'()\\]*)[ \t\n\r\f]*\)/gi;
 
+/**
+ * CSS reads CR LF, CR and FF as LF before it tokenizes, so a CR LF after an
+ * escape is the one whitespace that ends it.
+ */
+const CSS_NEWLINE_REGEX = /\r\n?|\f/g;
+
 /** A CSS escape: up to six hex digits and one optional whitespace, or any other character. */
-const CSS_ESCAPE_REGEX = /\\(?:([0-9a-f]{1,6})[ \t\n\r\f]?|([^\n\r\f]))/gi;
+const CSS_ESCAPE_REGEX = /\\(?:([0-9a-f]{1,6})[ \t\n]?|([^\n]))/gi;
 
 /**
  * Characters that delimit tokens when written plainly and lose that role when
@@ -105,7 +111,8 @@ const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
  */
 function decodeCssEscapes(value: string): string {
 	if (!value.includes("\\")) return value;
-	return value.replace(
+	const normalized = value.replace(CSS_NEWLINE_REGEX, "\n");
+	return normalized.replace(
 		CSS_ESCAPE_REGEX,
 		(_escape, hex: string | undefined, character: string | undefined) => {
 			let decoded: string;

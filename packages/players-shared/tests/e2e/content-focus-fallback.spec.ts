@@ -330,20 +330,21 @@ test.describe("item content focus fallback ring (real browser)", () => {
 	});
 
 	// An inline box paints its shadow line by line, over the text before it.
-	for (const [label, tag] of [
-		["link", '<a id="wrapping" href="#anchor">'],
-		["span", '<span id="wrapping" tabindex="0">'],
+	for (const [tag, attributes] of [
+		["a", 'href="#anchor"'],
+		["span", 'tabindex="0"'],
+		["strong", 'tabindex="0"'],
 	] as const) {
-		test(`covers no text around a ${label} that wraps at normal line height`, async ({
+		test(`covers no text around a focused <${tag}> that wraps at normal line height`, async ({
 			page,
 		}) => {
 			await load(page);
-			await page.evaluate((tag) => {
+			await page.evaluate(([tag, attributes]) => {
 				const words = "gypsy jigs quickly judge piggy ".repeat(4);
 				const root = document.querySelector("[data-pie-content]");
 				(root as HTMLElement).innerHTML =
-					`<p id="passage" style="width: 380px; font: 16px/normal serif">${words}${tag}${words}${tag.startsWith("<a") ? "</a>" : "</span>"}${words}</p>`;
-			}, tag);
+					`<p id="passage" style="width: 380px; font: 16px/normal serif">${words}<${tag} id="wrapping" ${attributes}>${words}</${tag}>${words}</p>`;
+			}, [tag, attributes] as const);
 			const passage = page.locator("#passage");
 			const before = await passage.screenshot({ scale: "css" });
 			expect((await tabTo(page, "wrapping")).style).toBe("solid");

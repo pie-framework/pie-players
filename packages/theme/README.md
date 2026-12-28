@@ -534,8 +534,9 @@ A band of the page colour shows for 2px on each side of the ring, which gives th
 ring its 3:1 edge on a backdrop of another colour, such as an image, wherever the
 palette holds the ring at 3:1 against `--pie-background`. With no theme the band
 is transparent, and forced colors drop it. Editable text, controls inside an SVG,
-links and spans get the ring without the band: across wrapped lines a link's or
-span's band would cover its own text. One placed on an image sets
+links, spans and other text-level elements such as `strong` get the ring without
+the band: on an inline control that wraps, it would cover the control's own text.
+One placed on an image sets
 `box-shadow: 0 0 0 6px var(--pie-background, transparent)` on `:focus-visible`
 itself. The band is a `box-shadow`, so while the ring shows it:
 

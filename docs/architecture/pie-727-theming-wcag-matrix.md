@@ -157,7 +157,9 @@ threshold rather than inferring a relationship from token names.
   by computed style on keyboard focus, and by pixel that both edges of the ring
   hold 3:1 on a white and a dark backdrop, inside a shaded authored fill
   included. In a theme scope nested in a scheme it asserts the band's color by
-  computed style.
+  computed style. Links and spans take no band, so their ring is not held to 3:1
+  on an image or in a shaded fill; the spec asserts by pixel that focus on one
+  that wraps covers no text.
 
 ### UA-painted chrome under a scheme
 

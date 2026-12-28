@@ -131,6 +131,40 @@ async function pixelsBeside(page: Page): Promise<Srgb[]> {
 	}, png.toString("base64"));
 }
 
+/** How many pixels darkened by text in `before` are the white page in `after`. */
+async function erasedPixels(
+	page: Page,
+	before: Buffer,
+	after: Buffer,
+): Promise<number> {
+	return page.evaluate(
+		async (sources) => {
+			const [text, focused] = await Promise.all(
+				sources.map(async (base64) => {
+					const image = new Image();
+					image.src = `data:image/png;base64,${base64}`;
+					await image.decode();
+					const canvas = document.createElement("canvas");
+					canvas.width = image.width;
+					canvas.height = image.height;
+					const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+					context.drawImage(image, 0, 0);
+					return context.getImageData(0, 0, image.width, image.height).data;
+				}),
+			);
+			let erased = 0;
+			for (let i = 0; i < text.length; i += 4) {
+				const wasText = Math.min(text[i], text[i + 1], text[i + 2]) < 128;
+				const isPage =
+					focused[i] + focused[i + 1] + focused[i + 2] === 3 * 255;
+				if (wasText && isPage) erased += 1;
+			}
+			return erased;
+		},
+		[before.toString("base64"), after.toString("base64")],
+	);
+}
+
 /**
  * Places `#plain` on a backdrop, as a control on an image, clear of the other
  * content, and inside an authored `fill` when one is named.
@@ -295,6 +329,29 @@ test.describe("item content focus fallback ring (real browser)", () => {
 		await expect(page.locator("#cover")).toHaveCSS("box-shadow", "none");
 	});
 
+	// An inline box paints its shadow line by line, over the text before it.
+	for (const [label, tag] of [
+		["link", '<a id="wrapping" href="#anchor">'],
+		["span", '<span id="wrapping" tabindex="0">'],
+	] as const) {
+		test(`covers no text around a ${label} that wraps at normal line height`, async ({
+			page,
+		}) => {
+			await load(page);
+			await page.evaluate((tag) => {
+				const words = "gypsy jigs quickly judge piggy ".repeat(4);
+				const root = document.querySelector("[data-pie-content]");
+				(root as HTMLElement).innerHTML =
+					`<p id="passage" style="width: 380px; font: 16px/normal serif">${words}${tag}${words}${tag.startsWith("<a") ? "</a>" : "</span>"}${words}</p>`;
+			}, tag);
+			const passage = page.locator("#passage");
+			const before = await passage.screenshot({ scale: "css" });
+			expect((await tabTo(page, "wrapping")).style).toBe("solid");
+			const after = await passage.screenshot({ scale: "css" });
+			expect(await erasedPixels(page, before, after)).toBe(0);
+		});
+	}
+
 	test("keeps the band clear with no theme", async ({ page }) => {
 		await load(page, { tokens: false });
 		await placeOn(page, "#ffcc00");
@@ -366,6 +423,11 @@ test.describe("item content focus fallback ring (real browser)", () => {
 		await load(page, { rootStyle: "--pie-focus-ring-color: rgb(9, 9, 9)" });
 		expect(await tabTo(page, "image-scroll")).toEqual(
 			ring("image-scroll", "rgb(9, 9, 9)"),
+		);
+		// A span, but one that lays out as a block, so it keeps the band.
+		await expect(page.locator("#image-scroll")).toHaveCSS(
+			"box-shadow",
+			"rgb(255, 255, 255) 0px 0px 0px 6px",
 		);
 	});
 

@@ -252,7 +252,10 @@
  * or the band covers what surrounds it. Editable text takes no band: it matches
  * `:focus-visible` on a click too, and editors show focus on a frame of their own.
  * Nor does anything inside an SVG: a shape paints no shadow, and a
- * `foreignObject` clips one or lays it over the drawing's labels.
+ * `foreignObject` clips one or lays it over the drawing's labels. Nor does a
+ * link or a span, which is inline unless styled otherwise: an inline box paints
+ * its shadow line by line, over its own text and the line above. The image
+ * scroll wrapper is a span that lays out as a block.
  */
 :where([data-pie-content]) :where(:focus-visible) {
 	outline: 2px solid
@@ -269,7 +272,15 @@
 	outline-offset: 2px;
 }
 
-:where([data-pie-content]) :where(:focus-visible:not(:read-write, svg *)) {
+:where([data-pie-content])
+	:where(
+		:focus-visible:not(
+			span:not(.pie-image-scroll),
+			a,
+			:read-write,
+			svg *
+		)
+	) {
 	box-shadow: 0 0 0 6px
 		var(--pie-scheme-page, var(--pie-background, transparent));
 }

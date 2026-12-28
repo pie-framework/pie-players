@@ -14,7 +14,7 @@ const collapsed = readFileSync(
 const FALLBACK_RING =
 	/:where\(\[data-pie-content\]\):where\(:focus-visible\)\{outline:2pxsolidvar\((--pie-[\w-]+),([^;]+)\);outline-offset:2px;\}/;
 const FALLBACK_BAND =
-	/:where\(\[data-pie-content\]\):where\(:focus-visible:not\(:read-write,svg\*\)\)\{box-shadow:0006pxvar\(--pie-scheme-page,var\((--pie-[\w-]+),transparent\)\);\}/;
+	/:where\(\[data-pie-content\]\):where\(:focus-visible:not\(span:not\(\.pie-image-scroll\),a,:read-write,svg\*\)\)\{box-shadow:0006pxvar\(--pie-scheme-page,var\((--pie-[\w-]+),transparent\)\);\}/;
 
 describe("item content focus fallback ring", () => {
 	// render-ui's `color.keyboardFocusOutline()` reads the same chain.

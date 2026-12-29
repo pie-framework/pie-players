@@ -172,6 +172,8 @@
 		layoutMaxWidthPx !== undefined ? `${layoutMaxWidthPx}px` : "none"
 	};`}
 >
+	<!-- The passage is part of the question, so `main` holds both panes and neither is
+	     `complementary` (PIE-1796). -->
 	<div
 		bind:this={contentElement}
 		class={{
@@ -181,6 +183,7 @@
 			"pie-section-player-vertical-content": isVertical,
 		}}
 		style={contentStyle}
+		role={isSplit ? "main" : undefined}
 	>
 		{#if isTabbed && hasPassages}
 			<div class="pie-section-player-tabs" role="tablist" aria-label={interfaceI18n.t("player.sectionTabsA11y")}>
@@ -227,7 +230,7 @@
 					"pie-section-player-tab-panel--passages": isTabbed,
 					"pie-section-player-passages-section": isVertical,
 				}}
-				role={isSplit ? "complementary" : isTabbed ? "tabpanel" : "region"}
+				role={isTabbed ? "tabpanel" : "region"}
 				aria-label={isTabbed ? undefined : interfaceI18n.t("player.passagesRegionA11y")}
 				aria-labelledby={isTabbed ? passageTabId : undefined}
 				hidden={isTabbed && selectedTab !== "passage"}
@@ -258,7 +261,7 @@
 				"pie-section-player-tab-panel--items": isTabbed,
 				"pie-section-player-items-section": isVertical,
 			}}
-			role={isSplit ? "main" : isTabbed ? "tabpanel" : "region"}
+			role={isTabbed ? "tabpanel" : "region"}
 			aria-label={isTabbed ? undefined : interfaceI18n.t("player.itemsRegionA11y")}
 			aria-labelledby={isTabbed && hasPassages ? itemsTabId : undefined}
 			hidden={isTabbed && hasPassages && selectedTab !== "items"}

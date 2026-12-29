@@ -48,7 +48,7 @@ test.describe("splitpane narrow breakpoint", () => {
 		await page.goto("/question-passage?mode=candidate&layout=splitpane", {
 			waitUntil: "networkidle",
 		});
-		await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
+		await expect(page.getByRole("region", { name: "Items" })).toBeVisible();
 		await expect(page.locator("pie-section-player-item-card").first()).toBeVisible();
 		await expect(
 			page.locator("pie-section-player-passage-card").first(),
@@ -74,7 +74,7 @@ test.describe("splitpane narrow breakpoint", () => {
 
 		await page.setViewportSize(WIDE);
 		await expect(page.getByRole("tablist")).toHaveCount(0);
-		await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
+		await expect(page.getByRole("region", { name: "Items" })).toBeVisible();
 		expect(await sameCards(page)).toEqual({
 			item: true,
 			player: true,

@@ -3,18 +3,18 @@ import { expect, test, type Page } from "@playwright/test";
 const DEMO_PATH = "/tts-ssml?mode=candidate&layout=splitpane";
 
 type PaneSelector =
-	| ".pie-section-player-passages-pane[role='complementary']"
-	| ".pie-section-player-items-pane[role='main']";
+	| ".pie-section-player-passages-pane[role='region']"
+	| ".pie-section-player-items-pane[role='region']";
 
 async function gotoDemo(page: Page) {
 	await page.goto(DEMO_PATH);
 	// A real device loads the demo through the BrowserStack tunnel, which can
 	// take well past the default expect timeout.
-	await expect(page.getByRole("main", { name: "Items" })).toBeVisible({
+	await expect(page.getByRole("region", { name: "Items" })).toBeVisible({
 		timeout: 30_000,
 	});
 	await expect(
-		page.locator(".pie-section-player-passages-pane[role='complementary']"),
+		page.locator(".pie-section-player-passages-pane[role='region']"),
 	).toBeVisible();
 }
 
@@ -85,8 +85,8 @@ test.describe("section player splitpane scrollbars", () => {
 		await gotoDemo(page);
 
 		const panes: PaneSelector[] = [
-			".pie-section-player-passages-pane[role='complementary']",
-			".pie-section-player-items-pane[role='main']",
+			".pie-section-player-passages-pane[role='region']",
+			".pie-section-player-items-pane[role='region']",
 		];
 
 		for (const paneSelector of panes) {

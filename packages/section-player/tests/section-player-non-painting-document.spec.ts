@@ -52,7 +52,7 @@ test.describe("section player in a document that never paints", () => {
 
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
-		const itemsPane = page.locator(".pie-section-player-items-pane[role='main']");
+		const itemsPane = page.locator(".pie-section-player-items-pane[role='region']");
 		const itemCards = itemsPane.locator("pie-section-player-item-card");
 
 		// The composition has to reach the layout kernel for any card to exist.

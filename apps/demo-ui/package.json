@@ -81,6 +81,6 @@
 		"@types/semver": "^7.8.0",
 		"svelte-check": "^4.8.2",
 		"typescript": "^5.9.3",
-		"@types/bun": "^1.4.5"
+		"@types/bun": "^1.5.0"
 	}
 }

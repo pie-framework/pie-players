@@ -324,6 +324,31 @@ text outside alternates read as written.
 - **Other text hidden from sight stays unread.** An element's instructions for
   screen-reader users, or a legend, stand in for nothing shown. Neither does an
   icon's label, since an icon holds no text.
+- **A control's label can stay read aloud.** A control named with `aria-label`
+  hides its shown label with `aria-hidden="true"`, so a screen reader says it
+  once. `data-tts-read` on that hidden element keeps read-aloud reading what it
+  shows. It lifts only that element's own `aria-hidden`: an `aria-hidden` inside
+  or around it still applies, an alternate inside it is read in its counterpart's
+  place, and `data-tts-suppress` still wins. The marked text is itself what
+  read-aloud says, so an `sr-only` sibling beside it stays unread. The toolkit
+  answers `readAloudContext` (`@pie-players/pie-context`) with
+  `readsMarkedHiddenText: true`; an element hides its label only on that answer,
+  since a toolkit that gives none skips the hidden text. A host that renders
+  `pie-item-player` without the toolkit gives no answer either, so its elements
+  keep the label exposed and a screen reader says it twice. Such a host answers
+  the context itself once nothing that reads its page aloud skips the hidden
+  text:
+
+  ```ts
+  import { ContextProvider, readAloudContext } from "@pie-players/pie-context";
+
+  // `container` is any element around the player.
+  new ContextProvider(container, {
+    context: readAloudContext,
+    initialValue: { readsMarkedHiddenText: true },
+  }).connect();
+  ```
+
 - **Hidden from everyone wins.** An alternate that is itself, or inside, content
   hidden with `display: none`, `hidden`, `inert` or `aria-hidden` is not read.
 - **It reads where its counterpart is shown.** The speech is not cut around it:

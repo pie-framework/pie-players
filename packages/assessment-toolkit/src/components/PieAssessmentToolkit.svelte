@@ -81,6 +81,7 @@ The toolkit's runtime element: it holds a `ToolkitCoordinator` and provides its 
 	import {
 		ContextProvider,
 		interfaceLocaleContext,
+		readAloudContext,
 		requestContext,
 	} from "@pie-players/pie-context";
 	import type { InterfaceLocaleContextValue } from "@pie-players/pie-context";
@@ -302,6 +303,7 @@ const DEFAULT_ENV = {
 	let interfaceLocaleProvider: ContextProvider<
 		typeof interfaceLocaleContext
 	> | null = null;
+	let readAloudProvider: ContextProvider<typeof readAloudContext> | null = null;
 	let compositionVersion = $state(0);
 	let compositionModel = $state<unknown>(null);
 	let frameworkErrorModel = $state<FrameworkErrorModel | null>(null);
@@ -2088,6 +2090,8 @@ const DEFAULT_ENV = {
 			provider = null;
 			interfaceLocaleProvider?.disconnect();
 			interfaceLocaleProvider = null;
+			readAloudProvider?.disconnect();
+			readAloudProvider = null;
 		};
 	});
 
@@ -2139,6 +2143,19 @@ const DEFAULT_ENV = {
 				initialValue: value,
 			});
 			interfaceLocaleProvider.connect();
+		});
+	});
+
+	$effect(() => {
+		const currentHost = host;
+		if (!currentHost) return;
+		untrack(() => {
+			if (readAloudProvider) return;
+			readAloudProvider = new ContextProvider(currentHost, {
+				context: readAloudContext,
+				initialValue: { readsMarkedHiddenText: true },
+			});
+			readAloudProvider.connect();
 		});
 	});
 

@@ -1,7 +1,9 @@
 import {
+	ARIA_HIDDEN,
 	flatQuerySelector,
 	flatTreeParentElement,
 	flatTreeTextNodes,
+	isAriaHidden,
 	rangeHoldsTextPosition,
 	rangeIntersectsComposedNode,
 	walkFlatTree,
@@ -39,10 +41,7 @@ type TTSVisibility = "shown" | "visually-hidden" | "removed";
 
 const ttsVisibilityOf = (element: Element): TTSVisibility => {
 	if (element.hasAttribute("inert")) return "removed";
-	if (
-		element.getAttribute("aria-hidden") === "true" &&
-		!isShownInPlaceOfLabel(element)
-	) {
+	if (isAriaHidden(element) && !isShownInPlaceOfLabel(element)) {
 		return "removed";
 	}
 	return sightVisibilityOf(element);
@@ -132,8 +131,7 @@ export const isNodeHiddenForTTS = (
 export const hiddenTextCounterpartOf = (element: Element): Element | null =>
 	[element.previousElementSibling, element.nextElementSibling].find(
 		(sibling): sibling is Element =>
-			sibling?.getAttribute?.("aria-hidden") === "true" &&
-			showsContent(sibling),
+			!!sibling && isAriaHidden(sibling) && showsContent(sibling),
 	) ?? null;
 
 /** Whether `element` shows text other than a drawn gap, or math. */
@@ -176,7 +174,7 @@ export const isShownInPlaceOfLabel = (
 		ancestor;
 		ancestor = ancestor.parentElement
 	) {
-		if (ancestor.getAttribute("aria-hidden") === "true") outermost = ancestor;
+		if (isAriaHidden(ancestor)) outermost = ancestor;
 	}
 	if (outermost !== element) {
 		return isShownInPlaceOfLabel(outermost, { beforeTypesetting });
@@ -200,7 +198,7 @@ export const isShownInPlaceOfLabel = (
 		!siblings.some(
 			(sibling) =>
 				sibling &&
-				sibling.getAttribute("aria-hidden") !== "true" &&
+				!isAriaHidden(sibling) &&
 				isScreenReaderAlternate(sibling),
 		) &&
 		(!!element.matches?.(MATH_ELEMENTS) ||
@@ -227,8 +225,7 @@ const textOutsideAriaHiddenOf = (element: Element): string => {
 			text += node.textContent ?? "";
 			return undefined;
 		}
-		return node.nodeType === 1 &&
-			(node as Element).getAttribute("aria-hidden") === "true"
+		return node.nodeType === 1 && isAriaHidden(node as Element)
 			? "skip"
 			: undefined;
 	});
@@ -798,7 +795,7 @@ export const answerBlankWordOf = (locale: string): string | null =>
  * reads instead, or none. Math draws with marks of its own and is read as math.
  */
 const isHiddenDrawnGap = (element: Element): boolean =>
-	element.getAttribute?.("aria-hidden") === "true" &&
+	isAriaHidden(element) &&
 	!element.closest?.(MATH_ELEMENTS) &&
 	!flatQuerySelector(element, MATH_ELEMENTS) &&
 	sightVisibilityOf(element) === "shown" &&
@@ -883,7 +880,7 @@ const isLineUnderSpace = (element: Element): boolean => {
 /** The counterpart of `element` when it is a screen-reader alternate. */
 const screenReaderAlternateCounterpart = (element: Element): Element | null => {
 	// Inside `aria-hidden`, no screen reader says it.
-	if (element.parentElement?.closest?.('[aria-hidden="true"]')) return null;
+	if (element.parentElement?.closest?.(ARIA_HIDDEN)) return null;
 	if (ttsVisibilityOf(element) !== "visually-hidden") return null;
 	return hiddenTextCounterpartOf(element);
 };
@@ -1252,7 +1249,7 @@ export const silentBreakOf = (
 	const marked = element.hasAttribute?.("data-tts-blank") ?? false;
 	// A response slot hidden from assistive technology, beside the label a
 	// screen reader reads, is read aloud as a blank while it shows no answer.
-	if (marked && element.getAttribute("aria-hidden") === "true") {
+	if (marked && isAriaHidden(element)) {
 		return isHiddenFromReadAloudAbove(element, root) ||
 			withoutDrawnGaps(shownTextOf(element)).trim()
 			? null

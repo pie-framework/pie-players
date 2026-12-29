@@ -6,14 +6,21 @@
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
 import type { I18nProvider } from "@pie-players/pie-players-shared/i18n";
-import type { InterfaceLocaleContextValue } from "@pie-players/pie-context";
+import type {
+	InterfaceLocaleContextValue,
+	ReadAloudContextValue,
+} from "@pie-players/pie-context";
 
 const ownsDom = typeof window === "undefined";
 if (ownsDom) GlobalRegistrator.register();
 const { commitPendingSessions } = await import("@pie-players/pie-players-shared");
 const { createPieI18n } = await import("@pie-players/pie-players-shared/i18n");
-const { ContextConsumer, ContextRequestEvent, interfaceLocaleContext } =
-	await import("@pie-players/pie-context");
+const {
+	ContextConsumer,
+	ContextRequestEvent,
+	interfaceLocaleContext,
+	readAloudContext,
+} = await import("@pie-players/pie-context");
 const { ToolkitCoordinator } = await import("../src/services/ToolkitCoordinator.js");
 await import("../src/components/PieAssessmentToolkit.svelte");
 
@@ -733,5 +740,23 @@ describe("<pie-assessment-toolkit> interface locale", () => {
 		await mount({ locale: "nl-NL" });
 		expect(root.getAttribute("lang")).toBe(before.lang);
 		expect(root.getAttribute("dir")).toBe(before.dir);
+	});
+});
+
+describe("<pie-assessment-toolkit> read-aloud context", () => {
+	test("tells an element that read-aloud reads marked hidden text", async () => {
+		const { element } = await mount({});
+		const child = document.createElement("div");
+		element.append(child);
+		const seen: ReadAloudContextValue[] = [];
+		child.dispatchEvent(
+			new ContextRequestEvent(
+				readAloudContext,
+				child,
+				(value) => seen.push(value),
+				true,
+			),
+		);
+		expect(seen).toEqual([{ readsMarkedHiddenText: true }]);
 	});
 });

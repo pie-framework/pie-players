@@ -47,6 +47,22 @@ export const isShadowRootNode = (
 	node.nodeType === DOCUMENT_FRAGMENT_NODE &&
 	(node as Partial<ShadowRoot>).host?.nodeType === ELEMENT_NODE;
 
+/**
+ * Marks text that is hidden from assistive technology because a control's own
+ * name already says it, and that read-aloud still reads: a choice whose radio
+ * carries its text as `aria-label` hides the shown label, so a screen reader
+ * says the choice once. It lifts only the `aria-hidden` of the element it is on.
+ */
+export const TTS_READ_ATTRIBUTE = "data-tts-read";
+
+/** Whether `element` hides itself from read-aloud along with assistive technology. */
+export const isAriaHidden = (element: Element): boolean =>
+	element.getAttribute?.("aria-hidden") === "true" &&
+	!element.hasAttribute(TTS_READ_ATTRIBUTE);
+
+/** Selects what {@link isAriaHidden} holds for. */
+export const ARIA_HIDDEN = `[aria-hidden="true"]:not([${TTS_READ_ATTRIBUTE}])`;
+
 /** Toolbars, tool elements and debug panels: chrome around content, never content. */
 const isToolkitChromeElement = (element: Element): boolean => {
 	const tag = element.localName?.toLowerCase() || "";
@@ -60,10 +76,7 @@ const isSkippedElement = (element: Element): boolean => {
 	if (isToolkitChromeElement(element)) return true;
 	// A shell's anchor: an `aria-hidden` element at the top of a shadow root,
 	// there to reach the host's context and holding nothing to read.
-	return (
-		isShadowRootNode(element.parentNode) &&
-		element.getAttribute("aria-hidden") === "true"
-	);
+	return isShadowRootNode(element.parentNode) && isAriaHidden(element);
 };
 
 const slotFlattenedNodes = (slot: Element): Node[] | null => {

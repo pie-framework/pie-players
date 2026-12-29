@@ -17,6 +17,7 @@
   type InterfaceLocaleContextValue
   type ItemFeatureDecision
   type ItemFeatureDecisions
+  type ReadAloudContextValue
   type SessionCommitContextValue
   type UnknownContext
   connectContextWithRetry
@@ -26,5 +27,6 @@
   interfaceLocaleContext
   itemFeatureDecisionsContext
   provideContext
+  readAloudContext
   requestContext
   sessionCommitContext

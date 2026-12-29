@@ -28,7 +28,8 @@ facts the players publish, and how a descendant resolves them, is in
   with `Symbol.for` so an element's bundled copy requests the key the player
   provides: `sessionCommitContext` (how a response is committed, ADR 0005),
   `interfaceLocaleContext` (the interface locale and its writing direction, as
-  `{ locale, direction }`), and `itemFeatureDecisionsContext`
+  `{ locale, direction }`), `readAloudContext` (what the player's read-aloud can
+  read, answered by the assessment toolkit), and `itemFeatureDecisionsContext`
 
 ## Design notes
 

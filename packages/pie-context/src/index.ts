@@ -21,6 +21,8 @@ export type {
 } from "./item-feature-decisions.js";
 export { interfaceLocaleContext } from "./interface-locale.js";
 export type { InterfaceLocaleContextValue } from "./interface-locale.js";
+export { readAloudContext } from "./read-aloud.js";
+export type { ReadAloudContextValue } from "./read-aloud.js";
 export { sessionCommitContext } from "./session-commit.js";
 export type { SessionCommitContextValue } from "./session-commit.js";
 export type {

@@ -158,6 +158,9 @@ string and boolean attributes are `assessment-id`, `section-id`, `attempt-id`,
   (`@pie-players/pie-context`) for the PIE elements inside it, as
   `{ locale, direction }` with the requested tag. Until then it stamps
   nothing and leaves the request unanswered
+- Read-aloud: answers `readAloudContext` (`@pie-players/pie-context`) with
+  `{ readsMarkedHiddenText: true }`, on which an element may hide a label with
+  `aria-hidden` and `data-tts-read` and have it read aloud
 - Diagnostics: `tool-config-strictness`, and `debug` on the section-player layouts. Framework-error
   delivery is via the `onFrameworkError` callback (a toolkit property,
   `runtime.onFrameworkError` on a section player) and the

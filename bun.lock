@@ -307,7 +307,7 @@
         "@pie-players/pie-players-shared": "workspace:*",
         "@pie-players/pie-theme": "workspace:*",
         "@pie-players/pie-tts": "workspace:*",
-        "speech-rule-engine": "5.0.0-rc.4",
+        "speech-rule-engine": "5.0.0-rc.5",
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",
@@ -610,7 +610,7 @@
       "name": "@pie-players/pie-section-player-tools-tts-settings",
       "version": "1.0.0-beta.15",
       "dependencies": {
-        "speech-rule-engine": "5.0.0-rc.4",
+        "speech-rule-engine": "5.0.0-rc.5",
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",
@@ -2704,7 +2704,7 @@
 
     "spdx-license-ids": ["spdx-license-ids@3.0.23", "", {}, "sha512-CWLcCCH7VLu13TgOH+r8p1O/Znwhqv/dbb6lqWy67G+pT1kHmeD/+V36AVb/vq8QMIQwVShJ6Ssl5FPh0fuSdw=="],
 
-    "speech-rule-engine": ["speech-rule-engine@5.0.0-rc.4", "", { "dependencies": { "@xmldom/xmldom": "^0.9.10", "commander": "^14.0.3", "wicked-good-xpath": "^1.3.0" }, "bin": { "sre": "bin/sre" } }, "sha512-3dFcH2QtQNhtvUUc09TxoaEK4WG03B9Z57krFG9jocrKykKGu35BhIkWr0vgEAxZZomEWkeluff69y/EbYzP4Q=="],
+    "speech-rule-engine": ["speech-rule-engine@5.0.0-rc.5", "", { "dependencies": { "@xmldom/xmldom": "^0.9.12", "commander": "^14.0.3", "wicked-good-xpath": "^1.3.0" }, "bin": { "sre": "bin/sre" } }, "sha512-dNj5VhgO7KS3UDw4vxYI7PFtwacEG9P4UHDFvM3LlQsDZ0j//TDe+aKdXN0QCG06F65pQS/9zZeOjt7Eqro2Ag=="],
 
     "std-env": ["std-env@4.3.0", "", {}, "sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag=="],
 

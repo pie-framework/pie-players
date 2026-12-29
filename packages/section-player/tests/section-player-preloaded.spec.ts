@@ -170,13 +170,58 @@ test.describe("section player preloaded strategy", () => {
 	});
 
 	// The universal personal needs profile makes answer masking a granted
-	// accommodation on both items. A grant skips the relevance gate, which is why
-	// the eliminator used to reach `categorize` — an interaction whose `choices`
-	// hold draggables the tool cannot strike through (PIE-935). The applicability
-	// gate is the one a grant does not survive.
-	test("answer eliminator reaches the choice item and not the categorize item", async ({
+	// accommodation on every item. A grant skips the relevance gate; the
+	// applicability gate is the one it does not survive (PIE-935). So the tool
+	// reaches the two elements that declare answer masking, `categorize` among
+	// them since PIE-1814, and not `mc-populated-blank`, which has choices but
+	// declares none.
+	test("answer eliminator reaches the items whose element supports answer masking, and no other", async ({
 		page,
 	}) => {
+		const populatedBlankSpec = installedSpec("@pie-element/mc-populated-blank");
+		const section = {
+			...PRELOADED_SECTION,
+			assessmentItemRefs: [
+				...PRELOADED_SECTION.assessmentItemRefs,
+				{
+					identifier: "eliminator-populated-blank-ref",
+					required: true,
+					item: {
+						id: "eliminator-populated-blank",
+						name: "Populated blank",
+						baseId: "eliminator-populated-blank",
+						version: { major: 1, minor: 0, patch: 0 },
+						config: {
+							markup:
+								'<pie-element-mc-populated-blank id="eliminator-populated-blank-element"></pie-element-mc-populated-blank>',
+							elements: {
+								"pie-element-mc-populated-blank": populatedBlankSpec,
+							},
+							models: [
+								{
+									id: "eliminator-populated-blank-element",
+									element: "pie-element-mc-populated-blank",
+									prompt: "",
+									promptEnabled: false,
+									template:
+										"<p>He will heat up the water in the {{blank}}.</p>",
+									choiceMode: "text",
+									choices: [
+										{ id: "teapot", labelHtml: "teapot" },
+										{ id: "flytrap", labelHtml: "flytrap" },
+									],
+									correctChoiceId: "teapot",
+									interactionMode: "populate_blank",
+									layoutProfile: "inline_sentence",
+									customType: "sr-vic",
+									choiceLayout: "vertical",
+								},
+							],
+						},
+					},
+				},
+			],
+		};
 		await openPreloadedBase(page);
 		await page.evaluate(
 			({ section, specs, personalNeedsProfile }) => {
@@ -216,8 +261,11 @@ test.describe("section player preloaded strategy", () => {
 				parent.appendChild(fresh);
 			},
 			{
-				section: PRELOADED_SECTION,
-				specs: REGISTERED_SPECS,
+				section,
+				specs: {
+					...REGISTERED_SPECS,
+					"@pie-element/mc-populated-blank": populatedBlankSpec,
+				},
 				personalNeedsProfile: createUniversalPersonalNeedsProfile(),
 			},
 		);
@@ -227,11 +275,29 @@ test.describe("section player preloaded strategy", () => {
 		);
 		const multipleChoice = itemShells.nth(0);
 		const categorize = itemShells.nth(1);
+		const populatedBlank = itemShells.nth(2);
 		const eliminator = (scope: typeof multipleChoice) =>
 			scope.getByRole("button", { name: /strike through/i });
 
 		await expect(eliminator(multipleChoice)).toBeVisible({ timeout: 30_000 });
-		await expect(eliminator(categorize)).toHaveCount(0);
+		await expect(eliminator(categorize)).toBeVisible();
+		await expect(
+			populatedBlank.getByRole("radio", { name: "teapot" }),
+		).toBeVisible({ timeout: 30_000 });
+		await expect(eliminator(populatedBlank)).toHaveCount(0);
+
+		await eliminator(categorize).click();
+		const toggle = categorize.getByRole("button", {
+			name: "Eliminate Registers the elements",
+			exact: true,
+		});
+		await toggle.click();
+		await expect(
+			categorize.locator("[data-pie-answer-eliminated]"),
+		).toHaveCount(1);
+		await expect(
+			categorize.locator("[data-pie-answer-eliminated]"),
+		).toContainText("Registers the elements");
 	});
 
 	test("forwards runtime.player.loaderConfig to embedded item players", async ({

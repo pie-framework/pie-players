@@ -114,7 +114,8 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 	const MIN_PANE_HEIGHT = 12; // pixels
 	const MAX_PANE_HEIGHT = 200; // pixels
 	// The frame bands host the close and resize controls, so they cannot shrink
-	// below a comfortable target size for those buttons.
+	// below a comfortable target size for those buttons. The reading window grows
+	// into the bands, so this also stops the window.
 	const MIN_FRAME_BAND_HEIGHT = 32; // pixels
 	const MAX_HEIGHT = 1500; // pixels, window and both bands together
 	const MIN_WIDTH = 200; // pixels
@@ -218,9 +219,19 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		position = clampToContainingBlock(position);
 	}
 
+	/**
+	 * Sets the reading window's height and leaves the panel's: the bands above and
+	 * below the window each give up, or take back, half the change.
+	 */
+	function setPaneHeight(value: number) {
+		const upper = Math.min(MAX_PANE_HEIGHT, totalHeight - MIN_FRAME_BAND_HEIGHT * 2);
+		const next = Math.max(MIN_PANE_HEIGHT, Math.min(upper, value));
+		frameBandHeight -= (next - paneHeight) / 2;
+		paneHeight = next;
+	}
+
 	function resizePane(delta: number) {
-		paneHeight = clampPaneHeight(paneHeight + delta);
-		reclampPosition();
+		setPaneHeight(paneHeight + delta);
 		announce(
 			interfaceI18n.t('tools.lineReader.windowHeightAnnounce', { pixels: paneHeight }),
 		);
@@ -375,7 +386,7 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		// band already moves the bottom edge 1:1 because it grows at both ends.
 		const deltaY = e.clientY - resizeStart.mouseY;
 		if (resizeTarget === 'pane') {
-			paneHeight = clampPaneHeight(resizeStart.paneHeight + deltaY * 2);
+			setPaneHeight(resizeStart.paneHeight + deltaY * 2);
 			return;
 		}
 
@@ -875,9 +886,9 @@ tool layer, and the close control hides it there. Arrow keys move it, `+` and
 		right: 4px;
 	}
 
-	/* Resizes the reading window: vertical only, centred on the bottom band. */
+	/* Resizes the reading window: vertical only, centred just under the window's bottom edge. */
 	.pie-tool-line-reader__resize-handle--pane {
-		bottom: 4px;
+		top: calc(100% - var(--pie-tool-line-reader-band-height, 48px) + 4px);
 		left: 50%;
 		margin-left: -12px;
 		cursor: ns-resize;

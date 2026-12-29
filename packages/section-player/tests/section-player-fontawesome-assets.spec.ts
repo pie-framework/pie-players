@@ -19,10 +19,18 @@ const asHostWithoutFontAwesome = async (
 	{ faFreeLoads = true } = {},
 ) => {
 	const requests: string[] = [];
+	// The shadow roots copy the FA Free link once it has loaded, so a browser
+	// takes the copies from its cache. Routing turns that cache off, and since
+	// Chromium 161 each copy is a request of its own here. Only a request made
+	// before its stylesheet loaded is a download.
+	const loadedFaFree = new Set<string>();
 	page.on("request", (request) => {
 		const url = new URL(request.url());
 		if (url.pathname.startsWith("/_fa-pro/")) requests.push(url.pathname);
-		if (url.pathname.includes("/@fortawesome/fontawesome-free"))
+		if (
+			url.pathname.includes("/@fortawesome/fontawesome-free") &&
+			!loadedFaFree.has(url.href)
+		)
 			requests.push("fa-free");
 		if (request.resourceType() === "stylesheet" && /roboto/i.test(url.href))
 			requests.push(`roboto:${url.hostname}`);
@@ -33,16 +41,16 @@ const asHostWithoutFontAwesome = async (
 	await page.route("https://ui.renaissance.com/fonts/Roboto/**", (route) =>
 		route.fulfill({ status: 200, contentType: "text/css", body: "" }),
 	);
-	await page.route("**/@fortawesome/fontawesome-free@*/**", (route) =>
-		faFreeLoads
-			? route.fulfill({
-					status: 200,
-					contentType: "text/css",
-					headers: { "cache-control": "max-age=3600" },
-					body: "",
-				})
-			: route.fulfill({ status: 404, body: "" }),
-	);
+	await page.route("**/@fortawesome/fontawesome-free@*/**", async (route) => {
+		if (!faFreeLoads) return route.fulfill({ status: 404, body: "" });
+		await route.fulfill({
+			status: 200,
+			contentType: "text/css",
+			headers: { "cache-control": "max-age=3600" },
+			body: "",
+		});
+		loadedFaFree.add(route.request().url());
+	});
 	await page.route("**/*", async (route) => {
 		if (route.request().resourceType() !== "document") return route.fallback();
 		const response = await route.fetch();
@@ -64,6 +72,9 @@ const asHostWithoutFontAwesome = async (
 
 const count = (requests: string[], name: string) =>
 	requests.filter((request) => request === name).length;
+
+const headFaFreeLinks = (page: Page) =>
+	page.locator('head link[rel="stylesheet"][href*="/fontawesome-free@"]');
 
 const shadowStylesheets = (host: Locator) =>
 	host.evaluate((element) =>
@@ -106,6 +117,7 @@ test.describe("FontAwesome assets on a host that links none", () => {
 		// The read-aloud glyphs are FA Free's `fa-solid`, requested once for every
 		// trigger on the page.
 		expect(requests).toEqual(["fa-free"]);
+		await expect(headFaFreeLinks(page)).toHaveCount(1);
 	});
 
 	test("NDS icon buttons render in FA Free Solid", async ({ page }) => {
@@ -137,6 +149,7 @@ test.describe("FontAwesome assets on a host that links none", () => {
 			/\bfa-solid\b/,
 		);
 		expect(count(requests, "fa-free")).toBe(1);
+		await expect(headFaFreeLinks(page)).toHaveCount(1);
 		expect(
 			requests.filter((request) => request.startsWith("/_fa-pro/")),
 		).toEqual([]);

@@ -364,7 +364,7 @@ test.describe("section player controller event panel", () => {
 		const panel = await openEventPanel(page);
 
 		const firstSelectable = page
-			.locator(".pie-section-player-items-pane[role='main']")
+			.locator(".pie-section-player-items-pane[role='region']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -592,7 +592,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
 		const firstSelectable = page
-			.locator(".pie-section-player-items-pane[role='main']")
+			.locator(".pie-section-player-items-pane[role='region']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -604,7 +604,7 @@ test.describe("section player controller event panel", () => {
 			}),
 		).toHaveCount(0);
 		const secondSelectable = page
-			.locator(".pie-section-player-items-pane[role='main']")
+			.locator(".pie-section-player-items-pane[role='region']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.nth(1);
 		await secondSelectable.click();
@@ -624,7 +624,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 		await assertChoiceSelectionKeepsPaneScroll({
 			page,
-			paneSelector: ".pie-section-player-items-pane[role='main']",
+			paneSelector: ".pie-section-player-items-pane[role='region']",
 		});
 	});
 
@@ -645,7 +645,7 @@ test.describe("section player controller event panel", () => {
 		const beforeTokens = await getItemShellIdentityTokens(page);
 
 		const firstSelectable = page
-			.locator(".pie-section-player-items-pane[role='main']")
+			.locator(".pie-section-player-items-pane[role='region']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -684,7 +684,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 
 		const firstSelectable = page
-			.locator(".pie-section-player-items-pane[role='main']")
+			.locator(".pie-section-player-items-pane[role='region']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -721,7 +721,7 @@ test.describe("section player controller event panel", () => {
 		await page.goto(DEMO_PATH, { waitUntil: "networkidle" });
 		const panel = await openInstrumentationPanel(page);
 		const firstSelectable = page
-			.locator(".pie-section-player-items-pane[role='main']")
+			.locator(".pie-section-player-items-pane[role='region']")
 			.locator('input[type="radio"], input[type="checkbox"]')
 			.first();
 		await firstSelectable.click();
@@ -740,7 +740,7 @@ test.describe("section player controller event panel", () => {
 			page.getByText("How instruments extend human perception"),
 		).toBeVisible();
 
-		const passageRegion = page.getByRole("complementary", { name: "Passages" });
+		const passageRegion = page.getByRole("region", { name: "Passages" });
 		const firstItemShell = page
 			.locator('pie-item-scope[data-pie-shell-root="item"]')
 			.first();

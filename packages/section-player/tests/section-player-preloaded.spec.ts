@@ -55,7 +55,7 @@ test.describe("section player preloaded strategy", () => {
 		await expect(page.locator(".preload-status")).toHaveCount(0, {
 			timeout: 30_000,
 		});
-		await expect(page.getByRole("main", { name: "Items" })).toBeVisible({
+		await expect(page.getByRole("region", { name: "Items" })).toBeVisible({
 			timeout: 30_000,
 		});
 		// Two items, not three: `q2-find-factors` was dropped from the tts-ssml
@@ -67,7 +67,7 @@ test.describe("section player preloaded strategy", () => {
 		// The passage's math is typeset by its passage element.
 		await expect(
 			page
-				.getByRole("complementary", { name: "Passages" })
+				.getByRole("region", { name: "Passages" })
 				.locator("p.formula mjx-container"),
 		).toBeVisible({ timeout: 30_000 });
 
@@ -240,7 +240,7 @@ test.describe("section player preloaded strategy", () => {
 		await page.goto("/tts-ssml?mode=candidate&layout=splitpane", {
 			waitUntil: "networkidle",
 		});
-		await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
+		await expect(page.getByRole("region", { name: "Items" })).toBeVisible();
 		await expect(page.locator("pie-item-player").first()).toBeVisible({
 			timeout: 30_000,
 		});
@@ -383,7 +383,7 @@ test.describe("section player preloaded strategy", () => {
 		await page.goto("/tts-ssml?mode=candidate&layout=splitpane&player=iife", {
 			waitUntil: "networkidle",
 		});
-		await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
+		await expect(page.getByRole("region", { name: "Items" })).toBeVisible();
 		await expect(page.locator("pie-item-player").first()).toBeVisible({
 			timeout: 30_000,
 		});
@@ -429,8 +429,8 @@ test.describe("section player preloaded strategy", () => {
 		await page.goto("/tts-ssml?mode=candidate&layout=splitpane", {
 			waitUntil: "networkidle",
 		});
-		await expect(page.getByRole("main", { name: "Items" })).toBeVisible();
-		const itemPlayerCount = await page.locator(".pie-section-player-items-pane[role='main'] pie-item-player").count();
+		await expect(page.getByRole("region", { name: "Items" })).toBeVisible();
+		const itemPlayerCount = await page.locator(".pie-section-player-items-pane[role='region'] pie-item-player").count();
 		expect(itemPlayerCount).toBeGreaterThan(0);
 
 		await page.evaluate(() => {
